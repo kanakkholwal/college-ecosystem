@@ -40,7 +40,7 @@ export default function AnnouncementsPage(props: {
         accent="on campus"
         description="Updates on academics, events and workshops. Each post comes down on the date its author set."
       >
-        <ButtonLink href="/announcements/create" variant="primary">
+        <ButtonLink href="/announcements/create" variant="default">
           <Plus />
           New announcement
         </ButtonLink>

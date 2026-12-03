@@ -46,12 +46,12 @@ export function HeroSection({
 
         <div className="mt-8 flex flex-wrap gap-2 sm:gap-4">
           {user ? (
-            <ButtonLink variant="primary" href={`/${user.other_roles[0]}`}>
+            <ButtonLink variant="default" href={`/${user.other_roles[0]}`}>
               Go to dashboard
               <ArrowRight />
             </ButtonLink>
           ) : (
-            <ButtonLink variant="primary" href="#modules">
+            <ButtonLink variant="default" href="#modules">
               Explore modules
             </ButtonLink>
           )}

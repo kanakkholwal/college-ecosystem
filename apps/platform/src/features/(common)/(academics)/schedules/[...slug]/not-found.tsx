@@ -24,7 +24,7 @@ export default function NotFound() {
           published timetables to find your section.
         </p>
         <div className="mt-6">
-          <ButtonLink href="/schedules" variant="primary">
+          <ButtonLink href="/schedules" variant="default">
             <Search />
             Browse timetables
           </ButtonLink>

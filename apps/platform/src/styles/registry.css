@@ -1,0 +1,195 @@
+@layer baby-ui{
+  .spinner {
+    animation: spinner 850ms linear infinite;
+  }
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2s;
+    }
+  }
+}
+
+
+@theme inline {
+    --color-destructive-strong: var(--destructive-strong);
+    --color-border-strong: var(--border-strong);
+    --color-success: var(--success);
+    --color-success-strong: var(--success-strong);
+    --color-success-foreground: var(--success-foreground);
+    --color-warning: var(--warning);
+    --color-warning-strong: var(--warning-strong);
+    --color-warning-foreground: var(--warning-foreground);
+    --color-info: var(--info);
+    --color-info-foreground: var(--info-foreground);
+    --color-info-strong: var(--info-strong);
+    --color-segment: var(--segment);
+    --color-primary-hover: var(--primary-hover);
+    --shadow-surface: var(--surface-shadow);
+    --shadow-overlay: var(--overlay-shadow);
+    --shadow-field: var(--field-shadow);
+    --shadow-thumb: var(--thumb-shadow);
+    --ease-ui-out: var(--ease-ui-out);
+    --ease-ui-in-out: var(--ease-ui-in-out);
+    --ease-drawer: var(--ease-drawer);
+    --text-2xs: 0.6875rem;
+    --text-2xs--line-height: 1rem;
+    --text-md: 0.8125rem;
+    --text-md--line-height: 1.25rem;
+    --text-2xl--letter-spacing: -0.015em;
+    --text-4xl--letter-spacing: -0.025em;
+    --text-6xl--letter-spacing: -0.035em;
+    --modal-enter-scale: var(--modal-enter-scale);
+    --popover-exit-scale: var(--popover-exit-scale);
+    --popover-enter-scale: var(--popover-enter-scale);
+    --enter-lift: var(--enter-lift);
+    --enter-scale: var(--enter-scale);
+    --hover-scale: var(--hover-scale);
+    --press-scale-row: var(--press-scale-row);
+    --press-scale-icon: var(--press-scale-icon);
+    --press-scale-lg: var(--press-scale-lg);
+    --press-scale-sm: var(--press-scale-sm);
+    --press-scale: var(--press-scale);
+    --stagger-step: var(--stagger-step);
+    --duration-panel-exit: var(--duration-panel-exit);
+    --duration-exit: var(--duration-exit);
+    --duration-drawer: var(--duration-drawer);
+    --duration-overlay: var(--duration-overlay);
+    --duration-collapse: var(--duration-collapse);
+    --duration-backdrop: var(--duration-backdrop);
+    --duration-dropdown: var(--duration-dropdown);
+    --duration-tooltip: var(--duration-tooltip);
+    --duration-press: var(--duration-press);
+    --duration-slow: var(--duration-slow);
+    --duration-base: var(--duration-base);
+    --duration-fast: var(--duration-fast);
+    --duration-instant: var(--duration-instant);
+    --duration-spring-bouncy: var(--duration-spring-bouncy);
+    --duration-spring-snappy: var(--duration-spring-snappy);
+    --ease-spring-bouncy: var(--ease-spring-bouncy);
+    --ease-spring-snappy: var(--ease-spring-snappy);
+    --ease-smooth: var(--ease-smooth);
+    --ease-out-quad: var(--ease-out-quad);
+    --ease-out-quart: var(--ease-out-quart);
+    --ease-spring: var(--ease-spring);
+    --primary-hover: var(--primary-hover);
+    --color-track: var(--track);
+    --color-field: var(--field);
+    --thumb-shadow: var(--thumb-shadow);
+    --field-shadow: var(--field-shadow);
+    --color-field-edge-hover: var(--field-edge-hover);
+    --color-field-edge: var(--field-edge);
+    --overlay-shadow: var(--overlay-shadow);
+    --surface-shadow: var(--surface-shadow);
+    --info-strong: var(--info-strong);
+    --warning-strong: var(--warning-strong);
+    --success-strong: var(--success-strong);
+    --destructive-strong: var(--destructive-strong);
+  @keyframes spinner {
+  to {
+    rotate: 360deg;
+    }
+  }
+}
+
+:root {
+    --segment: oklch(100% 0 0);
+    --border-strong: oklch(16% 0.002 265 / 0.14);
+    --destructive-strong: color-mix(in oklab, var(--destructive) 64%, var(--foreground));
+    --success: oklch(73.29% 0.1935 150.81);
+    --success-strong: color-mix(in oklab, var(--success) 57%, var(--foreground));
+    --success-foreground: oklch(21.03% 0.0059 285.89);
+    --warning: oklch(78.19% 0.1585 72.33);
+    --warning-strong: color-mix(in oklab, var(--warning) 53%, var(--foreground));
+    --warning-foreground: oklch(21.03% 0.0059 285.89);
+    --info: oklch(56% 0.195 253.83);
+    --info-strong: color-mix(in oklab, var(--info) 70%, var(--foreground));
+    --info-foreground: oklch(99.11% 0 0);
+    --surface-shadow: 0 2px 4px 0 rgb(0 0 0 / 0.04), 0 1px 2px 0 rgb(0 0 0 / 0.06);
+    --overlay-shadow: 0 2px 8px 0 rgb(0 0 0 / 0.06), 0 -6px 12px 0 rgb(0 0 0 / 0.03), 0 14px 28px 0 rgb(0 0 0 / 0.08);
+    --field-edge: oklch(16% 0.002 265 / 0.18);
+    --field-edge-hover: oklch(16% 0.002 265 / 0.32);
+    --field-shadow: none;
+    --thumb-shadow: 0 0 5px 0 rgb(0 0 0 / 0.02), 0 2px 10px 0 rgb(0 0 0 / 0.06), 0 0 1px 0 rgb(0 0 0 / 0.3);
+    --field: oklch(100% 0 0);
+    --track: oklch(16% 0.002 265 / 0.15);
+    --primary-hover: color-mix(in oklab, var(--primary) 90%, var(--foreground));
+    --ease-ui-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-ui-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
+    --ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --ease-smooth: ease;
+    --ease-spring-snappy: linear( 0, 0.049, 0.158, 0.285, 0.412, 0.526, 0.624, 0.706, 0.772, 0.825, 0.867, 0.899, 0.924, 0.943, 0.957, 0.968, 0.976, 0.983, 0.987, 0.991, 0.993, 0.995, 0.996, 0.997, 1 );
+    --ease-spring-bouncy: linear( 0, 0.044, 0.149, 0.283, 0.424, 0.558, 0.676, 0.776, 0.856, 0.916, 0.961, 0.992, 1.011, 1.022, 1.027, 1.028, 1.027, 1.023, 1.019, 1.015, 1.012, 1.008, 1.006, 1.004, 1 );
+    --duration-spring-snappy: 400ms;
+    --duration-spring-bouncy: 600ms;
+    --duration-instant: 100ms;
+    --duration-fast: 150ms;
+    --duration-base: 200ms;
+    --duration-slow: 250ms;
+    --duration-press: var(--duration-fast);
+    --duration-tooltip: var(--duration-fast);
+    --duration-dropdown: var(--duration-fast);
+    --duration-backdrop: var(--duration-fast);
+    --duration-collapse: var(--duration-base);
+    --duration-overlay: var(--duration-slow);
+    --duration-drawer: 500ms;
+    --duration-exit: var(--duration-instant);
+    --duration-panel-exit: var(--duration-base);
+    --stagger-step: 45ms;
+    --press-scale: 0.98;
+    --press-scale-sm: 0.97;
+    --press-scale-lg: 0.985;
+    --press-scale-icon: 0.96;
+    --press-scale-row: 0.985;
+    --hover-scale: 1.02;
+    --enter-scale: 0.95;
+    --enter-lift: 8px;
+    --popover-enter-scale: 0.97;
+    --popover-exit-scale: 0.98;
+    --modal-enter-scale: 1.02;
+}
+
+.dark {
+    --segment: oklch(30% 0.004 265);
+    --border-strong: oklch(100% 0 0 / 0.12);
+    --destructive-strong: color-mix(in oklab, var(--destructive) 73%, var(--foreground));
+    --success: oklch(73.29% 0.1935 150.81);
+    --success-strong: color-mix(in oklab, var(--success) 73%, var(--foreground));
+    --success-foreground: oklch(21.03% 0.0059 285.89);
+    --warning: oklch(82.03% 0.1388 76.34);
+    --warning-strong: color-mix(in oklab, var(--warning) 73%, var(--foreground));
+    --warning-foreground: oklch(21.03% 0.0059 285.89);
+    --info: oklch(56% 0.195 253.83);
+    --info-strong: color-mix(in oklab, var(--info) 73%, var(--foreground));
+    --info-foreground: oklch(99.11% 0 0);
+    --surface-shadow: none;
+    --overlay-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.05), 0 2px 6px 0 rgb(0 0 0 / 0.3), 0 16px 32px -4px rgb(0 0 0 / 0.5);
+    --thumb-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.4);
+    --field: oklch(21% 0.003 265);
+    --field-edge: oklch(100% 0 0 / 0.18);
+    --field-edge-hover: oklch(100% 0 0 / 0.32);
+    --track: oklch(100% 0 0 / 0.145);
+    --primary-hover: color-mix(in oklab, var(--primary) 90%, var(--foreground));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-press: 0ms;
+    --duration-drawer: 160ms;
+    --stagger-step: 0ms;
+    --press-scale: 1;
+    --press-scale-sm: 1;
+    --press-scale-lg: 1;
+    --press-scale-icon: 1;
+    --press-scale-row: 1;
+    --hover-scale: 1;
+    --enter-scale: 1;
+    --enter-lift: 0px;
+    --popover-enter-scale: 1;
+    --popover-exit-scale: 1;
+    --modal-enter-scale: 1;
+  }
+}

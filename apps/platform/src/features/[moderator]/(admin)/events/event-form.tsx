@@ -413,7 +413,7 @@ export function EventForm({
             <ButtonLink href={backHref} variant="outline">
               Cancel
             </ButtonLink>
-            <Button type="submit" variant="primary" disabled={pending}>
+            <Button type="submit" variant="default" disabled={pending}>
               {pending ? (
                 <Loader2 className="animate-spin" aria-hidden="true" />
               ) : (

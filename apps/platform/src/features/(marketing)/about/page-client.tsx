@@ -204,7 +204,7 @@ export default function AboutContent({
           lede={`${appConfig.name} brings results, the syllabus, timetables, free classrooms and campus news together for ${orgConfig.shortName}. It is free, open source and run by students.`}
           actions={
             <>
-              <ButtonLink variant="primary" href="/#modules">
+              <ButtonLink variant="default" href="/#modules">
                 Explore modules
               </ButtonLink>
               <ButtonLink
@@ -374,7 +374,7 @@ export default function AboutContent({
           actions={
             <>
               <ButtonLink
-                variant="ink"
+                variant="dark"
                 href={CONTRIBUTING_URL}
                 target="_blank"
                 rel="noopener noreferrer"

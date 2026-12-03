@@ -100,7 +100,7 @@ export default function EventPage({ params }: Props) {
             <DeleteEventButton event={{ id: event.id, title: event.title }} />
             <ButtonLink
               href={`/admin/events/${event.id}/edit`}
-              variant="primary"
+              variant="default"
             >
               <Pencil aria-hidden="true" />
               Edit

@@ -21,7 +21,7 @@ export default function NotFound() {
         Its author may have deleted it, or it closed more than a week ago and
         was removed.
       </p>
-      <ButtonLink href="/polls" variant="primary" className="mt-6">
+      <ButtonLink href="/polls" variant="default" className="mt-6">
         <ArrowLeft />
         Back to polls
       </ButtonLink>

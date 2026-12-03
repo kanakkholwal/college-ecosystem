@@ -344,7 +344,7 @@ export function RequestOutpassForm({
         >
           Cancel
         </Button>
-        <Button type="submit" variant="primary" size="lg" disabled={pending}>
+        <Button type="submit" variant="default" size="lg" disabled={pending}>
           {pending ? "Sending request" : "Send request"}
         </Button>
       </div>

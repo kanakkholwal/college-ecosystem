@@ -294,7 +294,7 @@ export function ImportResidents({ slug }: { slug: string }) {
               Choose another file
             </Button>
             <Button
-              variant="primary"
+              variant="default"
               onClick={check}
               disabled={!mapped || busy !== null}
             >
@@ -358,7 +358,7 @@ export function ImportResidents({ slug }: { slug: string }) {
               Back to columns
             </Button>
             <Button
-              variant="primary"
+              variant="default"
               onClick={commit}
               disabled={
                 busy !== null || counts.new + counts.update + counts.move === 0

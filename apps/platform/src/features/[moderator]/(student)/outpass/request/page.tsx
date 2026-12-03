@@ -74,7 +74,7 @@ export default function RequestOutpassPage({ params }: Props) {
             action={
               <ButtonLink
                 href={`${base}/${blocking._id}`}
-                variant="primary"
+                variant="default"
                 size="sm"
               >
                 Open pass {passRef(blocking._id)}

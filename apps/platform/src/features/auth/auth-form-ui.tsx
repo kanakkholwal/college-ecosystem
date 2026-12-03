@@ -196,7 +196,7 @@ export function GoogleButton({
     <>
       <Button
         type="button"
-        variant="primary"
+        variant="default"
         size="lg"
         className="w-full px-4"
         disabled={disabled || pending}

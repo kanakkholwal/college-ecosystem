@@ -70,7 +70,7 @@ export default function CoursesPage(props: Props) {
             {canEdit && (
               <ButtonLink
                 href={`/${moderator}/courses/create`}
-                variant="primary"
+                variant="default"
               >
                 <Plus />
                 New course
@@ -171,7 +171,7 @@ function CourseList({
             canEdit && (
               <ButtonLink
                 href={`/${moderator}/courses/create`}
-                variant="primary"
+                variant="default"
                 size="sm"
               >
                 <Plus />

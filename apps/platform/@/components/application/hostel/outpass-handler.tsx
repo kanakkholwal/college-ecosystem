@@ -182,7 +182,7 @@ export default function OutpassVerifier() {
         )}
         <Button
           type="submit"
-          variant="primary"
+          variant="default"
           size="lg"
           disabled={loading || !term}
         >
@@ -274,7 +274,7 @@ export default function OutpassVerifier() {
 
           {!("reason" in action) ? (
             <Button
-              variant="primary"
+              variant="default"
               onClick={() => log(action.kind)}
               disabled={updating}
               className="h-16 w-full text-body-lg [&>svg]:size-6"

@@ -188,7 +188,7 @@ export function UsersResults({
         title="No users yet"
         description="Accounts appear here once people sign up or you add them."
         action={
-          <ButtonLink href={`${basePath}/new`} variant="primary">
+          <ButtonLink href={`${basePath}/new`} variant="default">
             Add user
           </ButtonLink>
         }
@@ -417,7 +417,7 @@ function PageLink({
 }) {
   if (disabled) {
     return (
-      <Button variant="outline" size="icon_sm" disabled aria-label={label}>
+      <Button variant="outline" size="icon-sm" disabled aria-label={label}>
         {children}
       </Button>
     );
@@ -426,7 +426,7 @@ function PageLink({
     <ButtonLink
       href={href}
       variant="outline"
-      size="icon_sm"
+      size="icon-sm"
       aria-label={label}
       scroll={false}
     >

@@ -430,7 +430,7 @@ export function UserAccessForm({
           >
             Discard
           </Button>
-          <Button type="submit" variant="primary" disabled={!dirty || saving}>
+          <Button type="submit" variant="default" disabled={!dirty || saving}>
             {saving ? "Saving..." : "Save changes"}
           </Button>
         </div>
@@ -462,7 +462,7 @@ export function UserAccessForm({
           <AlertDialogFooter className="gap-2">
             <AlertDialogCancel disabled={saving}>Cancel</AlertDialogCancel>
             <Button
-              variant="primary"
+              variant="default"
               disabled={saving}
               onClick={() => pendingValues && save(pendingValues)}
             >
@@ -786,7 +786,7 @@ export function UserAccountActions({
               <AlertDialogFooter className="gap-2">
                 <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
                 <Button
-                  variant="primary"
+                  variant="default"
                   disabled={pending}
                   onClick={impersonate}
                 >
@@ -839,7 +839,7 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
     <Button
       type="button"
       variant="ghost"
-      size="icon_sm"
+      size="icon-sm"
       aria-label={copied ? `Copied ${label}` : `Copy ${label}`}
       onClick={async () => {
         try {

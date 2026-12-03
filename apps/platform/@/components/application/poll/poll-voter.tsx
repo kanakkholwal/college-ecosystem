@@ -237,7 +237,7 @@ export function PollVoter({
           (signedIn ? (
             <Button
               type="button"
-              variant="primary"
+              variant="default"
               onClick={submit}
               disabled={selected.length === 0 || pending}
               className="w-full sm:w-auto sm:min-w-28"
@@ -248,7 +248,7 @@ export function PollVoter({
           ) : (
             <ButtonLink
               href={signInHref(pollHref(view.id))}
-              variant="primary"
+              variant="default"
               className="w-full sm:w-auto"
             >
               <LogIn />

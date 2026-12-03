@@ -182,7 +182,7 @@ export function AddPrevModal({ code, courseId }: ModalProps) {
             />
             <Button
               type="submit"
-              variant="primary"
+              variant="default"
               disabled={form.formState.isSubmitting}
               className="self-end"
             >
@@ -300,7 +300,7 @@ export function AddRefsModal({ code, courseId }: ModalProps) {
             />
             <Button
               type="submit"
-              variant="primary"
+              variant="default"
               disabled={form.formState.isSubmitting}
               className="self-end"
             >

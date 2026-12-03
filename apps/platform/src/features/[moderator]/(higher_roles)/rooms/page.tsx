@@ -67,7 +67,7 @@ export default function RoomsPage(props: Props) {
         }
         actionNode={
           admin && (
-            <ButtonLink href="/admin/rooms/new" variant="primary">
+            <ButtonLink href="/admin/rooms/new" variant="default">
               <Plus />
               New room
             </ButtonLink>

@@ -99,7 +99,7 @@ export function PostMenu({
           <Button
             variant="ghost"
             size="icon"
-            rounded="full"
+            roundness="full"
             aria-label="More post actions"
             className={cn("relative z-10 text-muted-foreground", className)}
           >

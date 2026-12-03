@@ -173,7 +173,7 @@ export default function ContactPage() {
           lede={`Questions, bugs or ideas for ${appConfig.appDomain}? Pick the channel that suits you. Everything here reaches the people who build the platform.`}
           actions={
             <>
-              <ButtonLink variant="primary" href={`mailto:${SUPPORT_EMAIL}`}>
+              <ButtonLink variant="default" href={`mailto:${SUPPORT_EMAIL}`}>
                 Email us
                 <Mail aria-hidden="true" />
               </ButtonLink>
@@ -303,7 +303,7 @@ export default function ContactPage() {
           actions={
             <>
               <ButtonLink
-                variant="ink"
+                variant="dark"
                 href={`${appConfig.githubRepo}/issues`}
                 target="_blank"
                 rel="noopener noreferrer"

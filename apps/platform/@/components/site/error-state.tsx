@@ -83,7 +83,7 @@ export function ErrorState({
           <div className="mt-8 flex flex-wrap items-center gap-2 sm:gap-3">
             {notFound ? (
               <>
-                <ButtonLink variant="primary" href="/">
+                <ButtonLink variant="default" href="/">
                   <Home aria-hidden="true" />
                   Home
                 </ButtonLink>
@@ -95,7 +95,7 @@ export function ErrorState({
             ) : (
               <>
                 <Button
-                  variant="primary"
+                  variant="default"
                   onClick={() => (reset ? reset() : window.location.reload())}
                 >
                   <RotateCw aria-hidden="true" />

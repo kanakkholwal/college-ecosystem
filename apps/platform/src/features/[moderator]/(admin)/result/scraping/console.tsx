@@ -367,7 +367,7 @@ export function ScrapeConsole({
               </div>
             </fieldset>
             <div className="flex justify-end">
-              <Button type="submit" variant="primary">
+              <Button type="submit" variant="default">
                 Review
               </Button>
             </div>
@@ -432,7 +432,7 @@ export function ScrapeConsole({
                 Back
               </Button>
               <Button
-                variant="primary"
+                variant="default"
                 disabled={estimate === 0}
                 onClick={() => begin("start", null, listType)}
               >
@@ -738,7 +738,7 @@ function SummaryView({
           Start another task
         </Button>
         {task?._id && outcome.kind !== "completed" && queued > 0 && (
-          <Button variant="primary" onClick={() => onResume(task)}>
+          <Button variant="default" onClick={() => onResume(task)}>
             <Play aria-hidden="true" />
             Resume
           </Button>
@@ -883,7 +883,7 @@ function HistoryTable({
                     <DropdownMenuTrigger asChild>
                       <Button
                         variant="ghost"
-                        size="icon_sm"
+                        size="icon-sm"
                         disabled={disabled}
                         aria-label="Task actions"
                       >

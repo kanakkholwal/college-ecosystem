@@ -306,7 +306,7 @@ export function ImportRooms({ hostelId }: { hostelId: string }) {
               Choose another file
             </Button>
             <Button
-              variant="primary"
+              variant="default"
               onClick={() => setReviewing(true)}
               disabled={!roomCol || !capCol}
             >
@@ -374,7 +374,7 @@ export function ImportRooms({ hostelId }: { hostelId: string }) {
               Back to columns
             </Button>
             <Button
-              variant="primary"
+              variant="default"
               onClick={commit}
               disabled={busy || valid.length === 0}
             >

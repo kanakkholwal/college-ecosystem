@@ -449,7 +449,7 @@ export default function AllotmentByExcelPage() {
               </p>
             )}
             <Button
-              variant="primary"
+              variant="default"
               onClick={handleSubmit}
               disabled={loading || !ready}
             >

@@ -65,7 +65,7 @@ export default function CommunitiesPage(props: { searchParams: SearchParams }) {
           </p>
           <ButtonLink
             href={`/community/create${active ? `?c=${active.value}` : ""}`}
-            variant="primary"
+            variant="default"
             className="mt-6"
           >
             <PenLine />

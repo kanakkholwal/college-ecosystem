@@ -24,7 +24,7 @@ export default function NotFound() {
           Search by name to find it.
         </p>
         <div className="mt-6">
-          <ButtonLink href="/syllabus" variant="primary">
+          <ButtonLink href="/syllabus" variant="default">
             <Search />
             Search courses
           </ButtonLink>

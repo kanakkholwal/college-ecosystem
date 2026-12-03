@@ -221,7 +221,7 @@ export default function CreateRoomForm() {
           )}
 
           <div className="flex justify-end border-t border-border pt-4">
-            <Button type="submit" variant="primary" disabled={isSubmitting}>
+            <Button type="submit" variant="default" disabled={isSubmitting}>
               {isSubmitting ? (
                 <Loader2 className="animate-spin" aria-hidden="true" />
               ) : (

@@ -88,7 +88,7 @@ export function DateTimePicker({
       <PopoverTrigger asChild>
         <Button
           variant="outline"
-          transition="none"
+         
           disabled={disabled}
           className={cn(
             "w-full justify-start text-left font-normal h-10 px-3",

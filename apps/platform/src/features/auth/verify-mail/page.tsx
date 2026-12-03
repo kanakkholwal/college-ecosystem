@@ -73,7 +73,7 @@ export default function VerifyEmail() {
             link.
           </li>
         </ul>
-        <ButtonLink href="/auth/sign-in" variant="primary" className="w-full">
+        <ButtonLink href="/auth/sign-in" variant="default" className="w-full">
           Go to sign in
         </ButtonLink>
       </div>
@@ -104,7 +104,7 @@ export default function VerifyEmail() {
           title="Email verified"
           description="Your account is ready to use."
         />
-        <ButtonLink href="/auth/sign-in" variant="primary" className="w-full">
+        <ButtonLink href="/auth/sign-in" variant="default" className="w-full">
           Continue
         </ButtonLink>
       </div>
@@ -129,7 +129,7 @@ export default function VerifyEmail() {
       </div>
       <ButtonLink
         href={error?.action?.href ?? "/auth/sign-in"}
-        variant="primary"
+        variant="default"
         className="w-full"
       >
         {error?.action?.label ?? "Back to sign in"}

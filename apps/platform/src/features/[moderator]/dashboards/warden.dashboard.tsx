@@ -71,7 +71,7 @@ export default function WardenDashboard({ role }: { role: string }) {
         title={greeting(viewer?.name)}
         context={`${hostel.name}, ${GENDER_LABEL[hostel.gender] ?? "hostel"}. Warden: ${hostel.warden.name}.`}
         actions={
-          <ButtonLink href={`${base}/outpass-requests`} variant="primary">
+          <ButtonLink href={`${base}/outpass-requests`} variant="default">
             Review outpasses
           </ButtonLink>
         }

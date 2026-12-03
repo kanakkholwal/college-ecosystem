@@ -23,7 +23,7 @@ export default function NotFound() {
           Check the roll number, or fetch the result from the college site.
         </p>
         <div className="mt-6">
-          <ButtonLink href="/results" variant="primary">
+          <ButtonLink href="/results" variant="default">
             <Search />
             Search results
           </ButtonLink>

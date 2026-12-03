@@ -60,7 +60,7 @@ export function OutpassActionFooter({
   return (
     <div className={cn("flex flex-wrap gap-2", className)}>
       <Button
-        variant="primary"
+        variant="default"
         onClick={() => decide("approve")}
         disabled={busy !== null}
         aria-label={`Approve outpass${who}`}

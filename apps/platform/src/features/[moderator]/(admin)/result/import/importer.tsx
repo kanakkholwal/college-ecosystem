@@ -502,7 +502,7 @@ export function FreshersImporter({ scrapeHref }: { scrapeHref: string }) {
               Choose another file
             </Button>
             <Button
-              variant="primary"
+              variant="default"
               onClick={check}
               disabled={!mappingComplete || mappingClash || checking}
             >
@@ -548,7 +548,7 @@ export function FreshersImporter({ scrapeHref }: { scrapeHref: string }) {
               Back to mapping
             </Button>
             <Button
-              variant="primary"
+              variant="default"
               onClick={runImport}
               disabled={plan.ready.length === 0}
             >
@@ -659,7 +659,7 @@ export function FreshersImporter({ scrapeHref }: { scrapeHref: string }) {
               Import another file
             </Button>
             {report.imported > 0 && (
-              <ButtonLink href={scrapeHref} variant="primary">
+              <ButtonLink href={scrapeHref} variant="default">
                 Scrape their results
                 <ArrowRight aria-hidden="true" />
               </ButtonLink>
@@ -695,7 +695,7 @@ function FileChip({ sheet, onRemove }: { sheet: Sheet; onRemove: () => void }) {
       </div>
       <Button
         variant="ghost"
-        size="icon_sm"
+        size="icon-sm"
         onClick={onRemove}
         aria-label="Remove file and start over"
       >

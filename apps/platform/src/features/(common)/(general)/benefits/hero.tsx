@@ -19,7 +19,7 @@ export default function HeroSection({ total }: { total: number }) {
       lede="Tools, software credits, student discounts and fellowships in one place. Each provider sets its own eligibility, often a student ID or a college email."
       actions={
         <>
-          <ButtonLink variant="primary" href="#benefits">
+          <ButtonLink variant="default" href="#benefits">
             Browse perks
             <ArrowDown aria-hidden="true" />
           </ButtonLink>

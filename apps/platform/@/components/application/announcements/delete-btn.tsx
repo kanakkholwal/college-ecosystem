@@ -36,9 +36,9 @@ export default function DeleteButton({
         children: <Trash2 />,
       }}
     >
-      <Button
+      <Button className="w-full"
         variant="destructive"
-        width="full"
+       
         disabled={deleting}
         onClick={handleDelete}
       >

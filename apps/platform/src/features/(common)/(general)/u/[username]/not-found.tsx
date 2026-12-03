@@ -23,7 +23,7 @@ export default function NotFound() {
         either.
       </p>
       <div className="mt-6 flex flex-wrap gap-2">
-        <ButtonLink href="/community" variant="primary">
+        <ButtonLink href="/community" variant="default">
           <Users />
           Browse community
         </ButtonLink>

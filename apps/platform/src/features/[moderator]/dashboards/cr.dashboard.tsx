@@ -34,7 +34,7 @@ export default function CRDashboard({ role }: { role: string }) {
         title={greeting(viewer?.name)}
         context="Keep your class's timetable, rooms and notices up to date."
         actions={
-          <ButtonLink href={`/${role}/schedules/create`} variant="primary">
+          <ButtonLink href={`/${role}/schedules/create`} variant="default">
             <CalendarPlus aria-hidden="true" />
             New timetable
           </ButtonLink>
@@ -146,7 +146,7 @@ function CrOverview({ role }: { role: string }) {
             action={
               <ButtonLink
                 href={`/${role}/schedules/create`}
-                variant="primary"
+                variant="default"
                 size="sm"
               >
                 Create timetable

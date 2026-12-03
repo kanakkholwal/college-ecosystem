@@ -74,7 +74,7 @@ export default function SchedulesPage(props: Props) {
           canManage && (
             <ButtonLink
               href={`/${moderator}/schedules/create`}
-              variant="primary"
+              variant="default"
             >
               <Plus />
               New timetable
@@ -154,7 +154,7 @@ function TimetableGroups({
           canManage && (
             <ButtonLink
               href={`/${moderator}/schedules/create`}
-              variant="primary"
+              variant="default"
               size="sm"
             >
               <Plus />

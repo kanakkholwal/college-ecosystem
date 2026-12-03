@@ -150,7 +150,7 @@ export function FullScreenCalendar<EventType extends BaseEvent>({
               onClick={previousMonth}
               className="rounded-none shadow-none first:rounded-s-lg last:rounded-e-lg focus-visible:z-10"
               variant="ghost"
-              size="icon_sm"
+              size="icon-sm"
               aria-label="Navigate to previous month"
             >
               <ChevronLeftIcon />
@@ -167,7 +167,7 @@ export function FullScreenCalendar<EventType extends BaseEvent>({
               onClick={nextMonth}
               className="rounded-none shadow-none first:rounded-s-lg last:rounded-e-lg focus-visible:z-10"
               variant="ghost"
-              size="icon_sm"
+              size="icon-sm"
               aria-label="Navigate to next month"
             >
               <ChevronRightIcon />

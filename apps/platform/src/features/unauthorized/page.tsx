@@ -29,11 +29,11 @@ export default function NotAuthorized() {
         />
         <div className="flex mx-auto gap-4">
           <PreviousPageLink />
-          <ButtonLink
-            rounded="full"
+          <ButtonLink className="w-full max-w-sm mx-auto"
+            roundness="full"
             variant="dark"
-            effect="shineHover"
-            width="sm"
+           
+           
             href="/"
           >
             <Home />

@@ -53,8 +53,8 @@ function DialogContent({
             <Button
               variant="ghost"
               className="absolute top-1 right-2 bottom-1 opacity-50 hover:opacity-100"
-              rounded="full"
-              size="icon_sm"
+              roundness="full"
+              size="icon-sm"
               icon="X"
             >
               <span className="sr-only">Close</span>

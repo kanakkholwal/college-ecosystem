@@ -97,7 +97,7 @@ export function RoomControls({
         <Button
           type="button"
           variant="ghost"
-          size="icon_sm"
+          size="icon-sm"
           onClick={remove}
           disabled={isPending}
           aria-label={`Delete room ${roomNumber}`}
