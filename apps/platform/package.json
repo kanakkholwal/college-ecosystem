@@ -10,6 +10,7 @@
     "start": "vite preview",
     "preview": "vite preview",
     "deploy": "bun run build && wrangler deploy",
+    "deploy:env": "bun scripts/deploy.ts",
     "cf-typegen": "wrangler types",
     "db:push": "drizzle-kit push",
     "db:push:dev": "cross-env NODE_ENV=development drizzle-kit push",
