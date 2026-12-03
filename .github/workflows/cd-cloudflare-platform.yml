@@ -1,0 +1,50 @@
+name: Cloudflare CD - Platform
+
+on:
+  push:
+    branches: [main, tanstack]
+    paths:
+      - "apps/platform/**"
+      - "bun.lock"
+      - "package.json"
+      - ".github/workflows/cd-cloudflare-platform.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: cloudflare-platform
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: apps/platform
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.0
+
+      - name: Install
+        working-directory: .
+        run: bun install --frozen-lockfile
+
+      # VITE_* values are inlined into the client bundle, so they are needed at build time.
+      - name: Build and typecheck
+        run: bun run build
+        env:
+          VITE_BASE_SERVER_URL: ${{ vars.VITE_BASE_SERVER_URL }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+
+      # Runtime secrets live on the Worker (scripts/deploy.ts) and persist across deploys.
+      - name: Deploy
+        run: bunx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
