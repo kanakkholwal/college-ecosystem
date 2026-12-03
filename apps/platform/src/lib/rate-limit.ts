@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { headers } from "next/headers";
+import { getRequest } from "@tanstack/react-start/server";
 import { db } from "~/db/connect";
 import { rateLimits } from "~/db/schema";
 
@@ -41,7 +41,7 @@ export async function consumeRateLimit({
 
 /** Best-effort client IP from the proxy headers this app is deployed behind. */
 export async function getClientIp(): Promise<string> {
-  const h = await headers();
+  const h = getRequest().headers;
   return (
     h.get("cf-connecting-ip") ??
     h.get("x-forwarded-for")?.split(",")[0]?.trim() ??

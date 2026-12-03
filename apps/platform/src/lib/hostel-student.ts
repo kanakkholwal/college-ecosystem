@@ -1,10 +1,6 @@
 import { z } from "zod";
 import { genderSchema } from "~/constants";
-import dbConnect from "~/lib/dbConnect";
-import {
-  type HostelStudentJson,
-  HostelStudentModel,
-} from "~/models/hostel_n_outpass";
+import type { HostelStudentJson } from "~/models/hostel_n_outpass";
 
 const getHostelStudentSchema = z.object({
   name: z.string(),
@@ -28,6 +24,12 @@ export async function getHostelStudent(
   const data = response.data;
 
   try {
+    // The Mongo driver is loaded on demand: it pulls Node-only modules that
+    // the Workers runtime cannot resolve while the module graph is loading.
+    const [{ default: dbConnect }, { HostelStudentModel }] = await Promise.all([
+      import("~/lib/dbConnect"),
+      import("~/models/hostel_n_outpass"),
+    ]);
     await dbConnect();
     const hostelStudent = await HostelStudentModel.findOne({
       email: data.email,

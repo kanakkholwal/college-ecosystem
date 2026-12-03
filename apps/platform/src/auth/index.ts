@@ -3,7 +3,7 @@ import { betterAuth, type BetterAuthOptions, type User } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { defineRequestState, hasRequestState } from "@better-auth/core/context";
 import { APIError, createAuthMiddleware } from "better-auth/api";
-import { nextCookies } from "better-auth/next-js";
+import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { admin, haveIBeenPwned, username } from "better-auth/plugins";
 import { getHostelStudent } from "~/lib/hostel-student";
 import { getResultByRollNo } from "~/api/result";
@@ -39,12 +39,9 @@ const RESET_PASSWORD_EXPIRES_IN_S = 60 * 60;
 const baseUrl = new URL(getBaseURL());
 
 const isProd = process.env.NODE_ENV === "production";
-// `next build` evaluates this module while collecting page data, and the image
-// is built without secrets on purpose — so only enforce this when serving.
-const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
 const BETTER_AUTH_SECRET = process.env.BETTER_AUTH_SECRET;
 
-if (isProd && !isBuildPhase && !BETTER_AUTH_SECRET) {
+if (isProd && !BETTER_AUTH_SECRET) {
   // Better Auth silently falls back to a dev secret, which invalidates every
   // session on the next deploy. Fail the boot instead.
   throw new Error("BETTER_AUTH_SECRET is required in production");
@@ -337,8 +334,8 @@ export const betterAuthOptions = {
     haveIBeenPwned({
       customPasswordCompromisedMessage: "Please choose a more secure password.",
     }),
-    nextCookies(),
-  ], // make sure this is the last plugin (nextCookies) in the array
+    tanstackStartCookies(),
+  ], // make sure this is the last plugin (tanstackStartCookies) in the array
   telemetry: {
     enabled: false,
   },

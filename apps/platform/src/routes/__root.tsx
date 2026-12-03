@@ -29,7 +29,8 @@ export const Route = createRootRoute({
       { name: "robots", content: "index, follow, nocache" },
       {
         name: "googlebot",
-        content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        content:
+          "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
       },
       { name: "category", content: appConfig.seo.category },
       { name: "publisher", content: appConfig.seo.publisher },
@@ -48,7 +49,10 @@ export const Route = createRootRoute({
       { property: "og:type", content: "website" },
       { property: "og:locale", content: appConfig.seo.locale },
       { property: "og:url", content: appConfig.url },
-      { property: "og:title", content: `${appConfig.name} | ${orgConfig.name}` },
+      {
+        property: "og:title",
+        content: `${appConfig.name} | ${orgConfig.name}`,
+      },
       { property: "og:description", content: appConfig.description },
       { property: "og:site_name", content: appConfig.name },
       {
@@ -64,7 +68,10 @@ export const Route = createRootRoute({
       { property: "og:phone_number", content: orgConfig.contact.phone },
       { property: "og:country_name", content: "India" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: `${appConfig.name} | ${orgConfig.shortName}` },
+      {
+        name: "twitter:title",
+        content: `${appConfig.name} | ${orgConfig.shortName}`,
+      },
       { name: "twitter:description", content: appConfig.description },
       {
         name: "twitter:image",

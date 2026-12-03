@@ -43,3 +43,6 @@ dist
 # Turborepo
 .turbo
 src/routeTree.gen.ts
+
+# cloudflare workers local secrets
+.dev.vars

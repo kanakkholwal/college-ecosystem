@@ -1,4 +1,4 @@
-import { headers } from "next/headers";
+import { getRequest } from "@tanstack/react-start/server";
 import { cache } from "react";
 import { auth } from "~/auth";
 import { ROLES_ENUMS } from "~/constants";
@@ -12,7 +12,7 @@ export const ADMIN_ROLES: readonly string[] = [
 
 /** The request's session, deduped per render; throws if the lookup itself fails. */
 export const getCurrentSession = cache(async () =>
-  auth.api.getSession({ headers: await headers() })
+  auth.api.getSession({ headers: getRequest().headers })
 );
 
 export function isAdminLike(user: { role?: string | null } | null | undefined) {

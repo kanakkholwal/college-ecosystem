@@ -117,7 +117,11 @@ export const verifications = pgTable("verifications", {
 });
 
 export const emailVerifications = pgTable("email_verifications", {
-  id: text("id").primaryKey().default(nanoid(21)),
+  // $defaultFn runs per insert. A plain default(nanoid(21)) would be evaluated
+  // once when the module loads, giving every row the same id.
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => nanoid(21)),
   userId: text("userId")
     .notNull()
     .references(() => users.id),

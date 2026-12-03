@@ -1,9 +1,7 @@
-import { NextRequest } from "next/server";
-import type { Session } from "~/auth";
+﻿import type { Session } from "~/auth";
 import type { RoutePattern } from "~/utils/string";
 import { toRegex } from "~/utils/string";
 import { ROLES_ENUMS } from "./constants";
-import { appConfig } from "./project.config";
 
 export const SIGN_IN_PATH = "/auth/sign-in";
 
@@ -79,7 +77,6 @@ export const RAW_PRIVATE_ROUTES: RoutePattern[] = [
   "/announcements/create",
   "/community/create",
   "/community/edit",
-
 ];
 
 export const PRIVATE_ROUTES = RAW_PRIVATE_ROUTES.map((route) => ({
@@ -172,86 +169,4 @@ export function checkAuthorization(
     authorized: false,
     redirect: null,
   };
-}
-
-export const SUBDOMAIN_TO_PATH_REWRITES_Map = new Map<string, string>([
-  ["resources", "resources"],
-  ["community", "community"],
-  ["auth", "auth"],
-  // ["dashboard", "dashboard"],
-]);
-
-const POSSIBLE_SUB_ALIAS = ["dev", "platform", "auth", "staging"];
-
-export const auth_SUBDOMAIN_TO_PATH_REWRITES_Map = new Map<
-  string,
-  {
-    path: string;
-    roles: string[];
-  }
->([
-  [
-    "guard",
-    {
-      path: "guard",
-      roles: [ROLES_ENUMS.GUARD, ROLES_ENUMS.ADMIN],
-    },
-  ],
-  [
-    "admin",
-    {
-      path: "admin",
-      roles: [ROLES_ENUMS.ADMIN],
-    },
-  ],
-  ...POSSIBLE_SUB_ALIAS.map(
-    (path) =>
-      [
-        path,
-        {
-          path: "",
-          roles: [],
-        },
-      ] as [string, { path: string; roles: string[] }]
-  ),
-]);
-
-export function extractSubdomain(request: NextRequest): string | null {
-  const url = request.url;
-  const host = request.headers.get("host") || "";
-  const hostname = host.split(":")[0];
-
-  // Local development environment
-  if (url.includes("localhost") || url.includes("127.0.0.1")) {
-    // Try to extract subdomain from the full URL
-    const fullUrlMatch = url.match(/http:\/\/([^.]+)\.localhost/);
-    if (fullUrlMatch && fullUrlMatch[1]) {
-      return fullUrlMatch[1];
-    }
-
-    // Fallback to host header approach
-    if (hostname.includes(".localhost")) {
-      return hostname.split(".")[0];
-    }
-
-    return null;
-  }
-
-  // Production environment
-  const rootDomainFormatted = appConfig.appDomain.split(":")[0];
-
-  // Handle preview deployment URLs (tenant---branch-name.vercel.app)
-  if (hostname.includes("---") && hostname.endsWith(".vercel.app")) {
-    const parts = hostname.split("---");
-    return parts.length > 0 ? parts[0] : null;
-  }
-
-  // Regular subdomain detection
-  const isSubdomain =
-    hostname !== rootDomainFormatted &&
-    hostname !== `www.${rootDomainFormatted}` &&
-    hostname.endsWith(`.${rootDomainFormatted}`) &&
-    !appConfig.otherAppDomains.some((domain) => hostname.endsWith(domain));
-
-  return isSubdomain ? hostname.replace(`.${rootDomainFormatted}`, "") : null;
 }

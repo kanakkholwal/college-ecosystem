@@ -1,5 +1,5 @@
 import type mongoose from "mongoose";
-import { headers } from "next/headers";
+import { getRequest } from "@tanstack/react-start/server";
 import { cache } from "react";
 import { auth, type Session } from "~/auth";
 import { ROLES_ENUMS } from "~/constants";
@@ -51,7 +51,7 @@ const HOSTEL_FIELDS = "_id name slug gender warden administrators";
 export const getHostelSession = cache(async (): Promise<Session | null> => {
   try {
     return (await auth.api.getSession({
-      headers: await headers(),
+      headers: getRequest().headers,
     })) as Session | null;
   } catch {
     return null;

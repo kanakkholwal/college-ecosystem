@@ -26,13 +26,7 @@ export type LinkProps = Omit<
   prefetch?: boolean;
 };
 
-export function Link({
-  href,
-  replace,
-  scroll,
-  prefetch,
-  ...rest
-}: LinkProps) {
+export function Link({ href, replace, scroll, prefetch, ...rest }: LinkProps) {
   return (
     <TanStackLink
       to={href as RoutePath}

@@ -1,6 +1,5 @@
 import { isValidRollNumber } from "~/constants/common.result";
-import dbConnect from "~/lib/dbConnect";
-import ResultModel, { IResultType, ResultTypeWithId } from "~/models/result";
+import type { IResultType, ResultTypeWithId } from "~/models/result";
 
 const getResultByRollNo = async (
   rollNo: string
@@ -19,6 +18,12 @@ const getResultByRollNo = async (
     });
   }
   try {
+    // The Mongo driver is loaded on demand: it pulls Node-only modules that
+    // the Workers runtime cannot resolve while the module graph is loading.
+    const [{ default: dbConnect }, { default: ResultModel }] = await Promise.all([
+      import("~/lib/dbConnect"),
+      import("~/models/result"),
+    ]);
     await dbConnect();
     const resultData = await ResultModel.findOne<IResultType>({ rollNo });
     if (!resultData) {

@@ -1,15 +1,7 @@
 {
   "compilerOptions": {
-    "lib": [
-      "dom",
-      "dom.iterable",
-      "esnext",
-      "webworker"
-    ],
-    "types": [
-      "@serwist/next/typings",
-      "vite/client"
-    ],
+    "lib": ["dom", "dom.iterable", "esnext", "webworker"],
+    "types": ["@serwist/next/typings", "vite/client"],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
@@ -27,21 +19,11 @@
       }
     ],
     "paths": {
-      "@/*": [
-        "./@/*"
-      ],
-      "~/*": [
-        "./src/*"
-      ],
-      "src/*": [
-        "./src/*"
-      ],
-      "app/*": [
-        "./app/*"
-      ],
-      "root/*": [
-        "./*"
-      ]
+      "@/*": ["./@/*"],
+      "~/*": ["./src/*"],
+      "src/*": ["./src/*"],
+      "app/*": ["./app/*"],
+      "root/*": ["./*"]
     },
     "target": "ES2022"
   },
@@ -52,8 +34,5 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": [
-    "node_modules",
-    "app"
-  ]
+  "exclude": ["node_modules", "app"]
 }

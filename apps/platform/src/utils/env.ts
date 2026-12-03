@@ -79,36 +79,33 @@ export const getServerEnv = () => {
 };
 
 /**
- * Reads deployment environment on the client.
+ * Reads the deployment environment on the client.
  *
- * Requires manual mirroring in Vercel:
- *   NEXT_PUBLIC_VERCEL_ENV = $VERCEL_ENV
- *
- * This value is baked into the client bundle at build time.
+ * The build mode is baked into the client bundle at build time.
  */
 export const getClientEnv = () => {
-  const env = process.env.NEXT_PUBLIC_VERCEL_ENV;
+  const mode = import.meta.env.MODE;
 
   return {
     /**
-     * Vercel deployment environment (mirrored).
+     * Build mode.
      */
-    vercel: env ?? "unknown",
+    vercel: mode,
 
     /**
      * True in production builds.
      */
-    isProd: env === "production",
+    isProd: mode === "production",
 
     /**
      * True in preview builds.
      */
-    isPreview: env === "preview",
+    isPreview: mode === "preview",
 
     /**
      * True in development builds.
      */
-    isDev: env === "development",
+    isDev: mode === "development",
   };
 };
 
@@ -199,8 +196,8 @@ export const getServerURL = async () => {
     return process.env.BASE_SERVER_URL;
   }
 
-  if (runtime === "browser" && process.env.NEXT_PUBLIC_BASE_SERVER_URL) {
-    return process.env.NEXT_PUBLIC_BASE_SERVER_URL;
+  if (runtime === "browser" && import.meta.env.VITE_BASE_SERVER_URL) {
+    return import.meta.env.VITE_BASE_SERVER_URL;
   }
 
   return "http://localhost:8080";
