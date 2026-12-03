@@ -108,13 +108,16 @@ export default function ImportCourses({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ files: [file], type: "courses" }),
       });
-      const data = await response.json();
+      const data = (await response.json()) as {
+        error?: string;
+        courses?: Extracted[];
+      };
       if (!response.ok || data.error) {
         throw new Error(
           typeof data.error === "string" ? data.error : "Extraction failed"
         );
       }
-      const list = ((data.courses ?? []) as Extracted[]).map(toCandidate);
+      const list = (data.courses ?? []).map(toCandidate);
       setCandidates(list);
       setSelected(
         new Set(list.flatMap((c, i) => (c.problem === null ? [i] : [])))

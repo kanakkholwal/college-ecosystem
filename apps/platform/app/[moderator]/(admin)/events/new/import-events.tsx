@@ -62,7 +62,10 @@ export function ImportEvents() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ files: [file.data], type: "events" }),
         });
-        const body = await response.json();
+        const body = (await response.json()) as {
+          error?: string;
+          events?: rawEventsSchemaType[];
+        };
         if (!response.ok || body.error) {
           throw new Error(body.error || "The document couldn't be read");
         }

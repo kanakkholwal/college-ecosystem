@@ -151,13 +151,22 @@ export default function AllotmentByExcelPage() {
         { method: "POST", body: formData }
       );
       if (!res.ok) {
-        const body = await res.json().catch(() => null);
+        const body = (await res.json().catch(() => null)) as {
+          message?: string;
+        } | null;
         throw new Error(
           body?.message ||
             `The allotment server returned an error (HTTP ${res.status})`
         );
       }
-      const data = await res.json();
+      const data = (await res.json()) as {
+        success?: boolean;
+        message?: string;
+        allocation: {
+          capacity: number;
+          students: Record<string, string>[];
+        }[];
+      };
       if (!data.success) throw new Error(data.message || "Allotment failed");
       await downloadAllotmentAsExcelNative(data.allocation, targetGender, []);
       toast.success("Allotment done. The sheet is downloading.");

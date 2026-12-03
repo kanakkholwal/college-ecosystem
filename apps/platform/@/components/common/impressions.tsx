@@ -26,8 +26,10 @@ function record(path: string) {
   }
   lastRecorded = { path, at: now };
   fetch("/api/impressions", { method: "POST", cache: "no-store" })
-    .then((res) => (res.ok ? res.json() : null))
-    .then((data: { count?: number } | null) => {
+    .then((res) =>
+      res.ok ? (res.json() as Promise<{ count?: number } | null>) : null
+    )
+    .then((data) => {
       if (typeof data?.count === "number") emit({ count: data.count });
     })
     .catch(() => {});
