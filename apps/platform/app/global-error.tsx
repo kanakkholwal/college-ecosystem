@@ -4,7 +4,7 @@ import "@fontsource-variable/google-sans";
 import "@fontsource-variable/inter";
 import { useEffect } from "react";
 import { ErrorState } from "@/components/site/error-state";
-import "./global.css";
+import "../src/styles/global.css";
 
 // Replaces the root layout, so it skips Provider and the navbar: either may be what crashed.
 export default function GlobalError({

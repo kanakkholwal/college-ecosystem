@@ -7,7 +7,8 @@
       "webworker"
     ],
     "types": [
-      "@serwist/next/typings"
+      "@serwist/next/typings",
+      "vite/client"
     ],
     "allowJs": true,
     "skipLibCheck": true,
@@ -42,7 +43,7 @@
         "./*"
       ]
     },
-    "target": "ES2017"
+    "target": "ES2022"
   },
   "include": [
     "next-env.d.ts",

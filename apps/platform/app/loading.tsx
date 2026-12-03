@@ -1,6 +1,6 @@
 import { ApplicationSvgLogo } from "@/components/logo";
 import { appConfig } from "~/project.config";
-import "./loading.css";
+import "../src/styles/loading.css";
 
 export default function RootLoading() {
   return (

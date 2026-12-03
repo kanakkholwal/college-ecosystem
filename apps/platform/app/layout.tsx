@@ -6,7 +6,7 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import type { Metadata } from "next";
 import Script from "next/script";
 import { appConfig, orgConfig } from "~/project.config";
-import "./global.css";
+import "../src/styles/global.css";
 import { Provider } from "./provider";
 
 export const metadata: Metadata = {

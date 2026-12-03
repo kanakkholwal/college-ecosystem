@@ -1,6 +1,6 @@
 import { appConfig, orgConfig } from "../../../project.config";
 
-// Mirrors the light tokens in app/global.css; email clients can't read CSS variables.
+// Mirrors the light tokens in src/styles/global.css; email clients can't read CSS variables.
 export const theme = {
   canvas: "#f5f5f5",
   surface: "#ffffff",

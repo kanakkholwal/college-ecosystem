@@ -36,6 +36,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+# cloudflare workers
+worker-configuration.d.ts
+dist
 
 # Turborepo
 .turbo
+src/routeTree.gen.ts

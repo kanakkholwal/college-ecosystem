@@ -4,9 +4,11 @@
 @plugin "@tailwindcss/typography";
 
 @import "@fuma-comment/react/preset.css";
-@source '../node_modules/@fuma-comment/react/dist/**/*.js';
+@source "../../node_modules/@fuma-comment/react/dist/**/*.js";
 
-@custom-variant dark (&:where([data-theme="dark"], .dark, .dark *, [data-theme="dark"] *));
+@custom-variant dark (
+  &:where([data-theme="dark"], .dark, .dark *, [data-theme="dark"] *)
+);
 
 /* Tokens mirror Orbit/Rune. Only the teal accent is this platform's own. See DESIGN.md. */
 :root,
@@ -71,8 +73,10 @@
 
   --shadow-xs: rgba(0, 0, 0, 0.05) 0px 1px 2px 0px;
   --shadow-sm: rgba(0, 0, 0, 0.05) 0px 1px 2px 0px;
-  --shadow-md: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px;
-  --shadow-lg: rgba(0, 0, 0, 0.1) 0px 10px 15px -3px, rgba(0, 0, 0, 0.1) 0px 4px 6px -4px;
+  --shadow-md:
+    rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px;
+  --shadow-lg:
+    rgba(0, 0, 0, 0.1) 0px 10px 15px -3px, rgba(0, 0, 0, 0.1) 0px 4px 6px -4px;
   --shadow-xl: rgba(0, 0, 0, 0.09) 0px 20px 20px 0px;
 
   --chart-1: #0f766e;
@@ -146,8 +150,10 @@
 
   --shadow-xs: rgba(0, 0, 0, 0.5) 0px 1px 2px 0px;
   --shadow-sm: rgba(0, 0, 0, 0.5) 0px 1px 2px 0px;
-  --shadow-md: rgba(0, 0, 0, 0.55) 0px 4px 6px -1px, rgba(0, 0, 0, 0.5) 0px 2px 4px -2px;
-  --shadow-lg: rgba(0, 0, 0, 0.6) 0px 10px 15px -3px, rgba(0, 0, 0, 0.5) 0px 4px 6px -4px;
+  --shadow-md:
+    rgba(0, 0, 0, 0.55) 0px 4px 6px -1px, rgba(0, 0, 0, 0.5) 0px 2px 4px -2px;
+  --shadow-lg:
+    rgba(0, 0, 0, 0.6) 0px 10px 15px -3px, rgba(0, 0, 0, 0.5) 0px 4px 6px -4px;
   --shadow-xl: rgba(0, 0, 0, 0.6) 0px 20px 20px 0px;
 
   --chart-1: #2dd4bf;
@@ -170,29 +176,139 @@
 }
 
 /* Brand presets from the theme popover. Every pair measures >=4.5:1 on white/canvas and #0a0a0a/#171717. */
-:root[data-brand="violet"] { --primary: #6d28d9; --brand-panel: #6d28d9; --primary-active: #5b21b6; --ring: #6d28d9; }
-:root[data-brand="indigo"] { --primary: #4338ca; --brand-panel: #4338ca; --primary-active: #3730a3; --ring: #4338ca; }
-:root[data-brand="blue"] { --primary: #1d4ed8; --brand-panel: #1d4ed8; --primary-active: #1e40af; --ring: #1d4ed8; }
-:root[data-brand="sky"] { --primary: #0369a1; --brand-panel: #0369a1; --primary-active: #075985; --ring: #0369a1; }
-:root[data-brand="emerald"] { --primary: #047857; --brand-panel: #047857; --primary-active: #065f46; --ring: #047857; }
-:root[data-brand="amber"] { --primary: #b45309; --brand-panel: #b45309; --primary-active: #92400e; --ring: #b45309; }
-:root[data-brand="orange"] { --primary: #c2410c; --brand-panel: #c2410c; --primary-active: #9a3412; --ring: #c2410c; }
-:root[data-brand="rose"] { --primary: #be123c; --brand-panel: #be123c; --primary-active: #9f1239; --ring: #be123c; }
-:root[data-brand="crimson"] { --primary: #b91c1c; --brand-panel: #b91c1c; --primary-active: #991b1b; --ring: #b91c1c; }
-:root[data-brand="slate"] { --primary: #475569; --brand-panel: #475569; --primary-active: #334155; --ring: #475569; }
-:root[data-brand="zinc"] { --primary: #27272a; --brand-panel: #27272a; --primary-active: #18181b; --ring: #27272a; }
+:root[data-brand="violet"] {
+  --primary: #6d28d9;
+  --brand-panel: #6d28d9;
+  --primary-active: #5b21b6;
+  --ring: #6d28d9;
+}
+:root[data-brand="indigo"] {
+  --primary: #4338ca;
+  --brand-panel: #4338ca;
+  --primary-active: #3730a3;
+  --ring: #4338ca;
+}
+:root[data-brand="blue"] {
+  --primary: #1d4ed8;
+  --brand-panel: #1d4ed8;
+  --primary-active: #1e40af;
+  --ring: #1d4ed8;
+}
+:root[data-brand="sky"] {
+  --primary: #0369a1;
+  --brand-panel: #0369a1;
+  --primary-active: #075985;
+  --ring: #0369a1;
+}
+:root[data-brand="emerald"] {
+  --primary: #047857;
+  --brand-panel: #047857;
+  --primary-active: #065f46;
+  --ring: #047857;
+}
+:root[data-brand="amber"] {
+  --primary: #b45309;
+  --brand-panel: #b45309;
+  --primary-active: #92400e;
+  --ring: #b45309;
+}
+:root[data-brand="orange"] {
+  --primary: #c2410c;
+  --brand-panel: #c2410c;
+  --primary-active: #9a3412;
+  --ring: #c2410c;
+}
+:root[data-brand="rose"] {
+  --primary: #be123c;
+  --brand-panel: #be123c;
+  --primary-active: #9f1239;
+  --ring: #be123c;
+}
+:root[data-brand="crimson"] {
+  --primary: #b91c1c;
+  --brand-panel: #b91c1c;
+  --primary-active: #991b1b;
+  --ring: #b91c1c;
+}
+:root[data-brand="slate"] {
+  --primary: #475569;
+  --brand-panel: #475569;
+  --primary-active: #334155;
+  --ring: #475569;
+}
+:root[data-brand="zinc"] {
+  --primary: #27272a;
+  --brand-panel: #27272a;
+  --primary-active: #18181b;
+  --ring: #27272a;
+}
 
-:root.dark[data-brand="violet"], :root[data-theme="dark"][data-brand="violet"] { --primary: #a78bfa; --primary-active: #8b5cf6; --ring: #a78bfa; }
-:root.dark[data-brand="indigo"], :root[data-theme="dark"][data-brand="indigo"] { --primary: #818cf8; --primary-active: #6366f1; --ring: #818cf8; }
-:root.dark[data-brand="blue"], :root[data-theme="dark"][data-brand="blue"] { --primary: #60a5fa; --primary-active: #3b82f6; --ring: #60a5fa; }
-:root.dark[data-brand="sky"], :root[data-theme="dark"][data-brand="sky"] { --primary: #38bdf8; --primary-active: #0ea5e9; --ring: #38bdf8; }
-:root.dark[data-brand="emerald"], :root[data-theme="dark"][data-brand="emerald"] { --primary: #34d399; --primary-active: #10b981; --ring: #34d399; }
-:root.dark[data-brand="amber"], :root[data-theme="dark"][data-brand="amber"] { --primary: #fbbf24; --primary-active: #f59e0b; --ring: #fbbf24; }
-:root.dark[data-brand="orange"], :root[data-theme="dark"][data-brand="orange"] { --primary: #fb923c; --primary-active: #f97316; --ring: #fb923c; }
-:root.dark[data-brand="rose"], :root[data-theme="dark"][data-brand="rose"] { --primary: #fb7185; --primary-active: #f43f5e; --ring: #fb7185; }
-:root.dark[data-brand="crimson"], :root[data-theme="dark"][data-brand="crimson"] { --primary: #f87171; --primary-active: #ef4444; --ring: #f87171; }
-:root.dark[data-brand="slate"], :root[data-theme="dark"][data-brand="slate"] { --primary: #94a3b8; --primary-active: #64748b; --ring: #94a3b8; }
-:root.dark[data-brand="zinc"], :root[data-theme="dark"][data-brand="zinc"] { --primary: #d4d4d8; --primary-active: #a1a1aa; --ring: #d4d4d8; }
+:root.dark[data-brand="violet"],
+:root[data-theme="dark"][data-brand="violet"] {
+  --primary: #a78bfa;
+  --primary-active: #8b5cf6;
+  --ring: #a78bfa;
+}
+:root.dark[data-brand="indigo"],
+:root[data-theme="dark"][data-brand="indigo"] {
+  --primary: #818cf8;
+  --primary-active: #6366f1;
+  --ring: #818cf8;
+}
+:root.dark[data-brand="blue"],
+:root[data-theme="dark"][data-brand="blue"] {
+  --primary: #60a5fa;
+  --primary-active: #3b82f6;
+  --ring: #60a5fa;
+}
+:root.dark[data-brand="sky"],
+:root[data-theme="dark"][data-brand="sky"] {
+  --primary: #38bdf8;
+  --primary-active: #0ea5e9;
+  --ring: #38bdf8;
+}
+:root.dark[data-brand="emerald"],
+:root[data-theme="dark"][data-brand="emerald"] {
+  --primary: #34d399;
+  --primary-active: #10b981;
+  --ring: #34d399;
+}
+:root.dark[data-brand="amber"],
+:root[data-theme="dark"][data-brand="amber"] {
+  --primary: #fbbf24;
+  --primary-active: #f59e0b;
+  --ring: #fbbf24;
+}
+:root.dark[data-brand="orange"],
+:root[data-theme="dark"][data-brand="orange"] {
+  --primary: #fb923c;
+  --primary-active: #f97316;
+  --ring: #fb923c;
+}
+:root.dark[data-brand="rose"],
+:root[data-theme="dark"][data-brand="rose"] {
+  --primary: #fb7185;
+  --primary-active: #f43f5e;
+  --ring: #fb7185;
+}
+:root.dark[data-brand="crimson"],
+:root[data-theme="dark"][data-brand="crimson"] {
+  --primary: #f87171;
+  --primary-active: #ef4444;
+  --ring: #f87171;
+}
+:root.dark[data-brand="slate"],
+:root[data-theme="dark"][data-brand="slate"] {
+  --primary: #94a3b8;
+  --primary-active: #64748b;
+  --ring: #94a3b8;
+}
+:root.dark[data-brand="zinc"],
+:root[data-theme="dark"][data-brand="zinc"] {
+  --primary: #d4d4d8;
+  --primary-active: #a1a1aa;
+  --ring: #d4d4d8;
+}
 
 @theme inline {
   --color-transparent: transparent;
@@ -265,10 +381,16 @@
   --radius-3xl: 1.375rem;
   --radius-full: 9999px;
 
-  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-heading: "Google Sans Variable", "Google Sans", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+  --font-heading:
+    "Google Sans Variable", "Google Sans", "Inter Variable", ui-sans-serif,
+    system-ui, sans-serif;
   --font-display: var(--font-heading);
-  --font-mono: "Source Code Pro Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono:
+    "Source Code Pro Variable", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
 
   --text-caption: 0.75rem;
   --text-caption--line-height: 1rem;
@@ -433,7 +555,8 @@
     --max-app-width: clamp(1280px, 80vw, 1920px);
     scroll-behavior: smooth;
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in oklch, var(--foreground) 20%, transparent) transparent;
+    scrollbar-color: color-mix(in oklch, var(--foreground) 20%, transparent)
+      transparent;
   }
 
   body {
@@ -544,13 +667,57 @@
   background-color: var(--brand-panel);
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E"),
-    linear-gradient(90deg, transparent 16.8%, var(--panel-line) 16.8%, var(--panel-line) calc(16.8% + 1px), transparent calc(16.8% + 1px)),
-    linear-gradient(90deg, transparent 25%, var(--panel-line) 25%, var(--panel-line) calc(25% + 1px), transparent calc(25% + 1px)),
-    linear-gradient(90deg, transparent 26.4%, var(--panel-line) 26.4%, var(--panel-line) calc(26.4% + 1px), transparent calc(26.4% + 1px)),
-    linear-gradient(90deg, transparent 80.3%, var(--panel-line) 80.3%, var(--panel-line) calc(80.3% + 1px), transparent calc(80.3% + 1px)),
-    linear-gradient(180deg, transparent 57.5%, var(--panel-line) 57.5%, var(--panel-line) calc(57.5% + 1px), transparent calc(57.5% + 1px)),
-    linear-gradient(180deg, transparent 88%, var(--panel-line) 88%, var(--panel-line) calc(88% + 1px), transparent calc(88% + 1px)),
-    linear-gradient(115deg, transparent 12%, var(--panel-streak) 22%, transparent 33%, transparent 70%, var(--panel-streak) 82%, transparent 94%),
+    linear-gradient(
+      90deg,
+      transparent 16.8%,
+      var(--panel-line) 16.8%,
+      var(--panel-line) calc(16.8% + 1px),
+      transparent calc(16.8% + 1px)
+    ),
+    linear-gradient(
+      90deg,
+      transparent 25%,
+      var(--panel-line) 25%,
+      var(--panel-line) calc(25% + 1px),
+      transparent calc(25% + 1px)
+    ),
+    linear-gradient(
+      90deg,
+      transparent 26.4%,
+      var(--panel-line) 26.4%,
+      var(--panel-line) calc(26.4% + 1px),
+      transparent calc(26.4% + 1px)
+    ),
+    linear-gradient(
+      90deg,
+      transparent 80.3%,
+      var(--panel-line) 80.3%,
+      var(--panel-line) calc(80.3% + 1px),
+      transparent calc(80.3% + 1px)
+    ),
+    linear-gradient(
+      180deg,
+      transparent 57.5%,
+      var(--panel-line) 57.5%,
+      var(--panel-line) calc(57.5% + 1px),
+      transparent calc(57.5% + 1px)
+    ),
+    linear-gradient(
+      180deg,
+      transparent 88%,
+      var(--panel-line) 88%,
+      var(--panel-line) calc(88% + 1px),
+      transparent calc(88% + 1px)
+    ),
+    linear-gradient(
+      115deg,
+      transparent 12%,
+      var(--panel-streak) 22%,
+      transparent 33%,
+      transparent 70%,
+      var(--panel-streak) 82%,
+      transparent 94%
+    ),
     radial-gradient(90% 120% at 55% 35%, var(--panel-deep), transparent 70%);
 }
 
@@ -566,7 +733,13 @@
 }
 
 @utility marquee-mask {
-  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 12%,
+    black 88%,
+    transparent
+  );
 }
 
 @utility pressable {
@@ -631,7 +804,11 @@
 .pattern_feed {
   background-size: calc(20px + 0.7vw);
   background-repeat: repeat;
-  -webkit-mask-image: linear-gradient(to top, var(--color-primary), transparent);
+  -webkit-mask-image: linear-gradient(
+    to top,
+    var(--color-primary),
+    transparent
+  );
   mask-image: linear-gradient(to top, var(--color-primary), transparent);
   background-image: url(/assets/backgrounds/square.svg);
 }
@@ -643,7 +820,9 @@
   padding: 0.125rem 0.375rem;
 }
 
-.is-empty:not(.with-slash)[data-placeholder]:has(> .ProseMirror-trailingBreak:only-child):before {
+.is-empty:not(.with-slash)[data-placeholder]:has(
+  > .ProseMirror-trailingBreak:only-child
+):before {
   content: attr(data-placeholder);
   float: left;
   color: var(--placeholder);

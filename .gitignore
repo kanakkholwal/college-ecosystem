@@ -78,3 +78,6 @@ yarn-error.log*
 coverage/
 dist/
 tmp/
+
+# local scratch (migration plan, verification reports)
+.local
