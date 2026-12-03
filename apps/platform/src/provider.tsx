@@ -4,26 +4,15 @@ import { ThemeSwitcher } from "@/components/common/theme-switcher";
 import { Toaster } from "@/components/ui/sonner";
 import { all_themes } from "@/constants/theme";
 import { cn } from "@/lib/utils";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import { NuqsAdapter } from "nuqs/adapters/tanstack-router";
 import { APP_TOASTER_ID } from "@/lib/toast";
 import type React from "react";
 import { ProgressBar } from "~/components/progress-bar";
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: false,
-      retry: false,
-      refetchOnReconnect: true,
-    },
-  },
-});
-
 export function Provider({ children }: { children: React.ReactNode }) {
   return (
-    <QueryClientProvider client={queryClient}>
+    <>
       <ProgressBar />
       <NextThemesProvider
         themes={all_themes as unknown as string[]}
@@ -54,6 +43,6 @@ export function Provider({ children }: { children: React.ReactNode }) {
       </NextThemesProvider>
       <Toaster id={APP_TOASTER_ID} position="top-center" duration={2500} />
       <Toaster position="bottom-right" richColors />
-    </QueryClientProvider>
+    </>
   );
 }

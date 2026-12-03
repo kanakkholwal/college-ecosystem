@@ -5,17 +5,17 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { Link } from "~/lib/router";
+import { useServerData } from "~/lib/query";
 import { changeCase } from "~/utils/string";
 import { getActivity } from "./actions";
 import { ActivityType, GetActivityParamters } from "./types";
 
 interface ActivityListProps extends GetActivityParamters {}
 
-export async function ActivityList({
-  targetId,
-  targetModel,
-}: ActivityListProps) {
-  const activity = await getActivity({ targetModel, targetId });
+export function ActivityList({ targetId, targetModel }: ActivityListProps) {
+  const activity = useServerData(["activity", targetModel, targetId], () =>
+    getActivity({ targetModel, targetId })
+  );
   if (!activity || Object.keys(activity).length === 0) return null;
 
   const keys = Object.keys(activity);

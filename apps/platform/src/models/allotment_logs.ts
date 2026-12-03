@@ -1,4 +1,5 @@
 import mongoose, { Schema, type Document } from "mongoose";
+import { defineModel } from "~/lib/dbConnect";
 
 // 🎥 AllotmentLog Schema for tracking real-time activity
 interface AllotmentLog extends Document {
@@ -22,7 +23,8 @@ const AllotmentLogSchema = new Schema<AllotmentLog>({
 });
 
 // Export AllotmentLog Model
-const AllotmentLogModel =
-  mongoose.models?.AllotmentLog ||
-  mongoose.model<AllotmentLog>("AllotmentLog", AllotmentLogSchema);
+const AllotmentLogModel = defineModel<AllotmentLog>(
+  "AllotmentLog",
+  AllotmentLogSchema
+);
 export default AllotmentLogModel;

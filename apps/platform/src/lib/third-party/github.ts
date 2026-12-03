@@ -22,9 +22,6 @@ export const githubApiFetch = createFetch({
         "Content-Type": "application/json",
         Accept: "application/vnd.github+json",
       },
-  next: {
-    revalidate: 3600,
-  },
 });
 
 export const getRepoStarGazers = cache(
@@ -77,7 +74,8 @@ export async function recordImpression(): Promise<number> {
 export const extractVisitorCount = cache(async (): Promise<number> => {
   try {
     const response = await fetch(VISITOR_BADGE_URL, {
-      next: { revalidate: 3600 },
+      // Cloudflare edge cache, in place of Next's fetch revalidate.
+      cf: { cacheTtl: 3600, cacheEverything: true },
     });
     return parseVisitorCount(await response.text()) ?? FALLBACK_STATS.visitors;
   } catch (error) {

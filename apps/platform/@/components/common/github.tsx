@@ -1,7 +1,9 @@
 import { cn } from "@/lib/utils";
 import { GitFork, Star } from "lucide-react";
 import { Suspense } from "react";
-import { FALLBACK_STATS, getRepoStats } from "~/lib/third-party/github";
+import { useServerData } from "~/lib/query";
+import { FALLBACK_STATS } from "~/lib/third-party/github";
+import { getRepoStatsFn } from "~/lib/third-party/github.fn";
 import { appConfig } from "~/project.config";
 
 const compact = new Intl.NumberFormat("en", { notation: "compact" });
@@ -61,8 +63,8 @@ function RepoButtonsView({
   );
 }
 
-async function RepoButtonsData({ className }: { className?: string }) {
-  const stats = await getRepoStats().catch(() => FALLBACK_STATS);
+function RepoButtonsData({ className }: { className?: string }) {
+  const stats = useServerData(["github-stats"], () => getRepoStatsFn());
   return (
     <RepoButtonsView
       stars={stats.stars}

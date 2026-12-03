@@ -1,4 +1,5 @@
 import mongoose, { type Document, Schema } from "mongoose";
+import { defineModel } from "~/lib/dbConnect";
 
 export interface Course {
   name: string;
@@ -109,8 +110,6 @@ ResultSchema.pre("save", function () {
     this.latestCgpi = this.semesters[this.semesters.length - 1].cgpi || 0;
   }
 });
-const ResultModel =
-  mongoose.models?.Result ||
-  mongoose.model<IResultType>("Result", ResultSchema);
+const ResultModel = defineModel<IResultType>("Result", ResultSchema);
 
 export default ResultModel;

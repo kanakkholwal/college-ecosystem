@@ -30,17 +30,18 @@ const popular = [
 
 type ErrorStateProps = {
   variant: "404" | "error";
-  error?: Error & { digest?: string };
+  error?: unknown;
   reset?: () => void;
   className?: string;
 };
 
 export function ErrorState({
   variant,
-  error,
+  error: rawError,
   reset,
   className,
 }: ErrorStateProps) {
+  const error = rawError as (Error & { digest?: string }) | undefined;
   const notFound = variant === "404";
   const hasDetails = !notFound && (error?.digest || error?.message);
 

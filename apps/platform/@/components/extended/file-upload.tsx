@@ -338,7 +338,7 @@ export const FileInput = forwardRef<
              : dropzoneState.isDragReject || isFileTooBig
                ? "border-red-500"
                : "border-gray-300"
-         }`,
+}`,
           className
         )}
         {...rootProps}

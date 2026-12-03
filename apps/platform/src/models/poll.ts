@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { defineModel } from "~/lib/dbConnect";
 import * as z from "zod";
 
 export const rawPollSchema = z.object({
@@ -48,4 +49,4 @@ const pollSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export default mongoose.models.Poll || mongoose.model("Poll", pollSchema);
+export default defineModel("Poll", pollSchema);

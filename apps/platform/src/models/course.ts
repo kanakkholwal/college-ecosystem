@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { defineModel } from "~/lib/dbConnect";
 export interface ChapterType {
   title: string;
   topics: string[];
@@ -114,8 +115,6 @@ const courseSchema = new Schema<CourseDocument>(
   }
 );
 
-const Course =
-  mongoose.models.Course ||
-  mongoose.model<CourseDocument>("Course", courseSchema);
+const Course = defineModel<CourseDocument>("Course", courseSchema);
 
 export default Course;

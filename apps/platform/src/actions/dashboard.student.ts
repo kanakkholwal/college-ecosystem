@@ -1,6 +1,6 @@
-"use server";
 import { eq, sql } from "drizzle-orm";
-import { headers } from "next/headers";
+import { getRequest } from "@tanstack/react-start/server";
+import { createServerFn } from "@tanstack/react-start";
 import { cache } from "react";
 import { auth } from "~/auth";
 import { ROLES_ENUMS } from "~/constants";
@@ -19,7 +19,7 @@ import { getHostelForStudent } from "./hostel.core";
 import { getUserPlatformActivities } from "./user.core";
 
 const getStudentSession = cache(async () => {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await auth.api.getSession({ headers: getRequest().headers });
   const user = session?.user;
   if (
     !user ||
@@ -46,7 +46,7 @@ export type StudentAcademics = {
   } | null;
 } | null;
 
-export const getStudentAcademics = cache(
+const getStudentAcademicsServerFn = createServerFn({ method: "POST" }).handler(
   async (): Promise<StudentAcademics> => {
     const user = await getStudentSession();
     const [result, info] = await Promise.all([
@@ -102,6 +102,11 @@ export const getStudentAcademics = cache(
   }
 );
 
+export const getStudentAcademics = async () => {
+  const result = await getStudentAcademicsServerFn();
+  return result;
+};
+
 export type StudentAttendance = {
   subjects: {
     id: string;
@@ -114,7 +119,7 @@ export type StudentAttendance = {
   total: number;
 };
 
-export const getStudentAttendance = cache(
+const getStudentAttendanceServerFn = createServerFn({ method: "POST" }).handler(
   async (): Promise<StudentAttendance> => {
     const user = await getStudentSession();
     const records = personalAttendanceRecords;
@@ -139,6 +144,11 @@ export const getStudentAttendance = cache(
   }
 );
 
+export const getStudentAttendance = async () => {
+  const result = await getStudentAttendanceServerFn();
+  return result;
+};
+
 export type StudentHostel = {
   hostelName: string;
   roomNumber: string;
@@ -154,51 +164,65 @@ export type StudentHostel = {
   } | null;
 } | null;
 
-export const getStudentHostel = cache(async (): Promise<StudentHostel> => {
-  await getStudentSession();
-  const { hostel, hosteler } = await getHostelForStudent();
-  if (!hostel || !hosteler) return null;
+const getStudentHostelServerFn = createServerFn({ method: "POST" }).handler(
+  async (): Promise<StudentHostel> => {
+    await getStudentSession();
+    const { hostel, hosteler } = await getHostelForStudent();
+    if (!hostel || !hosteler) return null;
 
-  await dbConnect();
-  // Counted by the hosteler id; the old roll-number history scanned the 10 newest passes campus-wide.
-  const [pending, active, latest] = await Promise.all([
-    OutPassModel.countDocuments({ student: hosteler._id, status: "pending" }),
-    OutPassModel.countDocuments({
-      student: hosteler._id,
-      status: { $in: ["approved", "in_use"] },
-    }),
-    OutPassModel.findOne({ student: hosteler._id })
-      .sort({ createdAt: -1 })
-      .select("status reason expectedOutTime")
-      .lean<{
-        _id: unknown;
-        status: string;
-        reason: string;
-        expectedOutTime: Date;
-      }>(),
-  ]);
+    await dbConnect();
+    // Counted by the hosteler id; the old roll-number history scanned the 10 newest passes campus-wide.
+    const [pending, active, latest] = await Promise.all([
+      OutPassModel.countDocuments({ student: hosteler._id, status: "pending" }),
+      OutPassModel.countDocuments({
+        student: hosteler._id,
+        status: { $in: ["approved", "in_use"] },
+      }),
+      OutPassModel.findOne({ student: hosteler._id })
+        .sort({ createdAt: -1 })
+        .select("status reason expectedOutTime")
+        .lean<{
+          _id: unknown;
+          status: string;
+          reason: string;
+          expectedOutTime: Date;
+        }>(),
+    ]);
 
-  return {
-    hostelName: hostel.name,
-    roomNumber: hosteler.roomNumber,
-    banned: Boolean(hosteler.banned),
-    bannedTill: hosteler.bannedTill
-      ? new Date(hosteler.bannedTill).toISOString()
-      : null,
-    pendingOutpasses: pending,
-    activeOutpasses: active,
-    latestOutpass: latest
-      ? {
-          id: String(latest._id),
-          status: latest.status,
-          reason: latest.reason,
-          expectedOutTime: new Date(latest.expectedOutTime).toISOString(),
-        }
-      : null,
-  };
-});
+    return {
+      hostelName: hostel.name,
+      roomNumber: hosteler.roomNumber,
+      banned: Boolean(hosteler.banned),
+      bannedTill: hosteler.bannedTill
+        ? new Date(hosteler.bannedTill).toISOString()
+        : null,
+      pendingOutpasses: pending,
+      activeOutpasses: active,
+      latestOutpass: latest
+        ? {
+            id: String(latest._id),
+            status: latest.status,
+            reason: latest.reason,
+            expectedOutTime: new Date(latest.expectedOutTime).toISOString(),
+          }
+        : null,
+    };
+  }
+);
 
-export const getStudentActivity = cache(async () => {
-  const user = await getStudentSession();
-  return getUserPlatformActivities(user.id, user.username);
-});
+export const getStudentHostel = async () => {
+  const result = await getStudentHostelServerFn();
+  return result;
+};
+
+const getStudentActivityServerFn = createServerFn({ method: "POST" }).handler(
+  async () => {
+    const user = await getStudentSession();
+    return getUserPlatformActivities(user.id, user.username);
+  }
+);
+
+export const getStudentActivity = async () => {
+  const result = await getStudentActivityServerFn();
+  return result;
+};

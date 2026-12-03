@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema, Types } from "mongoose";
+import { defineModel } from "~/lib/dbConnect";
 import * as z from "zod";
 import {
   CATEGORY_TYPES,
@@ -107,9 +108,12 @@ const communityCommentSchema = new Schema<ICommunityComment>(
   }
 );
 
-export const CommunityComment =
-  mongoose.models?.CommunityComment ||
-  mongoose.model<ICommunityComment>("CommunityComment", communityCommentSchema);
+export const CommunityComment = defineModel<ICommunityComment>(
+  "CommunityComment",
+  communityCommentSchema
+);
 
-export default mongoose.models?.CommunityPost ||
-  mongoose.model<ICommunityPost>("CommunityPost", communityPostSchema);
+export default defineModel<ICommunityPost>(
+  "CommunityPost",
+  communityPostSchema
+);

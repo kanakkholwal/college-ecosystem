@@ -1,107 +1,100 @@
-import { Db, MongoClient, MongoClientOptions } from "mongodb";
-import mongoose, { type ConnectOptions, type Mongoose } from "mongoose";
+import { getRequest } from "@tanstack/react-start/server";
+import mongoose, {
+  type ClientSession,
+  type Connection,
+  type ConnectOptions,
+  type Mongoose,
+  type Schema,
+} from "mongoose";
 
-declare const global: {
-  mongoose: { conn: Mongoose | null; promise: Promise<Mongoose> | null };
-  mongoClient: {
-    client: MongoClient | null;
-    promise: Promise<MongoClient> | null;
-  };
-};
-
-// Checked on connect, not on import, so Next's build-time page-data collection
-// doesn't need a database URI to load modules that merely reference one.
+// Checked on connect, not on import, so modules that merely reference the DB load without a URI.
 function requireMongoUri(): string {
   const uri = process.env.MONGODB_URI;
-  if (!uri) throw new Error("Please define the MONGODB_URI environment variable");
+  if (!uri)
+    throw new Error("Please define the MONGODB_URI environment variable");
   return uri;
 }
 
 const defaultDb =
   process.env.NODE_ENV === "production" ? "production" : "testing";
 
-// Mongoose Connection Cache
-let mongooseCache = global.mongoose;
-if (!mongooseCache) {
-  mongooseCache = global.mongoose = { conn: null, promise: null };
-}
-
-// MongoClient Connection Cache
-let mongoClientCache = global.mongoClient;
-if (!mongoClientCache) {
-  mongoClientCache = global.mongoClient = { client: null, promise: null };
-}
-
-// Shared MongoDB connection options
 const mongoOptions: ConnectOptions = {
   retryWrites: true,
   w: "majority",
   appName: "nith",
+  maxPoolSize: 1,
 };
 
+const schemas = new Map<string, Schema>();
+const byRequest = new WeakMap<Request, Connection>();
+let scriptConnection: Connection | null = null;
+
+function currentRequest(): Request | null {
+  try {
+    return getRequest();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Decision (architecture): one connection per request; Workers cannot use a socket another
+ * request opened. Costs a handshake per request until the planned Durable Object gateway.
+ */
+function connection(dbName = defaultDb): Connection {
+  const request = currentRequest();
+  const cached = request ? byRequest.get(request) : scriptConnection;
+  if (cached) return cached;
+  mongoose.set("strictQuery", false);
+  const conn = mongoose.createConnection(requireMongoUri(), {
+    ...mongoOptions,
+    dbName,
+  });
+  for (const [name, schema] of schemas) conn.model(name, schema);
+  if (request) byRequest.set(request, conn);
+  else scriptConnection = conn;
+  return conn;
+}
+
+/**
+ * Drop-in for `mongoose.model`: the returned model forwards every call to the
+ * same-named model on the current request's connection.
+ */
+export const defineModel = ((name: string, schema: Schema) => {
+  schemas.set(name, schema);
+  const resolve = () => connection().model(name);
+  return new Proxy(function ModelProxy() {}, {
+    get(_, prop) {
+      const model = resolve();
+      const value = Reflect.get(model, prop, model);
+      return typeof value === "function" ? value.bind(model) : value;
+    },
+    construct(_, args) {
+      const Model = resolve();
+      return new Model(...args);
+    },
+  });
+}) as unknown as DefineModel;
+
+// The old `mongoose.models.X || mongoose.model<T>(...)` expressions collapsed to this type.
+type DefineModel = <_T = unknown>(
+  name: string,
+  schema: Schema
+) => (typeof mongoose.models)[string];
+
+/** Opens (or reuses) this request's connection; `dbName` only applies to the first call. */
 async function dbConnect(dbName: string = defaultDb): Promise<Mongoose> {
-  if (mongooseCache.conn) {
-    return mongooseCache.conn;
-  }
-
-  if (!mongooseCache.promise) {
-    const opts: ConnectOptions = {
-      ...mongoOptions,
-      dbName,
-    };
-
-    try {
-      mongoose.set("strictQuery", false);
-      mongooseCache.promise = mongoose
-        .connect(requireMongoUri(), opts)
-        .then((mongoose) => {
-          console.log("Connected to MongoDB to database:", dbName);
-          return mongoose;
-        });
-    } catch (err) {
-      console.error("Error connecting to MongoDB:", err);
-      throw err;
-    }
-  }
-
-  mongooseCache.conn = await mongooseCache.promise;
-  return mongooseCache.conn;
+  await connection(dbName).asPromise();
+  return mongoose;
 }
 
-const mongoClientOptions: MongoClientOptions = {
-  retryWrites: true,
-  w: "majority",
-  appName: "nith",
-};
-async function getMongoClient(
-  dbName: string = defaultDb
-): Promise<{ client: MongoClient; db: Db }> {
-  if (mongoClientCache.client) {
-    return {
-      client: mongoClientCache.client,
-      db: mongoClientCache.client.db(dbName),
-    };
-  }
-
-  if (!mongoClientCache.promise) {
-    try {
-      const client = new MongoClient(requireMongoUri(), mongoClientOptions);
-      mongoClientCache.promise = client.connect().then((connectedClient) => {
-        console.log("Connected to MongoDB via native client");
-        return connectedClient;
-      });
-    } catch (err) {
-      console.error("Native client connection error:", err);
-      throw err;
-    }
-  }
-
-  mongoClientCache.client = await mongoClientCache.promise;
-  return {
-    client: mongoClientCache.client,
-    db: mongoClientCache.client.db(dbName),
-  };
+export async function startMongoSession(): Promise<ClientSession> {
+  return (await connection().asPromise()).startSession();
 }
 
-export { getMongoClient };
+export async function getMongoClient(dbName: string = defaultDb) {
+  const conn = await connection(dbName).asPromise();
+  return { client: conn.getClient(), db: conn.getClient().db(dbName) };
+}
+
 export default dbConnect;

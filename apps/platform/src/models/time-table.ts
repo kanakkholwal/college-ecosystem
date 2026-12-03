@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { defineModel } from "~/lib/dbConnect";
 import { DEPARTMENTS_LIST } from "~/constants/core.departments";
 
 import type {
@@ -87,8 +88,6 @@ timetableSchema.index(
   { unique: true }
 );
 
-const Timetable =
-  mongoose.models?.Timetable ||
-  mongoose.model<ITimetable>("Timetable", timetableSchema);
+const Timetable = defineModel<ITimetable>("Timetable", timetableSchema);
 
 export default Timetable;

@@ -258,6 +258,8 @@ export const betterAuthOptions = {
       domain: appConfig.appDomain,
     },
     cookiePrefix: AUTH_COOKIE_PREFIX,
+    // Cloudflare sets CF-Connecting-IP on every request, so rate limits key on the real client.
+    ipAddress: { ipAddressHeaders: ["cf-connecting-ip", "x-forwarded-for"] },
   },
   trustedOrigins: Array.from(trustedOrigins),
   user: {

@@ -11,7 +11,8 @@ import {
 function safeLink(url: string) {
   try {
     const parsed = new URL(url);
-    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:")
+      return null;
     return { href: parsed.href, label: parsed.hostname.replace(/^www\./, "") };
   } catch {
     return null;

@@ -1,4 +1,9 @@
-import { createMiddleware, createStart } from "@tanstack/react-start";
+import { createSerializationAdapter } from "@tanstack/react-router";
+import {
+  createCsrfMiddleware,
+  createMiddleware,
+  createStart,
+} from "@tanstack/react-start";
 import { auth, type Session } from "~/auth";
 import { IN_CHARGES_EMAILS } from "~/constants/hostel_n_outpass";
 import {
@@ -59,6 +64,17 @@ const guard = createMiddleware().server(async ({ next, request }) => {
       }
       return Response.redirect(target);
     }
+  }
+
+  // Matches the old Next matcher: API routes and server functions check access themselves.
+  if (
+    pathname.startsWith("/api/") ||
+    pathname.startsWith("/_serverFn/") ||
+    /\.(?:png|jpg|jpeg|svg|webp|ico|txt|json|xml|js|css|webmanifest)$/i.test(
+      pathname
+    )
+  ) {
+    return next();
   }
 
   const isPrivateRoute = PRIVATE_ROUTES.some((route) =>
@@ -170,6 +186,30 @@ const guard = createMiddleware().server(async ({ next, request }) => {
   return next();
 });
 
+// Server functions are same-origin RPC; reject cross-site calls to them.
+const csrf = createCsrfMiddleware({
+  filter: (ctx) => ctx.handlerType === "serverFn",
+});
+
+type ObjectIdLike = { _bsontype: "ObjectId"; toHexString(): string };
+
+/**
+ * Lean Mongo docs carry bson ObjectIds, which seroval cannot encode. They
+ * arrive on the client as hex strings, which is what `.toString()` gave the
+ * Next pages, so `String(doc._id)` call sites keep working.
+ */
+const objectIdAdapter = createSerializationAdapter<ObjectIdLike, string>({
+  key: "bson-object-id",
+  test: (value): value is ObjectIdLike =>
+    typeof value === "object" &&
+    value !== null &&
+    (value as { _bsontype?: unknown })._bsontype === "ObjectId",
+  toSerializable: (value) => value.toHexString(),
+  // Typed as the input so callers keep their ObjectId types; at runtime it is the hex string.
+  fromSerializable: (value) => value as unknown as ObjectIdLike,
+});
+
 export const startInstance = createStart(() => ({
-  requestMiddleware: [guard],
+  requestMiddleware: [csrf, guard],
+  serializationAdapters: [objectIdAdapter],
 }));

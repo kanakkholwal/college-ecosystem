@@ -1,4 +1,5 @@
 import mongoose, { type Document, Schema } from "mongoose";
+import { defineModel } from "~/lib/dbConnect";
 import {
   RELATED_FOR_TYPES,
   RawAnnouncementType,
@@ -46,5 +47,4 @@ const announcementSchema = new Schema<IAnnouncement>(
   }
 );
 
-export default mongoose.models?.Announcement ||
-  mongoose.model<IAnnouncement>("Announcement", announcementSchema);
+export default defineModel<IAnnouncement>("Announcement", announcementSchema);

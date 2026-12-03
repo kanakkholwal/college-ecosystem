@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "lib": ["dom", "dom.iterable", "esnext", "webworker"],
-    "types": ["@serwist/next/typings", "vite/client"],
+    "types": ["vite/client"],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
@@ -13,26 +13,18 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,
-    "plugins": [
-      {
-        "name": "next"
-      }
-    ],
     "paths": {
       "@/*": ["./@/*"],
       "~/*": ["./src/*"],
       "src/*": ["./src/*"],
-      "app/*": ["./app/*"],
+      "app/*": ["./src/features/*"],
       "root/*": ["./*"]
     },
     "target": "ES2022"
   },
   "include": [
-    "next-env.d.ts",
     "**/*.ts",
-    "**/*.tsx",
-    ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
+    "**/*.tsx"
   ],
-  "exclude": ["node_modules", "app"]
+  "exclude": ["node_modules", "dist"]
 }

@@ -16,6 +16,7 @@ import { ErrorBoundaryWithSuspense } from "@/components/utils/error-boundary";
 import { ButtonLink } from "@/components/utils/link";
 import { getHostelRoutes } from "@/constants/links";
 import { getHostelOverview } from "~/actions/hostel.core";
+import { useServerData } from "~/lib/query";
 import type { HostelType } from "~/models/hostel_n_outpass";
 
 const GENDER_LABEL: Record<HostelType["gender"], string> = {
@@ -117,8 +118,10 @@ export function HostelOverview({
   );
 }
 
-async function OverviewKpis({ slug, base }: { slug: string; base: string }) {
-  const res = await getHostelOverview(slug);
+function OverviewKpis({ slug, base }: { slug: string; base: string }) {
+  const res = useServerData(["hostel-overview", slug], () =>
+    getHostelOverview(slug)
+  );
   if (!res.ok) throw new Error(res.error);
   const s = res.data;
   const vacant = Math.max(0, s.beds - s.occupiedBeds);

@@ -1,6 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Suspense } from "react";
 import { getPublicStats } from "~/actions/public";
+import { useServerData } from "~/lib/query";
 import { HeroStat, ImpressionsStat } from "./hero-stat";
 
 function StatsSkeleton() {
@@ -16,8 +17,8 @@ function StatsSkeleton() {
   );
 }
 
-async function ServerStats() {
-  const stats = await getPublicStats();
+function ServerStats() {
+  const stats = useServerData(["public-stats"], () => getPublicStats());
   return (
     <>
       <HeroStat label="Members" value={stats.userCount} />

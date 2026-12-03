@@ -1,5 +1,3 @@
-import nodemailer, { type Transporter } from "nodemailer";
-
 export const EMAIL_PROVIDERS = [
   "mail-server",
   "smtp",
@@ -15,11 +13,66 @@ function requireEnv(name: string): string {
   return value;
 }
 
-// Every provider is a nodemailer transport, so adding one is a single entry here.
-const transports: Record<EmailProvider, () => Transporter> = {
+export type MailMessage = {
+  from: string;
+  replyTo?: string;
+  subject: string;
+  html: string;
+  text: string;
+  to: string | string[];
+  bcc?: string[];
+  headers?: Record<string, string>;
+};
+
+export type Transport = {
+  sendMail(message: MailMessage): Promise<{ rejected?: unknown }>;
+};
+
+// nodemailer needs raw sockets, so it loads only for the SMTP providers, never on the Workers HTTP path.
+async function smtp(options: SMTPOptions): Promise<Transport> {
+  const { default: nodemailer } = await import("nodemailer");
+  return nodemailer.createTransport(options);
+}
+type SMTPOptions = {
+  host: string;
+  port: number;
+  secure: boolean;
+  auth?: { user: string; pass: string | undefined };
+};
+
+/** Resend's HTTP API: plain fetch, so it works on Workers. */
+function resendTransport(apiKey: string): Transport {
+  return {
+    async sendMail(message) {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: message.from,
+          to: Array.isArray(message.to) ? message.to : [message.to],
+          bcc: message.bcc,
+          reply_to: message.replyTo,
+          subject: message.subject,
+          html: message.html,
+          text: message.text,
+          headers: message.headers,
+        }),
+      });
+      if (!res.ok) {
+        throw new Error(`[email:resend] ${res.status} ${await res.text()}`);
+      }
+      return { rejected: [] };
+    },
+  };
+}
+
+const transports: Record<EmailProvider, () => Promise<Transport>> = {
   // Same env and defaults as apps/mail-server, so its existing config works unchanged.
   "mail-server": () =>
-    nodemailer.createTransport({
+    smtp({
       host: process.env.SMTP_HOST || "smtp-relay.brevo.com",
       port: 587,
       secure: false,
@@ -29,7 +82,7 @@ const transports: Record<EmailProvider, () => Transporter> = {
       },
     }),
   smtp: () =>
-    nodemailer.createTransport({
+    smtp({
       host: requireEnv("SMTP_HOST"),
       port: Number(process.env.SMTP_PORT || 587),
       secure: process.env.SMTP_SECURE === "true",
@@ -38,15 +91,9 @@ const transports: Record<EmailProvider, () => Transporter> = {
         ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD }
         : undefined,
     }),
-  resend: () =>
-    nodemailer.createTransport({
-      host: "smtp.resend.com",
-      port: 465,
-      secure: true,
-      auth: { user: "resend", pass: requireEnv("RESEND_API_KEY") },
-    }),
+  resend: async () => resendTransport(requireEnv("RESEND_API_KEY")),
   brevo: () =>
-    nodemailer.createTransport({
+    smtp({
       host: "smtp-relay.brevo.com",
       port: 587,
       secure: false,
@@ -55,7 +102,7 @@ const transports: Record<EmailProvider, () => Transporter> = {
         pass: requireEnv("BREVO_SMTP_KEY"),
       },
     }),
-  console: () => nodemailer.createTransport({ jsonTransport: true }),
+  console: async () => ({ sendMail: async () => ({ rejected: [] }) }),
 };
 
 function isEmailProvider(value: string): value is EmailProvider {
@@ -82,12 +129,12 @@ export function resolveEmailProvider(): EmailProvider {
   return configured;
 }
 
-let cached: { provider: EmailProvider; transport: Transporter } | null = null;
+let cached: { provider: EmailProvider; transport: Transport } | null = null;
 
-export function getTransport() {
+export async function getTransport() {
   if (!cached) {
     const provider = resolveEmailProvider();
-    cached = { provider, transport: transports[provider]() };
+    cached = { provider, transport: await transports[provider]() };
   }
   return cached;
 }

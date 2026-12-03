@@ -1,4 +1,4 @@
-﻿import type { Session } from "~/auth";
+import type { Session } from "~/auth";
 import type { RoutePattern } from "~/utils/string";
 import { toRegex } from "~/utils/string";
 import { ROLES_ENUMS } from "./constants";

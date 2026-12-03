@@ -20,10 +20,8 @@ const getResultByRollNo = async (
   try {
     // The Mongo driver is loaded on demand: it pulls Node-only modules that
     // the Workers runtime cannot resolve while the module graph is loading.
-    const [{ default: dbConnect }, { default: ResultModel }] = await Promise.all([
-      import("~/lib/dbConnect"),
-      import("~/models/result"),
-    ]);
+    const [{ default: dbConnect }, { default: ResultModel }] =
+      await Promise.all([import("~/lib/dbConnect"), import("~/models/result")]);
     await dbConnect();
     const resultData = await ResultModel.findOne<IResultType>({ rollNo });
     if (!resultData) {

@@ -1,4 +1,5 @@
 import mongoose, { type Document, Schema } from "mongoose";
+import { defineModel } from "~/lib/dbConnect";
 import type { OUTPASS_STATUS, REASONS } from "~/constants/hostel.outpass";
 import ResultModel from "./result";
 
@@ -272,14 +273,11 @@ HostelStudentSchema.statics.transferStudents = async function (
   };
 };
 
-export const HostelStudentModel =
-  mongoose.models?.HostelStudent ||
-  mongoose.model<IHostelStudentType>("HostelStudent", HostelStudentSchema);
+export const HostelStudentModel = defineModel<IHostelStudentType>(
+  "HostelStudent",
+  HostelStudentSchema
+);
 
-export const HostelModel =
-  mongoose.models?.Hostel ||
-  mongoose.model<IHostelType>("Hostel", HostelSchema);
+export const HostelModel = defineModel<IHostelType>("Hostel", HostelSchema);
 
-export const OutPassModel =
-  mongoose.models?.OutPass ||
-  mongoose.model<IOutPassType>("OutPass", OutPassSchema);
+export const OutPassModel = defineModel<IOutPassType>("OutPass", OutPassSchema);

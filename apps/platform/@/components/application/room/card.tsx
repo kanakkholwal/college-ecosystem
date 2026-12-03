@@ -113,9 +113,7 @@ export default function RoomCard({
           ) : (
             "Never updated"
           )}
-          {room.latestUsageHistory && (
-            <> by {room.latestUsageHistory.name}</>
-          )}
+          {room.latestUsageHistory && <> by {room.latestUsageHistory.name}</>}
         </span>
       </p>
     </article>

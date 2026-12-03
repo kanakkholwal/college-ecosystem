@@ -1,5 +1,6 @@
 import {
   Link as TanStackLink,
+  redirect,
   useLocation,
   useNavigate,
   useParams as useTanStackParams,
@@ -18,7 +19,7 @@ type RoutePath = LinkComponentProps<"a">["to"];
 
 export type LinkProps = Omit<
   LinkComponentProps<"a">,
-  "to" | "preload" | "resetScroll" | "prefetch" | "scroll"
+  "to" | "params" | "search" | "preload" | "resetScroll" | "prefetch" | "scroll"
 > & {
   href: string;
   replace?: boolean;
@@ -29,6 +30,8 @@ export type LinkProps = Omit<
 export function Link({ href, replace, scroll, prefetch, ...rest }: LinkProps) {
   return (
     <TanStackLink
+      // `href` carries its own path params and query string.
+      {...({} as { params: never; search: never })}
       to={href as RoutePath}
       replace={replace}
       resetScroll={scroll}
@@ -90,4 +93,9 @@ export function useRouter(): AppRouter {
     }),
     [navigate, router]
   );
+}
+
+/** `redirect()` for a ready-made URL; TanStack types `to` against the route tree. */
+export function redirectTo(href: string) {
+  return redirect({ href } as Parameters<typeof redirect>[0]);
 }

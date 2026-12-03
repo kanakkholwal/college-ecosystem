@@ -87,7 +87,7 @@ export async function sendEmail<T extends EmailTemplateId>({
   const subject = def.subject(props);
   const from = process.env.EMAIL_FROM || DEFAULT_FROM;
   const replyTo = process.env.EMAIL_REPLY_TO || undefined;
-  const { provider, transport } = getTransport();
+  const { provider, transport } = await getTransport();
 
   const batches = def.bulk
     ? chunk(recipients, MAX_RECIPIENTS_PER_MESSAGE)

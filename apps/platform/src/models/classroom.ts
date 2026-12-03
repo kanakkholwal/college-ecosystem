@@ -1,4 +1,5 @@
 import mongoose, { Schema } from "mongoose";
+import { defineModel } from "~/lib/dbConnect";
 import { rawClassRoomType } from "~/constants/student.classroom";
 
 export interface IClassRoomType extends Document, rawClassRoomType {}
@@ -37,6 +38,7 @@ const classRoomSchema = new Schema<IClassRoomType>(
   { timestamps: true }
 );
 
-export const ClassRoomModel =
-  mongoose.models?.ClassRoom ||
-  mongoose.model<IClassRoomType>("ClassRoom", classRoomSchema);
+export const ClassRoomModel = defineModel<IClassRoomType>(
+  "ClassRoom",
+  classRoomSchema
+);

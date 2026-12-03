@@ -5,11 +5,9 @@ import {
 import { Icon, type IconType } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { GitBranch, Github, Star, Users } from "lucide-react";
-import {
-  FALLBACK_STATS,
-  getRepoStats,
-  type StatsData,
-} from "~/lib/third-party/github";
+import { Suspense } from "react";
+import { useServerData } from "~/lib/query";
+import { getRepoStatsFn } from "~/lib/third-party/github.fn";
 import { appConfig } from "~/project.config";
 import { ButtonLink } from "../utils/link";
 import GithubRepoButtons from "./github";
@@ -18,14 +16,16 @@ interface GithubBannerProps {
   className?: string;
 }
 
-export default async function GithubBanner({ className }: GithubBannerProps) {
-  let stats: StatsData;
-  try {
-    stats = await getRepoStats(appConfig.githubUri);
-  } catch (error) {
-    console.warn("Error fetching GitHub repository stats:", error);
-    stats = { ...FALLBACK_STATS };
-  }
+export default function GithubBanner(props: GithubBannerProps) {
+  return (
+    <Suspense fallback={null}>
+      <GithubBannerContent {...props} />
+    </Suspense>
+  );
+}
+
+function GithubBannerContent({ className }: GithubBannerProps) {
+  const stats = useServerData(["github-stats"], () => getRepoStatsFn());
 
   return (
     <section className={cn("py-20 lg:py-28 overflow-hidden", className)}>

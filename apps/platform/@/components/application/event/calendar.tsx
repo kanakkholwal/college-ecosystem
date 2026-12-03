@@ -51,7 +51,9 @@ export function EventCalendar({
 
   const cells = useMemo(() => {
     const lead = new Date(Date.UTC(view.year, view.month, 1)).getUTCDay();
-    const inMonth = new Date(Date.UTC(view.year, view.month + 1, 0)).getUTCDate();
+    const inMonth = new Date(
+      Date.UTC(view.year, view.month + 1, 0)
+    ).getUTCDate();
     const total = Math.ceil((lead + inMonth) / 7) * 7;
     return Array.from({ length: total }, (_, i) => {
       const key = toDayKey(view.year, view.month, i - lead + 1);
@@ -153,9 +155,14 @@ export function EventCalendar({
                   <span
                     className={cn(
                       "grid size-6 place-items-center rounded-full text-caption tabular-nums",
-                      cell.inMonth ? "text-foreground" : "text-muted-foreground",
-                      isToday && "bg-primary font-semibold text-primary-foreground",
-                      isSelected && !isToday && "border border-border-strong font-semibold"
+                      cell.inMonth
+                        ? "text-foreground"
+                        : "text-muted-foreground",
+                      isToday &&
+                        "bg-primary font-semibold text-primary-foreground",
+                      isSelected &&
+                        !isToday &&
+                        "border border-border-strong font-semibold"
                     )}
                   >
                     {day}

@@ -1,25 +1,28 @@
 import { defineConfig } from "drizzle-kit";
 
-import { loadEnvConfig } from "@next/env";
+import { loadEnv } from "vite";
 
 // Determine environment
 const env = process.env.NODE_ENV || "development";
-const isProd = env === "production"
+const isProd = env === "production";
 console.log(`🚀 Running in ${env} mode`);
 
 // Load environment-specific .env file manually
 const envFile = isProd ? ".env.production" : ".env.development";
 
-// Load and expand the specific env file
-const projectDir = process.cwd();
-loadEnvConfig(projectDir, env !== "production");
+// Same .env resolution the app uses through Vite.
+for (const [key, value] of Object.entries(loadEnv(env, process.cwd(), ""))) {
+  process.env[key] ??= value;
+}
 
 const dbUrl = process.env.DATABASE_URL;
 
 if (!dbUrl) {
   throw new Error(`DATABASE_URL not found in ${envFile}`);
 }
-console.log(`📦 Using database: ${isProd ? "prodDB":dbUrl.split("@")[1] || "local"}`);
+console.log(
+  `📦 Using database: ${isProd ? "prodDB" : dbUrl.split("@")[1] || "local"}`
+);
 
 export default defineConfig({
   dialect: "postgresql",

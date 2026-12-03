@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from "mongoose";
+import { defineModel } from "~/lib/dbConnect";
 
 export interface RoomType {
   roomNumber: string;
@@ -58,7 +59,6 @@ const RoomSchema: Schema = new Schema(
   }
 );
 
-const RoomModel =
-  mongoose.models.Room || mongoose.model<IRoom>("Room", RoomSchema);
+const RoomModel = defineModel<IRoom>("Room", RoomSchema);
 
 export default RoomModel;

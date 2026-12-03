@@ -1,11 +1,9 @@
-import { cache } from "react";
-import { getSession } from "~/auth/server";
+import { useSession } from "~/lib/session";
 
-/** One session lookup per request, shared by every dashboard section. */
-export const getViewer = cache(async () => {
-  const session = await getSession();
-  return session?.user ?? null;
-});
+/** The signed-in user, from the session query every dashboard section shares. */
+export function useViewer() {
+  return useSession()?.user ?? null;
+}
 
 /** Greeting for the campus clock (IST), whatever the server timezone is. */
 export function greeting(name?: string | null, date = new Date()) {

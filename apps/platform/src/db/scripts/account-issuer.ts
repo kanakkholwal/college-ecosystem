@@ -129,8 +129,7 @@ async function apply(sql: SQL, yes: boolean) {
       await tx`SELECT count(*)::int AS nulls FROM accounts WHERE issuer IS NULL`;
     if (nulls > 0) throw new Error(`${nulls} rows still have a null issuer`);
 
-    const [{ after }] =
-      await tx`SELECT count(*)::int AS after FROM accounts`;
+    const [{ after }] = await tx`SELECT count(*)::int AS after FROM accounts`;
     if (after !== state.total) {
       throw new Error(`Row count changed ${state.total} -> ${after}`);
     }
@@ -143,12 +142,15 @@ async function apply(sql: SQL, yes: boolean) {
   console.log("migration applied:");
   await report(sql);
   console.log("");
-  console.log(`rollback with: bun run db:issuer:rollback --from=${backup} --yes`);
+  console.log(
+    `rollback with: bun run db:issuer:rollback --from=${backup} --yes`
+  );
 }
 
 async function rollback(sql: SQL, from: string | undefined, yes: boolean) {
   const backups = await listBackups(sql);
-  if (backups.length === 0) throw new Error("No accounts_backup_* table found.");
+  if (backups.length === 0)
+    throw new Error("No accounts_backup_* table found.");
 
   const target = from ?? backups[0].table_name;
   if (!backups.some((b: { table_name: string }) => b.table_name === target)) {

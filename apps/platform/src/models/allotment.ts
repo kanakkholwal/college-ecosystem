@@ -1,4 +1,5 @@
 import mongoose, { Schema, type Document } from "mongoose";
+import { defineModel } from "~/lib/dbConnect";
 
 // 🏠 Hostel Rooms Schema
 export interface RawHostelRoomType {
@@ -37,9 +38,10 @@ const HostelRoomSchema = new Schema<IHostelRoom>({
   },
 });
 
-export const HostelRoomModel =
-  mongoose?.models?.HostelRoom ||
-  mongoose.model<IHostelRoom>("HostelRoom", HostelRoomSchema);
+export const HostelRoomModel = defineModel<IHostelRoom>(
+  "HostelRoom",
+  HostelRoomSchema
+);
 
 // 👥 Room Members Schema
 export interface IRoomMember extends Document {
@@ -62,9 +64,10 @@ const RoomMemberSchema = new Schema<IRoomMember>({
 // Backstop for concurrent joins: the "already has a room" read can't see another transaction's insert.
 RoomMemberSchema.index({ student: 1 }, { unique: true });
 
-export const RoomMemberModel =
-  mongoose?.models?.RoomMember ||
-  mongoose.model<IRoomMember>("RoomMember", RoomMemberSchema);
+export const RoomMemberModel = defineModel<IRoomMember>(
+  "RoomMember",
+  RoomMemberSchema
+);
 
 // ⏳ Allotment Slots Schema
 export interface IAllotmentSlot extends Document {
@@ -82,6 +85,7 @@ const AllotmentSlotSchema = new Schema<IAllotmentSlot>({
   hostelId: { type: Schema.Types.ObjectId, ref: "Hostel", required: true },
 });
 
-export const AllotmentSlotModel =
-  mongoose?.models?.AllotmentSlot ||
-  mongoose.model<IAllotmentSlot>("AllotmentSlot", AllotmentSlotSchema);
+export const AllotmentSlotModel = defineModel<IAllotmentSlot>(
+  "AllotmentSlot",
+  AllotmentSlotSchema
+);

@@ -1,4 +1,5 @@
 import mongoose, { Schema, type Document } from "mongoose";
+import { defineModel } from "~/lib/dbConnect";
 import type { rawEventsSchemaType } from "~/constants/common.events";
 
 interface IEvent extends Document, rawEventsSchemaType {}
@@ -31,5 +32,4 @@ const eventsSchema = new Schema<IEvent>(
   }
 );
 
-export const EventModel =
-  mongoose.models?.Event || mongoose.model<IEvent>("Event", eventsSchema);
+export const EventModel = defineModel<IEvent>("Event", eventsSchema);

@@ -1,4 +1,4 @@
-"use server";
+import { createServerFn } from "@tanstack/react-start";
 
 import { cache } from "react";
 import {
@@ -59,59 +59,84 @@ const authorizeHostel = cache(async (hostelSlug: string) => {
   return { hostelId: hostel._id };
 });
 
-export async function getWardenDashboardStats(
-  hostelSlug: string
-): Promise<ActionResult<DashboardStats>> {
-  return runAction("Failed to load dashboard stats", async () => {
-    const access = await authorizeHostel(hostelSlug);
-    if ("error" in access) {
-      throw new UserFacingError(access.error ?? "Unauthorized");
+const getWardenDashboardStatsServerFn = createServerFn({ method: "POST" })
+  .validator((args: unknown) => args as [string])
+  .handler(
+    async ({ data: [hostelSlug] }): Promise<ActionResult<DashboardStats>> => {
+      return runAction("Failed to load dashboard stats", async () => {
+        const access = await authorizeHostel(hostelSlug);
+        if ("error" in access) {
+          throw new UserFacingError(access.error ?? "Unauthorized");
+        }
+
+        const hostelId = access.hostelId;
+        const [pendingCount, activeCount, studentCount, bannedCount] =
+          await Promise.all([
+            OutPassModel.countDocuments({
+              hostel: hostelId,
+              status: "pending",
+            }),
+            OutPassModel.countDocuments({ hostel: hostelId, status: "in_use" }),
+            HostelStudentModel.countDocuments({ hostelId }),
+            HostelStudentModel.countDocuments({ hostelId, banned: true }),
+          ]);
+
+        return {
+          pendingOutpasses: pendingCount,
+          activeOutpasses: activeCount,
+          totalStudents: studentCount,
+          bannedStudents: bannedCount,
+        };
+      });
     }
+  );
 
-    const hostelId = access.hostelId;
-    const [pendingCount, activeCount, studentCount, bannedCount] =
-      await Promise.all([
-        OutPassModel.countDocuments({ hostel: hostelId, status: "pending" }),
-        OutPassModel.countDocuments({ hostel: hostelId, status: "in_use" }),
-        HostelStudentModel.countDocuments({ hostelId }),
-        HostelStudentModel.countDocuments({ hostelId, banned: true }),
-      ]);
-
-    return {
-      pendingOutpasses: pendingCount,
-      activeOutpasses: activeCount,
-      totalStudents: studentCount,
-      bannedStudents: bannedCount,
-    };
-  });
-}
+export const getWardenDashboardStats = async (hostelSlug: string) => {
+  const result = await getWardenDashboardStatsServerFn({ data: [hostelSlug] });
+  return result;
+};
 
 /** Oldest pending requests first, so the queue is worked in order. */
-export async function getPendingOutpasses(
-  hostelSlug: string,
-  page = 1,
-  limit = 20
-): Promise<ActionResult<PendingOutpass[]>> {
-  return runAction("Failed to fetch requests", async () => {
-    const access = await authorizeHostel(hostelSlug);
-    if ("error" in access) {
-      throw new UserFacingError(access.error ?? "Unauthorized");
+const getPendingOutpassesServerFn = createServerFn({ method: "POST" })
+  .validator(
+    (args: unknown) => args as [string, number | undefined, number | undefined]
+  )
+  .handler(
+    async ({
+      data: [hostelSlug, page = 1, limit = 20],
+    }): Promise<ActionResult<PendingOutpass[]>> => {
+      return runAction("Failed to fetch requests", async () => {
+        const access = await authorizeHostel(hostelSlug);
+        if ("error" in access) {
+          throw new UserFacingError(access.error ?? "Unauthorized");
+        }
+
+        const safeLimit = Math.min(Math.max(1, limit), 50);
+        const requests = await OutPassModel.find({
+          hostel: access.hostelId,
+          status: "pending",
+        })
+          .select(
+            "reason roomNumber expectedOutTime expectedInTime createdAt student"
+          )
+          .populate("student", "name rollNumber")
+          .sort({ createdAt: 1 })
+          .skip((Math.max(1, page) - 1) * safeLimit)
+          .limit(safeLimit)
+          .lean();
+
+        return serialize<PendingOutpass[]>(requests);
+      });
     }
+  );
 
-    const safeLimit = Math.min(Math.max(1, limit), 50);
-    const requests = await OutPassModel.find({
-      hostel: access.hostelId,
-      status: "pending",
-    })
-      .select(
-        "reason roomNumber expectedOutTime expectedInTime createdAt student"
-      )
-      .populate("student", "name rollNumber")
-      .sort({ createdAt: 1 })
-      .skip((Math.max(1, page) - 1) * safeLimit)
-      .limit(safeLimit)
-      .lean();
-
-    return serialize<PendingOutpass[]>(requests);
+export const getPendingOutpasses = async (
+  hostelSlug: string,
+  page?: number,
+  limit?: number
+) => {
+  const result = await getPendingOutpassesServerFn({
+    data: [hostelSlug, page, limit],
   });
-}
+  return result;
+};

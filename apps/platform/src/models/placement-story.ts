@@ -1,4 +1,5 @@
 import mongoose, { Schema, type Document, type Model } from "mongoose";
+import { defineModel } from "~/lib/dbConnect";
 import { PlacementStoryInput } from "~/constants/placement-story";
 
 // --- 2. Mongoose Interface & Schema ---
@@ -39,6 +40,7 @@ const PlacementStorySchema = new Schema<IPlacementStory>(
   { timestamps: true }
 );
 
-export const PlacementStoryModel =
-  (mongoose.models?.PlacementStory as Model<IPlacementStory>) ||
-  mongoose.model<IPlacementStory>("PlacementStory", PlacementStorySchema);
+export const PlacementStoryModel = defineModel<IPlacementStory>(
+  "PlacementStory",
+  PlacementStorySchema
+);
