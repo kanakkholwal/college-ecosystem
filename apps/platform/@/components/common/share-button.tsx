@@ -1,7 +1,7 @@
 "use client";
 
 import { useShare } from "@/hooks/useShare";
-import { sendGAEvent } from "@next/third-parties/google";
+import { sendGAEvent } from "~/lib/analytics";
 import { useMemo, useState } from "react";
 import { toast } from "@/lib/toast";
 import { Icon } from "../icons";

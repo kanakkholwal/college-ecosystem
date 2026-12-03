@@ -4,7 +4,7 @@ import {
 } from "@/components/application/community/post-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import Link from "next/link";
+import { Link } from "~/lib/router";
 import { PollMenu } from "./poll-menu";
 import { PollStatus } from "./poll-timer";
 import { PollVoter } from "./poll-voter";

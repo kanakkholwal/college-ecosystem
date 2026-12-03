@@ -1,8 +1,8 @@
 "use client";
 import { Button, ButtonProps } from "@/components/ui/button";
 import { getWindowOrigin } from "@/lib/env";
-import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Link } from "~/lib/router";
+import { usePathname, useRouter, useSearchParams } from "~/lib/router";
 import { Icon } from "../icons";
 import { ResponsiveDialog } from "../ui/responsive-dialog";
 

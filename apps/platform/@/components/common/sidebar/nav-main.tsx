@@ -18,8 +18,8 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { Link } from "~/lib/router";
+import { usePathname, useSearchParams } from "~/lib/router";
 import { useId, useState } from "react";
 
 interface NavItem {

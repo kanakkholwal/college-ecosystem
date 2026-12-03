@@ -1,7 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { ArrowRight, TriangleAlert } from "lucide-react";
-import Link from "next/link";
+import { Link } from "~/lib/router";
 
 export function DashboardRoot({
   children,

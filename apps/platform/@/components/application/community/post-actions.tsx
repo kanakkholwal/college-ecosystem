@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { Bookmark, Heart, MessageSquare } from "lucide-react";
-import Link from "next/link";
+import { Link } from "~/lib/router";
 import { useOptimistic, useTransition } from "react";
 import toast from "@/lib/toast";
 import { updatePost } from "~/actions/common.community";

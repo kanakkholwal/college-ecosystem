@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { Link2, Loader2, MoreHorizontal, Share2, Trash2 } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "~/lib/router";
 import { useState, useTransition } from "react";
 import toast from "@/lib/toast";
 import { deletePoll } from "~/actions/common.poll";

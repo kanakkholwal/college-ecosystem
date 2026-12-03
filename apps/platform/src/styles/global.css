@@ -859,3 +859,13 @@
     --border-strong: #a3a3a3;
   }
 }
+
+@keyframes progress-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+

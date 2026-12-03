@@ -25,7 +25,7 @@ import {
   Send,
   X,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "~/lib/router";
 import { useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import toast from "@/lib/toast";

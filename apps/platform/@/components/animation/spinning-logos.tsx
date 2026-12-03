@@ -1,6 +1,6 @@
 "use client";
 import { cn } from "@/lib/utils";
-import Image, { StaticImageData } from "next/image";
+import { Image } from "@unpic/react";
 
 import React from "react";
 import { Icon, IconType } from "../icons";
@@ -14,7 +14,7 @@ export interface SpinningLogosProps {
     className: string;
     name: string;
   }>;
-  appLogo: string | StaticImageData;
+  appLogo: string;
   className?: string;
 }
 
@@ -77,7 +77,6 @@ export const SpinningLogos: React.FC<SpinningLogosProps> = ({
                 alt="logo"
                 loading="eager"
                 priority
-                unoptimized
               />
             </span>
           </div>

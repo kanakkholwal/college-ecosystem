@@ -1,7 +1,8 @@
 "use client";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import dynamic from "next/dynamic";
+import type { ComponentProps } from "react";
+import { lazy, Suspense } from "react";
 
 export function CommentsSkeleton() {
   return (
@@ -21,11 +22,19 @@ export function CommentsSkeleton() {
 }
 
 // Fuma bundles a Tiptap editor; load it after the post body instead of with it.
-const CommentSection = dynamic(
-  () =>
-    import("@/components/application/comments").then((m) => m.CommentSection),
-  { ssr: false, loading: () => <CommentsSkeleton /> }
+const CommentSectionImpl = lazy(() =>
+  import("@/components/application/comments").then((m) => ({
+    default: m.CommentSection,
+  }))
 );
+
+function CommentSection(props: ComponentProps<typeof CommentSectionImpl>) {
+  return (
+    <Suspense fallback={<CommentsSkeleton />}>
+      <CommentSectionImpl {...props} />
+    </Suspense>
+  );
+}
 
 export function PostComments({
   page,

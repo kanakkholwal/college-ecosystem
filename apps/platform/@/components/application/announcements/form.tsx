@@ -24,9 +24,10 @@ import { ButtonLink } from "@/components/utils/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Content } from "@tiptap/react";
 import { ArrowLeft, Loader2, Megaphone } from "lucide-react";
-import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
+import { useRouter } from "~/lib/router";
 import { useForm } from "react-hook-form";
+import type { ComponentProps } from "react";
+import { lazy, Suspense } from "react";
 import toast from "@/lib/toast";
 import type { z } from "zod";
 import { createAnnouncement } from "~/actions/common.announcement";
@@ -38,10 +39,19 @@ import { callAction } from "~/lib/call-action";
 import { CATEGORY_LABELS } from "./labels";
 
 // Tiptap is client-only and heavy, so it loads after the title and options render.
-const AnnouncementEditor = dynamic(() => import("./editor"), {
-  ssr: false,
-  loading: () => <Skeleton className="h-80 w-full rounded-xl" />,
-});
+const AnnouncementEditorImpl = lazy(() =>
+  import("./editor").then((m) => ({ default: m.default }))
+);
+
+function AnnouncementEditor(
+  props: ComponentProps<typeof AnnouncementEditorImpl>
+) {
+  return (
+    <Suspense fallback={<Skeleton className="h-80 w-full rounded-xl" />}>
+      <AnnouncementEditorImpl {...props} />
+    </Suspense>
+  );
+}
 
 const TWO_DAYS = 2 * 24 * 60 * 60 * 1000;
 

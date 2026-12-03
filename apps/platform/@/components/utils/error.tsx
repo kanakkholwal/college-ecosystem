@@ -1,8 +1,8 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { AlertCircle, Copy, Home, MoveLeft, RefreshCcw } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Link } from "~/lib/router";
+import { useRouter } from "~/lib/router";
 type Props = {
   error?: Error & {
     digest?: string;

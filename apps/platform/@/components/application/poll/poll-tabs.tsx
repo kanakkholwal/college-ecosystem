@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { Clock, Lock, UserRound } from "lucide-react";
-import Link from "next/link";
+import { Link } from "~/lib/router";
 import { POLL_TABS, type PollTab, pollsHref } from "./utils";
 
 const TAB_ICONS = { open: Clock, closed: Lock, mine: UserRound } as const;

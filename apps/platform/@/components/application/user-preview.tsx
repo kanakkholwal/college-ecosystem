@@ -6,7 +6,7 @@ import {
     HoverCardTrigger,
 } from "@/components/ui/hover-card";
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
+import { Link } from "~/lib/router";
 
 export function UserPreview({
   user,

@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { Check, Clock, Eye, LayoutGrid } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
+import { Image } from "@unpic/react";
+import { Link } from "~/lib/router";
 import { CATEGORIES } from "~/constants/common.community";
 import { FEED_SORTS, type FeedSort, feedHref } from "./utils";
 

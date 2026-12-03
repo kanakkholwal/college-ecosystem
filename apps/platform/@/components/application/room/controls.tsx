@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Trash2 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "~/lib/router";
 import { useId, useOptimistic, useState, useTransition } from "react";
 import toast from "@/lib/toast";
 import { deleteRoom, updateRoom } from "~/actions/common.room";

@@ -23,8 +23,8 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link } from "~/lib/router";
+import { usePathname } from "~/lib/router";
 import type { Session } from "~/auth/client";
 import { ALLOWED_ROLES } from "~/constants";
 import { changeCase } from "~/utils/string";

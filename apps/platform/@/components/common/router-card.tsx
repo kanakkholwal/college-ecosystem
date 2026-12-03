@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { ArrowRight, ArrowUpRight, Lock } from "lucide-react";
-import Link from "next/link";
+import { Link } from "~/lib/router";
 
 type RouterCardLink = {
   href: string;

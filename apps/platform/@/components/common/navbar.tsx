@@ -31,8 +31,8 @@ import {
   Settings,
   User,
 } from "lucide-react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { Link } from "~/lib/router";
+import { usePathname, useRouter } from "~/lib/router";
 import React, { useMemo, useState } from "react";
 import type { Session } from "~/auth";
 import { twUtility } from "../utils/tailwind-classes";

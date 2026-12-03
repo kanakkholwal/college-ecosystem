@@ -19,7 +19,7 @@ import type { Session } from "~/auth/client";
 import { ApplicationSvgLogo } from "@/components/logo";
 import { getSideNavLinks } from "@/constants/links";
 import { useCookieWithUtils } from "@/hooks/use-cookie";
-import Link from "next/link";
+import { Link } from "~/lib/router";
 import { useMemo } from "react";
 import { appConfig } from "~/project.config";
 import { changeCase } from "~/utils/string";

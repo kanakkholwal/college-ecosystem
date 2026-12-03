@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { usePathname } from "next/navigation";
+import { usePathname } from "~/lib/router";
 import React, { useEffect, useId, useRef } from "react";
 import { appConfig } from "~/project.config";
 import { getClientEnv } from "~/utils/env";

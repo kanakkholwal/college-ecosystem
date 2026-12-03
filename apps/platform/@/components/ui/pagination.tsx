@@ -3,7 +3,7 @@ import * as React from "react";
 
 import { type ButtonProps, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import Link, { LinkProps } from "next/link";
+import { Link, type LinkProps } from "~/lib/router";
 
 const Pagination = ({ className, ...props }: React.ComponentProps<"nav">) => (
   <nav

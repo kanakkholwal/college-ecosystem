@@ -11,7 +11,7 @@ import {
   Settings2,
   Trash2,
 } from "lucide-react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter } from "~/lib/router";
 import type React from "react";
 import { useRef } from "react";
 import toast from "@/lib/toast";

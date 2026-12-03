@@ -14,7 +14,7 @@ import {
   Home,
   RotateCw,
 } from "lucide-react";
-import Link from "next/link";
+import { Link } from "~/lib/router";
 import { appConfig } from "~/project.config";
 
 const popular = [

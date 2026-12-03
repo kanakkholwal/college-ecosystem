@@ -1,7 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { ArrowRight, CalendarRange } from "lucide-react";
-import Link from "next/link";
+import { Link } from "~/lib/router";
 import type { TimeTableWithID } from "~/models/time-table";
 
 const updatedFormat = new Intl.DateTimeFormat("en-IN", {

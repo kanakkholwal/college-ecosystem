@@ -1,7 +1,7 @@
 import { FooterWordmark } from "@/components/site/footer-wordmark";
 import { socials } from "@/constants/links";
 import { cn } from "@/lib/utils";
-import Link from "next/link";
+import { Link } from "~/lib/router";
 import { appConfig, orgConfig, supportLinks } from "~/project.config";
 import { ApplicationInfo } from "../logo";
 import GithubRepoButtons from "./github";

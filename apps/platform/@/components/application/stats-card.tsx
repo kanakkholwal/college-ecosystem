@@ -1,7 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { ArrowRight, Minus, TrendingDown, TrendingUp } from "lucide-react";
-import Link from "next/link";
+import { Link } from "~/lib/router";
 
 export type StatsCardProps = {
   title: string;

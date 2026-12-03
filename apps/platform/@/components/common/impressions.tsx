@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname } from "~/lib/router";
 import { useEffect, useSyncExternalStore } from "react";
 
 type Snapshot = { count: number | null };

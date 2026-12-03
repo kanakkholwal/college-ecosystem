@@ -10,8 +10,8 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Link } from "~/lib/router";
+import { useRouter } from "~/lib/router";
 import { useMemo, useState } from "react";
 
 const categories = [

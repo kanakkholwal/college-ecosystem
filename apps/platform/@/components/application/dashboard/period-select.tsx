@@ -7,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "~/lib/router";
 import { useTransition } from "react";
 import { TIME_INTERVALS } from "~/utils/process";
 

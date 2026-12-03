@@ -1,10 +1,10 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { sendGAEvent } from "@next/third-parties/google";
+import { sendGAEvent } from "~/lib/analytics";
 import { AnimatePresence, motion, Variants } from "framer-motion";
-import Link, { type LinkProps } from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, type LinkProps } from "~/lib/router";
+import { usePathname } from "~/lib/router";
 import * as React from "react";
 import { useEffect, useRef, useState } from "react";
 import { twUtility } from "../utils/tailwind-classes";

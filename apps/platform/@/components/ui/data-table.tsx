@@ -48,7 +48,7 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { ScanSearch, Settings2 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "~/lib/router";
 import React from "react";
 
 interface DataTableProps<TData, TValue> {

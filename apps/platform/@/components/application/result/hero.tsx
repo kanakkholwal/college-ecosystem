@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "~/lib/router";
 
 type QuickFilter = { batch: string; programme: string };
 
@@ -30,10 +30,7 @@ export function QuickFilters({ filters }: { filters: QuickFilter[] }) {
       {filters.map((filter) => (
         <Link
           key={filter.batch + filter.programme}
-          href={{
-            pathname: "/results",
-            query: { batch: filter.batch, programme: filter.programme },
-          }}
+          href={`/results?batch=${encodeURIComponent(filter.batch)}&programme=${encodeURIComponent(filter.programme)}`}
           className="flex h-9 items-center rounded-lg border border-border bg-card px-3 text-body text-foreground transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring outline-none dark:bg-background"
         >
           {filter.programme} {filter.batch}

@@ -1,5 +1,5 @@
 import { ArrowRight, Building2, Lock } from "lucide-react";
-import Link from "next/link";
+import { Link } from "~/lib/router";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import type { HostelType } from "~/models/hostel_n_outpass";

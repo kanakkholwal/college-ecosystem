@@ -24,7 +24,7 @@ import {
   ChevronRightIcon,
   PlusCircleIcon,
 } from "lucide-react";
-import Link from "next/link";
+import { Link } from "~/lib/router";
 import * as React from "react";
 import { Badge } from "./badge";
 

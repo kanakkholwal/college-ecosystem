@@ -38,8 +38,8 @@ import {
   ShieldCheck,
   UserRound,
 } from "lucide-react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { Link } from "~/lib/router";
+import { usePathname, useRouter } from "~/lib/router";
 import { useState } from "react";
 import type { Session } from "~/auth/client";
 import { authClient } from "~/auth/client";

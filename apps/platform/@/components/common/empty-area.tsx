@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { LucideIcon } from "lucide-react";
-import Link from "next/link";
+import { Link } from "~/lib/router";
 import * as React from "react";
 
 export type EmptyAreaProps = {

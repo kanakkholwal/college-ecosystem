@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/tooltip";
 import useStorage from "@/hooks/use-storage";
 import { cn } from "@/lib/utils";
-import { sendGAEvent } from "@next/third-parties/google";
+import { sendGAEvent } from "~/lib/analytics";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Palette } from "lucide-react";
 import React from "react";

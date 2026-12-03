@@ -16,7 +16,7 @@ import {
   LogIn,
   Shield,
 } from "lucide-react";
-import Link from "next/link";
+import { Link } from "~/lib/router";
 
 export function ForbiddenPage() {
   return (

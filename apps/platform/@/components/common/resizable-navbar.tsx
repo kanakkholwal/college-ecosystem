@@ -7,7 +7,7 @@ import {
   useScroll,
 } from "framer-motion";
 import { Menu as IconMenu, X as IconX } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { usePathname } from "~/lib/router";
 
 import React, { useRef, useState } from "react";
 

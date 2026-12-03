@@ -1,7 +1,7 @@
 "use client";
 import { quick_links } from "@/constants/links";
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
+import { Link } from "~/lib/router";
 import { Suspense } from "react";
 import { getRandomNumbers } from "~/utils/number";
 import { ErrorActions } from "../utils/error";

@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ButtonLink } from "@/components/utils/link";
 import { cn } from "@/lib/utils";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import Link from "next/link";
+import { Link } from "~/lib/router";
 import type { CourseSelect } from "src/db/schema/course";
 import {
   getDepartmentCode,

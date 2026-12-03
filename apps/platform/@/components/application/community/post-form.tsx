@@ -24,10 +24,11 @@ import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Content } from "@tiptap/react";
 import { ArrowLeft, Check, Loader2, Send } from "lucide-react";
-import dynamic from "next/dynamic";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { Image } from "@unpic/react";
+import { useRouter } from "~/lib/router";
 import { useForm } from "react-hook-form";
+import type { ComponentProps } from "react";
+import { lazy, Suspense } from "react";
 import toast from "@/lib/toast";
 import type { z } from "zod";
 import { createPost, updatePost } from "~/actions/common.community";
@@ -41,10 +42,17 @@ import {
 import { feedHref } from "./utils";
 
 // Tiptap is client-only and heavy, so it loads after the community picker and title render.
-const PostEditor = dynamic(() => import("./post-editor"), {
-  ssr: false,
-  loading: () => <Skeleton className="h-80 w-full rounded-xl" />,
-});
+const PostEditorImpl = lazy(() =>
+  import("./post-editor").then((m) => ({ default: m.default }))
+);
+
+function PostEditor(props: ComponentProps<typeof PostEditorImpl>) {
+  return (
+    <Suspense fallback={<Skeleton className="h-80 w-full rounded-xl" />}>
+      <PostEditorImpl {...props} />
+    </Suspense>
+  );
+}
 
 const TITLE_MAX = 120;
 

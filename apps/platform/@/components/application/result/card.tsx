@@ -7,7 +7,7 @@ import {
   TrendingUp,
   Trophy,
 } from "lucide-react";
-import Link from "next/link";
+import { Link } from "~/lib/router";
 import type { ResultTypeWithId } from "src/models/result";
 
 type ResultType = Omit<ResultTypeWithId, "semesters"> & {
