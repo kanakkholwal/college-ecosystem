@@ -148,7 +148,7 @@ export function PageLink({
 }) {
   if (disabled) {
     return (
-      <Button variant="outline" size="icon_sm" disabled aria-label={label}>
+      <Button variant="outline" size="icon-sm" disabled aria-label={label}>
         {children}
       </Button>
     );
@@ -157,7 +157,7 @@ export function PageLink({
     <ButtonLink
       href={href}
       variant="outline"
-      size="icon_sm"
+      size="icon-sm"
       aria-label={label}
       scroll={false}
     >

@@ -399,7 +399,7 @@ export function CourseEditor(props: CourseEditorProps) {
                   )}
                   <Button
                     type="submit"
-                    variant="primary"
+                    variant="default"
                     disabled={isPending || (mode === "edit" && !isDirty)}
                   >
                     {isPending && (

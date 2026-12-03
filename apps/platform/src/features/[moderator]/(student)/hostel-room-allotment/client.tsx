@@ -204,7 +204,7 @@ export function RoomPicker({
           >
             Keep looking
           </Button>
-          <Button variant="primary" onClick={confirmJoin} disabled={busy}>
+          <Button variant="default" onClick={confirmJoin} disabled={busy}>
             {busy && (
               <LoaderCircle className="animate-spin" aria-hidden="true" />
             )}
@@ -321,7 +321,7 @@ export function MyRoomPanel({
             />
             <Button
               type="submit"
-              variant="primary"
+              variant="default"
               disabled={busy || !rolls.trim()}
             >
               {busy ? (

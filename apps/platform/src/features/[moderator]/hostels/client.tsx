@@ -246,7 +246,7 @@ export function CreateHostelForm() {
 
         <Button
           type="submit"
-          variant="primary"
+          variant="default"
           disabled={form.formState.isSubmitting}
         >
           {form.formState.isSubmitting ? "Adding hostel" : "Add hostel"}
@@ -262,7 +262,7 @@ export function ImportFromSiteButton() {
 
   return (
     <Button
-      variant="primary"
+      variant="default"
       onClick={async () => {
         setLoading(true);
         const toastId = toast.loading("Importing hostels");

@@ -20,7 +20,7 @@ export default function NotFound() {
       <p className="mt-3 text-pretty text-body text-muted-foreground md:text-body-lg">
         It may have been deleted by its author, or the link is incomplete.
       </p>
-      <ButtonLink href="/community" variant="primary" className="mt-6">
+      <ButtonLink href="/community" variant="default" className="mt-6">
         <ArrowLeft />
         Back to the feed
       </ButtonLink>

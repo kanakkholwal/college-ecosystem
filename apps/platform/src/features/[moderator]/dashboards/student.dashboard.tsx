@@ -364,7 +364,7 @@ function AttendancePanel({ role }: { role: string }) {
           action={
             <ButtonLink
               href={`/${role}/attendance-personal`}
-              variant="primary"
+              variant="default"
               size="sm"
             >
               Track attendance
@@ -568,7 +568,7 @@ function HostelPanel({ role }: { role: string }) {
           )}
           {!hostel.banned && (
             <div>
-              <ButtonLink href={`/${role}/outpass/request`} variant="primary">
+              <ButtonLink href={`/${role}/outpass/request`} variant="default">
                 Request outpass
               </ButtonLink>
             </div>

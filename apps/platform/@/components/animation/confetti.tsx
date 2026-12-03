@@ -130,9 +130,9 @@ export function CelebrationDialog() {
           {/* <Button
                         onClick={fireConfetti}
                         size="lg"
-                        rounded="large"
+                       
                         className="px-8 py-6"
-                        variant="rainbow_outline"
+                        variant="outline"
                     >
                         Celebrate Again!
                     </Button> */}
@@ -140,10 +140,10 @@ export function CelebrationDialog() {
           <DialogClose asChild>
             <Button
               variant="default_soft"
-              width="full"
+             
               size="lg"
-              rounded="large"
-              className="px-8 py-6"
+             
+              className="w-full px-8 py-6"
               onClick={() => {
                 handleExit();
               }}

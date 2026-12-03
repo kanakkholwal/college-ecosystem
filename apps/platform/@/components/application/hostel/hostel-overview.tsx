@@ -58,7 +58,7 @@ export function HostelOverview({
         titleNode={hostel.name}
         descriptionNode={`${GENDER_LABEL[hostel.gender] ?? "Hostel"}. Residents, rooms and outpasses in one place.`}
         actionNode={
-          <ButtonLink href={`${base}/outpass-requests`} variant="primary">
+          <ButtonLink href={`${base}/outpass-requests`} variant="default">
             Review outpasses
           </ButtonLink>
         }

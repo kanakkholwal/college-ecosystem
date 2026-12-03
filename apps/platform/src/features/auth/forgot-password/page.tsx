@@ -129,7 +129,7 @@ export default function ForgotPassword() {
         <AuthErrorAlert error={formError} />
 
         <div className="flex flex-col gap-3">
-          <ButtonLink href="/auth/sign-in" variant="primary" className="w-full">
+          <ButtonLink href="/auth/sign-in" variant="default" className="w-full">
             Back to sign in
           </ButtonLink>
           <p className="text-center text-caption text-muted-foreground">

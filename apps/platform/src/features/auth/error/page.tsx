@@ -32,7 +32,7 @@ export default function AuthErrorPage({ searchParams }: Props) {
       <div className="flex flex-col gap-2">
         <ButtonLink
           href={action?.href ?? "/auth/sign-in"}
-          variant="primary"
+          variant="default"
           className="w-full"
         >
           {action?.label ?? "Back to sign in"}

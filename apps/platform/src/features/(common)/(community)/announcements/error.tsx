@@ -27,7 +27,7 @@ export default function ErrorBoundary({
         Try again. If it keeps failing, come back in a few minutes.
       </p>
       <div className="mt-6 flex flex-wrap gap-2">
-        <Button variant="primary" onClick={reset}>
+        <Button variant="default" onClick={reset}>
           <RotateCw />
           Try again
         </Button>

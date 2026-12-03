@@ -46,7 +46,7 @@ export default function CommunityPostEditPage(props: Props) {
         </p>
         <ButtonLink
           href={`/community/posts/${post._id}`}
-          variant="primary"
+          variant="default"
           className="mt-6"
         >
           <ArrowLeft />

@@ -83,7 +83,7 @@ export default function ManageEventsPage() {
               Public calendar
               <span className="sr-only">(opens in a new tab)</span>
             </ButtonLink>
-            <ButtonLink variant="primary" href="/admin/events/new">
+            <ButtonLink variant="default" href="/admin/events/new">
               <Plus aria-hidden="true" />
               New event
             </ButtonLink>
@@ -128,7 +128,7 @@ function EventList() {
         title="No events yet"
         description="Add exam weeks, holidays and campus events so students can plan ahead."
         action={
-          <ButtonLink variant="primary" href="/admin/events/new">
+          <ButtonLink variant="default" href="/admin/events/new">
             <Plus aria-hidden="true" />
             New event
           </ButtonLink>

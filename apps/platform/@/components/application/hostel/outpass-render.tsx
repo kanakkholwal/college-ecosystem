@@ -78,7 +78,7 @@ export default function OutpassRender({
               New request <ArrowRight aria-hidden="true" />
             </ButtonLink>
             <Button
-              variant="primary"
+              variant="default"
               onClick={handleDownload}
               disabled={isDownloading || !usable}
             >

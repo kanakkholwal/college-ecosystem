@@ -57,7 +57,7 @@ export default function UsersPage({ params, searchParams }: PageProps) {
         titleNode="Users"
         descriptionNode="Find accounts, check their access and open a user to manage it."
         actionNode={
-          <ButtonLink href={`${basePath}/new`} variant="primary">
+          <ButtonLink href={`${basePath}/new`} variant="default">
             <UserPlus aria-hidden="true" />
             Add user
           </ButtonLink>

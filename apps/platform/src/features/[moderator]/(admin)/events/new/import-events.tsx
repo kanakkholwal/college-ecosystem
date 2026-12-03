@@ -263,7 +263,7 @@ export function ImportEvents() {
 
           <div className="flex justify-end border-t border-border pt-4">
             <Button
-              variant="primary"
+              variant="default"
               onClick={save}
               disabled={selected.size === 0 || saving}
             >

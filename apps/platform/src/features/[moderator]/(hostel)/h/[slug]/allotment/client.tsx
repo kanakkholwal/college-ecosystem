@@ -90,7 +90,7 @@ export function ProcessControl({
           >
             Cancel
           </Button>
-          <Button variant="primary" onClick={confirm} disabled={busy}>
+          <Button variant="default" onClick={confirm} disabled={busy}>
             {busy && (
               <LoaderCircle className="animate-spin" aria-hidden="true" />
             )}
@@ -213,7 +213,7 @@ export function SlotActions({
           >
             Cancel
           </Button>
-          <Button variant="primary" onClick={generate} disabled={busy !== null}>
+          <Button variant="default" onClick={generate} disabled={busy !== null}>
             {busy === "generate" && (
               <LoaderCircle className="animate-spin" aria-hidden="true" />
             )}

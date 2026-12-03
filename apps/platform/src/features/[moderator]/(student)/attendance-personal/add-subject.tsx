@@ -37,7 +37,7 @@ export function AddSubjectButton({
 
   return (
     <>
-      <Button variant="primary" size={size} onClick={() => setOpen(true)}>
+      <Button variant="default" size={size} onClick={() => setOpen(true)}>
         <Plus aria-hidden="true" />
         Add subject
       </Button>
@@ -158,7 +158,7 @@ function AddSubjectForm({ onDone }: { onDone: () => void }) {
           {errors.form}
         </p>
       )}
-      <Button type="submit" variant="primary" disabled={pending} width="full">
+      <Button className="w-full" type="submit" variant="default" disabled={pending}>
         {pending ? "Adding subject" : "Add subject"}
       </Button>
     </form>

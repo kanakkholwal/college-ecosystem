@@ -62,7 +62,7 @@ export default function PollsPage(props: { searchParams: { tab?: string } }) {
             Quick polls from students. Pick an answer, vote, and see where
             everyone stands.
           </p>
-          <ButtonLink href="/polls/create" variant="primary" className="mt-6">
+          <ButtonLink href="/polls/create" variant="default" className="mt-6">
             <Plus />
             New poll
           </ButtonLink>

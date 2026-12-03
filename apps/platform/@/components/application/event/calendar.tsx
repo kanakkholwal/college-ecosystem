@@ -87,7 +87,7 @@ export function EventCalendar({
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
-              size="icon_sm"
+              size="icon-sm"
               onClick={() => shiftMonth(-1)}
               aria-label="Previous month"
             >
@@ -98,7 +98,7 @@ export function EventCalendar({
             </Button>
             <Button
               variant="outline"
-              size="icon_sm"
+              size="icon-sm"
               onClick={() => shiftMonth(1)}
               aria-label="Next month"
             >
@@ -107,7 +107,7 @@ export function EventCalendar({
             {newEventHref && (
               <ButtonLink
                 href={`${newEventHref}?time=${selected}T00:00:00`}
-                variant="primary"
+                variant="default"
                 size="sm"
               >
                 <Plus />

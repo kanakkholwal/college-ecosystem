@@ -272,7 +272,7 @@ export default function ImportCourses({
             <div className="flex justify-end">
               <Button
                 type="button"
-                variant="primary"
+                variant="default"
                 disabled={selected.size === 0 || isSaving}
                 onClick={saveSelected}
               >

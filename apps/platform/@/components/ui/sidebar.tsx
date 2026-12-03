@@ -271,7 +271,7 @@ const SidebarTrigger = React.forwardRef<
       ref={ref}
       data-sidebar="trigger"
       variant="ghost"
-      size="icon_sm"
+      size="icon-sm"
       className={cn("text-muted-foreground hover:text-foreground", className)}
       onClick={(event) => {
         onClick?.(event);

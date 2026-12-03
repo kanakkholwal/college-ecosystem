@@ -104,7 +104,7 @@ export default function Navbar({ user }: NavbarProps) {
               <AuthButtonLink
                 size="sm"
                 href={pathname}
-                variant="primary"
+                variant="default"
                 className="px-4"
               >
                 Log In
@@ -348,7 +348,7 @@ export function QuickLinks({ user, publicLinks }: QuickLinksProps) {
       {/* Mobile Search Button */}
       <Button
         onClick={() => setOpen(true)}
-        size="icon_sm"
+        size="icon-sm"
         variant="ghost"
         className="md:hidden text-muted-foreground"
       >

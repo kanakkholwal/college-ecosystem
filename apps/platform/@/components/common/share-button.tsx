@@ -71,8 +71,8 @@ function ShareButton({ data, shareCurrentUrl, ...props }: ShareButtonProps) {
               target="_blank"
               rel="noopener noreferrer"
               size="icon"
-              transition="damped"
-              variant="glass"
+             
+              variant="outline"
             >
               <social.icon className="icon" />
             </ButtonLink>
@@ -82,7 +82,7 @@ function ShareButton({ data, shareCurrentUrl, ...props }: ShareButtonProps) {
           <Button
             size="icon"
             variant="ghost"
-            transition="damped"
+           
             onClick={() => share()}
             className="flex items-center gap-2"
           >
@@ -100,7 +100,7 @@ function ShareButton({ data, shareCurrentUrl, ...props }: ShareButtonProps) {
         <Button
           className="ml-auto"
           variant="ghost"
-          rounded="large"
+         
           size="xs"
           onClick={() => {
             if (!shareUrl) {

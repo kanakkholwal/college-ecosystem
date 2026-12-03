@@ -432,7 +432,7 @@ export default function CreatePollForm() {
             <ButtonLink href="/polls" variant="ghost">
               Cancel
             </ButtonLink>
-            <Button type="submit" variant="primary" disabled={submitting}>
+            <Button type="submit" variant="default" disabled={submitting}>
               {submitting ? <Loader2 className="animate-spin" /> : <Send />}
               {submitting ? "Publishing..." : "Publish poll"}
             </Button>

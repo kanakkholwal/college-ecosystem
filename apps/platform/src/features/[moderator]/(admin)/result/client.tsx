@@ -317,7 +317,7 @@ export function ResultLookup() {
                   Preview from site
                 </Button>
                 <Button
-                  variant="primary"
+                  variant="default"
                   disabled={busy}
                   onClick={() =>
                     runStep("Fetching and saving", async () => {
@@ -375,7 +375,7 @@ export function ResultLookup() {
                 </>
               ) : (
                 <Button
-                  variant="primary"
+                  variant="default"
                   size="sm"
                   disabled={busy}
                   onClick={() =>

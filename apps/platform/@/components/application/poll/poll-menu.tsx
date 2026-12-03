@@ -89,7 +89,7 @@ export function PollMenu({
           <Button
             variant="ghost"
             size="icon"
-            rounded="full"
+            roundness="full"
             aria-label="More poll actions"
             className={cn("relative z-10 text-muted-foreground", className)}
           >

@@ -63,7 +63,7 @@ export default function RoomsPage({
               Back to rooms
             </ButtonLink>
           ) : (
-            <ButtonLink href={`${base}/rooms?view=import`} variant="primary">
+            <ButtonLink href={`${base}/rooms?view=import`} variant="default">
               <FileSpreadsheet aria-hidden="true" />
               Import rooms
             </ButtonLink>
@@ -108,7 +108,7 @@ function RoomsTable({
         title="No rooms yet"
         description="Import a sheet of room numbers and capacities to start tracking beds."
         action={
-          <ButtonLink href={`${base}/rooms?view=import`} variant="primary">
+          <ButtonLink href={`${base}/rooms?view=import`} variant="default">
             Import rooms
           </ButtonLink>
         }

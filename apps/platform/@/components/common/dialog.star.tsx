@@ -93,8 +93,8 @@ export default function GithubStarPopup() {
               <Button
                 onClick={handleStarAction}
                 size="lg"
-                shadow="default"
-                transition="scale"
+               
+               
                 className="group"
               >
                 <PiGithubLogoDuotone className="group-hover:rotate-12 transition-transform duration-500" />

@@ -25,7 +25,7 @@ export function ClosingCta({
         </h2>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <ButtonLink
-            variant="ink"
+            variant="dark"
             href={signedIn ? dashboardHref : "/auth/sign-in"}
           >
             {signedIn ? "Go to dashboard" : "Sign in with college mail"}

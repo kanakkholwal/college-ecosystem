@@ -132,7 +132,7 @@ function ItemToolbar({
           <Button
             type="button"
             variant="ghost"
-            size="icon_sm"
+            size="icon-sm"
             disabled={index === 0}
             aria-label={`Move ${name} up`}
             onClick={() => onMove(index - 1)}
@@ -142,7 +142,7 @@ function ItemToolbar({
           <Button
             type="button"
             variant="ghost"
-            size="icon_sm"
+            size="icon-sm"
             disabled={index === count - 1}
             aria-label={`Move ${name} down`}
             onClick={() => onMove(index + 1)}
@@ -154,7 +154,7 @@ function ItemToolbar({
       <Button
         type="button"
         variant="ghost"
-        size="icon_sm"
+        size="icon-sm"
         aria-label={`Remove ${name}`}
         onClick={onRemove}
         className="text-destructive hover:text-destructive"

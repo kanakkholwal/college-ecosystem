@@ -116,7 +116,7 @@ export default function ResetPassword() {
         />
         <ButtonLink
           href="/auth/forgot-password"
-          variant="primary"
+          variant="default"
           className="w-full"
         >
           Request a new link

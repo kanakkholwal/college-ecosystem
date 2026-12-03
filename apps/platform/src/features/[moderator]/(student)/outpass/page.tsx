@@ -121,7 +121,7 @@ function OutpassOverview({ base }: { base: string }) {
               : "You can request a new pass after you check back in."}
           </p>
         ) : (
-          <ButtonLink href={`${base}/request`} variant="primary" size="lg">
+          <ButtonLink href={`${base}/request`} variant="default" size="lg">
             <Plus aria-hidden="true" />
             Request outpass
           </ButtonLink>

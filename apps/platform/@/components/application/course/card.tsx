@@ -53,7 +53,7 @@ export default function CourseCard({
             href={publicHref}
             prefetch={false}
             variant="ghost"
-            size="icon_sm"
+            size="icon-sm"
             aria-label={`Open the public syllabus for ${course.code}`}
             className="relative z-10 -mt-1.5 -mr-1.5 shrink-0 text-muted-foreground"
           >

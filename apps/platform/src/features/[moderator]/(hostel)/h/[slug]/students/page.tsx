@@ -57,7 +57,7 @@ export default function ResidentsPage({
               Back to residents
             </ButtonLink>
           ) : (
-            <ButtonLink href={`${base}/students?view=import`} variant="primary">
+            <ButtonLink href={`${base}/students?view=import`} variant="default">
               <FileSpreadsheet aria-hidden="true" />
               Import from sheet
             </ButtonLink>
@@ -103,7 +103,7 @@ function ResidentsTable({
         title="No residents yet"
         description="Import a sheet of roll numbers, names and CGPI to add residents."
         action={
-          <ButtonLink href={`${base}/students?view=import`} variant="primary">
+          <ButtonLink href={`${base}/students?view=import`} variant="default">
             Import from sheet
           </ButtonLink>
         }

@@ -28,7 +28,7 @@ export default function CourseError({
         course.
       </p>
       <div className="mt-6 flex flex-wrap gap-2">
-        <Button variant="primary" onClick={reset}>
+        <Button variant="default" onClick={reset}>
           <RotateCw />
           Try again
         </Button>

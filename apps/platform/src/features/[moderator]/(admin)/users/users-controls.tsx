@@ -127,7 +127,7 @@ export function UserRowActions({
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          size="icon_sm"
+          size="icon-sm"
           aria-label={`Actions for ${name}`}
           className="text-muted-foreground hover:text-foreground"
         >

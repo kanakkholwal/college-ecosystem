@@ -161,7 +161,7 @@ export function NewUserForm({ basePath }: { basePath: string }) {
                     <Button
                       type="button"
                       variant="ghost"
-                      size="icon_sm"
+                      size="icon-sm"
                       className="absolute top-0.5 right-0.5"
                       aria-label={
                         showPassword ? "Hide password" : "Show password"
@@ -289,7 +289,7 @@ export function NewUserForm({ basePath }: { basePath: string }) {
           >
             Cancel
           </Button>
-          <Button type="submit" variant="primary" disabled={submitting}>
+          <Button type="submit" variant="default" disabled={submitting}>
             {submitting ? "Creating..." : "Create account"}
           </Button>
         </div>

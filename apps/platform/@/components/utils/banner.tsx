@@ -114,7 +114,7 @@ export function BannerPanel({
                   <Button
                     size="sm"
                     variant="outline"
-                    effect="shineHover"
+                   
                     {...btnProps}
                     onClick={() => {
                       if (redirectUrl) {
@@ -133,9 +133,9 @@ export function BannerPanel({
                 >
                   <Button
                     variant="ghost"
-                    size="icon_xs"
-                    rounded="full"
-                    transition="damped"
+                    size="icon-xs"
+                    roundness="full"
+                   
                     className="group shrink-0 p-0 -mr-2 absolute right-2 left-auto top-1/2 -translate-y-1/2 hover:bg-transparent"
                     onClick={() => {
                       setIsBannerPanelClosed(true);

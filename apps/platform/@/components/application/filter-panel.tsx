@@ -124,7 +124,7 @@ export function FilterPanel({
         >
           Clear all
         </Button>
-        <Button type="button" variant="primary" onClick={() => setOpen(false)}>
+        <Button type="button" variant="default" onClick={() => setOpen(false)}>
           Show results
         </Button>
       </div>

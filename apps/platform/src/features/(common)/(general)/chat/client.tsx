@@ -79,7 +79,7 @@ export default function ChatArea({ chatId, chatData }: ChatAreaProps) {
         <Button
           variant="ghost"
           size="sm"
-          rounded="full"
+          roundness="full"
           title="Share this chat"
           className="ml-auto"
         >
@@ -99,7 +99,7 @@ export default function ChatArea({ chatId, chatData }: ChatAreaProps) {
 
             <Button
               variant="default_soft"
-              rounded="full"
+              roundness="full"
               size="sm"
               title="Start new chat"
               asChild
@@ -203,7 +203,7 @@ export function HistoryArea({ chat_list }: HistoryAreaProps) {
           }}
           variant="outline"
           size="xs"
-          rounded="full"
+          roundness="full"
           title="Start new chat"
         >
           <Plus />

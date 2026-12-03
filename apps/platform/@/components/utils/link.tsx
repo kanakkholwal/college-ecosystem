@@ -1,84 +1,90 @@
 "use client";
-import { Button, ButtonProps } from "@/components/ui/button";
+import { Button, type ButtonProps, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { getWindowOrigin } from "@/lib/env";
 import { Link } from "~/lib/router";
 import { usePathname, useRouter, useSearchParams } from "~/lib/router";
 import { Icon } from "../icons";
 import { ResponsiveDialog } from "../ui/responsive-dialog";
 
-type RedirectButtonProps = ButtonProps & {
-  href: string;
-  children?: React.ReactNode;
-};
+type ButtonStyle = Pick<ButtonProps, "variant" | "size" | "roundness">;
+
+export type ButtonLinkProps = Omit<
+  React.ComponentProps<typeof Link>,
+  keyof ButtonStyle
+> &
+  ButtonStyle;
+
+/** Router link styled as a button; use `Button href` only for external URLs. */
+export function ButtonLink({
+  variant,
+  size,
+  roundness,
+  className,
+  ...props
+}: ButtonLinkProps) {
+  return (
+    <Link
+      data-slot="button"
+      className={cn(buttonVariants({ variant, size, roundness }), className)}
+      {...props}
+    />
+  );
+}
+
 export function RedirectWithSearchParamsLink({
   href,
-  children,
   ...props
-}: RedirectButtonProps) {
+}: ButtonLinkProps) {
   const searchParams = useSearchParams();
   const url = new URL(href, getWindowOrigin());
   searchParams.entries().forEach(([key, value]) => {
     url.searchParams.append(key, value);
   });
   return (
-    <Button
-      rounded="full"
+    <ButtonLink
+      roundness="full"
       variant="default_soft"
-      width="sm"
-      effect="shineHover"
       {...props}
-      asChild
-    >
-      <Link href={url.toString()}>{children}</Link>
-    </Button>
+      href={url.toString()}
+    />
   );
 }
-export function PreviousPageLink({ ...props }: ButtonProps) {
+
+export function PreviousPageLink({ children, ...props }: ButtonProps) {
   const router = useRouter();
   const pathname = usePathname();
   return (
     <Button
-      rounded="full"
+      roundness="full"
       variant="ghost"
+      {...(props as React.ComponentProps<"button">)}
       onClick={() => {
         window?.history?.length > 1
           ? router.back()
           : router.push(pathname.split("/").splice(-1).join("/"));
       }}
-      icon={props.children ? undefined : "arrow-left"}
-      {...props}
     >
-      {props.children ? props.children : "Go Back"}
+      {children ?? (
+        <>
+          <Icon name="arrow-left" />
+          Go Back
+        </>
+      )}
     </Button>
   );
 }
 
-export function ButtonLink({
-  href,
-  children,
-  ...props
-}: React.ComponentProps<typeof Button> & React.ComponentProps<typeof Link>) {
-  return (
-    <Button asChild {...props}>
-      <Link href={href}>{children}</Link>
-    </Button>
-  );
-}
 export function AuthButtonLink({
   href,
   authorized,
-  children,
   ...props
-}: React.ComponentProps<typeof Button> &
-  React.ComponentProps<typeof Link> & {
-    authorized?: boolean;
-  }) {
+}: ButtonLinkProps & { authorized?: boolean }) {
   return (
-    <Button asChild {...props}>
-      <Link href={authorized ? href : `/auth/sign-in?next=${href}`}>
-        {children}
-      </Link>
-    </Button>
+    <ButtonLink
+      {...props}
+      href={authorized ? href : `/auth/sign-in?next=${href}`}
+    />
   );
 }
 function AuthActionButton({

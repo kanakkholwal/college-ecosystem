@@ -73,7 +73,7 @@ export const ThemeSwitcher = ({ onChange, className }: ThemeSwitcherProps) => {
     return (
       <Button
         variant="ghost"
-        size="icon_sm"
+        size="icon-sm"
         className={cn("rounded-md", className)}
         disabled
       >
@@ -88,7 +88,7 @@ export const ThemeSwitcher = ({ onChange, className }: ThemeSwitcherProps) => {
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
-            size="icon_sm"
+            size="icon-sm"
             className={cn(
               "relative rounded-md text-muted-foreground transition-colors hover:text-foreground",
               className
@@ -224,7 +224,7 @@ export function ThemePopover({ className }: { className?: string }) {
         <PopoverTrigger asChild>
           <Button
             variant="ghost"
-            size="icon_sm"
+            size="icon-sm"
             className={cn(
               "group relative size-9 rounded-md border border-border bg-card transition-colors hover:bg-muted",
               className

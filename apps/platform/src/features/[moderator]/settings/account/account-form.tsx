@@ -222,7 +222,7 @@ function ProfileSection({ currentUser }: { currentUser: AccountUser }) {
             </p>
             <Button
               type="submit"
-              variant="primary"
+              variant="default"
               disabled={!isDirty || isSubmitting}
             >
               {isSubmitting ? "Saving..." : "Save profile"}
@@ -294,7 +294,7 @@ function SecuritySection({ currentUser }: { currentUser: AccountUser }) {
                       <Button
                         type="button"
                         variant="ghost"
-                        size="icon_sm"
+                        size="icon-sm"
                         className="absolute top-0.5 right-0.5"
                         aria-label={
                           showPassword ? "Hide password" : "Show password"

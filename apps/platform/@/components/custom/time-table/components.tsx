@@ -188,7 +188,7 @@ export const EditTimetableDialog: React.FC = () => {
 
           <div className="flex items-center gap-2">
             <Button
-              variant="primary"
+              variant="default"
               className="flex-1"
               disabled={!newEvent.title.trim()}
               onClick={() => {
