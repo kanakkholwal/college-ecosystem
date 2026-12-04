@@ -76,8 +76,8 @@ export function EventCalendar({
 
   return (
     <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <div className="overflow-hidden rounded-2xl bg-card">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
+      <div className="rounded-2xl bg-card p-1">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2">
           <h2
             aria-live="polite"
             className="text-subheading font-medium text-foreground"
@@ -86,18 +86,18 @@ export function EventCalendar({
           </h2>
           <div className="flex items-center gap-2">
             <Button
-              variant="outline"
+              variant="ghost"
               size="icon-sm"
               onClick={() => shiftMonth(-1)}
               aria-label="Previous month"
             >
               <ChevronLeft />
             </Button>
-            <Button variant="outline" size="sm" onClick={goToday}>
+            <Button variant="ghost" size="sm" onClick={goToday}>
               Today
             </Button>
             <Button
-              variant="outline"
+              variant="ghost"
               size="icon-sm"
               onClick={() => shiftMonth(1)}
               aria-label="Next month"
@@ -119,7 +119,7 @@ export function EventCalendar({
 
         <div
           aria-hidden="true"
-          className="grid grid-cols-7 border-b border-border text-center text-caption text-muted-foreground"
+          className="grid grid-cols-7 text-center text-caption text-muted-foreground"
         >
           {WEEKDAYS.map((d) => (
             <span key={d} className="py-2">
@@ -128,17 +128,15 @@ export function EventCalendar({
           ))}
         </div>
 
-        <ol className="grid grid-cols-7">
+        {/* gap-px over the rim colour draws the grid lines without borders. */}
+        <ol className="grid grid-cols-7 gap-px overflow-hidden rounded-xl">
           {cells.map((cell) => {
             const events = byDay.get(cell.key) ?? [];
             const isSelected = cell.key === selected;
             const isToday = cell.key === todayKey;
             const { day } = parseDayKey(cell.key);
             return (
-              <li
-                key={cell.key}
-                className="border-r border-b border-border nth-[7n]:border-r-0"
-              >
+              <li key={cell.key} className="bg-background dark:bg-popover">
                 <button
                   type="button"
                   onClick={() => setSelected(cell.key)}
@@ -148,8 +146,8 @@ export function EventCalendar({
                     events.length === 1 ? "1 event" : `${events.length} events`
                   }`}
                   className={cn(
-                    "flex h-14 w-full flex-col items-start gap-1 p-1.5 text-left outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:h-24 md:p-2",
-                    isSelected && "bg-muted"
+                    "flex h-14 w-full flex-col items-start gap-1 p-1.5 text-left outline-none transition-colors duration-(--duration-fast) hover:bg-foreground/[0.03] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:h-24 md:p-2",
+                    isSelected && "bg-primary/[0.06] hover:bg-primary/[0.06]"
                   )}
                 >
                   <span
@@ -162,7 +160,7 @@ export function EventCalendar({
                         "bg-primary font-semibold text-primary-foreground",
                       isSelected &&
                         !isToday &&
-                        "border border-border-strong font-semibold"
+                        "bg-primary/15 font-semibold text-primary"
                     )}
                   >
                     {day}
@@ -198,7 +196,7 @@ export function EventCalendar({
 
       <section
         aria-labelledby="selected-day"
-        className="flex flex-col gap-3 rounded-2xl bg-card p-4"
+        className="flex flex-col gap-3 self-start rounded-2xl bg-card p-4"
       >
         <h3
           id="selected-day"

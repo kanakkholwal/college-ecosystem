@@ -2,6 +2,13 @@
 
 import AdUnit from "@/components/common/adsense";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import {
   ArrowUpRight,
@@ -107,7 +114,7 @@ export default function BenefitsExplorer({
       <form
         aria-label="Search perks"
         onSubmit={(e) => e.preventDefault()}
-        className="mx-auto w-full max-w-3xl rounded-3xl bg-card/85 p-2 shadow-lg backdrop-blur-xl"
+        className="mx-auto w-full max-w-3xl rounded-2xl bg-card p-1"
       >
         <fieldset className="no-scrollbar flex min-w-0 gap-1 overflow-x-auto border-0 p-1">
           <legend className="sr-only">Filter by category</legend>
@@ -121,31 +128,25 @@ export default function BenefitsExplorer({
                 aria-pressed={active}
                 onClick={() => setCategory(c.id)}
                 className={cn(
-                  "flex h-10 shrink-0 items-center gap-2 rounded-xl border px-2 pr-3 text-body outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-sm outline-none transition-colors duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-ring",
                   active
-                    ? "border-border bg-background font-medium text-foreground shadow-xs"
-                    : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
+                    ? "bg-background font-medium text-foreground shadow-(--surface-shadow) dark:bg-popover"
+                    : "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground"
                 )}
               >
-                <span
-                  className={cn(
-                    "grid size-6 place-items-center rounded-md border",
-                    active
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border"
-                  )}
-                >
-                  <Icon className="size-3.5" aria-hidden="true" />
-                </span>
+                <Icon
+                  className={cn("size-3.5", active && "text-primary")}
+                  aria-hidden="true"
+                />
                 {c.label}
               </button>
             );
           })}
         </fieldset>
 
-        <div className="mt-1 flex h-14 items-center gap-3 rounded-2xl bg-muted pr-2 pl-4 focus-within:ring-2 focus-within:ring-ring">
+        <div className="mt-1 flex h-12 items-center gap-2 rounded-xl bg-background pr-1.5 pl-3.5 shadow-(--surface-shadow) focus-within:ring-2 focus-within:ring-ring/40 dark:bg-popover">
           <Search
-            className="size-5 shrink-0 text-muted-foreground"
+            className="size-4 shrink-0 text-muted-foreground"
             aria-hidden="true"
           />
           <label htmlFor="perk-search" className="sr-only">
@@ -157,25 +158,29 @@ export default function BenefitsExplorer({
             value={query}
             onChange={(e) => setQuery(e.target.value || null)}
             placeholder="GitHub, Notion, cloud credits..."
-            className="h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-placeholder md:text-body-lg"
+            className="h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-placeholder md:text-sm"
           />
-          <label htmlFor="perk-region" className="sr-only">
-            Region
-          </label>
-          <select
-            id="perk-region"
+          <Select
             value={region}
-            onChange={(e) =>
-              setRegion(e.target.value === "all" ? null : e.target.value)
-            }
-            className="h-10 max-w-36 shrink-0 cursor-pointer rounded-full bg-background px-3 text-body text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            onValueChange={(value) => setRegion(value === "all" ? null : value)}
+            items={regions.map((r) => ({ value: r.id, label: r.label }))}
+            size="sm"
           >
-            {regions.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.label}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger
+              variant="ghost"
+              aria-label="Region"
+              className="w-auto max-w-40 shrink-0"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="end">
+              {regions.map((r) => (
+                <SelectItem key={r.id} value={r.id}>
+                  {r.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </form>
 
@@ -229,10 +234,10 @@ function PerkCard({
       href={perk.href}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex h-full flex-col gap-4 rounded-2xl bg-card p-5 outline-none transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring"
+      className="group flex h-full flex-col gap-4 rounded-2xl bg-card p-5 outline-none transition-colors duration-(--duration-fast) hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="flex items-start justify-between gap-3">
-        <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-background p-1.5 text-foreground bg-background shadow-(--surface-shadow) dark:bg-popover">
+        <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-background p-1.5 text-foreground shadow-(--surface-shadow) dark:bg-popover">
           {perk.logo ? (
             <Image
               src={perk.logo}

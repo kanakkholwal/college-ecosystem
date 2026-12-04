@@ -191,7 +191,7 @@ export default function AboutContent({
 
   return (
     <>
-      <RailRow divider={false} label="About">
+      <RailRow label="About">
         <PageHero
           badge={
             <>

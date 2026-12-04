@@ -646,11 +646,6 @@
   }
 }
 
-@utility rail-dash {
-  border-style: dashed;
-  border-color: var(--border);
-}
-
 /* A dark panel card is told apart from the canvas by its hairline alone. */
 @utility panel-card {
   background-color: var(--card);

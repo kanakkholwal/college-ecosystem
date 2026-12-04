@@ -37,7 +37,7 @@ export function LegalPage({
 }: LegalPageProps) {
   return (
     <>
-      <RailRow divider={false} label="Introduction">
+      <RailRow label="Introduction">
         <PageHero
           badge={
             badge ?? (

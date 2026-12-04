@@ -129,20 +129,25 @@ function CalendarSection({ searchParams }: Props) {
   });
 
   return (
-    <Tabs defaultValue="calendar" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+    <Tabs
+      defaultValue="calendar"
+      variant="segment"
+      size="sm"
+      className="flex flex-col gap-4"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-body text-muted-foreground">
           <span className="font-medium text-foreground tabular-nums">
             {upcoming.reduce((n, d) => n + d.events.length, 0)}
           </span>{" "}
           upcoming events
         </p>
-        <TabsList className="h-10">
-          <TabsTrigger value="calendar" className="h-8 gap-1.5">
+        <TabsList>
+          <TabsTrigger value="calendar" className="gap-1.5">
             <CalendarDays className="size-4" aria-hidden="true" />
             Calendar
           </TabsTrigger>
-          <TabsTrigger value="list" className="h-8 gap-1.5">
+          <TabsTrigger value="list" className="gap-1.5">
             <List className="size-4" aria-hidden="true" />
             Upcoming
           </TabsTrigger>
@@ -224,22 +229,22 @@ function CalendarSection({ searchParams }: Props) {
 function CalendarSkeleton() {
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between border-b border-border pb-3">
+      <div className="flex items-center justify-between">
         <Skeleton className="h-5 w-36" />
-        <Skeleton className="h-10 w-52 rounded-lg" />
+        <Skeleton className="h-8 w-52 rounded-full" />
       </div>
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="overflow-hidden rounded-2xl bg-card">
-          <div className="flex items-center justify-between border-b border-border px-4 py-3">
+        <div className="rounded-2xl bg-card p-1">
+          <div className="flex items-center justify-between px-3 py-2">
             <Skeleton className="h-7 w-40" />
-            <Skeleton className="h-9 w-32" />
+            <Skeleton className="h-8 w-32" />
           </div>
-          <div className="h-9 border-b border-border" />
-          <div className="grid grid-cols-7">
+          <div className="h-8" />
+          <div className="grid grid-cols-7 gap-px overflow-hidden rounded-xl">
             {Array.from({ length: 35 }, (_, i) => (
               <div
                 key={`cell-${i.toString()}`}
-                className="h-14 border-r border-b border-border p-1.5 nth-[7n]:border-r-0 md:h-24 md:p-2"
+                className="h-14 bg-background p-1.5 md:h-24 md:p-2 dark:bg-popover"
               >
                 <Skeleton className="size-6 rounded-full" />
               </div>
@@ -265,8 +270,8 @@ function StateCard({
   description: string;
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col items-center rounded-2xl px-6 py-12 text-center bg-card">
-      <span className="grid size-12 place-items-center rounded-xl text-foreground bg-background shadow-(--surface-shadow) dark:bg-popover">
+    <div className="mx-auto flex w-full max-w-md flex-col items-center rounded-2xl bg-card px-6 py-12 text-center">
+      <span className="grid size-12 place-items-center rounded-xl bg-background text-foreground shadow-(--surface-shadow) dark:bg-popover">
         {icon}
       </span>
       <h2 className="mt-4 text-body-lg font-medium text-foreground">{title}</h2>

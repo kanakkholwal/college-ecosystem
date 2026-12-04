@@ -161,7 +161,7 @@ function OptionGrid({ items }: { items: Option[] }) {
 export default function ContactPage() {
   return (
     <>
-      <RailRow divider={false} label="Contact">
+      <RailRow label="Contact">
         <PageHero
           badge={
             <>

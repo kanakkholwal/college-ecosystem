@@ -10,7 +10,7 @@ type RailFrameProps = {
   children: React.ReactNode;
 };
 
-/** Public page shell: navbar, dashed column rails, footer. Pages never render these directly. */
+/** Public page shell: navbar, content column, footer. Pages never render these directly. */
 export function RailFrame({ user, className, children }: RailFrameProps) {
   return (
     <div
@@ -30,46 +30,29 @@ export function RailFrame({ user, className, children }: RailFrameProps) {
         {children}
       </main>
       <Footer />
-      <div
-        aria-hidden="true"
-        className="rail-column rail-dash pointer-events-none fixed inset-y-0 left-1/2 z-30 -translate-x-1/2 border-x-2"
-      />
     </div>
   );
 }
 
 type RailRowProps = {
   id?: string;
-  /** Full-bleed dashed rule above the row. */
-  divider?: boolean;
   /** Names the section for assistive tech. */
   label?: string;
   className?: string;
   children: React.ReactNode;
 };
 
-export function RailRow({
-  id,
-  divider = true,
-  label,
-  className,
-  children,
-}: RailRowProps) {
+export function RailRow({ id, label, className, children }: RailRowProps) {
   return (
-    <>
-      {divider && (
-        <div aria-hidden="true" className="rail-dash w-full border-t-2" />
+    <section
+      id={id}
+      aria-label={label}
+      className={cn(
+        "rail-column mx-auto flex scroll-mt-24 flex-col p-3 sm:p-6",
+        className
       )}
-      <section
-        id={id}
-        aria-label={label}
-        className={cn(
-          "rail-column mx-auto flex scroll-mt-24 flex-col p-3 sm:p-6",
-          className
-        )}
-      >
-        {children}
-      </section>
-    </>
+    >
+      {children}
+    </section>
   );
 }

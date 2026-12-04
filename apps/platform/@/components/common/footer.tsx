@@ -50,7 +50,6 @@ const columns = [
 export default function Footer({ className }: { className?: string }) {
   return (
     <>
-      <div aria-hidden="true" className="rail-dash w-full border-t-2" />
       <footer
         className={cn(
           "rail-column mx-auto px-3 py-10 sm:px-6 sm:py-14",
