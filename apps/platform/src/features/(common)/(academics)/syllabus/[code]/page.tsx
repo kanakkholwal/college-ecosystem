@@ -123,18 +123,18 @@ export default function CoursePage(props: Props) {
         </ol>
       </nav>
 
-      <header className="flex items-end justify-between gap-8 border-b border-border pb-8">
+      <header className="flex items-end justify-between gap-8">
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
-            <span className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-foreground">
+            <span className="rounded-md bg-card px-1.5 py-0.5 font-mono text-foreground">
               {course.code}
             </span>
             <span className="capitalize">{course.type} course</span>
           </p>
-          <h1 className="mt-3 text-balance text-heading-lg font-medium text-foreground md:text-display">
+          <h1 className="mt-3 text-balance text-3xl font-medium tracking-tight text-foreground md:text-5xl">
             {course.name}
           </h1>
-          <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-body">
+          <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm">
             <Meta label="Credits" value={course.credits} />
             <Meta label="Modules" value={chapters.length} />
             {lectures > 0 && <Meta label="Lectures" value={lectures} />}
@@ -156,9 +156,14 @@ export default function CoursePage(props: Props) {
         </div>
       </header>
 
-      <Tabs defaultValue={tab} className="mt-10 w-full">
+      <Tabs
+        defaultValue={tab}
+        variant="segment"
+        size="sm"
+        className="mt-10 w-full"
+      >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
-          <h2 className="sr-only text-heading-sm font-medium text-foreground sm:not-sr-only">
+          <h2 className="sr-only whitespace-nowrap text-lg font-medium text-foreground sm:not-sr-only">
             Course material
           </h2>
           <TabsList className="max-w-full overflow-x-auto">
@@ -181,7 +186,7 @@ export default function CoursePage(props: Props) {
 
         <TabsContent value="curriculum" className="mt-0 flex flex-col gap-3">
           {chapters.length > 0 ? (
-            <ol className="divide-y divide-border rounded-2xl bg-card">
+            <ol className="flex flex-col gap-1 rounded-2xl bg-card p-1">
               {chapters.map((chapter, i) => (
                 <ChapterRow key={chapter.id} chapter={chapter} index={i} />
               ))}
@@ -290,9 +295,7 @@ function Meta({ label, value }: { label: string; value: React.ReactNode }) {
 
 function Count({ n }: { n: number }) {
   return (
-    <span className="rounded-sm bg-muted px-1 text-caption tabular-nums text-muted-foreground">
-      {n}
-    </span>
+    <span className="text-xs tabular-nums text-muted-foreground">{n}</span>
   );
 }
 
@@ -304,13 +307,13 @@ function ChapterRow({
   index: number;
 }) {
   return (
-    <li className="flex items-start gap-4 p-4 sm:p-5">
-      <span className="text-body font-semibold tabular-nums text-primary">
+    <li className="flex items-start gap-4 rounded-xl bg-background p-4 sm:p-5 dark:bg-popover">
+      <span className="font-mono text-sm tabular-nums text-muted-foreground">
         {String(index + 1).padStart(2, "0")}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h3 className="text-body-lg font-medium text-foreground">
+          <h3 className="text-base font-medium text-foreground">
             {chapter.title}
           </h3>
           {typeof chapter.lectures === "number" && chapter.lectures > 0 && (
@@ -325,7 +328,7 @@ function ChapterRow({
             {chapter.topics.map((topic, i) => (
               <li
                 key={`${i.toString()}-${topic}`}
-                className="rounded-sm bg-muted px-1.5 py-0.5 text-caption text-foreground"
+                className="rounded-md bg-card px-2 py-0.5 text-xs text-muted-foreground"
               >
                 {topic}
               </li>
@@ -354,7 +357,7 @@ function ResourceCard({
       href={resource.url.href}
       target="_blank"
       rel="noopener noreferrer nofollow ugc"
-      className="group flex h-full items-start gap-4 rounded-2xl bg-card p-4 outline-none transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring"
+      className="group flex h-full items-start gap-4 rounded-2xl bg-card p-4 outline-none transition-colors duration-(--duration-fast) hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span className="grid size-10 shrink-0 place-items-center rounded-lg text-foreground bg-background shadow-(--surface-shadow) dark:bg-popover">
         <Icon className="size-5" aria-hidden="true" />
@@ -386,9 +389,9 @@ function PaperCard({ paper }: { paper: PreviousPaperSelect & { url: URL } }) {
       href={paper.url.href}
       target="_blank"
       rel="noopener noreferrer nofollow ugc"
-      className="group flex h-full items-center gap-4 rounded-2xl bg-card p-4 outline-none transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring"
+      className="group flex h-full items-center gap-4 rounded-2xl bg-card p-4 outline-none transition-colors duration-(--duration-fast) hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className="grid h-10 shrink-0 place-items-center rounded-lg px-2 font-mono text-body font-medium tabular-nums text-foreground bg-card">
+      <span className="grid h-10 shrink-0 place-items-center rounded-lg bg-background px-2 font-mono text-sm font-medium tabular-nums text-foreground shadow-(--surface-shadow) dark:bg-popover">
         {paper.year}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">

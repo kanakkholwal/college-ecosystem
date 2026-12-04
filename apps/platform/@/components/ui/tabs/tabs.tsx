@@ -345,7 +345,9 @@ export function TabsContent({
       keepMounted
       className={cn(
         tabs.orientation === "vertical" ? "min-w-0 flex-1" : "mt-4",
-        className
+        className,
+        // Panels stay mounted; a caller's `flex` or `grid` would otherwise beat the hidden attribute.
+        "data-[hidden]:hidden"
       )}
       {...props}
     />

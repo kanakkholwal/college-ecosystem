@@ -18,8 +18,7 @@ import { type AuthErrorInfo, getAuthError } from "~/auth/errors";
 import { orgConfig } from "~/project.config";
 
 // 16px below md stops iOS Safari zooming into the field on focus.
-export const authInputClass =
-  "text-base md:text-sm";
+export const authInputClass = "text-base md:text-sm";
 
 export const authLabelClass = "mb-0 text-sm font-medium text-foreground";
 

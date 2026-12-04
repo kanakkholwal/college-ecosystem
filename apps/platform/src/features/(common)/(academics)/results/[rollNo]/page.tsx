@@ -222,7 +222,12 @@ export default function ResultsPage(props: Props) {
 
       <AdUnit adSlot="display-horizontal" key="results-header-ad" />
 
-      <Tabs defaultValue="detail" variant="segment" size="sm" className="mt-10 w-full">
+      <Tabs
+        defaultValue="detail"
+        variant="segment"
+        size="sm"
+        className="mt-10 w-full"
+      >
         <div className="mb-4 flex items-center justify-between gap-4">
           <h2 className="hidden whitespace-nowrap text-lg font-medium text-foreground sm:block">
             Academic history
