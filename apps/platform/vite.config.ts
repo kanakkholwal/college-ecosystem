@@ -38,7 +38,7 @@ function lazyBson(): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
   // Server code reads `process.env`, so the env files have to be copied into
   // it. Only NEXT_PUBLIC_ prefixed ones reach `import.meta.env` and the client bundle.
   const env = loadEnv(mode, process.cwd(), "");
@@ -69,9 +69,10 @@ export default defineConfig(({ mode }) => {
       // Workers cap the upload at 3 MB gzipped on the free plan; Vite skips SSR minification by default.
       ssr: {
         build: { minify: true },
-        // Bundle every dependency, as the Worker build does: packages keep their own nested
-        // versions (better-auth needs zod 4, the app uses zod 3) and the image needs no node_modules.
-        resolve: { noExternal: true },
+        // Build only: bundle every dependency so packages keep their nested versions (better-auth
+        // needs zod 4, the app zod 3) and the image needs no node_modules. Dev on Node would then
+        // evaluate CJS packages as ESM ("module is not defined").
+        ...(command === "build" && { resolve: { noExternal: true } }),
         // Dev pre-bundles deps with rolldown, which skips the Vite plugin above.
         optimizeDeps: {
           rolldownOptions: {
