@@ -47,6 +47,11 @@ export default defineConfig(({ mode }) => {
     if (process.env[key] === undefined) process.env[key] = value;
   }
 
+  // Decision (architecture): Node (Docker on Azure) is the default target; Workers is opt-in
+  // until the Mongo access pattern suits it. DEPLOY_TARGET=cloudflare builds the Worker.
+  const target = process.env.DEPLOY_TARGET ?? env.DEPLOY_TARGET ?? "node";
+  const onCloudflare = target === "cloudflare";
+
   return {
     envPrefix: "PUBLIC_",
     server: {
@@ -64,6 +69,9 @@ export default defineConfig(({ mode }) => {
       // Workers cap the upload at 3 MB gzipped on the free plan; Vite skips SSR minification by default.
       ssr: {
         build: { minify: true },
+        // Bundle every dependency, as the Worker build does: packages keep their own nested
+        // versions (better-auth needs zod 4, the app uses zod 3) and the image needs no node_modules.
+        resolve: { noExternal: true },
         // Dev pre-bundles deps with rolldown, which skips the Vite plugin above.
         optimizeDeps: {
           rolldownOptions: {
@@ -81,7 +89,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       lazyBson(),
       tailwindcss(),
-      cloudflare({ viteEnvironment: { name: "ssr" } }),
+      onCloudflare && cloudflare({ viteEnvironment: { name: "ssr" } }),
       tanstackStart({
         importProtection: {
           // Server-only drivers; a client import means a server helper leaked into a component.

@@ -118,6 +118,7 @@
         "recharts": "^3.10.1",
         "remark-gfm": "^4.0.1",
         "sonner": "^2.0.8",
+        "srvx": "^1.0.8",
         "tailwind-merge": "^3.4.0",
         "tailwind-variants": "^4.1.0",
         "tailwindcss": "^4.1.18",

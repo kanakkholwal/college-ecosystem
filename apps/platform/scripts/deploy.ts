@@ -96,7 +96,7 @@ const buildVars = Object.fromEntries(
 console.log(`Secrets from ${envFile}: ${Object.keys(secrets).join(", ")}`);
 console.log(`Build-time vars: ${Object.keys(buildVars).join(", ") || "none"}`);
 
-run(["bun", "run", "build"], buildVars);
+run(["bun", "run", "build:cf"], buildVars);
 
 // JSON rather than .env: wrangler expands $VAR inside dotenv values.
 const secretsPath = join(tmpdir(), `platform-secrets-${randomUUID()}.json`);

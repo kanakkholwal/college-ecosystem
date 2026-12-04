@@ -1,5 +1,6 @@
 import { Pool } from "@neondatabase/serverless";
 import { getRequest } from "@tanstack/react-start/server";
+import { onWorkers } from "~/lib/runtime";
 import { drizzle } from "drizzle-orm/neon-serverless";
 import * as schema from "./schema";
 
@@ -14,23 +15,25 @@ function createDb() {
 type Db = ReturnType<typeof createDb>;
 
 const byRequest = new WeakMap<Request, Db>();
-let scriptDb: Db | null = null;
+let sharedDb: Db | null = null;
 
 /**
- * Decision (architecture): a pool per request. Workers cannot reuse a socket
- * opened by another request, so a shared Pool fails with "Connection
- * terminated". The Pool, not neon-http, keeps interactive transactions working.
+ * Decision (architecture): a shared pool on Node; a pool per request on Workers, which cannot
+ * reuse a socket another request opened. The Pool (not neon-http) keeps transactions working.
  */
 function current(): Db {
   let request: Request | null = null;
-  try {
-    request = getRequest();
-  } catch {
-    // Outside a request (bun scripts, drizzle-kit).
+  // On Node one shared pool serves every request; only Workers needs one per request.
+  if (onWorkers) {
+    try {
+      request = getRequest();
+    } catch {
+      // Outside a request (scripts, drizzle-kit).
+    }
   }
   if (!request) {
-    scriptDb ??= createDb();
-    return scriptDb;
+    sharedDb ??= createDb();
+    return sharedDb;
   }
   let db = byRequest.get(request);
   if (!db) {

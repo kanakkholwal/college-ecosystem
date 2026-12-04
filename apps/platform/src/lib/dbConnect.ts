@@ -1,4 +1,5 @@
 import { getRequest } from "@tanstack/react-start/server";
+import { onWorkers } from "~/lib/runtime";
 import mongoose, {
   type ClientSession,
   type Connection,
@@ -27,9 +28,11 @@ const mongoOptions: ConnectOptions = {
 
 const schemas = new Map<string, Schema>();
 const byRequest = new WeakMap<Request, Connection>();
-let scriptConnection: Connection | null = null;
+let sharedConnection: Connection | null = null;
 
 function currentRequest(): Request | null {
+  // On Node one shared connection serves every request; only Workers needs one per request.
+  if (!onWorkers) return null;
   try {
     return getRequest();
   } catch {
@@ -38,12 +41,12 @@ function currentRequest(): Request | null {
 }
 
 /**
- * Decision (architecture): one connection per request; Workers cannot use a socket another
- * request opened. Costs a handshake per request until the planned Durable Object gateway.
+ * Decision (architecture): one shared connection on Node; one per request on Workers, which
+ * cannot use a socket another request opened (a handshake per request until a DO gateway).
  */
 function connection(dbName = defaultDb): Connection {
   const request = currentRequest();
-  const cached = request ? byRequest.get(request) : scriptConnection;
+  const cached = request ? byRequest.get(request) : sharedConnection;
   if (cached) return cached;
   mongoose.set("strictQuery", false);
   const conn = mongoose.createConnection(requireMongoUri(), {
@@ -52,7 +55,7 @@ function connection(dbName = defaultDb): Connection {
   });
   for (const [name, schema] of schemas) conn.model(name, schema);
   if (request) byRequest.set(request, conn);
-  else scriptConnection = conn;
+  else sharedConnection = conn;
   return conn;
 }
 
@@ -62,7 +65,11 @@ function connection(dbName = defaultDb): Connection {
  */
 export const defineModel = ((name: string, schema: Schema) => {
   schemas.set(name, schema);
-  const resolve = () => connection().model(name);
+  // Model modules load lazily with their routes, often after the connection opened, so register on first use.
+  const resolve = () => {
+    const conn = connection();
+    return conn.models[name] ?? conn.model(name, schema);
+  };
   return new Proxy(function ModelProxy() {}, {
     get(_, prop) {
       const model = resolve();
