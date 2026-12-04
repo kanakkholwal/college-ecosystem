@@ -9,11 +9,16 @@
 .github
 **/*.md
 
-# Never bake host env into an image; Container Apps injects real values at
-# runtime, and apps/platform/.env.production forces NEXT_STATIC_EXPORT=true.
+# Never bake host env or wrangler secrets into an image; Container Apps injects
+# real values at runtime.
 **/.env
 **/.env.*
 !**/.env.example
+**/.dev.vars
+**/.dev.vars.*
+**/.wrangler
+.local
+.notes
 
 # Go rewrite of apps/server, not deployed yet. It has no package.json so it is
 # not a bun workspace member either — nothing in these images references it.
