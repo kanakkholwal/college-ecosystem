@@ -4,9 +4,6 @@
 # bun walks up to the workspace root on install, so the root bun.lock is the only
 # lockfile it keeps current; the per-app ones drift and fail --frozen-lockfile.
 
-# Node base (not oven/bun): `next build` must run on the Node runtime. Under Bun,
-# mongoose v9 calls node:v8 isBuildingSnapshot, which Bun doesn't implement, and
-# the page-data workers crash. Bun is installed for the workspace install only.
 FROM node:22-slim AS deps
 WORKDIR /repo
 RUN npm install -g bun@1
@@ -20,54 +17,36 @@ RUN bun install --frozen-lockfile --filter platform
 
 FROM node:22-slim AS builder
 WORKDIR /repo
-# The deps stage holds nothing but manifests and the installed tree, so copy it
-# wholesale: bun hoists to the root, and apps/*/node_modules only exists when a
-# version conflict forces it.
 COPY --from=deps /repo ./
 COPY apps/platform ./apps/platform
 
-# NEXT_PUBLIC_* is inlined into the client bundle, so it has to be real here.
+# NEXT_PUBLIC_* is inlined into the client bundle at build time, so it has to be real here.
 ARG NEXT_PUBLIC_BASE_SERVER_URL
-ARG NEXT_PUBLIC_BASE_MAIL_SERVER_URL
 ARG NEXT_PUBLIC_SUPABASE_URL
 ARG NEXT_PUBLIC_SUPABASE_ANON_KEY
 ENV NEXT_PUBLIC_BASE_SERVER_URL=$NEXT_PUBLIC_BASE_SERVER_URL
-ENV NEXT_PUBLIC_BASE_MAIL_SERVER_URL=$NEXT_PUBLIC_BASE_MAIL_SERVER_URL
 ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL
 ENV NEXT_PUBLIC_SUPABASE_ANON_KEY=$NEXT_PUBLIC_SUPABASE_ANON_KEY
 
-# No server-only secrets here on purpose. They are injected at runtime by the
-# container app; anything named like a secret in ARG/ENV lands in image history
-# and trips SecretsUsedInArgOrEnv. Module-scope code must tolerate their absence
-# during `next build` (see NEXT_PHASE handling in src/auth/index.ts).
-ENV NEXT_TELEMETRY_DISABLED=1
-# .env.production sets this true for the Static Web Apps target; a container
-# needs the standalone server, and `output: export` drops the API routes and
-# the proxy entirely.
-ENV NEXT_STATIC_EXPORT=false
+# No server secrets here: the container app injects them at runtime, and anything
+# in ARG/ENV lands in image history. DEPLOY_TARGET stays unset for the Node build.
 ENV NODE_ENV=production
 WORKDIR /repo/apps/platform
-# npm run (not bun run) so the next binary's `#!/usr/bin/env node` shebang runs
-# on Node, not Bun. Deps are already installed; the builder never needs Bun.
 RUN npm run build
 
 FROM node:22-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production \
-    NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
-    HOSTNAME=0.0.0.0 \
-    INTERNAL_APP_URL=http://127.0.0.1:3000
+    HOST=0.0.0.0
 
 RUN groupadd --system --gid 1001 nodejs \
- && useradd --system --uid 1001 --gid nodejs nextjs
+ && useradd --system --uid 1001 --gid nodejs app
 
-# outputFileTracingRoot is the repo root, so standalone mirrors the monorepo
-# tree and the entrypoint lands at apps/platform/server.js.
-COPY --from=builder --chown=nextjs:nodejs /repo/apps/platform/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /repo/apps/platform/.next/static ./apps/platform/.next/static
-COPY --from=builder --chown=nextjs:nodejs /repo/apps/platform/public ./apps/platform/public
+# The server build bundles every dependency, so the image needs only the output and srvx.
+COPY --from=builder --chown=app:nodejs /repo/apps/platform/dist ./dist
+COPY --from=builder --chown=app:nodejs /repo/node_modules/srvx ./node_modules/srvx
 
-USER nextjs
+USER app
 EXPOSE 3000
-CMD ["node", "apps/platform/server.js"]
+CMD ["node", "node_modules/srvx/bin/srvx.mjs", "serve", "--prod", "--entry", "./dist/server/server.js", "--static", "../client", "--port", "3000", "--host", "0.0.0.0"]

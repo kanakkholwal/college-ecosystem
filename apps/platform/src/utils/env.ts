@@ -196,8 +196,8 @@ export const getServerURL = async () => {
     return process.env.BASE_SERVER_URL;
   }
 
-  if (runtime === "browser" && import.meta.env.PUBLIC_BASE_SERVER_URL) {
-    return import.meta.env.PUBLIC_BASE_SERVER_URL;
+  if (runtime === "browser" && import.meta.env.NEXT_PUBLIC_BASE_SERVER_URL) {
+    return import.meta.env.NEXT_PUBLIC_BASE_SERVER_URL;
   }
 
   return "http://localhost:8080";

@@ -40,7 +40,7 @@ function lazyBson(): Plugin {
 
 export default defineConfig(({ mode }) => {
   // Server code reads `process.env`, so the env files have to be copied into
-  // it. Only PUBLIC_ prefixed ones reach `import.meta.env` and the client bundle.
+  // it. Only NEXT_PUBLIC_ prefixed ones reach `import.meta.env` and the client bundle.
   const env = loadEnv(mode, process.cwd(), "");
   for (const [key, value] of Object.entries(env)) {
     if (key === "NODE_ENV") continue;
@@ -53,7 +53,7 @@ export default defineConfig(({ mode }) => {
   const onCloudflare = target === "cloudflare";
 
   return {
-    envPrefix: "PUBLIC_",
+    envPrefix: "NEXT_PUBLIC_",
     server: {
       port: 3000,
     },

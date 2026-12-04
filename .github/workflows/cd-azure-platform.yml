@@ -47,12 +47,11 @@ jobs:
           tags: |
             ${{ env.IMAGE }}:${{ github.sha }}
             ${{ env.IMAGE }}:latest
-          # Without this every run rebuilds node_modules and next from scratch.
+          # Without this every run rebuilds node_modules and the app from scratch.
           cache-from: type=gha
           cache-to: type=gha,mode=max
           build-args: |
             NEXT_PUBLIC_BASE_SERVER_URL=${{ vars.NEXT_PUBLIC_BASE_SERVER_URL }}
-            NEXT_PUBLIC_BASE_MAIL_SERVER_URL=${{ vars.NEXT_PUBLIC_BASE_MAIL_SERVER_URL }}
             NEXT_PUBLIC_SUPABASE_URL=${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
             NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
 

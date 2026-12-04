@@ -1,13 +1,7 @@
 name: Cloudflare CD - Platform
 
+# Manual only: Docker on Azure is the main deploy until the Mongo access pattern suits Workers.
 on:
-  push:
-    branches: [main, tanstack]
-    paths:
-      - "apps/platform/**"
-      - "bun.lock"
-      - "package.json"
-      - ".github/workflows/cd-cloudflare-platform.yml"
   workflow_dispatch:
 
 concurrency:
@@ -34,13 +28,13 @@ jobs:
         working-directory: .
         run: bun install --frozen-lockfile
 
-      # PUBLIC_* values are inlined into the client bundle, so they are needed at build time.
+      # NEXT_PUBLIC_* values are inlined into the client bundle, so they are needed at build time.
       - name: Build and typecheck
-        run: bun run build
+        run: bun run build:cf
         env:
-          PUBLIC_BASE_SERVER_URL: ${{ vars.PUBLIC_BASE_SERVER_URL }}
-          PUBLIC_SUPABASE_URL: ${{ vars.PUBLIC_SUPABASE_URL }}
-          PUBLIC_SUPABASE_ANON_KEY: ${{ vars.PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_BASE_SERVER_URL: ${{ vars.NEXT_PUBLIC_BASE_SERVER_URL }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
 
       # Runtime secrets live on the Worker (scripts/deploy.ts) and persist across deploys.
       - name: Deploy
