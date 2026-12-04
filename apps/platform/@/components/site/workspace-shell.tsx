@@ -4,6 +4,13 @@ import ProfileDropdown from "@/components/common/profile-dropdown";
 import { QuickLinks } from "@/components/common/navbar";
 import { ThemePopover } from "@/components/common/theme-switcher";
 import { ApplicationInfo } from "@/components/logo";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -15,7 +22,7 @@ import { AuthButtonLink } from "@/components/utils/link";
 import { getNavLinks, type NavLink } from "@/constants/links";
 import { cn } from "@/lib/utils";
 import { Menu } from "lucide-react";
-import { type ReactNode, useMemo, useState } from "react";
+import { Fragment, type ReactNode, useMemo, useState } from "react";
 import type { Session } from "~/auth";
 import { Link, usePathname } from "~/lib/router";
 
@@ -89,6 +96,7 @@ function TopBar({ user, links }: { user: User; links: NavLink[] }) {
       <Link href="/" className="rounded-lg lg:hidden" aria-label="Home">
         <ApplicationInfo />
       </Link>
+      <WorkspaceTrail links={links} />
 
       <div className="ml-auto flex items-center gap-2">
         <QuickLinks user={user} publicLinks={links} />
@@ -102,6 +110,72 @@ function TopBar({ user, links }: { user: User; links: NavLink[] }) {
         )}
       </div>
     </header>
+  );
+}
+
+const crumbLabel = (segment: string) => {
+  const text = decodeURIComponent(segment).replace(/[-_]+/g, " ");
+  // Course codes and roll numbers read as written; words get a capital.
+  return /\d/.test(text)
+    ? text.toUpperCase()
+    : text.charAt(0).toUpperCase() + text.slice(1);
+};
+
+/** Group, module, then each deeper path segment. The current page is plain text, not a link. */
+function WorkspaceTrail({ links }: { links: NavLink[] }) {
+  const pathname = usePathname();
+  const segments = pathname.split("/").filter(Boolean);
+  const module = links
+    .filter((link) => isActive(pathname, link.href))
+    .sort((a, b) => b.href.length - a.href.length)[0];
+  const group = GROUPS.find((g) => g.id === module?.category);
+
+  const moduleDepth = module
+    ? module.href.split("/").filter(Boolean).length
+    : 0;
+  const crumbs: { href: string; label: string }[] = [];
+  if (module) crumbs.push({ href: module.href, label: module.title });
+  for (let i = Math.max(moduleDepth, 0); i < segments.length; i++) {
+    crumbs.push({
+      href: `/${segments.slice(0, i + 1).join("/")}`,
+      label: crumbLabel(segments[i]),
+    });
+  }
+  if (crumbs.length === 0) return null;
+
+  return (
+    <Breadcrumb size="sm" className="hidden min-w-0 sm:block">
+      <BreadcrumbList className="flex-nowrap">
+        {group && (
+          <>
+            <BreadcrumbItem>{group.label}</BreadcrumbItem>
+            <BreadcrumbSeparator />
+          </>
+        )}
+        {crumbs.map((crumb, i) => {
+          const last = i === crumbs.length - 1;
+          return (
+            <Fragment key={crumb.href}>
+              <BreadcrumbItem className={cn(last && "min-w-0")}>
+                {last ? (
+                  <BreadcrumbPage className="truncate">
+                    {crumb.label}
+                  </BreadcrumbPage>
+                ) : (
+                  <Link
+                    href={crumb.href}
+                    className="whitespace-nowrap rounded-sm outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {crumb.label}
+                  </Link>
+                )}
+              </BreadcrumbItem>
+              {!last && <BreadcrumbSeparator />}
+            </Fragment>
+          );
+        })}
+      </BreadcrumbList>
+    </Breadcrumb>
   );
 }
 

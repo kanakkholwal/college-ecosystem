@@ -93,36 +93,6 @@ export default function CoursePage(props: Props) {
 
   return (
     <div className="mx-auto flex w-full max-w-(--max-app-width) flex-col px-4 pt-6 pb-16 md:px-6">
-      <nav aria-label="Breadcrumb" className="mb-6">
-        <ol className="flex flex-wrap items-center gap-1.5 text-body text-muted-foreground">
-          <li>
-            <Link
-              href="/syllabus"
-              className="rounded-sm underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              Syllabus
-            </Link>
-          </li>
-          <li aria-hidden="true">
-            <ChevronRight className="size-4" />
-          </li>
-          <li>
-            <Link
-              href={`/syllabus?${new URLSearchParams({ department: course.department })}`}
-              className="rounded-sm underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {course.department}
-            </Link>
-          </li>
-          <li aria-hidden="true">
-            <ChevronRight className="size-4" />
-          </li>
-          <li aria-current="page" className="font-mono text-foreground">
-            {course.code}
-          </li>
-        </ol>
-      </nav>
-
       <header className="flex items-end justify-between gap-8">
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
