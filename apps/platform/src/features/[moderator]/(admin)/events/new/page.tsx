@@ -47,12 +47,8 @@ export default function NewEventPage({
             Import from a document
           </TabsTrigger>
         </TabsList>
-        {/* Force-mounted so switching tabs never throws away a half-filled form. */}
-        <TabsContent
-          value="single"
-          forceMount
-          className="mt-0 data-[state=inactive]:hidden"
-        >
+        {/* baby-ui panels stay mounted, so switching tabs keeps a half-filled form. */}
+        <TabsContent value="single" className="mt-0">
           <EventForm
             mode="create"
             defaultValues={{

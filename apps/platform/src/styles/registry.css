@@ -47,6 +47,18 @@
     .menu-dot {
       transition: none;
     }
+    .menu-check path,
+    .menu-dot {
+      transition: none;
+    }
+    .radio-dot {
+      transition: none;
+    }
+    .slider-glide,
+    .progress-fill,
+    .progress-ring {
+      transition: none;
+    }
   }
   .skeleton-shimmer {
     background-image: linear-gradient(
@@ -169,6 +181,56 @@
   [data-checked]:not([data-checked="false"]) .menu-dot {
     scale: 1;
     opacity: 1;
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  .menu-check[data-on="true"] path,
+  [data-checked]:not([data-checked="false"]) .menu-check path,
+  [data-slot="select-item"][data-selected] .menu-check path {
+    stroke-dashoffset: 0;
+  }
+  .menu-dot[data-on="true"],
+  [data-checked]:not([data-checked="false"]) .menu-dot {
+    scale: 1;
+    opacity: 1;
+  }
+  .group\/slider:has(
+      [data-slot="slider-thumb"]:is([data-active], [data-dragging])
+    )
+    .slider-glide {
+    --slider-glide: var(--duration-instant);
+  }
+  .radio-dot {
+    transform: scale(0.7);
+    opacity: 0;
+    transition:
+      transform var(--duration-base) var(--ease-ui-out),
+      opacity var(--duration-base) var(--ease-ui-out);
+  }
+  .radio-dot[data-on="true"],
+  .radio-dot[data-checked] {
+    transform: scale(1);
+    opacity: 1;
+  }
+  .slider-glide {
+    --slider-glide: var(--duration-spring-snappy);
+    transition-property:
+      inset-inline-start, left, right, width, scale, box-shadow;
+    transition-duration:
+      var(--slider-glide), var(--slider-glide), var(--slider-glide),
+      var(--slider-glide), var(--duration-press), var(--duration-press);
+    transition-timing-function:
+      var(--ease-spring-snappy), var(--ease-spring-snappy),
+      var(--ease-spring-snappy), var(--ease-spring-snappy), var(--ease-ui-out),
+      var(--ease-ui-out);
+  }
+  .slider-glide[data-orientation="vertical"] {
+    transition-property:
+      inset-block-end, bottom, top, height, scale, box-shadow;
   }
 }
 

@@ -152,10 +152,7 @@ export default function RequestOutPassForm<T>({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Purpose</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
+                  <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <div className="flex items-center gap-2">

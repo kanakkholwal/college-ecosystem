@@ -7,10 +7,8 @@ import {
   PaginationContent,
   PaginationEllipsis,
   PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
 } from "@/components/ui/pagination";
+import { ButtonLink } from "@/components/utils/link";
 import {
   Popover,
   PopoverContent,
@@ -71,17 +69,19 @@ export default function Paginate({ totalPages, className }: PaginateProps) {
       <PaginationContent className="gap-1">
         {/* Previous */}
         <PaginationItem>
-          <PaginationPrevious
+          <ButtonLink
             href={currentPage <= 1 ? "#" : createPageURL(currentPage - 1)}
+            aria-label="Previous page"
             aria-disabled={currentPage <= 1}
-            size="sm"
+            variant="outline"
+            size="icon-sm"
             className={cn(
               "rounded-lg border border-border bg-card transition-colors hover:bg-muted",
               currentPage <= 1 && "pointer-events-none opacity-50"
             )}
           >
             <ChevronLeft />
-          </PaginationPrevious>
+          </ButtonLink>
         </PaginationItem>
 
         {/* Desktop: Standard Range */}
@@ -97,9 +97,11 @@ export default function Paginate({ totalPages, className }: PaginateProps) {
 
             return (
               <PaginationItem key={pageNumber}>
-                <PaginationLink
+                <ButtonLink
                   href={createPageURL(pageNumber)}
-                  isActive={pageNumber === currentPage}
+                  aria-current={pageNumber === currentPage ? "page" : undefined}
+                  variant={pageNumber === currentPage ? "outline" : "ghost"}
+                  size="icon-sm"
                   className={cn(
                     "rounded-lg border border-transparent text-body tabular-nums transition-colors",
                     pageNumber === currentPage
@@ -108,7 +110,7 @@ export default function Paginate({ totalPages, className }: PaginateProps) {
                   )}
                 >
                   {pageNumber}
-                </PaginationLink>
+                </ButtonLink>
               </PaginationItem>
             );
           })}
@@ -124,19 +126,21 @@ export default function Paginate({ totalPages, className }: PaginateProps) {
 
         {/* Next */}
         <PaginationItem>
-          <PaginationNext
+          <ButtonLink
             href={
               currentPage >= totalPages ? "#" : createPageURL(currentPage + 1)
             }
+            aria-label="Next page"
             aria-disabled={currentPage >= totalPages}
-            size="sm"
+            variant="outline"
+            size="icon-sm"
             className={cn(
               "rounded-lg border border-border bg-card transition-colors hover:bg-muted",
               currentPage >= totalPages && "pointer-events-none opacity-50"
             )}
           >
             <ChevronRight />
-          </PaginationNext>
+          </ButtonLink>
         </PaginationItem>
 
         {/* Jump To (Desktop Only) */}

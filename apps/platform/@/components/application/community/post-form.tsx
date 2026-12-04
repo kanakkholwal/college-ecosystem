@@ -212,7 +212,7 @@ export function PostForm(props: PostFormProps) {
                     <FormLabel>Department</FormLabel>
                     <Select
                       onValueChange={field.onChange}
-                      defaultValue={field.value ?? undefined}
+                      value={field.value ?? undefined}
                       disabled={submitting}
                     >
                       <FormControl>

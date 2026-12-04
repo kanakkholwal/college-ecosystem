@@ -121,8 +121,8 @@ export function CreateHostelForm() {
                 <FormLabel>Gender</FormLabel>
                 <FormControl>
                   <ToggleGroup
-                    defaultValue={"guest_hostel"}
                     value={field.value}
+                    size="sm"
                     onValueChange={(value) => field.onChange(value)}
                     className="justify-start"
                     type="single"
@@ -131,7 +131,6 @@ export function CreateHostelForm() {
                       <ToggleGroupItem
                         value={item}
                         key={item}
-                        size="sm"
                         className="capitalize"
                       >
                         {item.replace("_", " ")}

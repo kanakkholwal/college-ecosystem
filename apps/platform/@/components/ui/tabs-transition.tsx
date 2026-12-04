@@ -33,10 +33,11 @@ export function TabsTransitionPanel({
   return (
     <div className={cn("space-y-4", className)}>
       <ToggleGroup
-        defaultValue={"0"}
-        onValueChange={(value) =>
-          setActiveIndex(items.findIndex((item) => item.id === value))
-        }
+        value={items[activeIndex]?.id ?? ""}
+        onValueChange={(value) => {
+          const index = items.findIndex((item) => item.id === value);
+          if (index >= 0) setActiveIndex(index);
+        }}
         type="single"
         className={cn(
           "inline-flex items-center justify-center rounded-md bg-muted p-1 text-muted-foreground flex-wrap",

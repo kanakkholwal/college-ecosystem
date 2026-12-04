@@ -1,0 +1,165 @@
+import { tv, type VariantProps } from "tailwind-variants";
+
+// The list is the control height in every variant; triggers fill it, inside any rim padding.
+export const tabsFrame = tv({
+  slots: {
+    list: "relative inline-flex w-max items-stretch",
+    trigger:
+      "relative z-10 inline-flex shrink-0 items-center justify-center whitespace-nowrap font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:pointer-events-none [&_svg]:shrink-0",
+    // The sliding marker, measured from the active trigger.
+    indicator:
+      "pointer-events-none absolute left-0 transition-[transform,scale,translate,width,height] duration-(--duration-slow) ease-[var(--ease-drawer)] motion-reduce:transition-none",
+  },
+  variants: {
+    variant: {
+      // No track: unselected tabs are bare labels, the selected one is a filled pill.
+      pill: {
+        list: "gap-1",
+        trigger: "rounded-full aria-selected:text-primary-foreground",
+        indicator: "inset-y-0 rounded-full bg-primary",
+      },
+      // A pill-shaped track with a raised white pill for the selected tab.
+      segment: {
+        list: "gap-0.5 rounded-full bg-foreground/[0.06] p-1",
+        trigger: "rounded-full aria-selected:text-foreground",
+        indicator: "top-1 bottom-1 rounded-full bg-background shadow-surface",
+      },
+      underline: {
+        list: "gap-1 border-border/60 border-b",
+        trigger: "rounded-md aria-selected:text-foreground",
+        indicator: "-bottom-px h-0.5 rounded-full bg-primary",
+      },
+      soft: {
+        list: "gap-1",
+        trigger: "aria-selected:text-foreground",
+        indicator: "inset-y-0 bg-foreground/[0.06]",
+      },
+      outline: {
+        list: "gap-1",
+        trigger: "aria-selected:text-foreground",
+        indicator: "inset-y-0 border border-border",
+      },
+      enclosed: {
+        list: "gap-1 border-border/60 border-b",
+        trigger: "aria-selected:text-foreground",
+        indicator:
+          "-bottom-px top-0 border border-border border-b-background bg-background",
+      },
+    },
+    size: {
+      sm: { list: "h-8", trigger: "gap-1.5 px-2.5 text-xs [&_svg]:size-3.5" },
+      default: { list: "h-9", trigger: "gap-2 px-3 text-sm [&_svg]:size-4" },
+      lg: { list: "h-10", trigger: "gap-2 px-3.5 text-sm [&_svg]:size-4" },
+      xl: { list: "h-12", trigger: "gap-2 px-4 text-base [&_svg]:size-4.5" },
+    },
+    // Vertical lists grow with their triggers; the marker follows on both axes.
+    orientation: {
+      horizontal: {},
+      vertical: {
+        list: "h-auto w-full flex-col rounded",
+        trigger: "justify-start",
+      },
+    },
+    // A short hairline between neighbours, hidden beside the selected tab and after the last.
+    divided: {
+      true: {
+        trigger: [
+          "after:pointer-events-none after:absolute after:inset-y-[28%] after:right-[-1px] after:w-px after:bg-foreground/15 after:transition-opacity after:duration-(--duration-fast)",
+          "last-of-type:after:hidden aria-selected:after:opacity-0 [&:has(+[aria-selected=true])]:after:opacity-0",
+        ],
+      },
+      false: {},
+    },
+  },
+  compoundVariants: [
+    // Stacked, a full-round track turns into an oval: use the card radius, rows concentric inside it.
+    {
+      variant: "segment",
+      orientation: "vertical",
+      class: {
+        list: "rounded-2xl",
+        trigger: "rounded-xl",
+        indicator: "inset-x-1 rounded-xl",
+      },
+    },
+    {
+      variant: "pill",
+      orientation: "vertical",
+      class: { trigger: "rounded-xl", indicator: "inset-x-0 rounded-xl" },
+    },
+    // An edge rule has no vertical form, so selection reads from the trigger text alone.
+    {
+      variant: ["underline", "enclosed"],
+      orientation: "vertical",
+      class: { list: "border-b-0", indicator: "hidden" },
+    },
+    // Stacked triggers take the ladder height the horizontal list gives them by stretching.
+    { orientation: "vertical", size: "sm", class: { trigger: "h-8" } },
+    { orientation: "vertical", size: "default", class: { trigger: "h-9" } },
+    { orientation: "vertical", size: "lg", class: { trigger: "h-10" } },
+    { orientation: "vertical", size: "xl", class: { trigger: "h-12" } },
+    // Small segments keep a slimmer rim so the trigger still has room; larger ones read more airy.
+    {
+      variant: "segment",
+      size: "sm",
+      class: { list: "p-0.5", indicator: "top-0.5 bottom-0.5" },
+    },
+    {
+      variant: ["segment", "pill"],
+      size: ["default", "lg"],
+      class: { trigger: "px-4" },
+    },
+    { variant: ["segment", "pill"], size: "xl", class: { trigger: "px-5" } },
+    // An edge between neighbours has no vertical form.
+    {
+      divided: true,
+      orientation: "vertical",
+      class: { trigger: "after:hidden" },
+    },
+    // Soft and outline triggers are controls themselves: the ladder radius.
+    {
+      variant: ["soft", "outline"],
+      size: "sm",
+      class: { trigger: "rounded-md", indicator: "rounded-md" },
+    },
+    {
+      variant: ["soft", "outline"],
+      size: ["default", "lg"],
+      class: { trigger: "rounded-lg", indicator: "rounded-lg" },
+    },
+    {
+      variant: ["soft", "outline"],
+      size: "xl",
+      class: { trigger: "rounded-xl", indicator: "rounded-xl" },
+    },
+    {
+      variant: "enclosed",
+      size: "sm",
+      class: { trigger: "rounded-t-md", indicator: "rounded-t-md" },
+    },
+    {
+      variant: "enclosed",
+      size: ["default", "lg"],
+      class: { trigger: "rounded-t-lg", indicator: "rounded-t-lg" },
+    },
+    {
+      variant: "enclosed",
+      size: "xl",
+      class: { trigger: "rounded-t-xl", indicator: "rounded-t-xl" },
+    },
+  ],
+  defaultVariants: {
+    variant: "pill",
+    size: "default",
+    orientation: "horizontal",
+    divided: false,
+  },
+});
+
+export type TabsVariant = NonNullable<
+  VariantProps<typeof tabsFrame>["variant"]
+>;
+export type TabsSize = NonNullable<VariantProps<typeof tabsFrame>["size"]>;
+export type TabsOrientation = NonNullable<
+  VariantProps<typeof tabsFrame>["orientation"]
+>;

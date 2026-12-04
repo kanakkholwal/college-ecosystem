@@ -120,10 +120,7 @@ export function ApplicationForm() {
                   <FormLabel className="uppercase text-xs font-mono text-muted-foreground">
                     Academic Year
                   </FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
+                  <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger className="bg-muted/30 h-11">
                         <SelectValue placeholder="Select year" />
