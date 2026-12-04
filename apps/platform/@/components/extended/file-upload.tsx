@@ -1,7 +1,6 @@
 "use client";
 
 import { buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { Trash2 as RemoveIcon } from "lucide-react";
 import {
@@ -345,7 +344,7 @@ export const FileInput = forwardRef<
       >
         {children}
       </div>
-      <Input
+      <input
         ref={dropzoneState.inputRef}
         disabled={isLOF}
         {...dropzoneState.getInputProps()}

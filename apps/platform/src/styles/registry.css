@@ -7,6 +7,136 @@
     .spinner {
       animation-duration: 2s;
     }
+    .skeleton-shimmer,
+    .progress-sweep,
+    .alert-in {
+      animation: none;
+    }
+    .badge-shine {
+      animation: none;
+      background-image: none;
+    }
+    .switch-thumb {
+      transition: none;
+    }
+    .switch-thumb[data-shake] {
+      animation: none;
+    }
+    .checkbox-check path {
+      transition: none;
+      stroke-dashoffset: 0;
+    }
+    .slider-glide,
+    .progress-fill,
+    .progress-ring {
+      transition: none;
+    }
+    .progress-gloss,
+    .progress-spin {
+      animation: none;
+    }
+    .rolling-digits-in,
+    .rolling-digits-cell-in {
+      animation: fade-in 160ms var(--ease-ui-out) both;
+    }
+    .rolling-digits-out,
+    .rolling-digits-cell-out {
+      animation: text-fade-out var(--duration-exit) var(--ease-ui-out) both;
+    }
+  }
+  .skeleton-shimmer {
+    background-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in oklch, var(--foreground) 7%, transparent) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 2s linear infinite;
+  }
+  .group\/slider:has(
+      [data-slot="slider-thumb"]:is([data-active], [data-dragging])
+    )
+    .slider-glide {
+    --slider-glide: var(--duration-instant);
+  }
+  .badge-shine {
+    background-image: linear-gradient(
+      110deg,
+      transparent 35%,
+      color-mix(in oklch, white 60%, transparent) 50%,
+      transparent 65%
+    );
+    background-size: 250% 100%;
+    background-repeat: no-repeat;
+    animation: badge-shine 3.2s var(--ease-ui-in-out) infinite;
+  }
+  .switch-thumb {
+    transition:
+      translate var(--duration-base) var(--ease-ui-out),
+      scale var(--duration-press) var(--ease-ui-out),
+      transform-origin 0s linear var(--duration-base);
+  }
+  .switch-thumb[data-shake] {
+    animation: switch-refuse 420ms var(--ease-ui-out);
+  }
+  .checkbox-check path {
+    stroke-dasharray: 12;
+    stroke-dashoffset: 12;
+    transition:
+      stroke-dashoffset 200ms var(--ease-ui-out) 60ms,
+      d 220ms var(--ease-ui-out);
+  }
+  .checkbox-check[data-on="true"] path {
+    stroke-dashoffset: 0;
+  }
+  .checkbox-check[data-mixed="true"] path {
+    d: path("M3 6 L6 6 L9 6");
+  }
+  .progress-fill {
+    transform-origin: left center;
+    transition: transform var(--duration-spring-snappy)
+      var(--ease-spring-snappy);
+  }
+  .progress-ring {
+    transition:
+      stroke-dasharray var(--duration-spring-snappy) var(--ease-spring-snappy),
+      transform var(--duration-spring-snappy) var(--ease-spring-snappy);
+  }
+  .progress-gloss {
+    background-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in oklab, currentColor 40%, transparent) 16%,
+      color-mix(in oklab, currentColor 80%, transparent) 50%,
+      color-mix(in oklab, currentColor 40%, transparent) 84%,
+      transparent 100%
+    );
+    animation:
+      progress-gloss-move 1.55s cubic-bezier(0.24, 0.04, 0.2, 1) infinite,
+      progress-gloss-fade 1.55s cubic-bezier(0.24, 0.04, 0.2, 1) infinite,
+      progress-gloss-scale 1.55s cubic-bezier(0.24, 0.04, 0.2, 1) infinite;
+  }
+  .progress-spin {
+    animation: spinner 1.15s linear infinite;
+  }
+  .scroll-area {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  .rolling-digits-in {
+    animation: rolling-digits-in 1239ms linear both;
+  }
+  .rolling-digits-out {
+    animation: rolling-digits-out 822ms linear both;
+  }
+  .rolling-digits-cell-in {
+    animation: rolling-digits-cell var(--duration-overlay) var(--ease-ui-out)
+      both;
+  }
+  .rolling-digits-cell-out {
+    animation: rolling-digits-cell-close var(--duration-overlay)
+      var(--ease-ui-out) both;
   }
 }
 
@@ -87,6 +217,241 @@
   @keyframes spinner {
     to {
       rotate: 360deg;
+    }
+  }
+  @keyframes skeleton-shimmer {
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes badge-shine {
+    from {
+      background-position: 150% 0;
+    }
+    45%,
+    to {
+      background-position: -50% 0;
+    }
+  }
+  @keyframes switch-refuse {
+    20% {
+      translate: -2px 0;
+    }
+    45% {
+      translate: 2px 0;
+    }
+    70% {
+      translate: -1px 0;
+    }
+  }
+  @keyframes progress-gloss-move {
+    from {
+      translate: -44% 0;
+    }
+    to {
+      translate: 238% 0;
+    }
+  }
+  @keyframes progress-gloss-fade {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    14%,
+    84% {
+      opacity: 0.92;
+    }
+  }
+  @keyframes progress-gloss-scale {
+    0% {
+      scale: 0.94 1;
+    }
+    50% {
+      scale: 1 1;
+    }
+    100% {
+      scale: 0.96 1;
+    }
+  }
+  @keyframes rolling-digits-in {
+    0% {
+      opacity: 0;
+      transform: translateY(var(--rd-from)) scale(0.84);
+    }
+    5% {
+      opacity: 0.258;
+      transform: translateY(calc(var(--rd-from) * 0.742)) scale(0.881);
+    }
+    10% {
+      opacity: 0.739;
+      transform: translateY(calc(var(--rd-from) * 0.261)) scale(0.958);
+    }
+    15% {
+      opacity: 1;
+      transform: translateY(calc(var(--rd-from) * -0.118)) scale(1.019);
+    }
+    20% {
+      opacity: 1;
+      transform: translateY(calc(var(--rd-from) * -0.267)) scale(1.043);
+    }
+    25% {
+      opacity: 1;
+      transform: translateY(calc(var(--rd-from) * -0.225)) scale(1.036);
+    }
+    50% {
+      opacity: 0.966;
+      transform: translateY(calc(var(--rd-from) * 0.034)) scale(0.995);
+    }
+    35% {
+      opacity: 0.985;
+      transform: translateY(calc(var(--rd-from) * 0.015)) scale(0.998);
+    }
+    40% {
+      opacity: 0.931;
+      transform: translateY(calc(var(--rd-from) * 0.069)) scale(0.989);
+    }
+    45% {
+      opacity: 0.934;
+      transform: translateY(calc(var(--rd-from) * 0.066)) scale(0.989);
+    }
+    55% {
+      opacity: 0.999;
+      transform: translateY(calc(var(--rd-from) * 0.001)) scale(1);
+    }
+    60% {
+      opacity: 1;
+      transform: translateY(calc(var(--rd-from) * -0.017)) scale(1.003);
+    }
+    65% {
+      opacity: 1;
+      transform: translateY(calc(var(--rd-from) * -0.019)) scale(1.003);
+    }
+    70% {
+      opacity: 1;
+      transform: translateY(calc(var(--rd-from) * -0.011)) scale(1.002);
+    }
+    75% {
+      opacity: 1;
+      transform: translateY(calc(var(--rd-from) * -0.002)) scale(1);
+    }
+    80% {
+      opacity: 0.996;
+      transform: translateY(calc(var(--rd-from) * 0.004)) scale(0.999);
+    }
+    85% {
+      opacity: 0.995;
+      transform: translateY(calc(var(--rd-from) * 0.005)) scale(0.999);
+    }
+    90% {
+      opacity: 0.996;
+      transform: translateY(calc(var(--rd-from) * 0.004)) scale(0.999);
+    }
+    95% {
+      opacity: 0.999;
+      transform: translateY(calc(var(--rd-from) * 0.001)) scale(1);
+    }
+  }
+  @keyframes rolling-digits-out {
+    5% {
+      opacity: 0.883;
+      transform: translateY(calc(var(--rd-to) * 0.117)) scale(0.981);
+    }
+    10% {
+      opacity: 0.634;
+      transform: translateY(calc(var(--rd-to) * 0.366)) scale(0.941);
+    }
+    15% {
+      opacity: 0.368;
+      transform: translateY(calc(var(--rd-to) * 0.632)) scale(0.899);
+    }
+    20% {
+      opacity: 0.146;
+      transform: translateY(calc(var(--rd-to) * 0.854)) scale(0.863);
+    }
+    25% {
+      opacity: 0;
+      transform: translateY(calc(var(--rd-to) * 1.003)) scale(0.839);
+    }
+    50% {
+      opacity: 0;
+      transform: translateY(calc(var(--rd-to) * 1.045)) scale(0.833);
+    }
+    35% {
+      opacity: 0;
+      transform: translateY(calc(var(--rd-to) * 1.109)) scale(0.823);
+    }
+    40% {
+      opacity: 0;
+      transform: translateY(calc(var(--rd-to) * 1.1)) scale(0.824);
+    }
+    45% {
+      opacity: 0;
+      transform: translateY(calc(var(--rd-to) * 1.074)) scale(0.828);
+    }
+    55% {
+      opacity: 0;
+      transform: translateY(calc(var(--rd-to) * 1.019)) scale(0.837);
+    }
+    60% {
+      opacity: 0;
+      transform: translateY(calc(var(--rd-to) * 1.002)) scale(0.84);
+    }
+    65% {
+      opacity: 0.008;
+      transform: translateY(calc(var(--rd-to) * 0.992)) scale(0.841);
+    }
+    70% {
+      opacity: 0.012;
+      transform: translateY(calc(var(--rd-to) * 0.988)) scale(0.842);
+    }
+    75% {
+      opacity: 0.011;
+      transform: translateY(calc(var(--rd-to) * 0.989)) scale(0.842);
+    }
+    80% {
+      opacity: 0.009;
+      transform: translateY(calc(var(--rd-to) * 0.991)) scale(0.841);
+    }
+    85% {
+      opacity: 0.005;
+      transform: translateY(calc(var(--rd-to) * 0.995)) scale(0.841);
+    }
+    90% {
+      opacity: 0.003;
+      transform: translateY(calc(var(--rd-to) * 0.997)) scale(0.84);
+    }
+    95% {
+      opacity: 0;
+      transform: translateY(calc(var(--rd-to) * 1)) scale(0.84);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(calc(var(--rd-to) * 1)) scale(0.84);
+    }
+  }
+  @keyframes rolling-digits-cell {
+    from {
+      opacity: 0;
+      grid-template-columns: 0fr;
+    }
+  }
+  @keyframes rolling-digits-cell-close {
+    to {
+      opacity: 0;
+      grid-template-columns: 0fr;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes text-fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
     }
   }
 }

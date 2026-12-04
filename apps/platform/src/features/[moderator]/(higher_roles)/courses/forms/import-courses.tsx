@@ -217,44 +217,44 @@ export default function ImportCourses({
             </h2>
             <ul className="flex flex-col gap-2">
               {candidates.map((candidate, index) => {
-                const id = `${inputId}-${index}`;
                 const ready = candidate.problem === null;
                 return (
                   <li
                     key={candidate.uid}
                     className="flex flex-col gap-3 rounded-xl border border-border p-3 sm:flex-row sm:items-center"
                   >
-                    <Checkbox
-                      id={id}
-                      checked={selected.has(index)}
-                      disabled={!ready || isSaving}
-                      onCheckedChange={(on) => toggle(index, on === true)}
-                    />
-                    <label htmlFor={id} className="min-w-0 flex-1">
-                      <span className="block truncate text-body font-medium text-foreground">
-                        <span className="font-mono">
-                          {candidate.values.code || "No code"}
-                        </span>{" "}
-                        {candidate.values.name || "Untitled"}
-                      </span>
-                      <span className="flex items-center gap-1.5 text-caption text-muted-foreground">
-                        {ready ? (
-                          <>
-                            <CircleCheck
-                              className="size-3.5 text-success"
-                              aria-hidden="true"
-                            />
-                            Ready, {candidate.values.chapters.length} units
-                          </>
-                        ) : (
-                          <>
-                            <TriangleAlert
-                              className="size-3.5 text-warning"
-                              aria-hidden="true"
-                            />
-                            Needs review: {candidate.problem}
-                          </>
-                        )}
+                    <label className="flex min-w-0 flex-1 items-center gap-3">
+                      <Checkbox
+                        checked={selected.has(index)}
+                        disabled={!ready || isSaving}
+                        onCheckedChange={(on) => toggle(index, on === true)}
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-body font-medium text-foreground">
+                          <span className="font-mono">
+                            {candidate.values.code || "No code"}
+                          </span>{" "}
+                          {candidate.values.name || "Untitled"}
+                        </span>
+                        <span className="flex items-center gap-1.5 text-caption text-muted-foreground">
+                          {ready ? (
+                            <>
+                              <CircleCheck
+                                className="size-3.5 text-success"
+                                aria-hidden="true"
+                              />
+                              Ready, {candidate.values.chapters.length} units
+                            </>
+                          ) : (
+                            <>
+                              <TriangleAlert
+                                className="size-3.5 text-warning"
+                                aria-hidden="true"
+                              />
+                              Needs review: {candidate.problem}
+                            </>
+                          )}
+                        </span>
                       </span>
                     </label>
                     <Button

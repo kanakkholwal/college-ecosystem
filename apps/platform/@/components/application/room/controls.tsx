@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Trash2 } from "lucide-react";
 import { useRouter } from "~/lib/router";
-import { useId, useOptimistic, useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import toast from "@/lib/toast";
 import { deleteRoom, updateRoom } from "~/actions/common.room";
 import { callAction } from "~/lib/call-action";
@@ -24,7 +24,6 @@ export function RoomControls({
   userId: string;
   canDelete: boolean;
 }) {
-  const id = useId();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   // The confirmed value keeps a success from flashing back before the refresh lands.
@@ -78,21 +77,19 @@ export function RoomControls({
 
   return (
     <div className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2">
-      <label
-        htmlFor={id}
-        className="flex min-w-0 flex-1 cursor-pointer flex-col text-body"
-      >
-        <span className="font-medium text-foreground">Occupied</span>
-        <span className="text-caption text-muted-foreground">
-          {isPending ? "Saving..." : occupied ? "In use now" : "Free to use"}
+      <label className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-3 text-body">
+        <span className="flex min-w-0 flex-col">
+          <span className="font-medium text-foreground">Occupied</span>
+          <span className="text-caption text-muted-foreground">
+            {isPending ? "Saving..." : occupied ? "In use now" : "Free to use"}
+          </span>
         </span>
+        <Switch
+          checked={occupied}
+          onCheckedChange={setStatus}
+          disabled={isPending}
+        />
       </label>
-      <Switch
-        id={id}
-        checked={occupied}
-        onCheckedChange={setStatus}
-        disabled={isPending}
-      />
       {canDelete && (
         <Button
           type="button"

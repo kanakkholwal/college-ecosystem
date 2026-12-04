@@ -7,7 +7,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { CalendarIcon, Clock } from "lucide-react";
@@ -134,7 +134,10 @@ export function DateTimePicker({
 
             <div className="flex flex-1 overflow-hidden">
               {/* Hours */}
-              <ScrollArea className="flex-1 border-r border-border/30">
+              <ScrollArea
+                scrollbar="hidden"
+                className="flex-1 border-r border-border/30"
+              >
                 <div className="flex flex-col p-1 gap-0.5">
                   {Array.from({ length: 12 }, (_, i) => i + 1).map((h) => (
                     <TimeButton
@@ -146,11 +149,13 @@ export function DateTimePicker({
                     </TimeButton>
                   ))}
                 </div>
-                <ScrollBar className="w-0" />
               </ScrollArea>
 
               {/* Minutes */}
-              <ScrollArea className="flex-1 border-r border-border/30">
+              <ScrollArea
+                scrollbar="hidden"
+                className="flex-1 border-r border-border/30"
+              >
                 <div className="flex flex-col p-1 gap-0.5">
                   {Array.from({ length: 12 }, (_, i) => i * 5).map((m) => (
                     <TimeButton
@@ -162,7 +167,6 @@ export function DateTimePicker({
                     </TimeButton>
                   ))}
                 </div>
-                <ScrollBar className="w-0" />
               </ScrollArea>
 
               {/* AM/PM */}

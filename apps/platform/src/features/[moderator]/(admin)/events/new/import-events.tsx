@@ -219,16 +219,14 @@ export function ImportEvents() {
             <ul className="flex flex-col divide-y divide-border rounded-xl border border-border">
               {events.map((event, index) => {
                 const { year, month, day } = parseDayKey(dayKey(event.time));
-                const checkboxId = `${inputId}-event-${index}`;
                 return (
                   <li
                     // biome-ignore lint/suspicious/noArrayIndexKey: extracted rows have no id and never reorder
                     key={index}
                     className="flex flex-col gap-3 p-3"
                   >
-                    <div className="flex items-start gap-3">
+                    <label className="flex items-start gap-3">
                       <Checkbox
-                        id={checkboxId}
                         className="mt-1"
                         checked={selected.has(index)}
                         onCheckedChange={(checked) =>
@@ -236,10 +234,7 @@ export function ImportEvents() {
                         }
                         disabled={saving}
                       />
-                      <Label
-                        htmlFor={checkboxId}
-                        className="flex min-w-0 flex-col gap-0.5"
-                      >
+                      <span className="flex min-w-0 flex-col gap-0.5">
                         <span className="text-body font-medium text-foreground">
                           {event.title}
                         </span>
@@ -248,8 +243,8 @@ export function ImportEvents() {
                             new Date(Date.UTC(year, month, day))
                           )}
                         </span>
-                      </Label>
-                    </div>
+                      </span>
+                    </label>
                     <details className="group ml-7">
                       <summary className="inline-flex cursor-pointer list-none rounded-sm text-caption font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
                         <span className="group-open:hidden">Preview card</span>

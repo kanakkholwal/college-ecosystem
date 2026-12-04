@@ -451,7 +451,7 @@ function ResultSummaryCard({
             </span>
           </p>
         </div>
-        <Badge variant={saved ? "success_soft" : "warning_soft"}>
+        <Badge variant={saved ? "success" : "warning"}>
           {saved ? "Saved" : "Preview, not saved"}
         </Badge>
       </div>
