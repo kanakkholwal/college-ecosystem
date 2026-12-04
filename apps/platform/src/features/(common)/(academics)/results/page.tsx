@@ -7,7 +7,16 @@ import Pagination from "@/components/application/result/pagination";
 import SearchBox from "@/components/application/result/search";
 import AdUnit from "@/components/common/adsense";
 import { TiltedChip } from "@/components/site/sections";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ButtonLink } from "@/components/utils/link";
 import { ErrorBoundaryWithSuspense } from "@/components/utils/error-boundary";
 import { SearchX, TriangleAlert } from "lucide-react";
 import type { Metadata } from "~/lib/seo";
@@ -67,9 +76,14 @@ export default function ResultPage(props: {
       <ErrorBoundaryWithSuspense
         fallback={
           <EmptyState
-            icon={<TriangleAlert className="size-6" aria-hidden="true" />}
+            icon={<TriangleAlert aria-hidden="true" />}
             title="Results couldn't load"
-            description="The results service didn't respond. Refresh the page, or try again in a minute."
+            description="The results service didn't respond. Try again in a minute."
+            action={
+              <ButtonLink href="/results" variant="outline" size="sm">
+                Try again
+              </ButtonLink>
+            }
           />
         }
         loadingFallback={<ResultsGridSkeleton />}
@@ -88,14 +102,16 @@ function SearchWithLabels({ freshCache }: { freshCache: boolean }) {
     () => getCachedLabels(freshCache)
   );
   return (
-    <>
+    <div className="rounded-2xl bg-card p-1">
       <SearchBox
         branches={branches}
         batches={batches}
         programmes={programmes}
       />
-      <QuickFilters filters={pickQuickFilters(batches, programmes)} />
-    </>
+      <div className="px-2 pt-2.5 pb-1.5">
+        <QuickFilters filters={pickQuickFilters(batches, programmes)} />
+      </div>
+    </div>
   );
 }
 
@@ -122,9 +138,19 @@ function ResultDisplay({ params }: { params: ParsedParams }) {
   if (results.length === 0) {
     return (
       <EmptyState
-        icon={<SearchX className="size-6" aria-hidden="true" />}
+        icon={<SearchX aria-hidden="true" />}
         title="No results match"
         description="Check the roll number, or clear a filter to widen the search."
+        action={
+          query ||
+          batch !== "all" ||
+          branch !== "all" ||
+          programme !== "all" ? (
+            <ButtonLink href="/results" variant="outline" size="sm">
+              Clear search and filters
+            </ButtonLink>
+          ) : undefined
+        }
       />
     );
   }
@@ -177,19 +203,22 @@ function EmptyState({
   icon,
   title,
   description,
+  action,
 }: {
   icon: React.ReactNode;
   title: string;
   description: string;
+  action?: React.ReactNode;
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col items-center rounded-2xl px-6 py-12 text-center bg-card">
-      <span className="grid size-12 place-items-center rounded-xl text-foreground bg-background shadow-(--surface-shadow) dark:bg-popover">
-        {icon}
-      </span>
-      <h2 className="mt-4 text-body-lg font-medium text-foreground">{title}</h2>
-      <p className="mt-1 text-body text-muted-foreground">{description}</p>
-    </div>
+    <Empty variant="card" className="mx-auto w-full max-w-md py-12">
+      <EmptyHeader>
+        <EmptyMedia variant="icon">{icon}</EmptyMedia>
+        <EmptyTitle>{title}</EmptyTitle>
+        <EmptyDescription>{description}</EmptyDescription>
+      </EmptyHeader>
+      {action && <EmptyContent>{action}</EmptyContent>}
+    </Empty>
   );
 }
 

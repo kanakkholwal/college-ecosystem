@@ -47,6 +47,7 @@ export default function ResultSearchBox({
       filterOptions={filterOptions}
       filterDialogTitle="Filter results"
       filterDialogDescription="Narrow the list by branch, batch or programme."
+      framed
     />
   );
 }

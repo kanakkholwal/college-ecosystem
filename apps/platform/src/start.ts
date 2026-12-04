@@ -33,21 +33,20 @@ async function resolveSession(request: Request): Promise<ResolvedSession> {
   }
 }
 
-/** The app has always served `/path/` URLs, so `/path` has to redirect. */
-function needsTrailingSlash(pathname: string): boolean {
-  if (pathname === "/" || pathname.endsWith("/")) return false;
-  if (pathname.startsWith("/api/")) return false;
-  // Anything with a file extension is an asset, not a page.
-  return !/\.[a-z0-9]+$/i.test(pathname);
+/** URLs used to end in a slash; send those to the slash-less form so old links and indexed pages still land. */
+function hasTrailingSlash(pathname: string): boolean {
+  return (
+    pathname !== "/" && pathname.endsWith("/") && !pathname.startsWith("/api/")
+  );
 }
 
 const guard = createMiddleware().server(async ({ next, request }) => {
   const url = new URL(request.url);
   const pathname = url.pathname;
 
-  if (needsTrailingSlash(pathname)) {
+  if (hasTrailingSlash(pathname)) {
     const target = new URL(request.url);
-    target.pathname = `${pathname}/`;
+    target.pathname = pathname.replace(/\/+$/, "");
     return Response.redirect(target, 308);
   }
 

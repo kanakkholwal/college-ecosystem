@@ -20,6 +20,8 @@ type SearchBoxProps = {
   variant?: "default" | "expanded"; // Expanded shows chips below, Default uses Dialog
   className?: string;
   searchBoxClassName?: string;
+  /** Raised white field for use inside a grey rim (baby-ui's framed card); default is a bordered field. */
+  framed?: boolean;
   disabled?: boolean;
   id?: string;
 };
@@ -34,6 +36,7 @@ export default function BaseSearchBox({
   variant = "default",
   className,
   searchBoxClassName,
+  framed = false,
   disabled = false,
   id = "search-input",
 }: SearchBoxProps) {
@@ -104,7 +107,10 @@ export default function BaseSearchBox({
       <div className="relative group">
         <div
           className={cn(
-            "relative mx-auto flex h-12 items-center gap-1 rounded-xl border border-(--field-edge) bg-(--field) px-1 transition-colors duration-(--duration-fast) hover:border-(--field-edge-hover) focus-within:border-ring",
+            "relative mx-auto flex h-12 items-center gap-1 rounded-xl px-1 transition-[box-shadow,border-color] duration-(--duration-fast)",
+            framed
+              ? "bg-background shadow-(--surface-shadow) focus-within:ring-2 focus-within:ring-ring/40 dark:bg-popover"
+              : "border border-(--field-edge) bg-(--field) hover:border-(--field-edge-hover) focus-within:border-ring",
             searchBoxClassName
           )}
         >

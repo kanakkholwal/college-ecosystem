@@ -39,7 +39,7 @@ const faqs = [
 export function homeRedirect(session: Session | null) {
   return session?.user?.other_roles?.includes(ROLES_ENUMS.GUARD) &&
     session?.user?.role !== ROLES_ENUMS.ADMIN
-    ? `/${ROLES_ENUMS.GUARD}/`
+    ? `/${ROLES_ENUMS.GUARD}`
     : null;
 }
 

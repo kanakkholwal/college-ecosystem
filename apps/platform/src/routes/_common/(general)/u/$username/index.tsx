@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_common/(general)/u/$username/")({
   loader: async ({ params }) => {
     const resolved = await resolveProfileHandle(params.username);
     if (resolved && resolved.handle !== resolved.username) {
-      throw redirectTo(`/u/${resolved.username}/`);
+      throw redirectTo(`/u/${resolved.username}`);
     }
     return generateMetadata({ params });
   },

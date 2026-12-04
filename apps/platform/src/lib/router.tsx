@@ -32,7 +32,7 @@ export function Link({ href, replace, scroll, prefetch, ...rest }: LinkProps) {
     <TanStackLink
       // `href` carries its own path params and query string.
       {...({} as { params: never; search: never })}
-      to={href as RoutePath}
+      to={href as never}
       replace={replace}
       resetScroll={scroll}
       preload={prefetch === undefined ? undefined : prefetch ? "intent" : false}

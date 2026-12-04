@@ -53,23 +53,16 @@ export function FilterPanel({
   const trigger = (
     <Button
       type="button"
-      variant="ghost"
-      size="icon"
+      variant={activeCount > 0 ? "default_soft" : "secondary"}
+      size={activeCount > 0 ? "sm" : "icon-sm"}
       aria-label={
         activeCount > 0 ? `Filters, ${activeCount} applied` : "Filters"
       }
       onClick={() => setOpen(true)}
-      className={cn(
-        "relative size-10 rounded-xl text-muted-foreground hover:bg-background hover:text-foreground",
-        activeCount > 0 && "text-primary"
-      )}
     >
-      <SlidersHorizontal className="size-4" />
+      <SlidersHorizontal />
       {activeCount > 0 && (
-        <span
-          aria-hidden="true"
-          className="absolute -top-0.5 -right-0.5 grid size-4 place-items-center rounded-full bg-primary text-caption font-semibold leading-none text-primary-foreground tabular-nums"
-        >
+        <span aria-hidden="true" className="tabular-nums">
           {activeCount}
         </span>
       )}
@@ -78,23 +71,19 @@ export function FilterPanel({
 
   const body = (
     <>
-      <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
+      <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-3">
         <div className="min-w-0">
           {isDesktop ? (
             <>
-              <SheetTitle className="text-subheading font-medium">
-                {title}
-              </SheetTitle>
-              <SheetDescription className="text-body">
+              <SheetTitle className="text-lg font-medium">{title}</SheetTitle>
+              <SheetDescription className="text-sm">
                 {description}
               </SheetDescription>
             </>
           ) : (
             <>
-              <DrawerTitle className="text-subheading font-medium">
-                {title}
-              </DrawerTitle>
-              <DrawerDescription className="text-body">
+              <DrawerTitle className="text-lg font-medium">{title}</DrawerTitle>
+              <DrawerDescription className="text-sm">
                 {description}
               </DrawerDescription>
             </>
@@ -102,8 +91,8 @@ export function FilterPanel({
         </div>
       </div>
 
-      <div className="scrollbar-hide min-h-0 flex-1 overflow-y-auto px-5 py-5">
-        <div className="flex flex-col gap-7">
+      <div className="scrollbar-hide min-h-0 flex-1 overflow-y-auto px-5 py-3">
+        <div className="flex flex-col gap-6">
           {options.map((option) => (
             <FilterGroup
               key={option.key}
@@ -115,7 +104,7 @@ export function FilterPanel({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-border px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="flex items-center justify-between gap-3 bg-card px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <Button
           type="button"
           variant="ghost"
@@ -124,7 +113,7 @@ export function FilterPanel({
         >
           Clear all
         </Button>
-        <Button type="button" variant="default" onClick={() => setOpen(false)}>
+        <Button type="button" variant="dark" onClick={() => setOpen(false)}>
           Show results
         </Button>
       </div>
@@ -168,9 +157,9 @@ function FilterGroup({
   const labelId = `filter-${option.key}`;
 
   return (
-    <fieldset className="flex min-w-0 flex-col gap-3 border-0 p-0">
-      <legend className="mb-3 flex w-full items-baseline justify-between gap-3">
-        <span className="text-body font-medium text-foreground">
+    <fieldset className="flex min-w-0 flex-col gap-2 border-0 p-0">
+      <legend className="mb-2 flex w-full items-baseline justify-between gap-3">
+        <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
           {option.label.replace(/^By\s+/i, "")}
         </span>
         {selected && (
@@ -187,28 +176,28 @@ function FilterGroup({
       <div
         className={
           list
-            ? "flex flex-col gap-0.5 rounded-xl border border-border p-1"
+            ? "flex flex-col gap-0.5 rounded-xl bg-card p-1"
             : "flex flex-wrap gap-2"
         }
       >
         {option.values.map((item) => {
-          const checked = current === item.value;
+          const checked = String(current) === String(item.value);
           return (
             <label
               key={item.value}
               className={cn(
                 "cursor-pointer transition-colors duration-150 has-focus-visible:ring-2 has-focus-visible:ring-inset has-focus-visible:ring-ring",
                 list
-                  ? "flex h-10 w-full items-center justify-between gap-3 rounded-lg px-3 text-body"
-                  : "flex h-9 items-center gap-1.5 rounded-lg border px-3 text-body",
+                  ? "flex h-9 w-full items-center justify-between gap-3 rounded-lg px-3 text-sm"
+                  : "flex h-8 items-center gap-1.5 rounded-full px-3 text-sm",
                 list &&
                   (checked
-                    ? "bg-muted font-medium text-foreground"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"),
+                    ? "bg-background font-medium text-foreground shadow-(--surface-shadow) dark:bg-popover"
+                    : "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground"),
                 !list &&
                   (checked
-                    ? "border-primary bg-primary/10 font-medium text-primary"
-                    : "border-border bg-card text-foreground hover:bg-muted dark:bg-background")
+                    ? "bg-primary/10 font-medium text-primary"
+                    : "bg-card text-muted-foreground hover:bg-muted hover:text-foreground")
               )}
             >
               <input

@@ -5,9 +5,11 @@ import { Icon } from "@/components/icons";
 import { ApplicationInfo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import {
+  Command,
   CommandDialog,
   CommandEmpty,
   CommandGroup,
+  CommandHeader,
   CommandInput,
   CommandItem,
   CommandList,
@@ -37,7 +39,7 @@ import React, { useMemo, useState } from "react";
 import type { Session } from "~/auth";
 import { twUtility } from "../utils/tailwind-classes";
 import { NavTabs } from "./nav-tabs";
-import { ThemePopover, ThemeSwitcher } from "./theme-switcher";
+import { ThemePopover } from "./theme-switcher";
 
 const loggedInList = [
   { path: "/dashboard", title: "Dashboard", icon: LayoutDashboard },
@@ -95,8 +97,7 @@ export default function Navbar({ user }: NavbarProps) {
 
             <div className="mx-1 hidden h-6 w-px bg-border sm:block" />
 
-            <ThemeSwitcher />
-            <ThemePopover className="hidden md:inline-flex" />
+            <ThemePopover />
 
             {user ? (
               <ProfileDropdown user={user} />
@@ -361,54 +362,53 @@ export function QuickLinks({ user, publicLinks }: QuickLinksProps) {
         onOpenChange={handleOpenChange}
         label="Search Ecosystem"
         description="Search pages, navigate settings, and more"
+        variant="framed"
       >
-        <CommandInput
-          placeholder="Search ecosystem..."
-          value={search}
-          onValueChange={setSearch}
-        />
-        <CommandList className="no-scrollbar min-h-64">
-          <CommandEmpty>
-            <div className="py-8 text-center">
-              <p className="text-sm text-muted-foreground">
-                {search
-                  ? `No results found for "${search}"`
-                  : "Start typing to search"}
-              </p>
-              <p className="mt-1 text-caption text-muted-foreground">
-                Search for pages, commands, and more
-              </p>
+        <CommandHeader>Search the platform</CommandHeader>
+        <Command>
+          <CommandInput
+            placeholder="Search ecosystem..."
+            value={search}
+            onValueChange={setSearch}
+          />
+          <CommandList className="no-scrollbar min-h-64">
+            <CommandEmpty>
+              <div className="py-8 text-center">
+                <p className="text-sm text-muted-foreground">
+                  {search
+                    ? `No results found for "${search}"`
+                    : "Start typing to search"}
+                </p>
+                <p className="mt-1 text-caption text-muted-foreground">
+                  Search for pages, commands, and more
+                </p>
+              </div>
+            </CommandEmpty>
+
+            {pagesSection}
+
+            {pagesSection && accountSection && (
+              <CommandSeparator className="my-2" />
+            )}
+
+            {accountSection}
+          </CommandList>
+
+          {/* Footer with Keyboard Hints */}
+          <div className="text-muted-foreground absolute inset-x-0 bottom-0 z-20 flex h-10 items-center gap-3 rounded-b-lg border-t border-border bg-muted px-4 text-caption font-medium">
+            <div className="flex items-center gap-2">
+              <CommandMenuKbd>
+                <CornerDownLeftIcon className="size-3" />
+              </CommandMenuKbd>
+              <span>Select</span>
             </div>
-          </CommandEmpty>
-
-          {pagesSection}
-
-          {pagesSection && accountSection && (
-            <CommandSeparator className="my-2" />
-          )}
-
-          {accountSection}
-        </CommandList>
-
-        {/* Footer with Keyboard Hints */}
-        <div className="text-muted-foreground absolute inset-x-0 bottom-0 z-20 flex h-10 items-center gap-3 rounded-b-lg border-t border-border bg-muted px-4 text-caption font-medium">
-          <div className="flex items-center gap-2">
-            <CommandMenuKbd>
-              <CornerDownLeftIcon className="size-3" />
-            </CommandMenuKbd>
-            <span>Select</span>
+            <div className="h-4 w-px bg-border" />
+            <div className="flex items-center gap-2">
+              <CommandMenuKbd>↑↓</CommandMenuKbd>
+              <span>Navigate</span>
+            </div>
           </div>
-          <div className="h-4 w-px bg-border" />
-          <div className="flex items-center gap-2">
-            <CommandMenuKbd>↑↓</CommandMenuKbd>
-            <span>Navigate</span>
-          </div>
-          <div className="h-4 w-px bg-border" />
-          <div className="flex items-center gap-2">
-            <CommandMenuKbd>Esc</CommandMenuKbd>
-            <span>Close</span>
-          </div>
-        </div>
+        </Command>
       </CommandDialog>
     </>
   );

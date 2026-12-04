@@ -6,159 +6,55 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Icon, IconComponent } from "@/components/icons";
+import { type themeType } from "@/constants/theme";
 import useStorage from "@/hooks/use-storage";
 import { cn } from "@/lib/utils";
 import { sendGAEvent } from "~/lib/analytics";
-import { AnimatePresence, motion } from "framer-motion";
-import { Check, Palette } from "lucide-react";
-import React from "react";
-
-import { Icon, IconComponent } from "@/components/icons";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { type themeType } from "@/constants/theme";
+import { Check } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 
 const themes_modes = [
-  {
-    id: "system",
-    Icon: IconComponent["monitor"],
-    label: "System",
-  },
-  {
-    id: "light",
-    Icon: IconComponent["sun"],
-    label: "Light",
-  },
-  {
-    id: "dark",
-    Icon: IconComponent["moon"],
-    label: "Dark",
-  },
+  { id: "system", Icon: IconComponent.monitor, label: "System" },
+  { id: "light", Icon: IconComponent.sun, label: "Light" },
+  { id: "dark", Icon: IconComponent.moon, label: "Dark" },
 ] as const;
 
 export type ThemeSwitcherProps = {
   onChange?: (theme: themeType) => void;
-
   className?: string;
 };
 
+/** One-click light/dark toggle for compact spots; the navbar uses ThemePopover. */
 export const ThemeSwitcher = ({ onChange, className }: ThemeSwitcherProps) => {
-  const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+  const { resolvedTheme, setTheme } = useTheme();
   const [currentBrandTheme] = useStorage<BrandThemeType>(
     "theme-brand",
     brand_themes[0]
   );
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     brandThemeCallback(currentBrandTheme);
   }, [currentBrandTheme]);
 
-  if (!mounted) {
-    return (
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        className={cn("rounded-md", className)}
-        disabled
-      >
-        <Icon name="sun" className="size-4 opacity-50" />
-      </Button>
-    );
-  }
-
   return (
-    <div className={cn("relative", className)}>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className={cn(
-                "relative rounded-md text-muted-foreground transition-colors hover:text-foreground",
-                className
-              )}
-            />
-          }
-        >
-          <Icon
-            name="sun"
-            className="size-4 rotate-0 scale-100 transition-all duration-300 dark:-rotate-90 dark:scale-0"
-          />
-          <Icon
-            name="moon"
-            className="absolute size-4 rotate-90 scale-0 transition-all duration-300 dark:rotate-0 dark:scale-100"
-          />
-          <span className="sr-only">Toggle theme</span>
-        </DropdownMenuTrigger>
-
-        <DropdownMenuContent
-          align="end"
-          className="min-w-36 rounded-xl border-border p-1.5 shadow-lg"
-        >
-          <div className="flex flex-col gap-1">
-            {themes_modes.map((t) => {
-              const isActive = theme === t.id;
-              return (
-                <DropdownMenuItem
-                  key={t.id}
-                  onClick={() => {
-                    setTheme(t.id);
-                    onChange?.(t.id as themeType);
-                    sendGAEvent("event", "theme_mode_switch", {
-                      label: t.label,
-                    });
-                  }}
-                  className={cn(
-                    "relative flex h-9 cursor-pointer items-center gap-2 rounded-md px-3 text-body outline-none transition-colors focus:bg-transparent",
-                    isActive
-                      ? "text-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {/* Animated Background Pill */}
-                  {isActive && (
-                    <motion.div
-                      layoutId="theme-switcher-active"
-                      className="absolute inset-0 rounded-md bg-muted"
-                      transition={{
-                        type: "spring",
-                        bounce: 0.2,
-                        duration: 0.6,
-                      }}
-                    />
-                  )}
-
-                  {/* Content */}
-                  <div className="relative z-10 flex items-center gap-2.5">
-                    <t.Icon
-                      className={cn("size-3.5", isActive && "text-primary")}
-                    />
-                    <span>{t.label}</span>
-                  </div>
-                </DropdownMenuItem>
-              );
-            })}
-          </div>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      className={cn("text-muted-foreground hover:text-foreground", className)}
+      onClick={() => {
+        const next = resolvedTheme === "dark" ? "light" : "dark";
+        setTheme(next);
+        onChange?.(next as themeType);
+        sendGAEvent("event", "theme_mode_switch", { label: next });
+      }}
+    >
+      <Icon name="sun" className="size-4 dark:hidden" />
+      <Icon name="moon" className="hidden size-4 dark:block" />
+      <span className="sr-only">Toggle theme</span>
+    </Button>
   );
 };
 
@@ -207,124 +103,98 @@ function brandThemeCallback(currentTheme: BrandThemeType) {
   themeMeta.content = selected.color;
 }
 
+/** Appearance menu: colour mode and accent in one popover. */
 export function ThemePopover({ className }: { className?: string }) {
-  const [open, setOpen] = React.useState(false);
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
   const [currentTheme, setCurrentTheme] = useStorage<BrandThemeType>(
     "theme-brand",
     brand_themes[0]
   );
 
-  // Apply CSS Variables
-  React.useEffect(() => {
-    // Fallback to default if storage has invalid data
+  useEffect(() => setMounted(true), []);
+  useEffect(() => {
     brandThemeCallback(currentTheme);
   }, [currentTheme]);
 
   return (
-    <TooltipProvider delay={0}>
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger
-          render={
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className={cn(
-                "group relative size-9 rounded-md transition-colors hover:bg-muted bg-background shadow-(--surface-shadow) dark:bg-popover",
-                className
-              )}
-            />
-          }
-        >
-          {/* Active Color Indicator */}
-          <span
-            className="absolute inset-0 m-auto size-4 rounded-full transition-transform group-hover:scale-110"
-            style={{ backgroundColor: currentTheme.color }}
+    <Popover>
+      <PopoverTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Appearance"
+            className={cn("group", className)}
           />
-          <span className="sr-only">Change Theme</span>
-        </PopoverTrigger>
+        }
+      >
+        <span
+          className="size-3.5 rounded-full ring-2 ring-background transition-transform duration-(--duration-fast) group-hover:scale-110"
+          style={{ backgroundColor: currentTheme.color }}
+        />
+      </PopoverTrigger>
 
-        <AnimatePresence>
-          {open && (
-            <PopoverContent
-              sideOffset={8}
-              align="end"
-              className="w-64 rounded-xl p-3 shadow-lg bg-card"
-            >
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95, y: -5 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: -5 }}
-                transition={{ duration: 0.2, ease: "easeOut" }}
+      <PopoverContent align="end" sideOffset={8} className="w-64 p-3">
+        <p className="mb-2 text-xs font-medium text-muted-foreground">Mode</p>
+        <ToggleGroup
+          type="single"
+          variant="segmented"
+          size="sm"
+          label="Colour mode"
+          className="w-full"
+          value={mounted ? (theme ?? "system") : ""}
+          onValueChange={(value) => {
+            const next = Array.isArray(value) ? value[0] : value;
+            if (!next) return;
+            setTheme(next);
+            sendGAEvent("event", "theme_mode_switch", { label: next });
+          }}
+        >
+          {themes_modes.map((mode) => (
+            <ToggleGroupItem key={mode.id} value={mode.id} className="flex-1">
+              <mode.Icon className="size-3.5" />
+              {mode.label}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+
+        <p className="mt-4 mb-2 text-xs font-medium text-muted-foreground">
+          Accent
+        </p>
+        <div className="grid grid-cols-6 gap-1.5">
+          {brand_themes.map((brand) => {
+            const isActive = currentTheme.id === brand.id;
+            return (
+              <button
+                key={brand.id}
+                type="button"
+                title={brand.label}
+                aria-label={brand.label}
+                aria-pressed={isActive}
+                onClick={() => {
+                  setCurrentTheme(brand);
+                  sendGAEvent("event", "brand_theme_switch", {
+                    label: brand.label,
+                    color: brand.color,
+                  });
+                }}
+                className={cn(
+                  "grid size-8 place-items-center rounded-full outline-none transition-[scale,box-shadow] duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-ring active:scale-(--press-scale)",
+                  isActive
+                    ? "shadow-[0_0_0_2px_var(--popover),0_0_0_4px_var(--foreground)]"
+                    : "hover:scale-105"
+                )}
+                style={{ backgroundColor: brand.color }}
               >
-                <div className="flex items-center justify-between mb-3 px-1">
-                  <span className="text-caption font-semibold text-muted-foreground">
-                    Interface Color
-                  </span>
-                  <Palette className="size-3.5 text-muted-foreground" />
-                </div>
-
-                <div className="grid grid-cols-4 gap-2">
-                  {brand_themes.map((theme) => {
-                    const isActive = currentTheme.id === theme.id;
-
-                    return (
-                      <Tooltip key={theme.id}>
-                        <TooltipTrigger
-                          render={
-                            <button
-                              onClick={() => {
-                                setCurrentTheme(theme);
-                                // setOpen(false); // Optional: Keep open to let user preview
-                                sendGAEvent("event", "brand_theme_switch", {
-                                  label: theme.label,
-                                  color: theme.color,
-                                });
-                              }}
-                              className={cn(
-                                "group relative flex size-10 items-center justify-center rounded-lg border border-transparent outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-                                isActive
-                                  ? "border-border shadow-xs"
-                                  : "hover:border-border"
-                              )}
-                              style={{
-                                backgroundColor: isActive
-                                  ? "var(--accent)"
-                                  : "transparent",
-                              }}
-                            />
-                          }
-                        >
-                          {/* Color Circle */}
-                          <span
-                            className={cn(
-                              "size-6 rounded-full shadow-sm transition-all",
-                              isActive && "scale-110"
-                            )}
-                            style={{ backgroundColor: theme.color }}
-                          />
-
-                          {/* Active Checkmark overlay */}
-                          {isActive && (
-                            <span className="absolute inset-0 flex items-center justify-center text-white mix-blend-plus-lighter">
-                              <Check className="size-3.5 stroke-[3]" />
-                            </span>
-                          )}
-                        </TooltipTrigger>
-                        <TooltipContent
-                          side="bottom"
-                          className="text-xs font-medium"
-                        >
-                          {theme.label}
-                        </TooltipContent>
-                      </Tooltip>
-                    );
-                  })}
-                </div>
-              </motion.div>
-            </PopoverContent>
-          )}
-        </AnimatePresence>
-      </Popover>
-    </TooltipProvider>
+                {isActive && (
+                  <Check className="size-3.5 text-white" strokeWidth={3} />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }

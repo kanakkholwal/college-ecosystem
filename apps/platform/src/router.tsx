@@ -22,7 +22,7 @@ export function getRouter() {
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
     scrollRestoration: true,
-    trailingSlash: "always",
+    trailingSlash: "never",
     // Plain string params, as Next's searchParams gave the ported pages.
     parseSearch: (search) =>
       Object.fromEntries(new URLSearchParams(search)) as Record<string, string>,
