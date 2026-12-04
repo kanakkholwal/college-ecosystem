@@ -272,7 +272,7 @@ export default function SignUpForm() {
           />
 
           <SubmitButton
-            variant="outline"
+            variant="secondary"
             pending={isLoading}
             pendingLabel="Creating account..."
             disabled={busy}

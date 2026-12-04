@@ -128,20 +128,20 @@ export default function ResultsPage(props: Props) {
         </p>
       )}
 
-      <header className="flex flex-col justify-between gap-6 border-b border-border pb-8 md:flex-row md:items-end">
+      <header className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
         <div className="flex items-start gap-4">
           <span
             aria-hidden="true"
-            className="hidden size-14 shrink-0 place-items-center rounded-2xl font-heading text-heading-sm font-medium text-primary md:grid bg-background shadow-(--surface-shadow) dark:bg-popover"
+            className="hidden size-12 shrink-0 place-items-center rounded-xl bg-card font-heading text-lg font-medium text-primary md:grid"
           >
             {result.name.charAt(0)}
           </span>
           <div className="min-w-0">
-            <h1 className="text-balance text-heading-lg font-medium text-foreground">
+            <h1 className="text-balance text-2xl font-medium tracking-tight text-foreground md:text-4xl">
               {result.name}
             </h1>
-            <ul className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-body text-muted-foreground">
-              <li className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-foreground">
+            <ul className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+              <li className="rounded-md bg-card px-1.5 py-0.5 font-mono text-foreground">
                 {result.rollNo}
               </li>
               <li className="flex items-center gap-1.5">
@@ -156,10 +156,10 @@ export default function ResultsPage(props: Props) {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <RankChip rank={result.rank.college} className="h-9 px-3 text-body" />
+          <RankChip rank={result.rank.college} className="h-8 px-3 text-sm" />
           <ButtonLink
             href={`mailto:${result.rollNo}${orgConfig.mailSuffix}`}
-            variant="outline"
+            variant="secondary"
             size="sm"
           >
             <Mail />
@@ -170,15 +170,15 @@ export default function ResultsPage(props: Props) {
 
       <section
         aria-label="Summary"
-        className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-12"
+        className="mt-8 grid grid-cols-1 gap-1 rounded-2xl bg-card p-1 md:grid-cols-3"
       >
-        <div className="flex flex-col justify-between gap-6 rounded-2xl bg-card p-6 md:col-span-4 lg:col-span-3">
-          <p className="text-body text-muted-foreground">Cumulative GPI</p>
+        <div className="flex flex-col justify-between gap-4 rounded-xl bg-background p-5 dark:bg-popover">
+          <p className="text-sm text-muted-foreground">Cumulative GPI</p>
           <p className="flex items-baseline gap-2">
-            <span className="font-heading text-display font-medium tabular-nums text-foreground">
+            <span className="font-heading text-4xl font-medium tabular-nums text-foreground">
               {current.toFixed(2)}
             </span>
-            <span className="text-body text-muted-foreground">/ 10</span>
+            <span className="text-sm text-muted-foreground">/ 10</span>
           </p>
           {delta === null ? (
             <p className="text-caption text-muted-foreground">
@@ -192,16 +192,16 @@ export default function ResultsPage(props: Props) {
           )}
         </div>
 
-        <div className="rounded-2xl bg-card p-6 md:col-span-8 lg:col-span-5">
-          <p className="text-body text-muted-foreground">Rankings</p>
-          <dl className="mt-4 grid grid-cols-3 divide-x divide-border">
+        <div className="flex flex-col justify-between gap-4 rounded-xl bg-background p-5 dark:bg-popover">
+          <p className="text-sm text-muted-foreground">Rankings</p>
+          <dl className="grid grid-cols-3">
             <RankStat label="Batch" rank={result.rank.batch} />
             <RankStat label="Branch" rank={result.rank.branch} />
             <RankStat label="Class" rank={result.rank.class} />
           </dl>
         </div>
 
-        <dl className="flex flex-col justify-center divide-y divide-border rounded-2xl bg-card px-6 md:col-span-12 lg:col-span-4">
+        <dl className="flex flex-col justify-center rounded-xl bg-background px-5 py-3 dark:bg-popover">
           <SummaryRow label="Total courses" value={totalCourses} />
           <SummaryRow label="Highest CGPI" value={highest.toFixed(2)} />
           <SummaryRow label="Lowest CGPI" value={lowest.toFixed(2)} />
@@ -222,9 +222,9 @@ export default function ResultsPage(props: Props) {
 
       <AdUnit adSlot="display-horizontal" key="results-header-ad" />
 
-      <Tabs defaultValue="detail" className="mt-10 w-full">
+      <Tabs defaultValue="detail" variant="segment" size="sm" className="mt-10 w-full">
         <div className="mb-4 flex items-center justify-between gap-4">
-          <h2 className="hidden text-heading-sm font-medium text-foreground sm:block">
+          <h2 className="hidden whitespace-nowrap text-lg font-medium text-foreground sm:block">
             Academic history
           </h2>
           <TabsList>
@@ -280,9 +280,9 @@ export default function ResultsPage(props: Props) {
 
 function RankStat({ label, rank }: { label: string; rank: number }) {
   return (
-    <div className="flex flex-col items-center gap-1 px-2 text-center">
+    <div className="flex flex-col gap-1">
       <dt className="text-caption text-muted-foreground">{label}</dt>
-      <dd className="font-heading text-heading-sm font-medium tabular-nums text-foreground">
+      <dd className="font-heading text-2xl font-medium tabular-nums text-foreground">
         #{rank}
       </dd>
     </div>
@@ -299,7 +299,7 @@ function SummaryRow({
   className?: string;
 }) {
   return (
-    <div className="flex items-center justify-between py-3 text-body">
+    <div className="flex items-center justify-between py-2 text-sm">
       <dt className="text-muted-foreground">{label}</dt>
       <dd
         className={cn(

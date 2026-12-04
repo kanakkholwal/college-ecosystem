@@ -36,18 +36,18 @@ export function AuthTabs({ initialTab }: { initialTab: AuthTab }) {
     <div className="flex flex-col gap-6">
       <AuthHeader title={COPY[tab].title} description={COPY[tab].description} />
 
-      <Tabs value={tab} onValueChange={handleChange} className="w-full">
-        <TabsList className="grid h-10 w-full grid-cols-2 rounded-lg bg-muted p-1">
-          <TabsTrigger
-            value="sign-in"
-            className="h-8 rounded-md text-body data-[state=active]:bg-card data-[state=active]:shadow-xs dark:data-[state=active]:bg-background"
-          >
+      <Tabs
+        value={tab}
+        onValueChange={handleChange}
+        variant="segment"
+        size="sm"
+        className="w-full"
+      >
+        <TabsList className="w-full">
+          <TabsTrigger value="sign-in" className="flex-1">
             Sign in
           </TabsTrigger>
-          <TabsTrigger
-            value="sign-up"
-            className="h-8 rounded-md text-body data-[state=active]:bg-card data-[state=active]:shadow-xs dark:data-[state=active]:bg-background"
-          >
+          <TabsTrigger value="sign-up" className="flex-1">
             Create account
           </TabsTrigger>
         </TabsList>

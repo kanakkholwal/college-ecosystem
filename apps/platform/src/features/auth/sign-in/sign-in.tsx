@@ -186,7 +186,7 @@ export default function SignInForm() {
           />
 
           <SubmitButton
-            variant="outline"
+            variant="secondary"
             pending={status !== "idle"}
             pendingLabel={
               status === "redirecting" ? "Signing you in..." : "Checking..."

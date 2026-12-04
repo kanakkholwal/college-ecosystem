@@ -19,9 +19,9 @@ import { orgConfig } from "~/project.config";
 
 // 16px below md stops iOS Safari zooming into the field on focus.
 export const authInputClass =
-  "h-10 rounded-md border-border bg-background text-body-lg font-normal md:text-body placeholder:text-placeholder focus-visible:border-ring focus-visible:bg-background focus-visible:ring-1 focus-visible:ring-ring invalid:ring-ring aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive";
+  "text-base md:text-sm";
 
-export const authLabelClass = "mb-0 text-body font-medium text-foreground";
+export const authLabelClass = "mb-0 text-sm font-medium text-foreground";
 
 export const PasswordInput = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, ...props }, ref) => {
@@ -198,17 +198,16 @@ export function GoogleButton({
     <>
       <Button
         type="button"
-        variant="default"
-        size="lg"
-        className="w-full px-4"
+        variant="dark"
+        className="w-full"
         disabled={disabled || pending}
         onClick={handleClick}
       >
         {pending ? (
           <Loader2 className="animate-spin" aria-hidden="true" />
         ) : (
-          <span className="flex size-6 items-center justify-center rounded-sm bg-fixed-light">
-            <Icon name="google:colored" className="size-4" />
+          <span className="flex size-5 items-center justify-center rounded-sm bg-fixed-light">
+            <Icon name="google:colored" className="size-3.5" />
           </span>
         )}
         {pending ? "Opening Google..." : label}
