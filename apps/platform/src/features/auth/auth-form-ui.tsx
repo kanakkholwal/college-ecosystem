@@ -9,7 +9,8 @@ import {
   useFormState,
 } from "react-hook-form";
 import { Icon } from "@/components/icons";
-import { Button, type ButtonProps } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import type { ActionButtonProps } from "@/components/utils/link";
 import { Input, type InputProps } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { authClient } from "~/auth/client";
@@ -113,10 +114,11 @@ export function SubmitButton({
   children,
   className,
   ...props
-}: ButtonProps & { pending: boolean; pendingLabel: string }) {
+}: ActionButtonProps & { pending: boolean; pendingLabel: string }) {
   return (
     <>
       <Button
+        variant="dark"
         type="submit"
         disabled={pending}
         className={cn("w-full", className)}

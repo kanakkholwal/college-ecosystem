@@ -40,7 +40,7 @@ export default function ChiefWardenDashboard({ role }: { role: string }) {
             title="Add a hostel"
             description="Add a new building to the campus accommodation system."
             btnProps={{
-              variant: "primary",
+              variant: "default",
               children: (
                 <>
                   <Plus aria-hidden="true" /> Add hostel

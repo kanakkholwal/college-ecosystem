@@ -193,7 +193,7 @@ export default function ResetPassword() {
           />
 
           <SubmitButton
-            variant="primary"
+            variant="default"
             pending={status !== "idle"}
             pendingLabel={
               status === "done" ? "Taking you to sign in..." : "Saving..."

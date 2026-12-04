@@ -30,15 +30,15 @@ export default function DeleteButton({
       description="It's removed for everyone. This can't be undone."
       btnProps={{
         variant: "ghost",
-        size: "icon_sm",
+        size: "icon-sm",
         "aria-label": "Delete announcement",
         className: "shrink-0 text-muted-foreground hover:text-destructive",
         children: <Trash2 />,
       }}
     >
-      <Button className="w-full"
+      <Button
+        className="w-full"
         variant="destructive"
-       
         disabled={deleting}
         onClick={handleDelete}
       >

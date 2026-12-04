@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* baby-ui tokens first, so the platform palette below wins where both define a variable. */
+@import "./registry.css";
 
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";

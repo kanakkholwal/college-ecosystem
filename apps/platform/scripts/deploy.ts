@@ -27,8 +27,7 @@ const REQUIRED = [
 ];
 // Inlined into the client bundle at build time, so they are not Worker secrets.
 const isBuildTimeOnly = (key: string) =>
-  key.startsWith("VITE_") ||
-  key.startsWith("NEXT_PUBLIC_") ||
+  key.startsWith("PUBLIC_") ||
   key === "NODE_ENV";
 
 function parseEnv(text: string): Record<string, string> {

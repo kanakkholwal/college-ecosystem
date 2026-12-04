@@ -1,7 +1,7 @@
 "use client";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -97,18 +97,18 @@ export default function ChatArea({ chatId, chatData }: ChatAreaProps) {
               All messages are private and not shared with anyone.
             </p>
 
-            <Button
-              variant="default_soft"
-              roundness="full"
-              size="sm"
+            <Label
+              htmlFor="chat_input"
               title="Start new chat"
-              asChild
+              className={buttonVariants({
+                variant: "default_soft",
+                roundness: "full",
+                size: "sm",
+              })}
             >
-              <Label htmlFor="chat_input">
-                <Plus />
-                Start New Chat
-              </Label>
-            </Button>
+              <Plus />
+              Start New Chat
+            </Label>
           </div>
         </ConditionalRender>
         {messages.map((m) => (
@@ -156,7 +156,7 @@ export default function ChatArea({ chatId, chatData }: ChatAreaProps) {
         />
         <Button
           type="submit"
-          variant="default"
+          variant="dark"
           size="icon"
           className="h-10 w-10 p-2"
           onClick={() => {

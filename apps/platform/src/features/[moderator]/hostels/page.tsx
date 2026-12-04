@@ -32,7 +32,7 @@ export default function HostelDirectoryPage({
             title="Add a hostel"
             description="Add a building to campus accommodation."
             btnProps={{
-              variant: "primary",
+              variant: "default",
               children: (
                 <>
                   <Plus aria-hidden="true" /> Add hostel

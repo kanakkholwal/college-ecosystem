@@ -52,12 +52,12 @@ function Calendar({
           defaultClassNames.nav
         ),
         button_previous: cn(
-          buttonVariants({ variant: buttonVariant, size: "icon_sm" }),
+          buttonVariants({ variant: buttonVariant, size: "icon-sm" }),
           "size-(--cell-size) aria-disabled:opacity-50 p-0 select-none",
           defaultClassNames.button_previous
         ),
         button_next: cn(
-          buttonVariants({ variant: buttonVariant, size: "icon_sm" }),
+          buttonVariants({ variant: buttonVariant, size: "icon-sm" }),
           "size-(--cell-size) aria-disabled:opacity-50 p-0 select-none",
           defaultClassNames.button_next
         ),
@@ -190,7 +190,7 @@ function CalendarDayButton({
 
   return (
     <Button
-      ref={ref}
+      {...({ ref } as object)}
       variant="ghost"
       size="icon-sm"
       data-day={day.date.toLocaleDateString()}

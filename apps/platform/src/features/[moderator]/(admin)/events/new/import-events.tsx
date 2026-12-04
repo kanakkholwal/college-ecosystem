@@ -144,7 +144,11 @@ export function ImportEvents() {
               disabled={reading || saving}
             />
           </div>
-          <Button onClick={extract} disabled={!file || reading || saving}>
+          <Button
+            variant="dark"
+            onClick={extract}
+            disabled={!file || reading || saving}
+          >
             {reading ? (
               <Loader2 className="animate-spin" aria-hidden="true" />
             ) : (

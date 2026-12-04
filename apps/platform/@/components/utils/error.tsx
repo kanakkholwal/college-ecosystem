@@ -1,5 +1,6 @@
 "use client";
 import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/utils/link";
 import { AlertCircle, Copy, Home, MoveLeft, RefreshCcw } from "lucide-react";
 import { Link } from "~/lib/router";
 import { useRouter } from "~/lib/router";
@@ -75,7 +76,7 @@ export default function ErrorBanner({
 
           {reset && (
             <Button
-              variant="default"
+              variant="dark"
               size="sm"
               onClick={reset}
               className="h-9 px-4 text-xs"
@@ -104,16 +105,15 @@ export function ErrorActions() {
         Go Back
       </Button>
 
-      <Button
+      <ButtonLink
+        variant="dark"
         size="lg"
         className="w-full sm:w-auto px-8 h-12 gap-2 shadow-lg shadow-primary/20"
-        asChild
+        href="/"
       >
-        <Link href="/">
-          <Home className="w-4 h-4" />
-          Back to Home
-        </Link>
-      </Button>
+        <Home className="w-4 h-4" />
+        Back to Home
+      </ButtonLink>
     </div>
   );
 }

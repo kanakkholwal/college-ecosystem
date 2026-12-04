@@ -1,5 +1,9 @@
 "use client";
-import { Button, type ButtonProps, buttonVariants } from "@/components/ui/button";
+import {
+  Button,
+  type ButtonProps,
+  buttonVariants,
+} from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getWindowOrigin } from "@/lib/env";
 import { Link } from "~/lib/router";
@@ -8,6 +12,9 @@ import { Icon } from "../icons";
 import { ResponsiveDialog } from "../ui/responsive-dialog";
 
 type ButtonStyle = Pick<ButtonProps, "variant" | "size" | "roundness">;
+
+/** The `<button>` form of baby-ui's Button props (its ButtonProps also covers `href` anchors). */
+export type ActionButtonProps = Extract<ButtonProps, { href?: undefined }>;
 
 export type ButtonLinkProps = Omit<
   React.ComponentProps<typeof Link>,
@@ -51,14 +58,14 @@ export function RedirectWithSearchParamsLink({
   );
 }
 
-export function PreviousPageLink({ children, ...props }: ButtonProps) {
+export function PreviousPageLink({ children, ...props }: ActionButtonProps) {
   const router = useRouter();
   const pathname = usePathname();
   return (
     <Button
       roundness="full"
       variant="ghost"
-      {...(props as React.ComponentProps<"button">)}
+      {...props}
       onClick={() => {
         window?.history?.length > 1
           ? router.back()
@@ -82,6 +89,7 @@ export function AuthButtonLink({
 }: ButtonLinkProps & { authorized?: boolean }) {
   return (
     <ButtonLink
+      variant="dark"
       {...props}
       href={authorized ? href : `/auth/sign-in?next=${href}`}
     />
@@ -92,7 +100,7 @@ function AuthActionButton({
   dialog,
   nextUrl,
   ...props
-}: React.ComponentProps<typeof Button> & {
+}: ActionButtonProps & {
   authorized?: boolean;
   nextUrl?: string;
   dialog?: {
@@ -136,6 +144,7 @@ function AuthActionButton({
         )}
 
         <AuthButtonLink
+          variant="dark"
           href={nextUrl ? nextUrl : pathname}
           authorized={false}
           className="w-full mt-6 flex items-center justify-center gap-2 rounded-xl bg-primary text-white py-2.5 font-medium shadow-md hover:shadow-lg transition-all"
@@ -147,7 +156,7 @@ function AuthActionButton({
     );
   }
 
-  return <Button {...props} />;
+  return <Button variant="dark" {...props} />;
 }
 
 AuthActionButton.displayName = "AuthActionButton";

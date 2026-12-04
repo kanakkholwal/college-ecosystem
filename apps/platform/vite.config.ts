@@ -33,7 +33,7 @@ function lazyBsonProcessUnique(): Plugin {
 
 export default defineConfig(({ mode }) => {
   // Server code reads `process.env`, so the env files have to be copied into
-  // it. Vite only exposes the VITE_ prefixed ones through `import.meta.env`.
+  // it. Only PUBLIC_ prefixed ones reach `import.meta.env` and the client bundle.
   const env = loadEnv(mode, process.cwd(), "");
   for (const [key, value] of Object.entries(env)) {
     if (key === "NODE_ENV") continue;
@@ -41,6 +41,7 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
+    envPrefix: "PUBLIC_",
     server: {
       port: 3000,
     },

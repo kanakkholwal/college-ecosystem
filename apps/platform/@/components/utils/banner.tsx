@@ -1,5 +1,6 @@
 "use client";
 import { BorderBeam } from "@/components/animation/border-beam";
+import type { ActionButtonProps } from "@/components/utils/link";
 import { Button } from "@/components/ui/button";
 import useStorage from "@/hooks/use-storage";
 import { cn } from "@/lib/utils";
@@ -20,9 +21,7 @@ interface BannerActionPropsBase {
 }
 
 interface BannerActionWithBtnProps extends BannerActionPropsBase {
-  btnProps:
-    | React.ComponentProps<typeof Button>
-    | React.ComponentProps<typeof ButtonLink>;
+  btnProps: ActionButtonProps;
   actionComponent?: never;
 }
 
@@ -114,7 +113,6 @@ export function BannerPanel({
                   <Button
                     size="sm"
                     variant="outline"
-                   
                     {...btnProps}
                     onClick={() => {
                       if (redirectUrl) {
@@ -135,7 +133,6 @@ export function BannerPanel({
                     variant="ghost"
                     size="icon-xs"
                     roundness="full"
-                   
                     className="group shrink-0 p-0 -mr-2 absolute right-2 left-auto top-1/2 -translate-y-1/2 hover:bg-transparent"
                     onClick={() => {
                       setIsBannerPanelClosed(true);

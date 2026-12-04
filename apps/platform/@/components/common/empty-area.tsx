@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/utils/link";
 import { cn } from "@/lib/utils";
 import type { LucideIcon } from "lucide-react";
 import { Link } from "~/lib/router";
@@ -82,18 +83,20 @@ export default function EmptyArea({
       </div>
       {actionProps &&
         (actionProps.href ? (
-          <Button
-            asChild
+          <ButtonLink
+            variant="dark"
             {...actionProps}
             className={cn(
               "shadow-sm active:shadow-none",
               actionProps.className
             )}
+            href={actionProps.href}
           >
-            <Link href={actionProps.href}>{actionProps.children}</Link>
-          </Button>
+            {actionProps.children}
+          </ButtonLink>
         ) : (
           <Button
+            variant="dark"
             {...actionProps}
             className={cn(
               "shadow-sm active:shadow-none",

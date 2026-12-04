@@ -177,7 +177,7 @@ export function SlotActions({
   return (
     <div className="flex flex-wrap gap-2">
       <Button
-        variant={hasSlots ? "outline" : "primary"}
+        variant={hasSlots ? "outline" : "default"}
         onClick={() => setConfirming(true)}
         disabled={busy !== null}
       >

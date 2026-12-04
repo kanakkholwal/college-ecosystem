@@ -58,7 +58,7 @@ export default function ImportExcel() {
           </div>
 
           <div>
-            <Button>Process Data</Button>
+            <Button variant="dark">Process Data</Button>
           </div>
         </div>
       )}

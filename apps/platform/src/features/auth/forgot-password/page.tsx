@@ -216,7 +216,7 @@ export default function ForgotPassword() {
           />
 
           <SubmitButton
-            variant="primary"
+            variant="default"
             pending={isSubmitting}
             pendingLabel="Sending link..."
           >

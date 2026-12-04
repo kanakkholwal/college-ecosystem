@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import type { ActionButtonProps } from "@/components/utils/link";
 import {
   Dialog,
   DialogContent,
@@ -27,7 +28,7 @@ export type ResponsiveDialogProps = {
   children: React.ReactNode;
   title: string | React.ReactNode;
   description: string | React.ReactNode;
-  btnProps: React.ComponentProps<typeof Button>;
+  btnProps: ActionButtonProps;
   defaultOpen?: boolean;
   onOpenChange?(open: boolean): void;
   className?: string;
@@ -59,7 +60,7 @@ const ResponsiveDialog = React.memo(
         return (
           <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogTrigger asChild>
-              <Button {...btnProps} />
+              <Button variant="dark" {...btnProps} />
             </DialogTrigger>
             <DialogContent
               className={cn("sm:max-w-[425px] @container/dialog", className)}
@@ -79,7 +80,7 @@ const ResponsiveDialog = React.memo(
       return (
         <Drawer open={open} onOpenChange={handleOpenChange}>
           <DrawerTrigger asChild>
-            <Button {...btnProps} />
+            <Button variant="dark" {...btnProps} />
           </DrawerTrigger>
           <DrawerContent>
             <DrawerHeader className={cn(hideHeader ? "hidden" : "text-left")}>

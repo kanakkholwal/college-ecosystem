@@ -42,12 +42,14 @@ export function ForbiddenPage() {
             </div>
           </div>
           <div className="flex flex-col gap-3">
-            <Button asChild className="bg-red-600 hover:bg-red-700 text-white">
-              <Link href="/">
-                <Home />
-                Go to Home
-              </Link>
-            </Button>
+            <ButtonLink
+              variant="dark"
+              className="bg-red-600 hover:bg-red-700 text-white"
+              href="/"
+            >
+              <Home />
+              Go to Home
+            </ButtonLink>
             <Button
               variant="outline"
               onClick={() => window.history.back()}
@@ -88,6 +90,7 @@ export function UnauthorizedPage() {
           </div>
           <div className="flex flex-col gap-3">
             <ButtonLink
+              variant="dark"
               className="bg-amber-500 hover:bg-amber-600 text-white"
               href="/auth/sign-in"
             >

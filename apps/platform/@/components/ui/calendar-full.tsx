@@ -178,6 +178,7 @@ export function FullScreenCalendar<EventType extends BaseEvent>({
               <Separator orientation="vertical" className="h-6 block" />
 
               <Button
+                variant="dark"
                 size="sm"
                 onClick={() => {
                   onNewEvent && onNewEvent(selectedDay);

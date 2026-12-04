@@ -91,10 +91,9 @@ export default function GithubStarPopup() {
             <div className="w-full space-y-3 flex items-center justify-center">
               {/* Star Button */}
               <Button
+                variant="dark"
                 onClick={handleStarAction}
                 size="lg"
-               
-               
                 className="group"
               >
                 <PiGithubLogoDuotone className="group-hover:rotate-12 transition-transform duration-500" />

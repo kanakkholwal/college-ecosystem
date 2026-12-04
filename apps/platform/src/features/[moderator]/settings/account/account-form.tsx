@@ -317,7 +317,7 @@ function SecuritySection({ currentUser }: { currentUser: AccountUser }) {
             <div className="mt-5 flex justify-end border-t border-border pt-5">
               <Button
                 type="submit"
-                variant="default"
+                variant="dark"
                 disabled={!isDirty || isSubmitting}
               >
                 {isSubmitting ? "Changing..." : "Change password"}

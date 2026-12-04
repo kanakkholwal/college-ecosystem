@@ -1,4 +1,5 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ButtonLink } from "@/components/utils/link";
 import { Button } from "@/components/ui/button";
 import {
   HoverCard,
@@ -52,17 +53,15 @@ export function UserPreview({
             </div>
           </div>
 
-          <Button
+          <ButtonLink
             variant="outline"
             size="sm"
             className="w-full h-8 text-xs justify-between bg-muted/20 hover:bg-muted/60 hover:text-primary transition-colors border-border/60"
-            asChild
+            href={`/u/${user.username}`}
           >
-            <Link href={`/u/${user.username}`}>
-              View Profile
-              <ArrowRight className="size-3 opacity-70" />
-            </Link>
-          </Button>
+            View Profile
+            <ArrowRight className="size-3 opacity-70" />
+          </ButtonLink>
         </div>
       </HoverCardContent>
     </HoverCard>

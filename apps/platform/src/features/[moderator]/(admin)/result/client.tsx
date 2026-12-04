@@ -1,6 +1,7 @@
 "use client";
 
 import { formatDistanceToNow } from "date-fns";
+import { ButtonLink } from "@/components/utils/link";
 import {
   ArrowUpRight,
   CheckCircle2,
@@ -277,7 +278,7 @@ export function ResultLookup() {
             spellCheck={false}
           />
         </div>
-        <Button type="submit" disabled={busy || !rollNo.trim()}>
+        <Button variant="dark" type="submit" disabled={busy || !rollNo.trim()}>
           Look up
         </Button>
       </form>
@@ -478,16 +479,16 @@ function ResultSummaryCard({
       <div className="flex flex-wrap items-center gap-2">
         {actions}
         {saved && (
-          <Button variant="ghost" size="sm" asChild>
-            <Link
-              href={`/results/${result.rollNo}`}
-              target="_blank"
-              prefetch={false}
-            >
-              Public page
-              <ArrowUpRight aria-hidden="true" />
-            </Link>
-          </Button>
+          <ButtonLink
+            variant="ghost"
+            size="sm"
+            href={`/results/${result.rollNo}`}
+            target="_blank"
+            prefetch={false}
+          >
+            Public page
+            <ArrowUpRight aria-hidden="true" />
+          </ButtonLink>
         )}
       </div>
     </article>

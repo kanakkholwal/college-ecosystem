@@ -273,7 +273,11 @@ export default function RequestOutPassForm<T>({
           >
             Reset Form
           </Button>
-          <Button type="submit" disabled={form.formState.isSubmitting}>
+          <Button
+            variant="dark"
+            type="submit"
+            disabled={form.formState.isSubmitting}
+          >
             {form.formState.isSubmitting ? "Requesting..." : "Submit Request"}
           </Button>
         </div>

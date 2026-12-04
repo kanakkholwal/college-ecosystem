@@ -208,6 +208,7 @@ export default function AboutContent({
                 Explore modules
               </ButtonLink>
               <ButtonLink
+                variant="dark"
                 href={appConfig.githubRepo}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -357,7 +358,7 @@ export default function AboutContent({
           accent="questions"
           description="Can't find what you're looking for? We're here to help."
           aside={
-            <ButtonLink href="/contact" className="w-fit">
+            <ButtonLink variant="dark" href="/contact" className="w-fit">
               Contact us
               <MessageSquare aria-hidden="true" />
             </ButtonLink>

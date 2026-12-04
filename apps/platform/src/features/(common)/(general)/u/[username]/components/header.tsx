@@ -95,13 +95,13 @@ export function ProfileHeader({
         )}
         <CopyProfileLink path={`/u/${profile.username}`} />
         {settingsHref && (
-          <ButtonLink href={settingsHref} variant="default" size="sm">
+          <ButtonLink href={settingsHref} variant="dark" size="sm">
             <Settings />
             Edit in settings
           </ButtonLink>
         )}
         {manageHref && (
-          <ButtonLink href={manageHref} variant="default" size="sm">
+          <ButtonLink href={manageHref} variant="dark" size="sm">
             <ShieldCheck />
             Manage user
           </ButtonLink>

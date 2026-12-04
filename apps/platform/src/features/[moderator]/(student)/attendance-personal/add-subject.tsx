@@ -158,7 +158,12 @@ function AddSubjectForm({ onDone }: { onDone: () => void }) {
           {errors.form}
         </p>
       )}
-      <Button className="w-full" type="submit" variant="default" disabled={pending}>
+      <Button
+        className="w-full"
+        type="submit"
+        variant="default"
+        disabled={pending}
+      >
         {pending ? "Adding subject" : "Add subject"}
       </Button>
     </form>

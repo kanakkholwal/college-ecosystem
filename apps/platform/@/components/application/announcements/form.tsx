@@ -222,10 +222,10 @@ export default function CreateAnnouncement() {
                 )}
               />
 
-              <Button className="w-full"
+              <Button
+                className="w-full"
                 type="submit"
                 variant="default"
-               
                 disabled={submitting}
               >
                 {submitting ? (

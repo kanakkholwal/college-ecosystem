@@ -1,6 +1,7 @@
 "use client";
 
 import { cva, type VariantProps } from "class-variance-authority";
+import type { ActionButtonProps } from "@/components/utils/link";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
@@ -89,10 +90,7 @@ function InputGroupButton({
   variant = "ghost",
   size = "xs",
   ...props
-}: Omit<
-  React.ComponentProps<typeof Button>,
-  "size" | "icon" | "iconPlacement" | "iconClassName"
-> &
+}: Omit<ActionButtonProps, "size"> &
   VariantProps<typeof inputGroupButtonVariants>) {
   return (
     <Button

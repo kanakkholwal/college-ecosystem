@@ -79,6 +79,7 @@ export default function BuilderClubPage() {
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <ButtonLink
+              variant="dark"
               size="lg"
               className="h-12 px-8 text-base rounded-full font-semibold"
               href="builder-club/apply-now"
@@ -265,6 +266,7 @@ export default function BuilderClubPage() {
               {/* Actions */}
               <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto mt-4">
                 <ButtonLink
+                  variant="dark"
                   size="lg"
                   className="h-14 px-8 rounded-full text-base font-bold shadow-lg shadow-primary/20"
                   href="builder-club/apply-now"

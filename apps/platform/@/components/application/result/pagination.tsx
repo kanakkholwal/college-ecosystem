@@ -204,7 +204,13 @@ function JumpToPage({
               value={val}
               onChange={(e) => setVal(e.target.value)}
             />
-            <Button type="submit" size="sm" className="px-3" disabled={!val}>
+            <Button
+              variant="dark"
+              type="submit"
+              size="sm"
+              className="px-3"
+              disabled={!val}
+            >
               Go
             </Button>
           </div>

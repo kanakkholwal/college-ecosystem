@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { useTransition } from "react";
 import { toast } from "sonner";
@@ -14,9 +15,8 @@ export function FlushCacheButton({
     <Button
       size="sm"
       variant="outline"
-      disabled={isPending}
-      icon={isPending ? "loader-circle" : "broom"}
-      iconClassName={isPending ? "animate-spin" : ""}
+      loading={isPending}
+      loadingLabel="Flushing..."
       onClick={() => {
         startTransition(async () => {
           const id = toast.loading("Flushing cache...");
@@ -30,7 +30,8 @@ export function FlushCacheButton({
         });
       }}
     >
-      {isPending ? "Flushing..." : "Flush cache"}
+      <Icon name="broom" />
+      Flush cache
     </Button>
   );
 }

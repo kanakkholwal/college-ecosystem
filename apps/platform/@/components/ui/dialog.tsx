@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icons";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import * as React from "react";
 
@@ -55,8 +56,8 @@ function DialogContent({
               className="absolute top-1 right-2 bottom-1 opacity-50 hover:opacity-100"
               roundness="full"
               size="icon-sm"
-              icon="X"
             >
+              <Icon name="X" />
               <span className="sr-only">Close</span>
             </Button>
           </DialogPrimitive.Close>

@@ -5,9 +5,9 @@ import { sendGAEvent } from "~/lib/analytics";
 import { useMemo, useState } from "react";
 import { toast } from "@/lib/toast";
 import { Icon } from "../icons";
-import { Button, ButtonProps } from "../ui/button";
+import { Button } from "../ui/button";
 import { ResponsiveDialog } from "../ui/responsive-dialog";
-import { ButtonLink } from "../utils/link";
+import { type ActionButtonProps, ButtonLink } from "../utils/link";
 
 type ShareButtonProps = {
   data: {
@@ -17,7 +17,7 @@ type ShareButtonProps = {
     image?: string;
   };
   shareCurrentUrl?: boolean;
-} & ButtonProps;
+} & ActionButtonProps;
 
 function ShareButton({ data, shareCurrentUrl, ...props }: ShareButtonProps) {
   const shareUrl = useMemo(() => {
@@ -71,7 +71,6 @@ function ShareButton({ data, shareCurrentUrl, ...props }: ShareButtonProps) {
               target="_blank"
               rel="noopener noreferrer"
               size="icon"
-             
               variant="outline"
             >
               <social.icon className="icon" />
@@ -82,7 +81,6 @@ function ShareButton({ data, shareCurrentUrl, ...props }: ShareButtonProps) {
           <Button
             size="icon"
             variant="ghost"
-           
             onClick={() => share()}
             className="flex items-center gap-2"
           >
@@ -100,7 +98,6 @@ function ShareButton({ data, shareCurrentUrl, ...props }: ShareButtonProps) {
         <Button
           className="ml-auto"
           variant="ghost"
-         
           size="xs"
           onClick={() => {
             if (!shareUrl) {

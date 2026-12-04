@@ -113,7 +113,7 @@ export default function HomePage() {
                 <br />
                 We're here to help.
               </p>
-              <ButtonLink href="/contact" className="mt-6 w-fit">
+              <ButtonLink variant="dark" href="/contact" className="mt-6 w-fit">
                 Contact us
                 <MessageSquare />
               </ButtonLink>

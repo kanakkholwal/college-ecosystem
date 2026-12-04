@@ -745,7 +745,7 @@ function SummaryView({
         )}
         {task?._id && failures.length > 0 && (
           <Button
-            variant={outcome.kind === "completed" ? "primary" : "outline"}
+            variant={outcome.kind === "completed" ? "default" : "outline"}
             onClick={() => onRetry(task)}
           >
             <RefreshCw aria-hidden="true" />

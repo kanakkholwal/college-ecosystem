@@ -24,7 +24,7 @@ export function ActivityList({ targetId, targetModel }: ActivityListProps) {
     <ResponsiveDialog
       btnProps={{
         variant: "ghost",
-        size: "icon_sm",
+        size: "icon-sm",
         title: "View Activity",
         children: <Icon name="activity" />,
       }}

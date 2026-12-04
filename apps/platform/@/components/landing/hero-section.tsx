@@ -56,6 +56,7 @@ export function HeroSection({
             </ButtonLink>
           )}
           <ButtonLink
+            variant="dark"
             href={appConfig.githubRepo}
             target="_blank"
             rel="noopener noreferrer"

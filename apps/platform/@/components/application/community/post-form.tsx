@@ -315,10 +315,10 @@ export function PostForm(props: PostFormProps) {
                 or deleted later.
               </FormDescription>
               <div className="flex flex-col gap-2">
-                <Button className="w-full"
+                <Button
+                  className="w-full"
                   type="submit"
                   variant="default"
-                 
                   disabled={submitting}
                 >
                   {submitting ? <Loader2 className="animate-spin" /> : <Send />}

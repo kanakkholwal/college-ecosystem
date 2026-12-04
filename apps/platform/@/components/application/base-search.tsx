@@ -153,14 +153,15 @@ export default function BaseSearchBox({
           {/* Right: Search Action */}
           <div className="pr-1.5">
             <Button
+              variant="dark"
               className="h-10 shrink-0 rounded-xl"
               onClick={() => {
                 const input = document.getElementById(id) as HTMLInputElement;
                 if (input) handleSearch(input.value);
               }}
               disabled={disabled}
-              icon="search"
             >
+              <Icon name="search" />
               Search
             </Button>
           </div>

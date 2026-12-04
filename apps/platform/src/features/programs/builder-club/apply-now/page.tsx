@@ -88,7 +88,7 @@ function ClosedState() {
           placeholder="Enter your email"
           className="flex-1 h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
-        <Button>Notify Me</Button>
+        <Button variant="dark">Notify Me</Button>
       </div>
     </div>
   );

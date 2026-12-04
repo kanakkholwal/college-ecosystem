@@ -43,7 +43,7 @@ type PaginationLinkProps = {
 const PaginationLink = ({
   className,
   isActive,
-  size = "icon_sm",
+  size = "icon-sm",
   ...props
 }: PaginationLinkProps) => (
   <Link

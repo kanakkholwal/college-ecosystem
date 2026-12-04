@@ -1,21 +1,21 @@
 "use client";
 import { Badge } from "@/components/ui/badge";
-import { Button, intents } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Sun } from "lucide-react";
 
 // Helper to get all variant combinations
 const variantsConfig = {
-  variant: Object.keys(intents),
+  variant: Object.keys(buttonVariants.variants.variant),
   size: [
     "xs",
     "sm",
     "default",
     "lg",
-    "icon_xs",
-    "icon_sm",
+    "icon-xs",
+    "icon-sm",
     "icon",
-    "icon_lg",
-    "icon_xl",
+    "icon-lg",
+    "icon-xl",
   ],
 } as const;
 
@@ -43,6 +43,7 @@ export default function DesignPage() {
               {options.map((option) => (
                 <div key={option} className="flex flex-col items-center gap-2">
                   <Button
+                    variant="dark"
                     {...{
                       [variantType]: option,
                     }}

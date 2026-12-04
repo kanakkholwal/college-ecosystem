@@ -140,9 +140,7 @@ export function CelebrationDialog() {
           <DialogClose asChild>
             <Button
               variant="default_soft"
-             
               size="lg"
-             
               className="w-full px-8 py-6"
               onClick={() => {
                 handleExit();

@@ -17,10 +17,10 @@ const envVariables = z.object({
   DEEPSEEK_API_KEY: z.string(),
   GOOGLE_GENERATIVE_AI_API_KEY: z.string(),
 
-  // Server-only: never expose it as VITE_*, the browser bundle is public.
+  // Server-only: never expose it as PUBLIC_*, the browser bundle is public.
   SERVER_IDENTITY: z.string(),
   BASE_SERVER_URL: z.string().url(),
-  VITE_BASE_SERVER_URL: z.string().url(),
+  PUBLIC_BASE_SERVER_URL: z.string().url(),
 
   REDIS_URL: z.string(),
 
@@ -43,8 +43,8 @@ const envVariables = z.object({
   BREVO_SMTP_KEY: z.string().optional(),
 
   // Client Side
-  VITE_SUPABASE_URL: z.string(),
-  VITE_SUPABASE_ANON_KEY: z.string(),
+  PUBLIC_SUPABASE_URL: z.string(),
+  PUBLIC_SUPABASE_ANON_KEY: z.string(),
 });
 
 envVariables.parse(process.env);

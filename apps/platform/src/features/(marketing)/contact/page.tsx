@@ -178,6 +178,7 @@ export default function ContactPage() {
                 <Mail aria-hidden="true" />
               </ButtonLink>
               <ButtonLink
+                variant="dark"
                 href={`${appConfig.githubRepo}/issues`}
                 target="_blank"
                 rel="noopener noreferrer"

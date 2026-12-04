@@ -305,6 +305,7 @@ export function ApplicationForm() {
         {/* Submit Area */}
         <div className="pt-4">
           <Button
+            variant="dark"
             type="submit"
             disabled={isSubmitting}
             size="lg"

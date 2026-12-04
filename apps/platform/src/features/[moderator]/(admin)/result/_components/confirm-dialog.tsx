@@ -105,7 +105,7 @@ export function ConfirmDialog({
         <AlertDialogFooter className="gap-2 sm:space-x-0">
           <AlertDialogCancel className="mt-0">Cancel</AlertDialogCancel>
           <Button
-            variant={tone === "destructive" ? "destructive" : "primary"}
+            variant={tone === "destructive" ? "destructive" : "default"}
             disabled={!matches}
             onClick={() => {
               onConfirm();
