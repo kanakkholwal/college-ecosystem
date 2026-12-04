@@ -27,7 +27,7 @@ export function PollCard({
   return (
     <article
       className={cn(
-        "relative flex h-full flex-col gap-4 rounded-2xl border border-border bg-card p-4 transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md sm:p-5 dark:bg-background",
+        "relative flex h-full flex-col gap-4 rounded-2xl bg-card p-4 transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md sm:p-5",
         className
       )}
     >
@@ -82,7 +82,7 @@ export function PollCard({
 
 export function PollCardSkeleton() {
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:p-5 dark:bg-background">
+    <div className="flex flex-col gap-4 rounded-2xl bg-card p-4 sm:p-5">
       <div className="flex items-center gap-3">
         <Skeleton className="size-10 rounded-full" />
         <div className="flex-1 space-y-1.5">

@@ -85,11 +85,11 @@ export default function AnnouncementsList({
 
         return (
           <li key={announcement._id}>
-            <article className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 dark:bg-background">
+            <article className="flex flex-col gap-4 rounded-2xl bg-card p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 flex-col gap-2">
                   <p className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
-                    <span className="inline-flex h-6 items-center gap-1.5 rounded-full border border-border px-2 font-medium text-foreground">
+                    <span className="inline-flex h-6 items-center gap-1.5 rounded-full px-2 font-medium text-foreground bg-card">
                       <CategoryIcon className="size-3.5" aria-hidden="true" />
                       {CATEGORY_LABELS[category] ?? announcement.relatedFor}
                     </span>
@@ -129,7 +129,7 @@ export default function AnnouncementsList({
                   >
                     <span
                       aria-hidden="true"
-                      className="grid size-6 place-items-center rounded-full border border-border bg-muted text-caption font-medium"
+                      className="grid size-6 place-items-center rounded-full text-caption font-medium bg-background shadow-(--surface-shadow) dark:bg-popover"
                     >
                       {announcement.createdBy.name.charAt(0)}
                     </span>
@@ -166,7 +166,7 @@ export function AnnouncementsListSkeleton() {
       {Array.from({ length: 3 }, (_, i) => (
         <div
           key={`announcement-skeleton-${i.toString()}`}
-          className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 dark:bg-background"
+          className="flex flex-col gap-4 rounded-2xl bg-card p-5"
         >
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2">

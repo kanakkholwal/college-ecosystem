@@ -111,8 +111,8 @@ export default function ProfilePage(props: Props) {
         <ErrorBoundaryWithSuspense
           key={`${tab}-${page}`}
           fallback={
-            <div className="flex flex-col items-center rounded-2xl border border-dashed border-border px-6 py-12 text-center">
-              <span className="grid size-10 place-items-center rounded-lg border border-border bg-card text-foreground dark:bg-background">
+            <div className="flex flex-col items-center rounded-2xl px-6 py-12 text-center bg-card">
+              <span className="grid size-10 place-items-center rounded-lg text-foreground bg-background shadow-(--surface-shadow) dark:bg-popover">
                 <TriangleAlert className="size-5" aria-hidden="true" />
               </span>
               <h3 className="mt-4 text-body-lg font-medium text-foreground">
@@ -173,7 +173,7 @@ function PrivateCard({
   return (
     <section
       aria-labelledby="private-heading"
-      className="mt-6 rounded-2xl border border-border bg-card dark:bg-background"
+      className="mt-6 rounded-2xl bg-card"
     >
       <div className="border-b border-border px-5 py-3">
         <h2

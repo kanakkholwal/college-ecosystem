@@ -110,7 +110,7 @@ export function PollVoter({
             return (
               <li
                 key={option.label}
-                className="relative flex min-h-11 items-center gap-3 overflow-hidden rounded-xl border border-border px-3 py-2"
+                className="relative flex min-h-11 items-center gap-3 overflow-hidden rounded-xl px-3 py-2 bg-card"
               >
                 <span
                   aria-hidden="true"

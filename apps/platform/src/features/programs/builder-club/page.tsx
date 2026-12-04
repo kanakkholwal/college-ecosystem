@@ -118,7 +118,7 @@ export default function BuilderClubPage() {
           <div className="grid md:grid-cols-2 gap-16 items-center">
             <div className="relative group">
               <div className="absolute -inset-4 bg-gradient-to-r from-primary to-accent rounded-2xl opacity-20 blur-xl group-hover:opacity-40 transition-opacity"></div>
-              <div className="relative aspect-square md:aspect-[4/3] rounded-2xl overflow-hidden border border-border shadow-2xl bg-muted">
+              <div className="relative aspect-square md:aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl bg-muted">
                 {/* Replace with actual image */}
                 <video
                   className="absolute inset-0 w-full h-full object-cover z-0 animate-zoom-in-slow hover:scale-105 transition-transform duration-700"

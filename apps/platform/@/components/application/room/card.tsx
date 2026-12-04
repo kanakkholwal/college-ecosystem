@@ -52,7 +52,7 @@ export default function RoomCard({
   return (
     <article
       className={cn(
-        "flex h-full flex-col gap-4 rounded-2xl border border-border bg-card p-5 dark:bg-background",
+        "flex h-full flex-col gap-4 rounded-2xl bg-card p-5",
         className
       )}
       {...props}
@@ -122,7 +122,7 @@ export default function RoomCard({
 
 export function RoomCardSkeleton() {
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 dark:bg-background">
+    <div className="flex flex-col gap-4 rounded-2xl bg-card p-5">
       <div className="flex items-start justify-between">
         <Skeleton className="h-6 w-24" />
         <Skeleton className="h-7 w-24 rounded-full" />

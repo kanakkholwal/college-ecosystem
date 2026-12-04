@@ -115,12 +115,12 @@ export default function PollPage({ params }: Props) {
 
         <section
           aria-label={closed ? "Final results" : "Vote"}
-          className="mt-6 rounded-2xl border border-border bg-card p-4 sm:p-6 dark:bg-background"
+          className="mt-6 rounded-2xl bg-card p-4 sm:p-6"
         >
           <PollVoter poll={view} now={now} signedIn={!!viewer} detailed />
         </section>
 
-        <details className="group mt-3 rounded-2xl border border-border bg-card dark:bg-background">
+        <details className="group mt-3 rounded-2xl bg-card">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 text-body font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-6 [&::-webkit-details-marker]:hidden">
             Poll details
             <ChevronDown

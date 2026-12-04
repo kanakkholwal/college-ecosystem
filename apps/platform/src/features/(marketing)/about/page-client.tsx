@@ -139,7 +139,7 @@ const faqs = [
 ];
 
 const cardIconTile =
-  "grid size-10 shrink-0 place-items-center rounded-lg border border-border text-foreground";
+  "grid size-10 shrink-0 place-items-center rounded-lg text-foreground bg-background shadow-(--surface-shadow) dark:bg-popover";
 
 function InfoCard({
   icon,
@@ -331,7 +331,7 @@ export default function AboutContent({
                       alt=""
                       width={40}
                       height={40}
-                      className="size-10 shrink-0 rounded-lg border border-border bg-muted object-cover"
+                      className="size-10 shrink-0 rounded-lg object-cover bg-background shadow-(--surface-shadow) dark:bg-popover"
                     />
                     <span className="min-w-0">
                       <span className="block truncate text-body font-medium text-foreground">

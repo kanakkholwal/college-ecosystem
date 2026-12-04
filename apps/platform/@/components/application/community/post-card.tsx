@@ -29,7 +29,7 @@ export function AuthorAvatar({
     <span
       aria-hidden="true"
       className={cn(
-        "grid size-10 shrink-0 place-items-center rounded-full border border-border bg-muted text-caption font-semibold text-foreground",
+        "grid size-10 shrink-0 place-items-center rounded-full text-caption font-semibold text-foreground bg-background shadow-(--surface-shadow) dark:bg-popover",
         className
       )}
     >
@@ -50,7 +50,7 @@ export function CategoryChip({
     <Link
       href={feedHref({ category: value })}
       className={cn(
-        "relative z-10 inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-border bg-card py-1 pr-3 pl-1 text-caption font-medium text-foreground outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring dark:bg-background",
+        "relative z-10 inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-card py-1 pr-3 pl-1 text-caption font-medium text-foreground outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
         className
       )}
     >
@@ -60,7 +60,7 @@ export function CategoryChip({
           alt=""
           width={24}
           height={24}
-          className="size-6 rounded-full border border-border object-cover"
+          className="size-6 rounded-full object-cover bg-background shadow-(--surface-shadow) dark:bg-popover"
         />
       ) : null}
       <span className="sr-only">Community: </span>
@@ -105,7 +105,7 @@ export function PostCard({
   return (
     <article
       className={cn(
-        "relative flex flex-col gap-3 rounded-2xl border border-border bg-card px-4 pt-4 pb-2 transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md sm:px-5 sm:pt-5 dark:bg-background",
+        "relative flex flex-col gap-3 rounded-2xl bg-card px-4 pt-4 pb-2 transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md sm:px-5 sm:pt-5",
         className
       )}
     >
@@ -183,7 +183,7 @@ export function PostCard({
 
 export function PostCardSkeleton() {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card px-4 pt-4 pb-2 sm:px-5 sm:pt-5 dark:bg-background">
+    <div className="flex flex-col gap-3 rounded-2xl bg-card px-4 pt-4 pb-2 sm:px-5 sm:pt-5">
       <div className="flex items-center gap-3">
         <Skeleton className="size-10 rounded-full" />
         <div className="flex-1 space-y-1.5">

@@ -177,7 +177,7 @@ const NavTabs = React.forwardRef<HTMLDivElement, NavTabsProps>(
                     </span>
                   ) : null}
                   {navLink?.isNew ? (
-                    <span className="inline-flex items-center justify-center rounded-full border border-border px-1.5 text-caption font-medium text-primary">
+                    <span className="inline-flex items-center justify-center rounded-full px-1.5 text-caption font-medium text-primary bg-card">
                       New
                     </span>
                   ) : null}

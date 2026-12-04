@@ -189,7 +189,7 @@ export default function CreatePollForm() {
           onSubmit={form.handleSubmit(onSubmit, (errors) => {
             if (errors.description) setMoreOpen(true);
           })}
-          className="mt-8 flex flex-col gap-6 rounded-2xl border border-border bg-card p-5 sm:p-6 dark:bg-background"
+          className="mt-8 flex flex-col gap-6 rounded-2xl bg-card p-5 sm:p-6"
         >
           <FormField
             control={form.control}
@@ -408,7 +408,7 @@ export default function CreatePollForm() {
                 control={form.control}
                 name="multipleChoice"
                 render={({ field }) => (
-                  <FormItem className="flex min-h-11 flex-row items-center justify-between gap-4 rounded-xl border border-border p-3">
+                  <FormItem className="flex min-h-11 flex-row items-center justify-between gap-4 rounded-xl p-3 bg-card">
                     <div className="flex flex-col gap-0.5">
                       <FormLabel>Allow multiple answers</FormLabel>
                       <FormDescription className="text-caption">

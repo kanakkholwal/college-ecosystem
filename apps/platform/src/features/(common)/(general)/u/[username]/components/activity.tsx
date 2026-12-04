@@ -70,7 +70,7 @@ export function ProfileTabs({
   return (
     <nav
       aria-label="Profile activity"
-      className="inline-flex h-10 max-w-full items-center overflow-x-auto rounded-lg border border-border bg-card p-0.5 dark:bg-background"
+      className="inline-flex h-10 max-w-full items-center overflow-x-auto rounded-lg bg-card p-0.5"
     >
       {tabs.map((tab) => {
         const current = tab.value === active;
@@ -223,9 +223,9 @@ export function ActivityList({
           const excerpt = toExcerpt(a.content, 200);
           return (
             <li key={a._id}>
-              <article className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4 sm:p-5 dark:bg-background">
+              <article className="flex flex-col gap-2 rounded-2xl bg-card p-4 sm:p-5">
                 <p className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
-                  <span className="inline-flex h-6 items-center rounded-full border border-border px-2 font-medium text-foreground">
+                  <span className="inline-flex h-6 items-center rounded-full px-2 font-medium text-foreground bg-card">
                     {CATEGORY_LABELS[
                       a.relatedFor as keyof typeof CATEGORY_LABELS
                     ] ?? a.relatedFor}
@@ -314,8 +314,8 @@ function EmptyState({
   action: { href: string; label: string };
 }) {
   return (
-    <div className="flex w-full flex-col items-center rounded-2xl border border-dashed border-border px-6 py-12 text-center">
-      <span className="grid size-10 place-items-center rounded-lg border border-border bg-card text-foreground dark:bg-background">
+    <div className="flex w-full flex-col items-center rounded-2xl px-6 py-12 text-center bg-card">
+      <span className="grid size-10 place-items-center rounded-lg text-foreground bg-background shadow-(--surface-shadow) dark:bg-popover">
         <Icon className="size-5" aria-hidden="true" />
       </span>
       <h3 className="mt-4 text-body-lg font-medium text-foreground">{title}</h3>
@@ -350,7 +350,7 @@ export function ActivitySkeleton({ tab }: { tab: ProfileTab }) {
         {Array.from({ length: 3 }, (_, i) => (
           <div
             key={`announcement-skeleton-${i.toString()}`}
-            className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4 sm:p-5 dark:bg-background"
+            className="flex flex-col gap-2 rounded-2xl bg-card p-4 sm:p-5"
           >
             <Skeleton className="h-6 w-32 rounded-full" />
             <Skeleton className="h-6 w-3/4" />

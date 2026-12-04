@@ -107,7 +107,7 @@ export default function BenefitsExplorer({
       <form
         aria-label="Search perks"
         onSubmit={(e) => e.preventDefault()}
-        className="mx-auto w-full max-w-3xl rounded-3xl border border-border bg-card/85 p-2 shadow-lg backdrop-blur-xl"
+        className="mx-auto w-full max-w-3xl rounded-3xl bg-card/85 p-2 shadow-lg backdrop-blur-xl"
       >
         <fieldset className="no-scrollbar flex min-w-0 gap-1 overflow-x-auto border-0 p-1">
           <legend className="sr-only">Filter by category</legend>
@@ -168,7 +168,7 @@ export default function BenefitsExplorer({
             onChange={(e) =>
               setRegion(e.target.value === "all" ? null : e.target.value)
             }
-            className="h-10 max-w-36 shrink-0 cursor-pointer rounded-full border border-border bg-background px-3 text-body text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-10 max-w-36 shrink-0 cursor-pointer rounded-full bg-background px-3 text-body text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {regions.map((r) => (
               <option key={r.id} value={r.id}>
@@ -189,7 +189,7 @@ export default function BenefitsExplorer({
       </p>
 
       {results.length === 0 ? (
-        <div className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-card p-10 text-center dark:bg-background">
+        <div className="flex flex-col items-center gap-4 rounded-2xl bg-card p-10 text-center">
           <p className="text-body text-muted-foreground">
             Try another search, category or region.
           </p>
@@ -229,10 +229,10 @@ function PerkCard({
       href={perk.href}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex h-full flex-col gap-4 rounded-2xl border border-border bg-card p-5 outline-none transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring dark:bg-background"
+      className="group flex h-full flex-col gap-4 rounded-2xl bg-card p-5 outline-none transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="flex items-start justify-between gap-3">
-        <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-background p-1.5 text-foreground">
+        <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-background p-1.5 text-foreground bg-background shadow-(--surface-shadow) dark:bg-popover">
           {perk.logo ? (
             <Image
               src={perk.logo}
@@ -246,7 +246,7 @@ function PerkCard({
           )}
         </span>
         {perk.isNew && (
-          <span className="rounded-full border border-border px-2 py-0.5 text-caption font-medium text-primary">
+          <span className="rounded-full px-2 py-0.5 text-caption font-medium text-primary bg-card">
             New
           </span>
         )}
@@ -269,14 +269,14 @@ function PerkCard({
       {(perk.value || perk.tags.length > 0) && (
         <ul className="flex flex-wrap gap-1.5" aria-label="Details">
           {perk.value && (
-            <li className="rounded-full border border-border px-2 py-0.5 text-caption font-medium text-foreground">
+            <li className="rounded-full px-2 py-0.5 text-caption font-medium text-foreground bg-card">
               {perk.value.startsWith("$") ? `${perk.value} value` : perk.value}
             </li>
           )}
           {perk.tags.map((tag) => (
             <li
               key={tag}
-              className="rounded-full border border-border px-2 py-0.5 text-caption text-muted-foreground"
+              className="rounded-full px-2 py-0.5 text-caption text-muted-foreground bg-card"
             >
               {tag}
             </li>

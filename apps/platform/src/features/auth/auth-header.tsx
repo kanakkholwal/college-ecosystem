@@ -31,7 +31,7 @@ export function AuthHeader({
       {icon && (
         <span
           className={cn(
-            "mb-2 flex size-10 items-center justify-center rounded-lg border border-border bg-background [&_svg]:size-5",
+            "mb-2 flex size-10 items-center justify-center rounded-lg bg-background [&_svg]:size-5 bg-background shadow-(--surface-shadow) dark:bg-popover",
             TONE[tone]
           )}
           aria-hidden="true"

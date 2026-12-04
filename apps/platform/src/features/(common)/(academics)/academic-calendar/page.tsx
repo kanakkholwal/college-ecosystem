@@ -176,12 +176,12 @@ function CalendarSection({ searchParams }: Props) {
               return (
                 <li
                   key={day.key}
-                  className="grid grid-cols-1 gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-[10rem_minmax(0,1fr)] dark:bg-background"
+                  className="grid grid-cols-1 gap-3 rounded-2xl bg-card p-4 sm:grid-cols-[10rem_minmax(0,1fr)]"
                 >
                   <div className="flex items-center gap-3 sm:items-start">
                     <span
                       aria-hidden="true"
-                      className="flex size-12 shrink-0 flex-col items-center justify-center rounded-lg border border-border"
+                      className="flex size-12 shrink-0 flex-col items-center justify-center rounded-lg bg-background shadow-(--surface-shadow) dark:bg-popover"
                     >
                       <span className="text-caption text-muted-foreground">
                         {monthShort.format(date)}
@@ -229,7 +229,7 @@ function CalendarSkeleton() {
         <Skeleton className="h-10 w-52 rounded-lg" />
       </div>
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="overflow-hidden rounded-2xl border border-border bg-card dark:bg-background">
+        <div className="overflow-hidden rounded-2xl bg-card">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <Skeleton className="h-7 w-40" />
             <Skeleton className="h-9 w-32" />
@@ -246,7 +246,7 @@ function CalendarSkeleton() {
             ))}
           </div>
         </div>
-        <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 dark:bg-background">
+        <div className="flex flex-col gap-3 rounded-2xl bg-card p-4">
           <Skeleton className="h-6 w-48" />
           <Skeleton className="h-24 w-full rounded-xl" />
         </div>
@@ -265,8 +265,8 @@ function StateCard({
   description: string;
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col items-center rounded-2xl border border-dashed border-border px-6 py-12 text-center">
-      <span className="grid size-12 place-items-center rounded-xl border border-border bg-card text-foreground dark:bg-background">
+    <div className="mx-auto flex w-full max-w-md flex-col items-center rounded-2xl px-6 py-12 text-center bg-card">
+      <span className="grid size-12 place-items-center rounded-xl text-foreground bg-background shadow-(--surface-shadow) dark:bg-popover">
         {icon}
       </span>
       <h2 className="mt-4 text-body-lg font-medium text-foreground">{title}</h2>

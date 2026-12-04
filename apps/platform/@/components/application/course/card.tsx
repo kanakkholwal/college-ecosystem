@@ -34,7 +34,7 @@ export default function CourseCard({
   return (
     <article
       className={cn(
-        "group relative flex h-full flex-col gap-5 rounded-2xl border border-border bg-card p-5 transition-[border-color,box-shadow] duration-200 has-[a[data-card-link]:focus-visible]:ring-2 has-[a[data-card-link]:focus-visible]:ring-ring hover:border-border-strong hover:shadow-md dark:bg-background",
+        "group relative flex h-full flex-col gap-5 rounded-2xl bg-card p-5 transition-[border-color,box-shadow] duration-200 has-[a[data-card-link]:focus-visible]:ring-2 has-[a[data-card-link]:focus-visible]:ring-ring hover:border-border-strong hover:shadow-md",
         className
       )}
       style={style}
@@ -92,7 +92,7 @@ export default function CourseCard({
 
 export function CourseCardSkeleton() {
   return (
-    <div className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 dark:bg-background">
+    <div className="flex flex-col gap-5 rounded-2xl bg-card p-5">
       <Skeleton className="h-5 w-32" />
       <div className="space-y-2">
         <Skeleton className="h-5 w-full" />

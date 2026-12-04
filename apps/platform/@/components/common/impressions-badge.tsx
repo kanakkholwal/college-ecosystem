@@ -9,7 +9,7 @@ export function ImpressionsBadge() {
   const count = useImpressions();
   return (
     <div className="pointer-events-none fixed right-3 bottom-3 z-40">
-      <p className="pointer-events-auto inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-background/85 px-3 text-caption text-muted-foreground shadow-xs backdrop-blur-xl">
+      <p className="pointer-events-auto inline-flex h-8 items-center gap-1.5 rounded-full bg-background/85 px-3 text-caption text-muted-foreground backdrop-blur-xl">
         <Eye className="size-3.5" aria-hidden="true" />
         <span className="min-w-8 font-medium tabular-nums text-foreground">
           {count === null ? (

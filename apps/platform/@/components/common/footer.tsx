@@ -57,7 +57,7 @@ export default function Footer({ className }: { className?: string }) {
           className
         )}
       >
-        <div className="rounded-3xl border border-border bg-card px-6 py-8 sm:px-10 sm:py-10 dark:bg-background">
+        <div className="rounded-3xl bg-card px-6 py-8 sm:px-10 sm:py-10">
           <div className="grid gap-10 lg:grid-cols-6">
             <div className="flex flex-col items-start gap-4 lg:col-span-2">
               <Link

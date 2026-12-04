@@ -76,7 +76,7 @@ export default function Paginate({ totalPages, className }: PaginateProps) {
             variant="outline"
             size="icon-sm"
             className={cn(
-              "rounded-lg border border-border bg-card transition-colors hover:bg-muted",
+              "rounded-lg bg-card transition-colors hover:bg-muted",
               currentPage <= 1 && "pointer-events-none opacity-50"
             )}
           >
@@ -135,7 +135,7 @@ export default function Paginate({ totalPages, className }: PaginateProps) {
             variant="outline"
             size="icon-sm"
             className={cn(
-              "rounded-lg border border-border bg-card transition-colors hover:bg-muted",
+              "rounded-lg bg-card transition-colors hover:bg-muted",
               currentPage >= totalPages && "pointer-events-none opacity-50"
             )}
           >

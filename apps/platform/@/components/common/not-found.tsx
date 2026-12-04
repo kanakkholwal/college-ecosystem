@@ -30,7 +30,7 @@ export default function NotFoundContainer({
             404
           </h1>
           <div className="absolute inset-0 flex items-center justify-center">
-            <div className="text-2xl md:text-3xl font-semibold bg-background/20 backdrop-blur-sm px-6 py-2 rounded-full border border-border/50 shadow-xl">
+            <div className="text-2xl md:text-3xl font-semibold bg-background/20 backdrop-blur-sm px-6 py-2 rounded-full shadow-xl">
               Page Not Found
             </div>
           </div>
@@ -79,7 +79,7 @@ function SuggestedLink({ href, icon: Icon, title, desc }: SuggestedLinkProps) {
   return (
     <Link
       href={href}
-      className="group flex items-start gap-3 p-4 rounded-xl border border-border/40 bg-card/30 hover:bg-card/80 hover:border-primary/30 transition-all duration-200"
+      className="group flex items-start gap-3 p-4 rounded-xl bg-card/30 hover:bg-card/80 hover:border-primary/30 transition-all duration-200"
     >
       <div className="mt-1 p-2 rounded-lg bg-primary/10 text-primary group-hover:scale-110 transition-transform">
         <Icon className="w-4 h-4" />

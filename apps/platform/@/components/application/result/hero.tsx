@@ -31,7 +31,7 @@ export function QuickFilters({ filters }: { filters: QuickFilter[] }) {
         <Link
           key={filter.batch + filter.programme}
           href={`/results?batch=${encodeURIComponent(filter.batch)}&programme=${encodeURIComponent(filter.programme)}`}
-          className="flex h-9 items-center rounded-lg border border-border bg-card px-3 text-body text-foreground transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring outline-none dark:bg-background"
+          className="flex h-9 items-center rounded-lg bg-card px-3 text-body text-foreground transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring outline-none"
         >
           {filter.programme} {filter.batch}
         </Link>

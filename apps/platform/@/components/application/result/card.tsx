@@ -79,7 +79,7 @@ export function ResultCard({
       href={`/results/${result.rollNo}`}
       prefetch={false}
       className={cn(
-        "group flex h-full flex-col gap-5 rounded-2xl border border-border bg-card p-5 outline-none transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring dark:bg-background",
+        "group flex h-full flex-col gap-5 rounded-2xl bg-card p-5 outline-none transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring",
         className
       )}
     >
@@ -142,7 +142,7 @@ export function ResultCard({
 
 export function SkeletonCard() {
   return (
-    <div className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 dark:bg-background">
+    <div className="flex flex-col gap-5 rounded-2xl bg-card p-5">
       <div className="flex items-start justify-between">
         <div className="space-y-2">
           <Skeleton className="h-5 w-36" />

@@ -101,7 +101,7 @@ export default function GithubStarPopup() {
               </Button>
             </div>
 
-            <StaggerChildrenItem className="mt-4 inline-flex items-center justify-center p-1.5 rounded-2xl border border-border/40 bg-card/50 backdrop-blur-sm shadow-sm">
+            <StaggerChildrenItem className="mt-4 inline-flex items-center justify-center p-1.5 rounded-2xl bg-card/50 backdrop-blur-sm">
               {(Object.entries(appConfig.socials) as [IconType, string][]).map(
                 ([key, value]) => (
                   <a

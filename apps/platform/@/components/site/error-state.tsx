@@ -59,7 +59,7 @@ export function ErrorState({
     >
       <div className="flex flex-col gap-10 animate-in fade-in slide-in-from-bottom-2 duration-300">
         <div className="flex flex-col items-start">
-          <span className="mb-4 w-fit -rotate-2 rounded-md border border-border bg-background px-2.5 py-1 text-caption font-semibold tabular-nums text-foreground">
+          <span className="mb-4 w-fit -rotate-2 rounded-md bg-background px-2.5 py-1 text-caption font-semibold tabular-nums text-foreground">
             {notFound ? "Error 404" : "Unexpected error"}
           </span>
 
@@ -117,7 +117,7 @@ export function ErrorState({
                   Hide error details
                 </span>
               </summary>
-              <dl className="mt-3 flex flex-col gap-2 rounded-lg border border-border bg-muted px-3 py-2.5 font-mono text-caption text-foreground">
+              <dl className="mt-3 flex flex-col gap-2 rounded-lg bg-muted px-3 py-2.5 font-mono text-caption text-foreground">
                 {error?.digest && (
                   <div className="flex flex-wrap gap-x-2">
                     <dt className="text-muted-foreground">Digest</dt>
@@ -151,9 +151,9 @@ export function ErrorState({
                 <li key={href}>
                   <Link
                     href={href}
-                    className="group flex items-center gap-3 rounded-xl border border-border bg-card p-2.5 pr-3 outline-none transition-[border-color,box-shadow] duration-200 ease-craft hover:border-border-strong hover:shadow-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:bg-background"
+                    className="group flex items-center gap-3 rounded-xl bg-card p-2.5 pr-3 outline-none transition-[border-color,box-shadow] duration-200 ease-craft hover:border-border-strong hover:shadow-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   >
-                    <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-border bg-background text-muted-foreground transition-colors duration-200 group-hover:text-primary">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-background text-muted-foreground transition-colors duration-200 group-hover:text-primary bg-background shadow-(--surface-shadow) dark:bg-popover">
                       <Icon className="size-4" aria-hidden="true" />
                     </span>
                     <span className="min-w-0 flex-1 truncate text-body font-medium text-foreground">

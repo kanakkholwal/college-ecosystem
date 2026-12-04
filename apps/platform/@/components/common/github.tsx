@@ -25,7 +25,7 @@ function RepoButton({
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${label} on GitHub, ${count}`}
-      className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-card pl-3 pr-1.5 text-body font-medium text-foreground shadow-xs outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring dark:bg-background"
+      className="inline-flex h-9 items-center gap-2 rounded-lg bg-card pl-3 pr-1.5 text-body font-medium text-foreground outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
     >
       <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
       {label}

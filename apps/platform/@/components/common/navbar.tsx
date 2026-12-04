@@ -336,11 +336,11 @@ export function QuickLinks({ user, publicLinks }: QuickLinksProps) {
       {/* Desktop Search Button */}
       <button
         onClick={() => setOpen(true)}
-        className="group hidden h-9 w-60 items-center rounded-lg border border-border bg-card px-3 text-body text-muted-foreground transition-colors duration-150 hover:border-border-strong hover:text-foreground md:flex"
+        className="group hidden h-9 w-60 items-center rounded-lg bg-card px-3 text-body text-muted-foreground transition-colors duration-150 hover:border-border-strong hover:text-foreground md:flex"
       >
         <Search className="mr-2 size-4" aria-hidden="true" />
         <span className="flex-1 text-left">Search...</span>
-        <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded-sm border border-border bg-muted px-1.5 font-mono text-caption font-medium text-muted-foreground">
+        <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded-sm bg-muted px-1.5 font-mono text-caption font-medium text-muted-foreground">
           <span>⌘</span>K
         </kbd>
       </button>
@@ -465,7 +465,7 @@ function CommandMenuKbd({ className, ...props }: React.ComponentProps<"kbd">) {
   return (
     <kbd
       className={cn(
-        "pointer-events-none inline-flex h-5 select-none items-center justify-center gap-1 rounded-sm border border-border bg-background px-1.5 font-mono text-caption font-medium text-muted-foreground",
+        "pointer-events-none inline-flex h-5 select-none items-center justify-center gap-1 rounded-sm bg-background px-1.5 font-mono text-caption font-medium text-muted-foreground",
         className
       )}
       {...props}

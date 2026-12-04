@@ -37,7 +37,7 @@ export function AuthTabs({ initialTab }: { initialTab: AuthTab }) {
       <AuthHeader title={COPY[tab].title} description={COPY[tab].description} />
 
       <Tabs value={tab} onValueChange={handleChange} className="w-full">
-        <TabsList className="grid h-10 w-full grid-cols-2 rounded-lg border border-border bg-muted p-1">
+        <TabsList className="grid h-10 w-full grid-cols-2 rounded-lg bg-muted p-1">
           <TabsTrigger
             value="sign-in"
             className="h-8 rounded-md text-body data-[state=active]:bg-card data-[state=active]:shadow-xs dark:data-[state=active]:bg-background"

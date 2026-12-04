@@ -18,7 +18,7 @@ const FeatureCard = ({
       <div
         className={cn(
           // Base Layout & Colors
-          "group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/40 bg-card p-6 md:p-8",
+          "group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-card p-6 md:p-8",
           // Hover Transitions
           "transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-1 hover:border-primary/20",
           // User overrides (e.g. for specific corner radii in a bento grid)
@@ -38,7 +38,7 @@ const FeatureCard = ({
         {/* Content Container */}
         <div className="relative z-10 flex flex-col gap-6 h-full">
           {/* Icon Box */}
-          <div className="flex size-12 items-center justify-center rounded-xl border border-border/50 bg-background/50 shadow-sm backdrop-blur-sm transition-colors group-hover:border-primary/20 group-hover:bg-primary/5">
+          <div className="flex size-12 items-center justify-center rounded-xl bg-background/50 backdrop-blur-sm transition-colors group-hover:border-primary/20 group-hover:bg-primary/5 bg-background shadow-(--surface-shadow) dark:bg-popover">
             <Icon className="size-6 text-foreground/80 transition-colors group-hover:text-primary" />
           </div>
 

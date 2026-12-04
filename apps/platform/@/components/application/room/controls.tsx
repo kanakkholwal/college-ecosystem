@@ -76,7 +76,7 @@ export function RoomControls({
   };
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2">
+    <div className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 bg-card">
       <label className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-3 text-body">
         <span className="flex min-w-0 flex-col">
           <span className="font-medium text-foreground">Occupied</span>

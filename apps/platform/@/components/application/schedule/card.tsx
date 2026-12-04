@@ -30,12 +30,12 @@ export function TimetableCard({
       href={`/schedules/${department_code}/${year}/${semester}`}
       prefetch={false}
       className={cn(
-        "group flex h-full flex-col gap-4 rounded-2xl border border-border bg-card p-5 outline-none transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring dark:bg-background",
+        "group flex h-full flex-col gap-4 rounded-2xl bg-card p-5 outline-none transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring",
         className
       )}
     >
       <div className="flex items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-border text-muted-foreground transition-colors group-hover:text-primary">
+        <span className="grid size-10 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors group-hover:text-primary bg-background shadow-(--surface-shadow) dark:bg-popover">
           <CalendarRange className="size-5" aria-hidden="true" />
         </span>
         <div className="min-w-0">
@@ -68,7 +68,7 @@ export function TimetableCard({
 
 export function TimetableCardSkeleton() {
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 dark:bg-background">
+    <div className="flex flex-col gap-4 rounded-2xl bg-card p-5">
       <div className="flex items-start gap-3">
         <Skeleton className="size-10 rounded-lg" />
         <div className="flex-1 space-y-2">

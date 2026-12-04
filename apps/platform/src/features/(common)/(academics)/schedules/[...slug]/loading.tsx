@@ -24,7 +24,7 @@ export default function LoadingTimetable() {
         ))}
       </div>
 
-      <div className="mt-4 hidden overflow-hidden rounded-2xl border border-border bg-card md:block dark:bg-background">
+      <div className="mt-4 hidden overflow-hidden rounded-2xl bg-card md:block">
         <div className="grid h-12 grid-cols-[4.5rem_repeat(5,minmax(0,1fr))] items-center gap-4 border-b border-border px-4">
           <span />
           {Array.from({ length: 5 }, (_, i) => (

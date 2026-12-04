@@ -20,7 +20,7 @@ function BentoCard({
   return (
     <article
       className={cn(
-        "relative flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-transparent transition-shadow duration-150 hover:shadow-lg md:rounded-3xl",
+        "relative flex min-h-0 flex-col overflow-hidden rounded-2xl bg-transparent transition-shadow duration-150 hover:shadow-lg md:rounded-3xl",
         className
       )}
     >
@@ -42,7 +42,7 @@ function BentoCard({
 function ResultsVisual() {
   return (
     <div className="flex w-full max-w-sm flex-col items-center gap-3">
-      <div className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-3 shadow-sm">
+      <div className="flex w-full items-center gap-3 rounded-xl bg-card p-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-muted">
           <GraduationCap
             className="size-5 text-foreground"
@@ -63,7 +63,7 @@ function ResultsVisual() {
         aria-hidden="true"
         className="h-8 border-l-2 border-dashed border-border"
       />
-      <span className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-caption font-medium text-muted-foreground">
+      <span className="flex items-center gap-2 rounded-full bg-card px-3 py-1.5 text-caption font-medium text-muted-foreground">
         <Lock className="size-3.5" aria-hidden="true" />
         No sign-in needed to check
       </span>
@@ -74,8 +74,8 @@ function ResultsVisual() {
 function SignInVisual() {
   return (
     <div className="relative w-full max-w-sm pb-6">
-      <div className="relative z-20 flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm">
-        <span className="grid size-12 shrink-0 place-items-center rounded-xl border border-border">
+      <div className="relative z-20 flex items-center gap-4 rounded-2xl bg-card p-5">
+        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-background shadow-(--surface-shadow) dark:bg-popover">
           <Mail className="size-6 text-foreground" aria-hidden="true" />
         </span>
         <span className="min-w-0">
@@ -89,11 +89,11 @@ function SignInVisual() {
       </div>
       <div
         aria-hidden="true"
-        className="absolute inset-x-3 bottom-3 z-10 h-12 rounded-2xl border border-border bg-card"
+        className="absolute inset-x-3 bottom-3 z-10 h-12 rounded-2xl bg-card"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-x-6 bottom-0 h-12 rounded-2xl border border-border bg-card"
+        className="absolute inset-x-6 bottom-0 h-12 rounded-2xl bg-card"
       />
     </div>
   );
@@ -101,7 +101,7 @@ function SignInVisual() {
 
 function OpenSourceVisual() {
   return (
-    <div className="relative w-full max-w-xs rounded-xl border border-border bg-card p-4 shadow-sm">
+    <div className="relative w-full max-w-xs rounded-xl bg-card p-4">
       <span className="flex items-center gap-2 text-caption text-muted-foreground">
         <LuGithub className="size-3.5" aria-hidden="true" />
         github.com
@@ -109,7 +109,7 @@ function OpenSourceVisual() {
       <span className="mt-1 block truncate font-mono text-body font-medium text-foreground">
         {appConfig.githubUri}
       </span>
-      <span className="absolute -right-3 -top-3 flex rotate-6 items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-caption font-semibold text-primary shadow-sm">
+      <span className="absolute -right-3 -top-3 flex rotate-6 items-center gap-1 rounded-md bg-card px-2 py-1 text-caption font-semibold text-primary">
         <Check className="size-3.5" aria-hidden="true" />
         Open source
       </span>

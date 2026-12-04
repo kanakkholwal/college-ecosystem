@@ -9,7 +9,7 @@ export function PollTabs({ active }: { active: PollTab }) {
   return (
     <nav
       aria-label="Poll lists"
-      className="inline-flex h-10 items-center rounded-lg border border-border bg-card p-0.5 dark:bg-background"
+      className="inline-flex h-10 items-center rounded-lg bg-card p-0.5"
     >
       {POLL_TABS.map((tab) => {
         const current = tab.value === active;

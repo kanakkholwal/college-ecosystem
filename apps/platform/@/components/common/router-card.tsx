@@ -30,7 +30,7 @@ function RouterCard({
   const body = (
     <>
       <div className="flex w-full items-start justify-between gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors duration-150 group-hover:text-primary">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 group-hover:text-primary bg-background shadow-(--surface-shadow) dark:bg-popover">
           <Icon className="size-5" aria-hidden="true" />
         </span>
         <TrailingIcon
@@ -46,7 +46,7 @@ function RouterCard({
         <h3 className="flex flex-wrap items-center gap-2 text-body-lg font-medium text-foreground">
           {title}
           {disabled && (
-            <span className="rounded-full border border-border px-2 text-caption font-medium text-muted-foreground">
+            <span className="rounded-full px-2 text-caption font-medium text-muted-foreground bg-card">
               Coming soon
             </span>
           )}
@@ -61,8 +61,7 @@ function RouterCard({
     </>
   );
 
-  const base =
-    "group flex h-full flex-col gap-4 rounded-2xl border border-border bg-card p-5 dark:bg-background";
+  const base = "group flex h-full flex-col gap-4 rounded-2xl bg-card p-5";
 
   if (disabled) {
     return (

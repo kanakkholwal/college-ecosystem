@@ -34,7 +34,7 @@ export function AnalyticsGrid({ stats, className }: AnalyticsGridProps) {
       {stats.map((stat, i) => (
         <div
           key={i}
-          className="group relative flex flex-col justify-between overflow-hidden rounded-xl border border-border bg-card p-4 shadow-sm transition-all hover:border-primary/50 hover:shadow-md"
+          className="group relative flex flex-col justify-between overflow-hidden rounded-xl bg-card p-4 transition-all hover:border-primary/50 hover:shadow-md"
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-medium text-muted-foreground text-balance">

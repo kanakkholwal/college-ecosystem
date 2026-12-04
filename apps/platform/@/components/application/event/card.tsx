@@ -35,17 +35,14 @@ function EventCard({
 
   return (
     <article
-      className={cn(
-        "flex flex-col gap-2 rounded-xl border border-border bg-card p-4 dark:bg-background",
-        className
-      )}
+      className={cn("flex flex-col gap-2 rounded-xl bg-card p-4", className)}
     >
       <div className="flex items-start justify-between gap-3">
         <Heading className="text-body-lg font-medium text-foreground">
           {event.title}
         </Heading>
         {type && (
-          <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-caption text-muted-foreground">
+          <span className="shrink-0 rounded-full px-2 py-0.5 text-caption text-muted-foreground bg-card">
             {type}
           </span>
         )}

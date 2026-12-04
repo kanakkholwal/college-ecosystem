@@ -49,14 +49,12 @@ export function ModuleLauncher({ role }: { role: string }) {
   return (
     <div className="flex flex-col">
       <div className="mx-auto flex w-full max-w-3xl flex-col items-center px-1 py-10 text-center sm:py-14">
-        <span className="flex w-fit rotate-1 items-center gap-2 rounded-md border border-border p-0.5 pl-2.5 text-caption font-semibold text-foreground">
+        <span className="flex w-fit rotate-1 items-center gap-2 rounded-md p-0.5 pl-2.5 text-caption font-semibold text-foreground bg-card">
           <span>
             <span className="text-primary">{modules.length} modules</span>, one
             sign-in
           </span>
-          <span className="rounded-sm border border-border bg-background px-1.5 py-0.5">
-            Free
-          </span>
+          <span className="rounded-sm bg-background px-1.5 py-0.5">Free</span>
         </span>
 
         <h2 className="mt-4 text-balance text-heading-lg font-medium text-foreground md:text-display">
@@ -74,7 +72,7 @@ export function ModuleLauncher({ role }: { role: string }) {
             e.preventDefault();
             open();
           }}
-          className="mt-8 w-full rounded-3xl border border-border bg-card/85 p-2 text-left backdrop-blur-xl"
+          className="mt-8 w-full rounded-3xl bg-card/85 p-2 text-left backdrop-blur-xl"
         >
           <fieldset className="no-scrollbar flex min-w-0 gap-1 overflow-x-auto border-0 p-1">
             <legend className="sr-only">Filter by category</legend>
@@ -164,23 +162,23 @@ function ModuleCard({
       href={disabled ? "#" : href}
       aria-disabled={disabled}
       className={cn(
-        "group flex h-full flex-col gap-4 rounded-2xl border border-border bg-card p-5 outline-none transition-[border-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-ring dark:bg-background",
+        "group flex h-full flex-col gap-4 rounded-2xl bg-card p-5 outline-none transition-[border-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-ring",
         disabled
           ? "pointer-events-none"
           : "hover:border-border-strong hover:shadow-md"
       )}
     >
       <div className="flex items-start justify-between">
-        <span className="grid size-10 place-items-center rounded-lg border border-border text-foreground transition-colors duration-200 group-hover:text-primary">
+        <span className="grid size-10 place-items-center rounded-lg text-foreground transition-colors duration-200 group-hover:text-primary bg-background shadow-(--surface-shadow) dark:bg-popover">
           <Icon className="size-5" aria-hidden="true" />
         </span>
         {isNew && (
-          <span className="rounded-full border border-border px-2 py-0.5 text-caption font-medium text-primary">
+          <span className="rounded-full px-2 py-0.5 text-caption font-medium text-primary bg-card">
             New
           </span>
         )}
         {disabled && (
-          <span className="rounded-full border border-border px-2 py-0.5 text-caption font-medium text-muted-foreground">
+          <span className="rounded-full px-2 py-0.5 text-caption font-medium text-muted-foreground bg-card">
             Soon
           </span>
         )}

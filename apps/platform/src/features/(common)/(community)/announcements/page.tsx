@@ -68,8 +68,8 @@ export default function AnnouncementsPage(props: {
         <ErrorBoundaryWithSuspense
           key={category ?? "all"}
           fallback={
-            <div className="flex flex-col items-center rounded-2xl border border-dashed border-border px-6 py-12 text-center">
-              <span className="grid size-10 place-items-center rounded-lg border border-border bg-card text-foreground dark:bg-background">
+            <div className="flex flex-col items-center rounded-2xl px-6 py-12 text-center bg-card">
+              <span className="grid size-10 place-items-center rounded-lg text-foreground bg-background shadow-(--surface-shadow) dark:bg-popover">
                 <TriangleAlert className="size-5" aria-hidden="true" />
               </span>
               <h2 className="mt-4 text-body-lg font-medium text-foreground">
@@ -110,7 +110,7 @@ function AnnouncementFeed({ category }: { category: Category | null }) {
 
   if (visible.length === 0) {
     return (
-      <div className="flex flex-col items-center rounded-2xl border border-dashed border-border px-6 py-10 text-center">
+      <div className="flex flex-col items-center rounded-2xl px-6 py-10 text-center bg-card">
         <SignalTower className="max-w-40" />
         <h2 className="mt-6 text-body-lg font-medium text-foreground">
           {category

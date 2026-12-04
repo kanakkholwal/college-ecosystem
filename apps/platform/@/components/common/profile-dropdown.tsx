@@ -135,7 +135,7 @@ export default function ProfileDropdown({ user }: ProfileDropdownProps) {
   const avatar = (size: "sm" | "lg") => (
     <Avatar
       className={cn(
-        "shrink-0 rounded-full border border-border",
+        "shrink-0 rounded-full bg-card",
         size === "sm" ? "size-8" : "size-10"
       )}
     >

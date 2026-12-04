@@ -30,7 +30,7 @@ export function RecoverySteps() {
 
   return (
     <div className="flex w-full flex-col gap-3">
-      <ol className="flex flex-col divide-y divide-border rounded-2xl border border-border bg-card dark:bg-background">
+      <ol className="flex flex-col divide-y divide-border rounded-2xl bg-card">
         {steps.map((step, i) => (
           <li key={step.href} className="flex items-start gap-4 p-4 sm:p-5">
             <span className="text-body font-semibold tabular-nums text-primary">
@@ -45,7 +45,7 @@ export function RecoverySteps() {
               </div>
               <a
                 href={step.href}
-                className="inline-flex h-9 w-fit shrink-0 items-center gap-1.5 rounded-md border border-border bg-card px-3 text-body font-medium text-foreground shadow-xs transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring outline-none"
+                className="inline-flex h-9 w-fit shrink-0 items-center gap-1.5 rounded-md bg-card px-3 text-body font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring outline-none"
               >
                 {step.label}
               </a>

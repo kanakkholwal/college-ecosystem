@@ -113,7 +113,7 @@ export default function ResultsPage(props: Props) {
       {refreshBlocked && (
         <p
           role="status"
-          className="mb-6 flex items-start gap-2 rounded-xl border border-border bg-card px-4 py-3 text-body text-foreground dark:bg-background"
+          className="mb-6 flex items-start gap-2 rounded-xl bg-card px-4 py-3 text-body text-foreground"
         >
           <Clock
             className="mt-0.5 size-4 shrink-0 text-muted-foreground"
@@ -132,7 +132,7 @@ export default function ResultsPage(props: Props) {
         <div className="flex items-start gap-4">
           <span
             aria-hidden="true"
-            className="hidden size-14 shrink-0 place-items-center rounded-2xl border border-border bg-card font-heading text-heading-sm font-medium text-primary md:grid dark:bg-background"
+            className="hidden size-14 shrink-0 place-items-center rounded-2xl font-heading text-heading-sm font-medium text-primary md:grid bg-background shadow-(--surface-shadow) dark:bg-popover"
           >
             {result.name.charAt(0)}
           </span>
@@ -172,7 +172,7 @@ export default function ResultsPage(props: Props) {
         aria-label="Summary"
         className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-12"
       >
-        <div className="flex flex-col justify-between gap-6 rounded-2xl border border-border bg-card p-6 md:col-span-4 lg:col-span-3 dark:bg-background">
+        <div className="flex flex-col justify-between gap-6 rounded-2xl bg-card p-6 md:col-span-4 lg:col-span-3">
           <p className="text-body text-muted-foreground">Cumulative GPI</p>
           <p className="flex items-baseline gap-2">
             <span className="font-heading text-display font-medium tabular-nums text-foreground">
@@ -192,7 +192,7 @@ export default function ResultsPage(props: Props) {
           )}
         </div>
 
-        <div className="rounded-2xl border border-border bg-card p-6 md:col-span-8 lg:col-span-5 dark:bg-background">
+        <div className="rounded-2xl bg-card p-6 md:col-span-8 lg:col-span-5">
           <p className="text-body text-muted-foreground">Rankings</p>
           <dl className="mt-4 grid grid-cols-3 divide-x divide-border">
             <RankStat label="Batch" rank={result.rank.batch} />
@@ -201,7 +201,7 @@ export default function ResultsPage(props: Props) {
           </dl>
         </div>
 
-        <dl className="flex flex-col justify-center divide-y divide-border rounded-2xl border border-border bg-card px-6 md:col-span-12 lg:col-span-4 dark:bg-background">
+        <dl className="flex flex-col justify-center divide-y divide-border rounded-2xl bg-card px-6 md:col-span-12 lg:col-span-4">
           <SummaryRow label="Total courses" value={totalCourses} />
           <SummaryRow label="Highest CGPI" value={highest.toFixed(2)} />
           <SummaryRow label="Lowest CGPI" value={lowest.toFixed(2)} />
@@ -267,7 +267,7 @@ export default function ResultsPage(props: Props) {
 
         <TabsContent
           value="graph"
-          className="min-h-100 rounded-2xl border border-border bg-card p-2 sm:p-4 dark:bg-background"
+          className="min-h-100 rounded-2xl bg-card p-2 sm:p-4"
         >
           <CGPIChartLazy semesters={semesters} />
         </TabsContent>
@@ -321,12 +321,12 @@ function SemesterItem({ sem }: { sem: Semester }) {
   return (
     <AccordionPrimitive.Item
       value={String(sem.semester)}
-      className="overflow-hidden rounded-2xl border border-border bg-card dark:bg-background"
+      className="overflow-hidden rounded-2xl bg-card"
     >
       <AccordionPrimitive.Header asChild>
         <h3>
           <AccordionPrimitive.Trigger className="group flex w-full items-center gap-4 px-4 py-3 text-left outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
-            <span className="flex h-11 min-w-11 flex-col items-center justify-center rounded-lg border border-border px-2">
+            <span className="flex h-11 min-w-11 flex-col items-center justify-center rounded-lg px-2 bg-card">
               <span className="text-caption text-muted-foreground">Sem</span>
               <span className="text-body font-semibold leading-none text-foreground tabular-nums">
                 {sem.semester}
@@ -428,7 +428,7 @@ function GradeChip({ grade, fail }: { grade: string; fail: boolean }) {
 
 function TranscriptTable({ sem }: { sem: Semester }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card dark:bg-background">
+    <div className="overflow-hidden rounded-2xl bg-card">
       <div className="flex items-center justify-between border-b border-border px-5 py-3">
         <h3 className="text-body font-medium text-foreground">
           Semester {sem.semester}

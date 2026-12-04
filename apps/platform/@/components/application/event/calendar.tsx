@@ -76,7 +76,7 @@ export function EventCalendar({
 
   return (
     <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <div className="overflow-hidden rounded-2xl border border-border bg-card dark:bg-background">
+      <div className="overflow-hidden rounded-2xl bg-card">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
           <h2
             aria-live="polite"
@@ -198,7 +198,7 @@ export function EventCalendar({
 
       <section
         aria-labelledby="selected-day"
-        className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 dark:bg-background"
+        className="flex flex-col gap-3 rounded-2xl bg-card p-4"
       >
         <h3
           id="selected-day"

@@ -57,7 +57,7 @@ export default function ResultPage(props: {
           programme.
         </p>
 
-        <div className="mt-8 flex w-full flex-col gap-4 rounded-3xl border border-border bg-card/85 p-2 backdrop-blur-xl dark:bg-background/85">
+        <div className="mt-8 flex w-full flex-col gap-4 rounded-3xl bg-card/85 p-2 backdrop-blur-xl dark:bg-background/85">
           <Suspense fallback={<Skeleton className="h-14 w-full rounded-2xl" />}>
             <SearchWithLabels freshCache={freshCache} />
           </Suspense>
@@ -185,8 +185,8 @@ function EmptyState({
   description: string;
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col items-center rounded-2xl border border-dashed border-border px-6 py-12 text-center">
-      <span className="grid size-12 place-items-center rounded-xl border border-border bg-card text-foreground">
+    <div className="mx-auto flex w-full max-w-md flex-col items-center rounded-2xl px-6 py-12 text-center bg-card">
+      <span className="grid size-12 place-items-center rounded-xl text-foreground bg-background shadow-(--surface-shadow) dark:bg-popover">
         {icon}
       </span>
       <h2 className="mt-4 text-body-lg font-medium text-foreground">{title}</h2>

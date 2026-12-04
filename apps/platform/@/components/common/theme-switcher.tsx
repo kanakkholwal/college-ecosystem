@@ -229,7 +229,7 @@ export function ThemePopover({ className }: { className?: string }) {
               variant="ghost"
               size="icon-sm"
               className={cn(
-                "group relative size-9 rounded-md border border-border bg-card transition-colors hover:bg-muted",
+                "group relative size-9 rounded-md transition-colors hover:bg-muted bg-background shadow-(--surface-shadow) dark:bg-popover",
                 className
               )}
             />
@@ -248,7 +248,7 @@ export function ThemePopover({ className }: { className?: string }) {
             <PopoverContent
               sideOffset={8}
               align="end"
-              className="w-64 rounded-xl border border-border p-3 shadow-lg"
+              className="w-64 rounded-xl p-3 shadow-lg bg-card"
             >
               <motion.div
                 initial={{ opacity: 0, scale: 0.95, y: -5 }}

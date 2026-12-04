@@ -41,7 +41,7 @@ export function HeaderBar({
     >
       <div className="flex min-w-0 items-start gap-3">
         {Icon && (
-          <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-border bg-card text-primary dark:bg-background">
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg text-primary bg-background shadow-(--surface-shadow) dark:bg-popover">
             <Icon className="size-5" aria-hidden="true" />
           </span>
         )}

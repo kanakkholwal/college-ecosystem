@@ -31,7 +31,7 @@ function GithubBannerContent({ className }: GithubBannerProps) {
     <section className={cn("py-20 lg:py-28 overflow-hidden", className)}>
       <StaggerChildrenContainer className="container mx-auto px-4 max-w-5xl">
         <div className="text-center space-y-4 mb-12">
-          <div className="inline-flex -rotate-2 items-center rounded-md border border-border px-2.5 py-1 text-caption font-semibold text-foreground">
+          <div className="inline-flex -rotate-2 items-center rounded-md px-2.5 py-1 text-caption font-semibold text-foreground bg-card">
             <Github className="mr-2 size-3" /> Open Source
           </div>
           <h2 className="text-heading-lg font-medium text-foreground">
@@ -44,7 +44,7 @@ function GithubBannerContent({ className }: GithubBannerProps) {
         </div>
 
         <StaggerChildrenItem>
-          <div className="relative w-full overflow-hidden rounded-3xl border border-border bg-card dark:bg-background">
+          <div className="relative w-full overflow-hidden rounded-3xl bg-card">
             {/* Background Grid Pattern */}
             <div className="plate-grid pointer-events-none absolute inset-0 opacity-50" />
             <div className="pointer-events-none absolute right-0 bottom-0 z-0 h-2/3 w-2/3">
@@ -148,7 +148,7 @@ function GithubBannerContent({ className }: GithubBannerProps) {
             </p>
           </div>
 
-          <div className="inline-flex items-center justify-center rounded-2xl border border-border bg-card p-1.5 dark:bg-background">
+          <div className="inline-flex items-center justify-center rounded-2xl bg-card p-1.5">
             {(Object.entries(appConfig.socials) as [IconType, string][]).map(
               ([key, value]) => (
                 <a
@@ -162,7 +162,7 @@ function GithubBannerContent({ className }: GithubBannerProps) {
                   <Icon name={key} className="size-5" />
 
                   {/* Tooltip */}
-                  <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-caption font-medium capitalize text-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
+                  <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-popover px-2 py-1 text-caption font-medium capitalize text-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
                     {key}
                   </span>
                 </a>

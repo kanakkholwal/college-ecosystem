@@ -39,7 +39,7 @@ export default function ErrorBoundary({
           </ButtonLink>
         </div>
         {(error.digest || error.message) && (
-          <details className="mt-6 w-full rounded-xl border border-border bg-card px-4 py-3 text-body dark:bg-background">
+          <details className="mt-6 w-full rounded-xl bg-card px-4 py-3 text-body">
             <summary className="cursor-pointer font-medium text-foreground">
               Error details
             </summary>

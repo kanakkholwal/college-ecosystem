@@ -23,7 +23,7 @@ export default function ApplyNowPage() {
       <div className="w-full max-w-2xl relative z-10">
         {/* Header */}
         <div className="mb-10 text-center space-y-4">
-          <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-muted/50 border border-border mb-4">
+          <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-muted/50 mb-4">
             <Terminal className="w-6 h-6 text-primary" />
           </div>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight">
@@ -36,7 +36,7 @@ export default function ApplyNowPage() {
         </div>
 
         {/* Form Card */}
-        <div className="bg-card border border-border rounded-3xl shadow-2xl shadow-primary/5 overflow-hidden">
+        <div className="bg-card rounded-3xl shadow-2xl shadow-primary/5 overflow-hidden">
           <div className="p-6 md:p-10">
             {closed ? <ClosedState /> : <ApplicationForm />}
           </div>

@@ -204,8 +204,8 @@ function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex w-full flex-col items-center rounded-2xl border border-dashed border-border px-6 py-12 text-center">
-      <span className="grid size-12 place-items-center rounded-xl border border-border bg-card text-foreground dark:bg-background">
+    <div className="flex w-full flex-col items-center rounded-2xl px-6 py-12 text-center bg-card">
+      <span className="grid size-12 place-items-center rounded-xl text-foreground bg-background shadow-(--surface-shadow) dark:bg-popover">
         {icon}
       </span>
       <h3 className="mt-4 text-body-lg font-medium text-foreground">{title}</h3>

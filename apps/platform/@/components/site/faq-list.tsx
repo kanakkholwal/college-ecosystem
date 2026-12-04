@@ -28,9 +28,7 @@ export function FaqList({ items, variant = "rules" }: FaqListProps) {
           key={item.q}
           value={String(i)}
           className={
-            cards
-              ? "rounded-2xl border border-border bg-card px-6 dark:bg-background"
-              : "border-b border-border"
+            cards ? "rounded-2xl bg-card px-6" : "border-b border-border"
           }
         >
           <AccordionPrimitive.Header asChild>

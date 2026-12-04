@@ -35,10 +35,10 @@ export function CategoryList({ category, sort }: NavProps) {
                     alt=""
                     width={32}
                     height={32}
-                    className="size-8 rounded-lg border border-border object-cover"
+                    className="size-8 rounded-lg object-cover bg-background shadow-(--surface-shadow) dark:bg-popover"
                   />
                 ) : (
-                  <span className="grid size-8 place-items-center rounded-lg border border-border bg-card text-foreground dark:bg-background">
+                  <span className="grid size-8 place-items-center rounded-lg text-foreground bg-background shadow-(--surface-shadow) dark:bg-popover">
                     <LayoutGrid className="size-4" aria-hidden="true" />
                   </span>
                 )}
@@ -92,7 +92,7 @@ export function SortTabs({ category, sort }: NavProps) {
   return (
     <nav
       aria-label="Sort posts"
-      className="inline-flex h-10 items-center rounded-lg border border-border bg-card p-0.5 dark:bg-background"
+      className="inline-flex h-10 items-center rounded-lg bg-card p-0.5"
     >
       {FEED_SORTS.map((option) => {
         const active = option.value === sort;

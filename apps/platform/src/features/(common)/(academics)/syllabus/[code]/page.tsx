@@ -181,7 +181,7 @@ export default function CoursePage(props: Props) {
 
         <TabsContent value="curriculum" className="mt-0 flex flex-col gap-3">
           {chapters.length > 0 ? (
-            <ol className="divide-y divide-border rounded-2xl border border-border bg-card dark:bg-background">
+            <ol className="divide-y divide-border rounded-2xl bg-card">
               {chapters.map((chapter, i) => (
                 <ChapterRow key={chapter.id} chapter={chapter} index={i} />
               ))}
@@ -196,7 +196,7 @@ export default function CoursePage(props: Props) {
           {course.outcomes.length > 0 && (
             <section
               aria-labelledby="outcomes"
-              className="rounded-2xl border border-border bg-card p-5 dark:bg-background"
+              className="rounded-2xl bg-card p-5"
             >
               <h3
                 id="outcomes"
@@ -354,9 +354,9 @@ function ResourceCard({
       href={resource.url.href}
       target="_blank"
       rel="noopener noreferrer nofollow ugc"
-      className="group flex h-full items-start gap-4 rounded-2xl border border-border bg-card p-4 outline-none transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring dark:bg-background"
+      className="group flex h-full items-start gap-4 rounded-2xl bg-card p-4 outline-none transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-border text-foreground">
+      <span className="grid size-10 shrink-0 place-items-center rounded-lg text-foreground bg-background shadow-(--surface-shadow) dark:bg-popover">
         <Icon className="size-5" aria-hidden="true" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
@@ -386,9 +386,9 @@ function PaperCard({ paper }: { paper: PreviousPaperSelect & { url: URL } }) {
       href={paper.url.href}
       target="_blank"
       rel="noopener noreferrer nofollow ugc"
-      className="group flex h-full items-center gap-4 rounded-2xl border border-border bg-card p-4 outline-none transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring dark:bg-background"
+      className="group flex h-full items-center gap-4 rounded-2xl bg-card p-4 outline-none transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className="grid h-10 shrink-0 place-items-center rounded-lg border border-border px-2 font-mono text-body font-medium tabular-nums text-foreground">
+      <span className="grid h-10 shrink-0 place-items-center rounded-lg px-2 font-mono text-body font-medium tabular-nums text-foreground bg-card">
         {paper.year}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
@@ -416,7 +416,7 @@ function Contribute({
   action: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-border px-5 py-4">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-4 bg-card">
       <p className="text-body text-muted-foreground">{label}</p>
       {action}
     </div>
@@ -446,8 +446,8 @@ function EmptyState({
   description: string;
 }) {
   return (
-    <div className="flex w-full flex-col items-center rounded-2xl border border-dashed border-border px-6 py-12 text-center">
-      <span className="grid size-12 place-items-center rounded-xl border border-border bg-card text-foreground dark:bg-background">
+    <div className="flex w-full flex-col items-center rounded-2xl px-6 py-12 text-center bg-card">
+      <span className="grid size-12 place-items-center rounded-xl text-foreground bg-background shadow-(--surface-shadow) dark:bg-popover">
         {icon}
       </span>
       <h3 className="mt-4 text-body-lg font-medium text-foreground">{title}</h3>

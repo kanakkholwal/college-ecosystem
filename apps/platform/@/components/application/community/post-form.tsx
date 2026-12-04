@@ -147,7 +147,7 @@ export function PostForm(props: PostFormProps) {
           onSubmit={form.handleSubmit(onSubmit)}
           className="mt-8 grid grid-cols-1 gap-3 lg:grid-cols-12"
         >
-          <div className="flex flex-col gap-6 rounded-2xl border border-border bg-card p-5 sm:p-6 lg:col-span-8 dark:bg-background">
+          <div className="flex flex-col gap-6 rounded-2xl bg-card p-5 sm:p-6 lg:col-span-8">
             <FormField
               control={form.control}
               name="category"
@@ -187,7 +187,7 @@ export function PostForm(props: PostFormProps) {
                               alt=""
                               width={32}
                               height={32}
-                              className="size-8 rounded-full border border-border object-cover"
+                              className="size-8 rounded-full object-cover bg-background shadow-(--surface-shadow) dark:bg-popover"
                             />
                             {option.name}
                             {checked && (
@@ -274,7 +274,7 @@ export function PostForm(props: PostFormProps) {
                 <FormItem>
                   <FormLabel>Details</FormLabel>
                   <FormControl>
-                    <div className="prose prose-sm min-h-80 max-w-none rounded-xl border border-border dark:prose-invert prose-headings:font-medium prose-a:text-primary">
+                    <div className="prose prose-sm min-h-80 max-w-none rounded-xl dark:prose-invert prose-headings:font-medium prose-a:text-primary bg-card">
                       <PostEditor
                         value={field.value as Content}
                         placeholder="Add context, links or what you've already tried. Markdown shortcuts work."
@@ -299,7 +299,7 @@ export function PostForm(props: PostFormProps) {
           </div>
 
           <aside className="lg:col-span-4">
-            <div className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 sm:p-6 lg:sticky lg:top-6 dark:bg-background">
+            <div className="flex flex-col gap-5 rounded-2xl bg-card p-5 sm:p-6 lg:sticky lg:top-6">
               <div>
                 <h2 className="text-body-lg font-medium text-foreground">
                   Before you post

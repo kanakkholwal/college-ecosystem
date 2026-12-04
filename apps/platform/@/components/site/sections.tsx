@@ -13,12 +13,12 @@ export function TiltedChip({
   return (
     <span
       className={cn(
-        "flex w-fit -rotate-2 items-center gap-2 rounded-md border border-border p-0.5 pl-2.5 text-caption font-semibold text-foreground",
+        "flex w-fit -rotate-2 items-center gap-2 rounded-md p-0.5 pl-2.5 text-caption font-semibold text-foreground bg-card",
         className
       )}
     >
       <span>{children}</span>
-      <span className="rounded-sm border border-border bg-background p-1">
+      <span className="rounded-sm bg-background p-1">
         <Check className="size-3.5" aria-hidden="true" />
       </span>
     </span>

@@ -59,7 +59,7 @@ export function NavUser({
               />
             }
           >
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-border bg-background text-primary">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-background text-primary bg-background shadow-(--surface-shadow) dark:bg-popover">
               <LayoutGrid className="size-4" aria-hidden="true" />
             </span>
             <span className="grid min-w-0 flex-1 text-left">

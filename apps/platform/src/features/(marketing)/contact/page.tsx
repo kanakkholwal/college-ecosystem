@@ -131,7 +131,7 @@ function OptionCard({ title, body, action, href, icon }: Option) {
       rel={external ? "noopener noreferrer" : undefined}
       className="panel-card group flex h-full flex-col gap-4 p-5 outline-none transition-colors duration-150 hover:border-border-strong focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-border text-foreground transition-colors duration-150 group-hover:text-primary">
+      <span className="grid size-10 shrink-0 place-items-center rounded-lg text-foreground transition-colors duration-150 group-hover:text-primary bg-background shadow-(--surface-shadow) dark:bg-popover">
         {icon}
       </span>
       <div className="flex flex-1 flex-col gap-1">
@@ -237,7 +237,7 @@ export default function ContactPage() {
         >
           <div className="flex flex-col gap-3 md:gap-4">
             <article className="panel-card flex flex-col gap-4 p-6">
-              <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-border text-foreground">
+              <span className="grid size-10 shrink-0 place-items-center rounded-lg text-foreground bg-background shadow-(--surface-shadow) dark:bg-popover">
                 <Building2 className="size-5" aria-hidden="true" />
               </span>
               <div>

@@ -109,13 +109,13 @@ export default function CommunitiesPage(props: { searchParams: SearchParams }) {
 
         <aside aria-label="About the community" className="hidden lg:block">
           <div className="sticky top-6 flex flex-col gap-3">
-            <div className="rounded-2xl border border-border bg-card p-3 dark:bg-background">
+            <div className="rounded-2xl bg-card p-3">
               <h2 className="px-2 pt-1 pb-2 text-caption font-medium text-muted-foreground">
                 Communities
               </h2>
               <CategoryList category={category} sort={sort} />
             </div>
-            <div className="rounded-2xl border border-border bg-card p-5 dark:bg-background">
+            <div className="rounded-2xl bg-card p-5">
               <h2 className="text-body font-medium text-foreground">
                 Before you post
               </h2>
@@ -255,8 +255,8 @@ function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex w-full flex-col items-center rounded-2xl border border-dashed border-border px-6 py-12 text-center">
-      <span className="grid size-12 place-items-center rounded-xl border border-border bg-card text-foreground dark:bg-background">
+    <div className="flex w-full flex-col items-center rounded-2xl px-6 py-12 text-center bg-card">
+      <span className="grid size-12 place-items-center rounded-xl text-foreground bg-background shadow-(--surface-shadow) dark:bg-popover">
         {icon}
       </span>
       <h3 className="mt-4 text-body-lg font-medium text-foreground">{title}</h3>

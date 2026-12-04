@@ -23,7 +23,7 @@ export default function CoursePageLoader() {
         <Skeleton className="hidden h-8 w-48 sm:block" />
         <Skeleton className="h-9 w-72 max-w-full" />
       </div>
-      <div className="divide-y divide-border rounded-2xl border border-border bg-card dark:bg-background">
+      <div className="divide-y divide-border rounded-2xl bg-card">
         {Array.from({ length: 4 }, (_, i) => (
           <div
             key={`chapter-${i.toString()}`}

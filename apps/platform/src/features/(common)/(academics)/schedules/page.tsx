@@ -51,7 +51,7 @@ export default function TimeTables(props: {
         accent="timetable"
         description="Pick your department and year, then open your section's week. Today's classes come first."
       >
-        <div className="w-full rounded-3xl border border-border bg-card/85 p-2 backdrop-blur-xl dark:bg-background/85">
+        <div className="w-full rounded-3xl bg-card/85 p-2 backdrop-blur-xl dark:bg-background/85">
           <Suspense fallback={<Skeleton className="h-14 w-full rounded-2xl" />}>
             <SearchWithFilters />
           </Suspense>
@@ -216,11 +216,11 @@ function EmptyState({
   bare?: boolean;
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col items-center rounded-2xl border border-dashed border-border px-6 py-12 text-center">
+    <div className="mx-auto flex w-full max-w-md flex-col items-center rounded-2xl px-6 py-12 text-center bg-card">
       {bare ? (
         icon
       ) : (
-        <span className="grid size-12 place-items-center rounded-xl border border-border bg-card text-foreground">
+        <span className="grid size-12 place-items-center rounded-xl text-foreground bg-background shadow-(--surface-shadow) dark:bg-popover">
           {icon}
         </span>
       )}
