@@ -229,13 +229,15 @@ export default function ProfileDropdown({ user }: ProfileDropdownProps) {
               <DropdownMenuSubTrigger
                 className={cn(desktopRow, "cursor-pointer text-foreground")}
               >
-                <ArrowLeftRight
-                  className="size-4 text-muted-foreground"
-                  aria-hidden="true"
-                />
-                <span className="flex-1">Switch dashboard</span>
-                <span className="text-caption tabular-nums text-muted-foreground">
-                  {dashboards.length}
+                <span className="flex items-center gap-2.5">
+                  <ArrowLeftRight
+                    className="size-4 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <span className="flex-1">Switch dashboard</span>
+                  <span className="text-caption tabular-nums text-muted-foreground">
+                    {dashboards.length}
+                  </span>
                 </span>
               </DropdownMenuSubTrigger>
               {/* Portaled: the parent panel clips (overflow + transform) any submenu rendered inside it. */}
@@ -289,11 +291,13 @@ export default function ProfileDropdown({ user }: ProfileDropdownProps) {
             <DropdownMenuSubTrigger
               className={cn(desktopRow, "cursor-pointer text-foreground")}
             >
-              <LifeBuoy
-                className="size-4 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <span className="flex-1">Help &amp; feedback</span>
+              <span className="flex items-center gap-2.5">
+                <LifeBuoy
+                  className="size-4 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <span className="flex-1">Help &amp; feedback</span>
+              </span>
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent
               sideOffset={6}
@@ -325,10 +329,8 @@ export default function ProfileDropdown({ user }: ProfileDropdownProps) {
           <DropdownMenuSeparator />
           <DropdownMenuItem
             disabled={signingOut}
-            onSelect={(event) => {
-              event.preventDefault();
-              signOut();
-            }}
+            closeOnClick={false}
+            onClick={() => signOut()}
             className={cn(
               desktopRow,
               "text-destructive focus:bg-destructive/10 focus:text-destructive"

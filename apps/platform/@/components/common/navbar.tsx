@@ -249,7 +249,7 @@ export function QuickLinks({ user, publicLinks }: QuickLinksProps) {
           <CommandMenuItemComponent
             key={`page-${index}`}
             value={`${item.title} ${item.category || ""}`}
-            keywords={item.category ? [item.category] : []}
+            keywords={item.category ? item.category : ""}
             onHighlight={() => setSelectedType("page")}
             onSelect={() => {
               runCommand(() => push(item.href));
@@ -283,7 +283,7 @@ export function QuickLinks({ user, publicLinks }: QuickLinksProps) {
         >
           <CommandMenuItemComponent
             value="Sign In"
-            keywords={["auth", "login"]}
+            keywords="auth login"
             onHighlight={() => setSelectedType("account")}
             onSelect={() => {
               runCommand(() => push("/auth/sign-in"));
@@ -303,7 +303,7 @@ export function QuickLinks({ user, publicLinks }: QuickLinksProps) {
       >
         <CommandMenuItemComponent
           value={`Profile ${user.username}`}
-          keywords={["profile", "user"]}
+          keywords="profile user"
           onHighlight={() => setSelectedType("account")}
           onSelect={() => {
             runCommand(() => push(`/u/${user.username}`));
@@ -317,7 +317,7 @@ export function QuickLinks({ user, publicLinks }: QuickLinksProps) {
           <CommandMenuItemComponent
             key={item.path}
             value={item.title}
-            keywords={["account", "settings"]}
+            keywords="account settings"
             onHighlight={() => setSelectedType("account")}
             onSelect={() => {
               runCommand(() => push(item.path));
@@ -359,9 +359,8 @@ export function QuickLinks({ user, publicLinks }: QuickLinksProps) {
       <CommandDialog
         open={open}
         onOpenChange={handleOpenChange}
-        title="Search Ecosystem"
+        label="Search Ecosystem"
         description="Search pages, navigate settings, and more"
-        showCloseButton={false}
       >
         <CommandInput
           placeholder="Search ecosystem..."

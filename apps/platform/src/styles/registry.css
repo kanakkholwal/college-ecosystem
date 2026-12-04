@@ -59,6 +59,27 @@
     .progress-ring {
       transition: none;
     }
+    .rolling-digits-in,
+    .rolling-digits-cell-in {
+      animation: fade-in 160ms var(--ease-ui-out) both;
+    }
+    .rolling-digits-out,
+    .rolling-digits-cell-out {
+      animation: text-fade-out var(--duration-exit) var(--ease-ui-out) both;
+    }
+    .calendar-weeks-in,
+    .calendar-choices-in,
+    .calendar-caption-in,
+    .calendar-choice-in,
+    [data-calendar-motion] .calendar-weeks-in,
+    [data-calendar-motion] .calendar-choices-in,
+    [data-calendar-motion] .calendar-caption-in {
+      animation: calendar-fade 120ms linear;
+    }
+    .pixel-cell,
+    .pop-in {
+      animation: none;
+    }
   }
   .skeleton-shimmer {
     background-image: linear-gradient(
@@ -231,6 +252,45 @@
   .slider-glide[data-orientation="vertical"] {
     transition-property:
       inset-block-end, bottom, top, height, scale, box-shadow;
+  }
+  .group\/slider:has(
+      [data-slot="slider-thumb"]:is([data-active], [data-dragging])
+    )
+    .slider-glide {
+    --slider-glide: var(--duration-instant);
+  }
+  .calendar-weeks-in,
+  .calendar-choices-in {
+    animation: calendar-settle 180ms var(--ease-ui-out);
+  }
+  [data-calendar-motion="next"] .calendar-weeks-in,
+  [data-calendar-motion="next"] .calendar-choices-in,
+  [data-calendar-motion="next"] .calendar-caption-in {
+    animation: calendar-page-next 240ms var(--ease-ui-out);
+  }
+  [data-calendar-motion="prev"] .calendar-weeks-in,
+  [data-calendar-motion="prev"] .calendar-choices-in,
+  [data-calendar-motion="prev"] .calendar-caption-in {
+    animation: calendar-page-prev 240ms var(--ease-ui-out);
+  }
+  [data-calendar-motion="zoom-in"] .calendar-weeks-in,
+  [data-calendar-motion="zoom-in"] .calendar-choices-in {
+    animation: calendar-zoom-in 260ms var(--ease-ui-out);
+  }
+  [data-calendar-motion="zoom-out"] .calendar-weeks-in,
+  [data-calendar-motion="zoom-out"] .calendar-choices-in {
+    animation: calendar-zoom-out 260ms var(--ease-ui-out);
+  }
+  .calendar-choice-in {
+    animation: calendar-settle 220ms var(--ease-ui-out) both;
+  }
+  .menu-check[data-on="true"] path,
+  [data-checked]:not([data-checked="false"]) .menu-check path,
+  [data-slot="select-item"][data-selected] .menu-check path {
+    stroke-dashoffset: 0;
+  }
+  .pop-in {
+    animation: pop-in 200ms var(--ease-ui-out) both;
   }
 }
 
@@ -546,6 +606,51 @@
     }
     to {
       opacity: 0;
+    }
+  }
+  @keyframes calendar-settle {
+    from {
+      opacity: 0;
+      translate: 0 4px;
+    }
+  }
+  @keyframes calendar-page-next {
+    from {
+      opacity: 0;
+      translate: 14px 0;
+      filter: blur(2px);
+    }
+  }
+  @keyframes calendar-page-prev {
+    from {
+      opacity: 0;
+      translate: -14px 0;
+      filter: blur(2px);
+    }
+  }
+  @keyframes calendar-zoom-in {
+    from {
+      opacity: 0;
+      scale: 0.94;
+      filter: blur(2px);
+    }
+  }
+  @keyframes calendar-zoom-out {
+    from {
+      opacity: 0;
+      scale: 1.06;
+      filter: blur(2px);
+    }
+  }
+  @keyframes calendar-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
     }
   }
 }

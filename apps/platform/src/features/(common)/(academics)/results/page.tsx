@@ -57,7 +57,7 @@ export default function ResultPage(props: {
           programme.
         </p>
 
-        <div className="mt-8 flex w-full flex-col gap-4 rounded-3xl bg-card/85 p-2 backdrop-blur-xl dark:bg-background/85">
+        <div className="mt-8 flex w-full flex-col gap-4">
           <Suspense fallback={<Skeleton className="h-14 w-full rounded-2xl" />}>
             <SearchWithLabels freshCache={freshCache} />
           </Suspense>
@@ -94,9 +94,7 @@ function SearchWithLabels({ freshCache }: { freshCache: boolean }) {
         batches={batches}
         programmes={programmes}
       />
-      <div className="px-2 pb-2">
-        <QuickFilters filters={pickQuickFilters(batches, programmes)} />
-      </div>
+      <QuickFilters filters={pickQuickFilters(batches, programmes)} />
     </>
   );
 }

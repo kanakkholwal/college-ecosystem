@@ -104,7 +104,7 @@ export default function BaseSearchBox({
       <div className="relative group">
         <div
           className={cn(
-            "relative mx-auto flex h-14 items-center gap-1 rounded-2xl border border-border bg-card px-1.5 transition-colors focus-within:border-ring dark:bg-background",
+            "relative mx-auto flex h-12 items-center gap-1 rounded-xl border border-(--field-edge) bg-(--field) px-1 transition-colors duration-(--duration-fast) hover:border-(--field-edge-hover) focus-within:border-ring",
             searchBoxClassName
           )}
         >
@@ -143,7 +143,7 @@ export default function BaseSearchBox({
           <Input
             id={id}
             ref={inputRef}
-            className="h-12 flex-1 border-none bg-transparent px-3 text-base shadow-none focus:bg-transparent focus-visible:bg-transparent focus-visible:ring-0 md:text-body-lg dark:bg-transparent"
+            className="h-10 flex-1 border-none bg-transparent px-2 text-base shadow-none focus:bg-transparent focus-visible:bg-transparent focus-visible:ring-0 dark:bg-transparent"
             placeholder={searchPlaceholder}
             defaultValue={urlQuery}
             onChange={(e) => handleSearch(e.target.value)}
@@ -154,7 +154,7 @@ export default function BaseSearchBox({
           <div className="pr-1.5">
             <Button
               variant="dark"
-              className="h-10 shrink-0 rounded-xl"
+              className="shrink-0"
               onClick={() => {
                 const input = document.getElementById(id) as HTMLInputElement;
                 if (input) handleSearch(input.value);

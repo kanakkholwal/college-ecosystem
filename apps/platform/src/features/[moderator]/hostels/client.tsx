@@ -16,14 +16,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import {
-  MultiSelector,
-  MultiSelectorContent,
-  MultiSelectorInput,
-  MultiSelectorItem,
-  MultiSelectorList,
-  MultiSelectorTrigger,
-} from "@/components/ui/multi-select";
+import { MultiSelect } from "@/components/ui/multi-select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { createHostel, importHostelsFromSite } from "~/actions/hostel.core";
 import {
@@ -195,9 +188,18 @@ export function CreateHostelForm() {
               <FormItem>
                 <FormLabel>Administrators</FormLabel>
                 <FormControl>
-                  <MultiSelector
-                    values={field.value.map((role) => role.email)}
-                    onValuesChange={(values) => {
+                  <MultiSelect
+                    className="max-w-xs"
+                    options={ADMIN_OPTIONS.filter(
+                      (inCharge) =>
+                        inCharge.gender === "not_specified" ||
+                        inCharge.gender === gender
+                    ).map((inCharge) => ({
+                      value: inCharge.email,
+                      label: inCharge.email,
+                    }))}
+                    value={field.value.map((role) => role.email)}
+                    onValueChange={(values) => {
                       field.onChange(
                         values.map((email) => ({
                           email,
@@ -208,32 +210,8 @@ export function CreateHostelForm() {
                         }))
                       );
                     }}
-                    loop
-                    className="max-w-xs"
-                  >
-                    <MultiSelectorTrigger>
-                      <MultiSelectorInput placeholder="Select Admins" />
-                    </MultiSelectorTrigger>
-                    <MultiSelectorContent>
-                      <MultiSelectorList>
-                        {ADMIN_OPTIONS.filter(
-                          (inCharge) =>
-                            inCharge.gender === "not_specified" ||
-                            inCharge.gender === gender
-                        ).map((inCharge) => {
-                          return (
-                            <MultiSelectorItem
-                              key={inCharge.email}
-                              value={inCharge.email}
-                              className="capitalize"
-                            >
-                              {inCharge.email}
-                            </MultiSelectorItem>
-                          );
-                        })}
-                      </MultiSelectorList>
-                    </MultiSelectorContent>
-                  </MultiSelector>
+                    labels={{ placeholder: "Select admins" }}
+                  />
                 </FormControl>
 
                 <FormDescription />

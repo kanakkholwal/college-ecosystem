@@ -26,12 +26,12 @@ export function QuickFilters({ filters }: { filters: QuickFilter[] }) {
       aria-label="Quick filters"
       className="flex flex-wrap items-center justify-center gap-2"
     >
-      <span className="text-body text-muted-foreground">Try</span>
+      <span className="text-sm text-muted-foreground">Try</span>
       {filters.map((filter) => (
         <Link
           key={filter.batch + filter.programme}
           href={`/results?batch=${encodeURIComponent(filter.batch)}&programme=${encodeURIComponent(filter.programme)}`}
-          className="flex h-9 items-center rounded-lg bg-card px-3 text-body text-foreground transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring outline-none"
+          className="flex h-8 items-center rounded-full bg-card px-3 text-sm text-muted-foreground outline-none transition-colors duration-(--duration-fast) hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
         >
           {filter.programme} {filter.batch}
         </Link>

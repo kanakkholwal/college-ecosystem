@@ -147,14 +147,14 @@ export function UserRowActions({
         <DropdownMenuSeparator />
         <DropdownMenuItem
           className="cursor-pointer gap-2"
-          onSelect={() => copy(email, "Email")}
+          onClick={() => copy(email, "Email")}
         >
           <Mail className="size-4" aria-hidden="true" />
           Copy email
         </DropdownMenuItem>
         <DropdownMenuItem
           className="cursor-pointer gap-2"
-          onSelect={() => copy(id, "User ID")}
+          onClick={() => copy(id, "User ID")}
         >
           <Copy className="size-4" aria-hidden="true" />
           Copy user ID

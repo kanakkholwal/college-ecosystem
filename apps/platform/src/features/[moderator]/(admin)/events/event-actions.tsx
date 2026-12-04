@@ -116,7 +116,7 @@ export function EventRowMenu({ event }: { event: Target }) {
           <DropdownMenuSeparator />
           <DropdownMenuItem
             className="text-destructive focus:text-destructive"
-            onSelect={() => setConfirming(true)}
+            onClick={() => setConfirming(true)}
           >
             <Trash2 className="mr-2 size-4" aria-hidden="true" />
             Delete

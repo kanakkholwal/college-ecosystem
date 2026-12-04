@@ -112,11 +112,11 @@ export function PostMenu({
           align="end"
           className="min-w-44 rounded-xl border-border bg-card p-1 dark:bg-background"
         >
-          <DropdownMenuItem className={itemClass} onSelect={() => share()}>
+          <DropdownMenuItem className={itemClass} onClick={() => share()}>
             <Share2 aria-hidden="true" />
             Share
           </DropdownMenuItem>
-          <DropdownMenuItem className={itemClass} onSelect={() => copyLink()}>
+          <DropdownMenuItem className={itemClass} onClick={() => copyLink()}>
             <Link2 aria-hidden="true" />
             Copy link
           </DropdownMenuItem>
@@ -135,7 +135,7 @@ export function PostMenu({
                   itemClass,
                   "text-destructive focus:text-destructive"
                 )}
-                onSelect={() => setConfirmOpen(true)}
+                onClick={() => setConfirmOpen(true)}
               >
                 <Trash2 aria-hidden="true" />
                 Delete post

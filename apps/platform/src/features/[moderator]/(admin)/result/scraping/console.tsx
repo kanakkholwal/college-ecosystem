@@ -894,20 +894,20 @@ function HistoryTable({
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       {canResume && (
-                        <DropdownMenuItem onSelect={() => onResume(task)}>
+                        <DropdownMenuItem onClick={() => onResume(task)}>
                           <Play aria-hidden="true" />
                           Resume ({queued.toLocaleString("en-IN")} queued)
                         </DropdownMenuItem>
                       )}
                       {canRetry && (
-                        <DropdownMenuItem onSelect={() => onRetry(task)}>
+                        <DropdownMenuItem onClick={() => onRetry(task)}>
                           <RefreshCw aria-hidden="true" />
                           Retry failed
                         </DropdownMenuItem>
                       )}
                       <DropdownMenuItem
                         className="text-destructive focus:text-destructive"
-                        onSelect={() => onDelete(task)}
+                        onClick={() => onDelete(task)}
                       >
                         <Trash2 aria-hidden="true" />
                         Delete log

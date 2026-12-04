@@ -25,14 +25,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import {
-  MultiSelector,
-  MultiSelectorContent,
-  MultiSelectorInput,
-  MultiSelectorItem,
-  MultiSelectorList,
-  MultiSelectorTrigger,
-} from "@/components/ui/multi-select";
+import { MultiSelect } from "@/components/ui/multi-select";
 import {
   Select,
   SelectContent,
@@ -349,24 +342,15 @@ export function UserAccessForm({
                 <FormItem>
                   <FormLabel>Other roles</FormLabel>
                   <FormControl>
-                    <MultiSelector
-                      values={field.value}
-                      onValuesChange={field.onChange}
-                      loop
-                    >
-                      <MultiSelectorTrigger>
-                        <MultiSelectorInput placeholder="Add a role" />
-                      </MultiSelectorTrigger>
-                      <MultiSelectorContent>
-                        <MultiSelectorList>
-                          {ROLES.map((role) => (
-                            <MultiSelectorItem key={role} value={role}>
-                              {roleLabel(role)}
-                            </MultiSelectorItem>
-                          ))}
-                        </MultiSelectorList>
-                      </MultiSelectorContent>
-                    </MultiSelector>
+                    <MultiSelect
+                      options={ROLES.map((role) => ({
+                        value: role,
+                        label: roleLabel(role),
+                      }))}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      labels={{ placeholder: "Add a role" }}
+                    />
                   </FormControl>
                   <FormDescription>
                     Each role opens its own dashboard.
@@ -382,27 +366,15 @@ export function UserAccessForm({
                 <FormItem className="@2xl:col-span-2">
                   <FormLabel>Linked in-charge emails</FormLabel>
                   <FormControl>
-                    <MultiSelector
-                      values={field.value}
-                      onValuesChange={field.onChange}
-                      loop
-                    >
-                      <MultiSelectorTrigger>
-                        <MultiSelectorInput placeholder="Link an email" />
-                      </MultiSelectorTrigger>
-                      <MultiSelectorContent>
-                        <MultiSelectorList>
-                          {IN_CHARGE_OPTIONS.map((entry) => (
-                            <MultiSelectorItem
-                              key={entry.email}
-                              value={entry.email}
-                            >
-                              {entry.email} ({roleLabel(entry.role)})
-                            </MultiSelectorItem>
-                          ))}
-                        </MultiSelectorList>
-                      </MultiSelectorContent>
-                    </MultiSelector>
+                    <MultiSelect
+                      options={IN_CHARGE_OPTIONS.map((entry) => ({
+                        value: entry.email,
+                        label: `${entry.email} (${roleLabel(entry.role)})`,
+                      }))}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      labels={{ placeholder: "Link an email" }}
+                    />
                   </FormControl>
                   <FormDescription>
                     A linked warden or administrator email gives this account
