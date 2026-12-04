@@ -119,7 +119,7 @@ export default function Footer({ className }: { className?: string }) {
             </div>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-border pt-5 text-caption text-muted-foreground">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-5 text-caption text-muted-foreground">
             <p>
               © {new Date().getFullYear()} {appConfig.name}
             </p>

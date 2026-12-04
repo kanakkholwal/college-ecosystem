@@ -78,7 +78,7 @@ export default function Navbar({ user }: NavbarProps) {
       id="navbar"
       className={cn(
         "z-50 w-full transition-all duration-300",
-        "border-b border-border bg-background/80 backdrop-blur-xl supports-backdrop-filter:bg-background/70"
+        "bg-background/80 backdrop-blur-xl supports-backdrop-filter:bg-background/70"
       )}
     >
       <div className="w-full max-w-(--max-app-width) mx-auto">
@@ -337,7 +337,7 @@ export function QuickLinks({ user, publicLinks }: QuickLinksProps) {
       {/* Desktop Search Button */}
       <button
         onClick={() => setOpen(true)}
-        className="group hidden h-9 w-60 items-center rounded-lg bg-card px-3 text-body text-muted-foreground transition-colors duration-150 hover:border-border-strong hover:text-foreground md:flex"
+        className="group hidden h-9 w-60 items-center rounded-lg bg-card px-3 text-body text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground md:flex"
       >
         <Search className="mr-2 size-4" aria-hidden="true" />
         <span className="flex-1 text-left">Search...</span>
