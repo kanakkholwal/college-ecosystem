@@ -1,6 +1,6 @@
 import Footer from "@/components/common/footer";
 import GithubBanner from "@/components/common/github-banner";
-import Navbar from "@/components/common/navbar";
+import { WorkspaceShell } from "@/components/site/workspace-shell";
 import { useSession } from "~/lib/session";
 
 type LayoutProps = Readonly<{
@@ -10,13 +10,12 @@ type LayoutProps = Readonly<{
 export default function Layout({ children }: LayoutProps) {
   const session = useSession();
   return (
-    <div className="flex min-h-svh w-full flex-1 flex-col bg-canvas">
-      <Navbar user={session?.user} />
-      <div className="@container relative mx-auto h-full min-h-screen w-full max-w-(--max-app-width) flex-1 flex-col items-center justify-start space-y-4 pb-8">
+    <WorkspaceShell user={session?.user}>
+      <div className="mx-auto flex w-full max-w-(--max-app-width) flex-1 flex-col pb-8">
         {children}
         <GithubBanner />
       </div>
       <Footer />
-    </div>
+    </WorkspaceShell>
   );
 }
