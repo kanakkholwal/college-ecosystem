@@ -11,7 +11,6 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -51,28 +50,30 @@ export function NavUser({
     <SidebarMenu>
       <SidebarMenuItem>
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <SidebarMenuButton
-              size="lg"
-              tooltip={`${changeCase(current, "title")} workspace`}
-              className="data-[state=open]:bg-sidebar-accent"
-            >
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-border bg-background text-primary">
-                <LayoutGrid className="size-4" aria-hidden="true" />
-              </span>
-              <span className="grid min-w-0 flex-1 text-left">
-                <span className="truncate text-body font-medium text-foreground">
-                  {changeCase(current, "title")}
-                </span>
-                <span className="truncate text-caption text-muted-foreground">
-                  {user.name}
-                </span>
-              </span>
-              <ChevronsUpDown
-                className="ml-auto size-4 shrink-0 text-muted-foreground"
-                aria-hidden="true"
+          <DropdownMenuTrigger
+            render={
+              <SidebarMenuButton
+                size="lg"
+                tooltip={`${changeCase(current, "title")} workspace`}
+                className="data-[state=open]:bg-sidebar-accent"
               />
-            </SidebarMenuButton>
+            }
+          >
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-border bg-background text-primary">
+              <LayoutGrid className="size-4" aria-hidden="true" />
+            </span>
+            <span className="grid min-w-0 flex-1 text-left">
+              <span className="truncate text-body font-medium text-foreground">
+                {changeCase(current, "title")}
+              </span>
+              <span className="truncate text-caption text-muted-foreground">
+                {user.name}
+              </span>
+            </span>
+            <ChevronsUpDown
+              className="ml-auto size-4 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
           </DropdownMenuTrigger>
 
           <DropdownMenuContent
@@ -84,58 +85,63 @@ export function NavUser({
             <DropdownMenuLabel className="text-caption font-medium text-muted-foreground">
               Workspaces
             </DropdownMenuLabel>
-            <DropdownMenuGroup>
+            <div role="group">
               {workspaces.map((role) => (
-                <DropdownMenuItem key={role} asChild>
-                  <Link
-                    href={`/${role}`}
-                    aria-current={role === current ? "page" : undefined}
-                    onClick={() => setOpenMobile(false)}
-                    className="h-9 gap-2"
-                  >
-                    <LayoutGrid
-                      className="size-4 text-muted-foreground"
-                      aria-hidden="true"
+                <DropdownMenuItem
+                  key={role}
+                  render={
+                    <Link
+                      href={`/${role}`}
+                      aria-current={role === current ? "page" : undefined}
+                      onClick={() => setOpenMobile(false)}
+                      className="h-9 gap-2"
                     />
-                    <span className="flex-1 truncate">
-                      {changeCase(role, "title")}
-                    </span>
-                    {role === current && (
-                      <>
-                        <Check
-                          className="size-4 text-primary"
-                          aria-hidden="true"
-                        />
-                        <span className="sr-only">(current)</span>
-                      </>
-                    )}
-                  </Link>
+                  }
+                >
+                  <LayoutGrid
+                    className="size-4 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <span className="flex-1 truncate">
+                    {changeCase(role, "title")}
+                  </span>
+                  {role === current && (
+                    <>
+                      <Check
+                        className="size-4 text-primary"
+                        aria-hidden="true"
+                      />
+                      <span className="sr-only">(current)</span>
+                    </>
+                  )}
                 </DropdownMenuItem>
               ))}
-            </DropdownMenuGroup>
+            </div>
 
             <DropdownMenuSeparator />
 
-            <DropdownMenuGroup>
-              <DropdownMenuItem asChild>
-                <Link href={`/u/${user.username}`} className="h-9 gap-2">
-                  <UserRound
-                    className="size-4 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                  Public profile
-                </Link>
+            <div role="group">
+              <DropdownMenuItem
+                render={
+                  <Link href={`/u/${user.username}`} className="h-9 gap-2" />
+                }
+              >
+                <UserRound
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                Public profile
               </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href="/" className="h-9 gap-2">
-                  <Globe
-                    className="size-4 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                  Back to site
-                </Link>
+              <DropdownMenuItem
+                render={<Link href="/" className="h-9 gap-2" />}
+              >
+                <Globe
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                Back to site
               </DropdownMenuItem>
-            </DropdownMenuGroup>
+            </div>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

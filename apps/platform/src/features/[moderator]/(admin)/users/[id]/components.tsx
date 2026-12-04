@@ -445,18 +445,20 @@ export function UserAccessForm({
             <AlertDialogTitle className="text-subheading font-medium">
               Change access for {user.name}?
             </AlertDialogTitle>
-            <AlertDialogDescription asChild>
-              <div className="flex flex-col gap-3 text-body text-muted-foreground">
-                <ul className="flex list-disc flex-col gap-1 pl-5 text-foreground">
-                  {changes.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-                <p>
-                  Dashboards and permissions follow within about a minute. Their
-                  current sessions stay signed in.
-                </p>
-              </div>
+            <AlertDialogDescription
+              render={
+                <div className="flex flex-col gap-3 text-body text-muted-foreground" />
+              }
+            >
+              <ul className="flex list-disc flex-col gap-1 pl-5 text-foreground">
+                {changes.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+              <p>
+                Dashboards and permissions follow within about a minute. Their
+                current sessions stay signed in.
+              </p>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="gap-2">
@@ -767,20 +769,20 @@ export function UserAccountActions({
                 <AlertDialogTitle className="text-subheading font-medium">
                   Impersonate {target.name}?
                 </AlertDialogTitle>
-                <AlertDialogDescription asChild>
-                  <ul className="flex list-disc flex-col gap-1 pl-5 text-body text-muted-foreground">
-                    <li>
-                      You leave your admin session and act as this account.
-                    </li>
-                    <li>
-                      Anything you change, post or submit is recorded as{" "}
-                      {target.name}.
-                    </li>
-                    <li>
-                      It ends after an hour, or when you choose Stop
-                      impersonating in the banner.
-                    </li>
-                  </ul>
+                <AlertDialogDescription
+                  render={
+                    <ul className="flex list-disc flex-col gap-1 pl-5 text-body text-muted-foreground" />
+                  }
+                >
+                  <li>You leave your admin session and act as this account.</li>
+                  <li>
+                    Anything you change, post or submit is recorded as{" "}
+                    {target.name}.
+                  </li>
+                  <li>
+                    It ends after an hour, or when you choose Stop impersonating
+                    in the banner.
+                  </li>
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter className="gap-2">
@@ -800,19 +802,21 @@ export function UserAccountActions({
                 <AlertDialogTitle className="text-subheading font-medium">
                   Delete {target.name}'s account?
                 </AlertDialogTitle>
-                <AlertDialogDescription asChild>
-                  <div className="flex flex-col gap-2 text-body text-muted-foreground">
-                    <p>This can't be undone. It removes:</p>
-                    <ul className="flex list-disc flex-col gap-1 pl-5">
-                      <li>Their sign-in, sessions and linked accounts</li>
-                      <li>Attendance records and classroom usage history</li>
-                      <li>
-                        Announcements, community posts, comments and polls they
-                        created
-                      </li>
-                      <li>Their hostel student record</li>
-                    </ul>
-                  </div>
+                <AlertDialogDescription
+                  render={
+                    <div className="flex flex-col gap-2 text-body text-muted-foreground" />
+                  }
+                >
+                  <p>This can't be undone. It removes:</p>
+                  <ul className="flex list-disc flex-col gap-1 pl-5">
+                    <li>Their sign-in, sessions and linked accounts</li>
+                    <li>Attendance records and classroom usage history</li>
+                    <li>
+                      Announcements, community posts, comments and polls they
+                      created
+                    </li>
+                    <li>Their hostel student record</li>
+                  </ul>
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter className="gap-2">

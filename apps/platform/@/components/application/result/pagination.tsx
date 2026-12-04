@@ -173,15 +173,17 @@ function JumpToPage({
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-9 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
-          aria-label="Jump to page"
-        >
-          <MoreHorizontal className="h-4 w-4" />
-        </Button>
+      <PopoverTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-9 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+            aria-label="Jump to page"
+          />
+        }
+      >
+        <MoreHorizontal className="h-4 w-4" />
       </PopoverTrigger>
       <PopoverContent className="w-48 p-3" align="end" sideOffset={8}>
         <form onSubmit={handleSubmit} className="space-y-2">

@@ -121,17 +121,19 @@ const Combobox = ({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          aria-expanded={open}
-          className={cn("w-40 justify-between capitalize", className)}
-        >
-          {value
-            ? data.find((item) => item.value === value)?.label
-            : labels.button}
-          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-        </Button>
+      <PopoverTrigger
+        render={
+          <Button
+            variant="outline"
+            aria-expanded={open}
+            className={cn("w-40 justify-between capitalize", className)}
+          />
+        }
+      >
+        {value
+          ? data.find((item) => item.value === value)?.label
+          : labels.button}
+        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
       </PopoverTrigger>
       <PopoverContent className="w-40 p-0">
         <Command

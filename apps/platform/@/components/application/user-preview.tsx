@@ -18,9 +18,10 @@ export function UserPreview({
 }) {
   return (
     <HoverCard openDelay={200} closeDelay={100}>
-      <HoverCardTrigger asChild className="cursor-pointer">
-        {children}
-      </HoverCardTrigger>
+      <HoverCardTrigger
+        className="cursor-pointer"
+        render={children as React.ReactElement}
+      />
 
       <HoverCardContent
         className="w-64 p-4 rounded-xl border border-border/50 bg-background/95 backdrop-blur-xl shadow-xl"

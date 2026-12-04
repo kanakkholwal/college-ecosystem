@@ -59,9 +59,7 @@ const ResponsiveDialog = React.memo(
       if (isDesktop) {
         return (
           <Dialog open={open} onOpenChange={handleOpenChange}>
-            <DialogTrigger asChild>
-              <Button variant="dark" {...btnProps} />
-            </DialogTrigger>
+            <DialogTrigger render={<Button variant="dark" {...btnProps} />} />
             <DialogContent
               className={cn("sm:max-w-[425px] @container/dialog", className)}
             >

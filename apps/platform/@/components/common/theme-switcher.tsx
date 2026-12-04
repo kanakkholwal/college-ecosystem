@@ -85,25 +85,27 @@ export const ThemeSwitcher = ({ onChange, className }: ThemeSwitcherProps) => {
   return (
     <div className={cn("relative", className)}>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className={cn(
-              "relative rounded-md text-muted-foreground transition-colors hover:text-foreground",
-              className
-            )}
-          >
-            <Icon
-              name="sun"
-              className="size-4 rotate-0 scale-100 transition-all duration-300 dark:-rotate-90 dark:scale-0"
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className={cn(
+                "relative rounded-md text-muted-foreground transition-colors hover:text-foreground",
+                className
+              )}
             />
-            <Icon
-              name="moon"
-              className="absolute size-4 rotate-90 scale-0 transition-all duration-300 dark:rotate-0 dark:scale-100"
-            />
-            <span className="sr-only">Toggle theme</span>
-          </Button>
+          }
+        >
+          <Icon
+            name="sun"
+            className="size-4 rotate-0 scale-100 transition-all duration-300 dark:-rotate-90 dark:scale-0"
+          />
+          <Icon
+            name="moon"
+            className="absolute size-4 rotate-90 scale-0 transition-all duration-300 dark:rotate-0 dark:scale-100"
+          />
+          <span className="sr-only">Toggle theme</span>
         </DropdownMenuTrigger>
 
         <DropdownMenuContent
@@ -219,24 +221,26 @@ export function ThemePopover({ className }: { className?: string }) {
   }, [currentTheme]);
 
   return (
-    <TooltipProvider delayDuration={0}>
+    <TooltipProvider delay={0}>
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className={cn(
-              "group relative size-9 rounded-md border border-border bg-card transition-colors hover:bg-muted",
-              className
-            )}
-          >
-            {/* Active Color Indicator */}
-            <span
-              className="absolute inset-0 m-auto size-4 rounded-full transition-transform group-hover:scale-110"
-              style={{ backgroundColor: currentTheme.color }}
+        <PopoverTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className={cn(
+                "group relative size-9 rounded-md border border-border bg-card transition-colors hover:bg-muted",
+                className
+              )}
             />
-            <span className="sr-only">Change Theme</span>
-          </Button>
+          }
+        >
+          {/* Active Color Indicator */}
+          <span
+            className="absolute inset-0 m-auto size-4 rounded-full transition-transform group-hover:scale-110"
+            style={{ backgroundColor: currentTheme.color }}
+          />
+          <span className="sr-only">Change Theme</span>
         </PopoverTrigger>
 
         <AnimatePresence>
@@ -245,7 +249,6 @@ export function ThemePopover({ className }: { className?: string }) {
               sideOffset={8}
               align="end"
               className="w-64 rounded-xl border border-border p-3 shadow-lg"
-              asChild
             >
               <motion.div
                 initial={{ opacity: 0, scale: 0.95, y: -5 }}
@@ -266,44 +269,46 @@ export function ThemePopover({ className }: { className?: string }) {
 
                     return (
                       <Tooltip key={theme.id}>
-                        <TooltipTrigger asChild>
-                          <button
-                            onClick={() => {
-                              setCurrentTheme(theme);
-                              // setOpen(false); // Optional: Keep open to let user preview
-                              sendGAEvent("event", "brand_theme_switch", {
-                                label: theme.label,
-                                color: theme.color,
-                              });
-                            }}
-                            className={cn(
-                              "group relative flex size-10 items-center justify-center rounded-lg border border-transparent outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-                              isActive
-                                ? "border-border shadow-xs"
-                                : "hover:border-border"
-                            )}
-                            style={{
-                              backgroundColor: isActive
-                                ? "var(--accent)"
-                                : "transparent",
-                            }}
-                          >
-                            {/* Color Circle */}
-                            <span
+                        <TooltipTrigger
+                          render={
+                            <button
+                              onClick={() => {
+                                setCurrentTheme(theme);
+                                // setOpen(false); // Optional: Keep open to let user preview
+                                sendGAEvent("event", "brand_theme_switch", {
+                                  label: theme.label,
+                                  color: theme.color,
+                                });
+                              }}
                               className={cn(
-                                "size-6 rounded-full shadow-sm transition-all",
-                                isActive && "scale-110"
+                                "group relative flex size-10 items-center justify-center rounded-lg border border-transparent outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                                isActive
+                                  ? "border-border shadow-xs"
+                                  : "hover:border-border"
                               )}
-                              style={{ backgroundColor: theme.color }}
+                              style={{
+                                backgroundColor: isActive
+                                  ? "var(--accent)"
+                                  : "transparent",
+                              }}
                             />
-
-                            {/* Active Checkmark overlay */}
-                            {isActive && (
-                              <span className="absolute inset-0 flex items-center justify-center text-white mix-blend-plus-lighter">
-                                <Check className="size-3.5 stroke-[3]" />
-                              </span>
+                          }
+                        >
+                          {/* Color Circle */}
+                          <span
+                            className={cn(
+                              "size-6 rounded-full shadow-sm transition-all",
+                              isActive && "scale-110"
                             )}
-                          </button>
+                            style={{ backgroundColor: theme.color }}
+                          />
+
+                          {/* Active Checkmark overlay */}
+                          {isActive && (
+                            <span className="absolute inset-0 flex items-center justify-center text-white mix-blend-plus-lighter">
+                              <Check className="size-3.5 stroke-[3]" />
+                            </span>
+                          )}
                         </TooltipTrigger>
                         <TooltipContent
                           side="bottom"

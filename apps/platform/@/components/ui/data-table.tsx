@@ -171,22 +171,24 @@ export function DataTableColumnHeader<TData, TValue>({
   return (
     <div className={cn("flex items-center space-x-2", className)}>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="outline"
-            size="sm"
-            className="-ml-3 h-8 data-[state=open]:bg-accent"
-          >
-            <span>{title}</span>
-            {/* <div className="inline-flex gap-2 items-center justify-center">{title}</div> */}
-            {column.getIsSorted() === "desc" ? (
-              <ArrowDownIcon className="ml-2 h-4 w-4" />
-            ) : column.getIsSorted() === "asc" ? (
-              <ArrowUpIcon className="ml-2 h-4 w-4" />
-            ) : (
-              <CaretSortIcon className="ml-2 h-4 w-4" />
-            )}
-          </Button>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="outline"
+              size="sm"
+              className="-ml-3 h-8 data-[state=open]:bg-accent"
+            />
+          }
+        >
+          <span>{title}</span>
+          {/* <div className="inline-flex gap-2 items-center justify-center">{title}</div> */}
+          {column.getIsSorted() === "desc" ? (
+            <ArrowDownIcon className="ml-2 h-4 w-4" />
+          ) : column.getIsSorted() === "asc" ? (
+            <ArrowUpIcon className="ml-2 h-4 w-4" />
+          ) : (
+            <CaretSortIcon className="ml-2 h-4 w-4" />
+          )}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
           <DropdownMenuItem onClick={() => column.toggleSorting(false)}>
@@ -222,10 +224,8 @@ export function DataTableToolbar<TData>({
     <div className="flex items-center py-4">
       <div className="flex flex-1 items-center gap-2">
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button size="sm" variant="outline">
-              <ScanSearch className="w-4 h-4" />
-            </Button>
+          <DropdownMenuTrigger render={<Button size="sm" variant="outline" />}>
+            <ScanSearch className="w-4 h-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start">
             <DropdownMenuLabel>Search by</DropdownMenuLabel>
@@ -267,11 +267,11 @@ export function DataTableToolbar<TData>({
         )}
       </div>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm" className="ml-auto">
-            <Settings2 className="w-4 h-4 mr-1" />
-            View
-          </Button>
+        <DropdownMenuTrigger
+          render={<Button variant="outline" size="sm" className="ml-auto" />}
+        >
+          <Settings2 className="w-4 h-4 mr-1" />
+          View
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Toggle Columns</DropdownMenuLabel>

@@ -880,15 +880,17 @@ function HistoryTable({
                 </td>
                 <td className="px-4 py-3 text-right">
                   <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        disabled={disabled}
-                        aria-label="Task actions"
-                      >
-                        <MoreHorizontal aria-hidden="true" />
-                      </Button>
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          disabled={disabled}
+                          aria-label="Task actions"
+                        />
+                      }
+                    >
+                      <MoreHorizontal aria-hidden="true" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       {canResume && (

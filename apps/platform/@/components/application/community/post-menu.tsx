@@ -95,16 +95,18 @@ export function PostMenu({
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            roundness="full"
-            aria-label="More post actions"
-            className={cn("relative z-10 text-muted-foreground", className)}
-          >
-            <MoreHorizontal />
-          </Button>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon"
+              roundness="full"
+              aria-label="More post actions"
+              className={cn("relative z-10 text-muted-foreground", className)}
+            />
+          }
+        >
+          <MoreHorizontal />
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="end"
@@ -121,11 +123,12 @@ export function PostMenu({
           {canManage && (
             <>
               <DropdownMenuSeparator className="bg-border" />
-              <DropdownMenuItem className={itemClass} asChild>
-                <Link href={`/community/edit?postId=${postId}`}>
-                  <Pencil aria-hidden="true" />
-                  Edit post
-                </Link>
+              <DropdownMenuItem
+                className={itemClass}
+                render={<Link href={`/community/edit?postId=${postId}`} />}
+              >
+                <Pencil aria-hidden="true" />
+                Edit post
               </DropdownMenuItem>
               <DropdownMenuItem
                 className={cn(

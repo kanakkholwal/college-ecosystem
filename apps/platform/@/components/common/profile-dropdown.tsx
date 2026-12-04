@@ -13,7 +13,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuPortal,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
@@ -196,7 +195,7 @@ export default function ProfileDropdown({ user }: ProfileDropdownProps) {
   if (isDesktop) {
     return (
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+        <DropdownMenuTrigger render={trigger} />
         <DropdownMenuContent
           align="end"
           sideOffset={8}
@@ -208,16 +207,17 @@ export default function ProfileDropdown({ user }: ProfileDropdownProps) {
           <DropdownMenuSeparator />
 
           {primary ? (
-            <DropdownMenuItem asChild className={desktopRow}>
-              <Link href={primary.href}>
-                <primary.Icon
-                  className="size-4 text-muted-foreground"
-                  aria-hidden="true"
-                />
-                <span className="min-w-0 flex-1 truncate">
-                  {current ? `${primary.label} dashboard` : "Go to dashboard"}
-                </span>
-              </Link>
+            <DropdownMenuItem
+              className={desktopRow}
+              render={<Link href={primary.href} />}
+            >
+              <primary.Icon
+                className="size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <span className="min-w-0 flex-1 truncate">
+                {current ? `${primary.label} dashboard` : "Go to dashboard"}
+              </span>
             </DropdownMenuItem>
           ) : (
             <p className="px-2.5 py-2 text-caption text-muted-foreground">
@@ -239,52 +239,50 @@ export default function ProfileDropdown({ user }: ProfileDropdownProps) {
                 </span>
               </DropdownMenuSubTrigger>
               {/* Portaled: the parent panel clips (overflow + transform) any submenu rendered inside it. */}
-              <DropdownMenuPortal>
-                <DropdownMenuSubContent
-                  sideOffset={6}
-                  className="max-h-80 w-56 overflow-y-auto rounded-xl border-border bg-popover p-1.5 shadow-lg backdrop-blur-none"
-                >
-                  {dashboards.map((d) => (
-                    <DropdownMenuItem
-                      key={d.href}
-                      asChild
-                      className={desktopRow}
-                    >
+              <DropdownMenuSubContent
+                sideOffset={6}
+                className="max-h-80 w-56 overflow-y-auto rounded-xl border-border bg-popover p-1.5 shadow-lg backdrop-blur-none"
+              >
+                {dashboards.map((d) => (
+                  <DropdownMenuItem
+                    key={d.href}
+                    className={desktopRow}
+                    render={
                       <Link
                         href={d.href}
                         aria-current={d === current ? "page" : undefined}
-                      >
-                        <d.Icon
-                          className="size-4 text-muted-foreground"
-                          aria-hidden="true"
-                        />
-                        <span className="min-w-0 flex-1 truncate">
-                          {d.label}
-                        </span>
-                        {d === current && (
-                          <Check
-                            className="size-4 text-primary"
-                            aria-hidden="true"
-                          />
-                        )}
-                      </Link>
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuSubContent>
-              </DropdownMenuPortal>
+                      />
+                    }
+                  >
+                    <d.Icon
+                      className="size-4 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0 flex-1 truncate">{d.label}</span>
+                    {d === current && (
+                      <Check
+                        className="size-4 text-primary"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuSubContent>
             </DropdownMenuSub>
           )}
 
           <DropdownMenuSeparator />
           {account.map((row) => (
-            <DropdownMenuItem key={row.href} asChild className={desktopRow}>
-              <Link href={row.href}>
-                <row.Icon
-                  className="size-4 text-muted-foreground"
-                  aria-hidden="true"
-                />
-                {row.label}
-              </Link>
+            <DropdownMenuItem
+              key={row.href}
+              className={desktopRow}
+              render={<Link href={row.href} />}
+            >
+              <row.Icon
+                className="size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              {row.label}
             </DropdownMenuItem>
           ))}
           <DropdownMenuSub>
@@ -297,35 +295,31 @@ export default function ProfileDropdown({ user }: ProfileDropdownProps) {
               />
               <span className="flex-1">Help &amp; feedback</span>
             </DropdownMenuSubTrigger>
-            <DropdownMenuPortal>
-              <DropdownMenuSubContent
-                sideOffset={6}
-                className="w-60 rounded-xl border-border bg-popover p-1.5 shadow-lg backdrop-blur-none"
-              >
-                {help.map((row) => (
-                  <DropdownMenuItem
-                    key={row.href}
-                    asChild
-                    className={desktopRow}
-                  >
+            <DropdownMenuSubContent
+              sideOffset={6}
+              className="w-60 rounded-xl border-border bg-popover p-1.5 shadow-lg backdrop-blur-none"
+            >
+              {help.map((row) => (
+                <DropdownMenuItem
+                  key={row.href}
+                  className={desktopRow}
+                  render={
                     <a
                       href={row.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                    >
-                      <span className="min-w-0 flex-1 truncate">
-                        {row.label}
-                      </span>
-                      <row.Icon
-                        className="size-4 text-muted-foreground"
-                        aria-hidden="true"
-                      />
-                      <span className="sr-only">(opens in a new tab)</span>
-                    </a>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuSubContent>
-            </DropdownMenuPortal>
+                    />
+                  }
+                >
+                  <span className="min-w-0 flex-1 truncate">{row.label}</span>
+                  <row.Icon
+                    className="size-4 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuSubContent>
           </DropdownMenuSub>
 
           <DropdownMenuSeparator />

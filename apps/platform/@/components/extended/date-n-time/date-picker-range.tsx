@@ -51,29 +51,31 @@ export function DatePickerWithRange({ field, ...props }: DateTimePickerProps) {
 
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          id="date"
-          variant={"outline"}
-          className={cn(
-            "w-full justify-between text-left font-normal",
-            !field.value && "text-muted-foreground"
-          )}
-        >
-          {field.value?.from ? (
-            field.value.to ? (
-              <>
-                {format(field.value.from, "LLL dd, y")} -{" "}
-                {format(field.value.to, "LLL dd, y")}
-              </>
-            ) : (
-              format(field.value.from, "LLL dd, y")
-            )
+      <PopoverTrigger
+        render={
+          <Button
+            id="date"
+            variant={"outline"}
+            className={cn(
+              "w-full justify-between text-left font-normal",
+              !field.value && "text-muted-foreground"
+            )}
+          />
+        }
+      >
+        {field.value?.from ? (
+          field.value.to ? (
+            <>
+              {format(field.value.from, "LLL dd, y")} -{" "}
+              {format(field.value.to, "LLL dd, y")}
+            </>
           ) : (
-            <span>Pick a date</span>
-          )}
-          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-        </Button>
+            format(field.value.from, "LLL dd, y")
+          )
+        ) : (
+          <span>Pick a date</span>
+        )}
+        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">
         <Calendar

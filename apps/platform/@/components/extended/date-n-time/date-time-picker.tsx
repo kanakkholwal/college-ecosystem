@@ -85,29 +85,31 @@ export function DateTimePicker({
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          disabled={disabled}
-          className={cn(
-            "w-full justify-start text-left font-normal h-10 px-3",
-            !date && "text-muted-foreground",
-            className
-          )}
-        >
-          <CalendarIcon className="mr-2 h-4 w-4 opacity-50" />
-          {date ? (
-            <span className="flex items-center gap-2">
-              <span>{format(date, "PPP")}</span>
-              <span className="text-muted-foreground">at</span>
-              <span className="font-mono text-xs bg-muted px-1 py-0.5 rounded">
-                {format(date, "hh:mm aa")}
-              </span>
+      <PopoverTrigger
+        render={
+          <Button
+            variant="outline"
+            disabled={disabled}
+            className={cn(
+              "w-full justify-start text-left font-normal h-10 px-3",
+              !date && "text-muted-foreground",
+              className
+            )}
+          />
+        }
+      >
+        <CalendarIcon className="mr-2 h-4 w-4 opacity-50" />
+        {date ? (
+          <span className="flex items-center gap-2">
+            <span>{format(date, "PPP")}</span>
+            <span className="text-muted-foreground">at</span>
+            <span className="font-mono text-xs bg-muted px-1 py-0.5 rounded">
+              {format(date, "hh:mm aa")}
             </span>
-          ) : (
-            <span>{placeholder}</span>
-          )}
-        </Button>
+          </span>
+        ) : (
+          <span>{placeholder}</span>
+        )}
       </PopoverTrigger>
 
       <PopoverContent className="w-auto p-0" align="start">

@@ -43,6 +43,10 @@
     .rolling-digits-cell-out {
       animation: text-fade-out var(--duration-exit) var(--ease-ui-out) both;
     }
+    .menu-check path,
+    .menu-dot {
+      transition: none;
+    }
   }
   .skeleton-shimmer {
     background-image: linear-gradient(
@@ -137,6 +141,34 @@
   .rolling-digits-cell-out {
     animation: rolling-digits-cell-close var(--duration-overlay)
       var(--ease-ui-out) both;
+  }
+  .group\/slider:has(
+      [data-slot="slider-thumb"]:is([data-active], [data-dragging])
+    )
+    .slider-glide {
+    --slider-glide: var(--duration-instant);
+  }
+  .menu-check path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 250ms linear;
+  }
+  .menu-check[data-on="true"] path,
+  [data-checked]:not([data-checked="false"]) .menu-check path,
+  [data-slot="select-item"][data-selected] .menu-check path {
+    stroke-dashoffset: 0;
+  }
+  .menu-dot {
+    scale: 0.7;
+    opacity: 0;
+    transition:
+      scale 250ms var(--ease-out-quart),
+      opacity 250ms var(--ease-out-quart);
+  }
+  .menu-dot[data-on="true"],
+  [data-checked]:not([data-checked="false"]) .menu-dot {
+    scale: 1;
+    opacity: 1;
   }
 }
 

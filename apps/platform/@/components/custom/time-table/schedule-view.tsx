@@ -440,35 +440,37 @@ function GridBlock({
 
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          aria-label={`${day.label}, ${time}: ${block.events.map((e) => e.title).join(", ")}${isNow ? ", now" : ""}`}
-          className={cn(
-            "relative z-10 m-1 flex min-w-0 flex-col items-start overflow-hidden rounded-lg border bg-card p-2 text-left outline-none transition-[border-color,box-shadow] duration-150 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:border-border-strong dark:bg-background",
-            isNow ? "border-primary" : "border-border"
-          )}
-          style={style}
-        >
-          <span className="line-clamp-2 text-body font-medium text-foreground">
-            {primary.title}
+      <PopoverTrigger
+        render={
+          <button
+            type="button"
+            aria-label={`${day.label}, ${time}: ${block.events.map((e) => e.title).join(", ")}${isNow ? ", now" : ""}`}
+            className={cn(
+              "relative z-10 m-1 flex min-w-0 flex-col items-start overflow-hidden rounded-lg border bg-card p-2 text-left outline-none transition-[border-color,box-shadow] duration-150 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:border-border-strong dark:bg-background",
+              isNow ? "border-primary" : "border-border"
+            )}
+            style={style}
+          />
+        }
+      >
+        <span className="line-clamp-2 text-body font-medium text-foreground">
+          {primary.title}
+        </span>
+        <span className="line-clamp-1 text-caption text-muted-foreground">
+          {rest.length > 0
+            ? `+${rest.length} more`
+            : (primary.description ?? primary.heldBy ?? time)}
+        </span>
+        {span > 1 && primary.heldBy && primary.description && (
+          <span className="mt-1 line-clamp-1 text-caption text-muted-foreground">
+            {primary.heldBy}
           </span>
-          <span className="line-clamp-1 text-caption text-muted-foreground">
-            {rest.length > 0
-              ? `+${rest.length} more`
-              : (primary.description ?? primary.heldBy ?? time)}
+        )}
+        {isNow && (
+          <span className="mt-auto text-caption font-medium text-primary">
+            Now
           </span>
-          {span > 1 && primary.heldBy && primary.description && (
-            <span className="mt-1 line-clamp-1 text-caption text-muted-foreground">
-              {primary.heldBy}
-            </span>
-          )}
-          {isNow && (
-            <span className="mt-auto text-caption font-medium text-primary">
-              Now
-            </span>
-          )}
-        </button>
+        )}
       </PopoverTrigger>
       <PopoverContent
         align="start"

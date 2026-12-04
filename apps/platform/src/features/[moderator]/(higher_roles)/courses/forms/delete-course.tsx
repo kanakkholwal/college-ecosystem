@@ -72,11 +72,11 @@ export function DeleteCourse({
           if (!next) setTyped("");
         }}
       >
-        <AlertDialogTrigger asChild>
-          <Button variant="destructive_soft" className="shrink-0">
-            <Trash2 />
-            Delete course
-          </Button>
+        <AlertDialogTrigger
+          render={<Button variant="destructive_soft" className="shrink-0" />}
+        >
+          <Trash2 />
+          Delete course
         </AlertDialogTrigger>
         <AlertDialogContent className="rounded-2xl">
           <AlertDialogHeader>

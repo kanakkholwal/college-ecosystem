@@ -88,6 +88,7 @@ export function CelebrationDialog() {
   if (celebrated) return null;
   return (
     <Dialog
+      dismissOnBackdrop={false}
       open={isOpen}
       onOpenChange={(open) => {
         setIsOpen(open);
@@ -96,10 +97,7 @@ export function CelebrationDialog() {
         }
       }}
     >
-      <DialogContent
-        className="rounded-xl max-w-md shadow-2xl p-8 border-0 overflow-hidden"
-        onInteractOutside={(e) => e.preventDefault()}
-      >
+      <DialogContent className="rounded-xl max-w-md shadow-2xl p-8 border-0 overflow-hidden">
         {/* Decorative elements */}
         <div className="absolute top-0 left-0 w-32 h-32 bg-tertiary rounded-full opacity-20 blur-3xl -translate-y-1/2 translate-x-1/2 z-0" />
         <div className="absolute top-0 right-0 w-32 h-32 bg-secondary rounded-full opacity-20 blur-3xl -translate-y-1/2 translate-x-1/2 z-0" />
@@ -137,18 +135,20 @@ export function CelebrationDialog() {
                         Celebrate Again!
                     </Button> */}
 
-          <DialogClose asChild>
-            <Button
-              variant="default_soft"
-              size="lg"
-              className="w-full px-8 py-6"
-              onClick={() => {
-                handleExit();
-              }}
-            >
-              Continue Exploring
-              <Icon name="arrow-right" />
-            </Button>
+          <DialogClose
+            render={
+              <Button
+                variant="default_soft"
+                size="lg"
+                className="w-full px-8 py-6"
+                onClick={() => {
+                  handleExit();
+                }}
+              />
+            }
+          >
+            Continue Exploring
+            <Icon name="arrow-right" />
           </DialogClose>
         </div>
       </DialogContent>

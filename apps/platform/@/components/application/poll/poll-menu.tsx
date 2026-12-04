@@ -85,16 +85,18 @@ export function PollMenu({
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            roundness="full"
-            aria-label="More poll actions"
-            className={cn("relative z-10 text-muted-foreground", className)}
-          >
-            <MoreHorizontal />
-          </Button>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon"
+              roundness="full"
+              aria-label="More poll actions"
+              className={cn("relative z-10 text-muted-foreground", className)}
+            />
+          }
+        >
+          <MoreHorizontal />
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="end"

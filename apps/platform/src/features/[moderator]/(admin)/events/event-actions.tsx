@@ -89,27 +89,29 @@ export function EventRowMenu({ event }: { event: Target }) {
     <>
       {/* Non-modal so focus and pointer events come back before the dialog opens. */}
       <DropdownMenu modal={false}>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={`Actions for ${event.title}`}
-          >
-            <MoreHorizontal />
-          </Button>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`Actions for ${event.title}`}
+            />
+          }
+        >
+          <MoreHorizontal />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-40">
-          <DropdownMenuItem asChild>
-            <Link href={`/admin/events/${event.id}`}>
-              <Eye className="mr-2 size-4" aria-hidden="true" />
-              View
-            </Link>
+          <DropdownMenuItem
+            render={<Link href={`/admin/events/${event.id}`} />}
+          >
+            <Eye className="mr-2 size-4" aria-hidden="true" />
+            View
           </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href={`/admin/events/${event.id}/edit`}>
-              <Pencil className="mr-2 size-4" aria-hidden="true" />
-              Edit
-            </Link>
+          <DropdownMenuItem
+            render={<Link href={`/admin/events/${event.id}/edit`} />}
+          >
+            <Pencil className="mr-2 size-4" aria-hidden="true" />
+            Edit
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem

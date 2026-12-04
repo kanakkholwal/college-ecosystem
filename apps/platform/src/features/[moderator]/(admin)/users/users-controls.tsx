@@ -124,22 +124,25 @@ export function UserRowActions({
 }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={`Actions for ${name}`}
-          className="text-muted-foreground hover:text-foreground"
-        >
-          <Ellipsis aria-hidden="true" />
-        </Button>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`Actions for ${name}`}
+            className="text-muted-foreground hover:text-foreground"
+          />
+        }
+      >
+        <Ellipsis aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
-        <DropdownMenuItem asChild className="cursor-pointer gap-2">
-          <Link href={href}>
-            <UserRound className="size-4" aria-hidden="true" />
-            View details
-          </Link>
+        <DropdownMenuItem
+          className="cursor-pointer gap-2"
+          render={<Link href={href} />}
+        >
+          <UserRound className="size-4" aria-hidden="true" />
+          View details
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem

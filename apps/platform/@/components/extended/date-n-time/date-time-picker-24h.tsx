@@ -49,21 +49,23 @@ export function DateTimePicker24h(field: DateTimePicker24hTypeProps) {
 
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          variant={"outline"}
-          className={cn(
-            "w-full pl-3 text-left font-normal",
-            !field.value && "text-muted-foreground"
-          )}
-        >
-          {field.value ? (
-            format(field.value, "MM/dd/yyyy HH:mm")
-          ) : (
-            <span>MM/DD/YYYY HH:mm</span>
-          )}
-          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-        </Button>
+      <PopoverTrigger
+        render={
+          <Button
+            variant={"outline"}
+            className={cn(
+              "w-full pl-3 text-left font-normal",
+              !field.value && "text-muted-foreground"
+            )}
+          />
+        }
+      >
+        {field.value ? (
+          format(field.value, "MM/dd/yyyy HH:mm")
+        ) : (
+          <span>MM/DD/YYYY HH:mm</span>
+        )}
+        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0">
         <div className="sm:flex">
