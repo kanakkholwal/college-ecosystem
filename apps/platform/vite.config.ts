@@ -5,28 +5,35 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
+const BSON_FILE = /[\\/]bson[\\/]lib[\\/]bson\.[\w.]*js$/;
+
 /**
- * bson 7 draws crypto random bytes in ObjectId's static block, and Workers
- * forbid that while modules evaluate. Defer it to the first generated id.
+ * bson 7 draws crypto random bytes in ObjectId's static block, which Workers forbid while modules
+ * evaluate, and probes `node:v8`, which the dev module runner cannot load. Defer the first, drop the second.
  */
-function lazyBsonProcessUnique(): Plugin {
+function patchBson(code: string): string | undefined {
+  const eager = "this.PROCESS_UNIQUE = ByteUtils.randomBytes(5);";
+  const read = "const PROCESS_UNIQUE = this.PROCESS_UNIQUE;";
+  if (!code.includes(eager) || !code.includes(read)) return undefined;
+  return code
+    .replace(eager, "this.PROCESS_UNIQUE = null;")
+    .replace(
+      read,
+      "const PROCESS_UNIQUE = (this.PROCESS_UNIQUE ??= ByteUtils.randomBytes(5));"
+    )
+    .replace("globalThis?.process?.getBuiltinModule?.('v8') ?? {}", "{}");
+}
+
+function lazyBson(): Plugin {
   return {
-    name: "lazy-bson-process-unique",
+    name: "lazy-bson",
     enforce: "pre",
     transform(code, id) {
-      if (!/\/bson\/lib\/bson\.[\w.]*js$/.test(id)) return;
-      const eager = "this.PROCESS_UNIQUE = ByteUtils.randomBytes(5);";
-      const read = "const PROCESS_UNIQUE = this.PROCESS_UNIQUE;";
-      if (!code.includes(eager) || !code.includes(read)) {
+      if (!BSON_FILE.test(id)) return;
+      const patched = patchBson(code);
+      if (!patched)
         this.warn("bson layout changed; ObjectId may fail on Workers");
-        return;
-      }
-      return code
-        .replace(eager, "this.PROCESS_UNIQUE = null;")
-        .replace(
-          read,
-          "const PROCESS_UNIQUE = (this.PROCESS_UNIQUE ??= ByteUtils.randomBytes(5));"
-        );
+      return patched;
     },
   };
 }
@@ -55,10 +62,24 @@ export default defineConfig(({ mode }) => {
     },
     environments: {
       // Workers cap the upload at 3 MB gzipped on the free plan; Vite skips SSR minification by default.
-      ssr: { build: { minify: true } },
+      ssr: {
+        build: { minify: true },
+        // Dev pre-bundles deps with rolldown, which skips the Vite plugin above.
+        optimizeDeps: {
+          rolldownOptions: {
+            plugins: [
+              {
+                name: "lazy-bson-deps",
+                transform: (code: string, id: string) =>
+                  BSON_FILE.test(id) ? patchBson(code) : undefined,
+              },
+            ],
+          },
+        },
+      },
     },
     plugins: [
-      lazyBsonProcessUnique(),
+      lazyBson(),
       tailwindcss(),
       cloudflare({ viteEnvironment: { name: "ssr" } }),
       tanstackStart({
