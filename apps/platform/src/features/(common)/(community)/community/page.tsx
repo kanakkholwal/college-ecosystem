@@ -1,3 +1,4 @@
+import { BaseHeroSection } from "@/components/application/base-hero";
 import {
   CategoryChips,
   CategoryList,
@@ -51,29 +52,20 @@ export default function CommunitiesPage(props: { searchParams: SearchParams }) {
 
   return (
     <>
-      <header className="grid grid-cols-1 items-center gap-8 border-b border-border py-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_14rem]">
-        <div className="flex flex-col items-start">
-          <TiltedChip>{orgConfig.shortName} community</TiltedChip>
-          <h1 className="mt-4 text-balance text-heading-lg font-medium text-foreground md:text-display">
-            Ask, share and
-            <br />
-            <span className="text-primary">talk it through</span>
-          </h1>
-          <p className="mt-3 max-w-xl text-pretty text-body text-muted-foreground md:text-body-lg">
-            Questions, notes and ideas from students on campus. Pick a community
-            or start a thread of your own.
-          </p>
-          <ButtonLink
-            href={`/community/create${active ? `?c=${active.value}` : ""}`}
-            variant="default"
-            className="mt-6"
-          >
-            <PenLine />
-            New post
-          </ButtonLink>
-        </div>
-        <SignalTower className="hidden lg:block" />
-      </header>
+      <BaseHeroSection
+        badge={`${orgConfig.shortName} community`}
+        title="Ask, share and"
+        accent="talk it through"
+        description="Questions, notes and ideas from students on campus. Pick a community or start a thread of your own."
+      >
+        <ButtonLink
+          href={`/community/create${active ? `?c=${active.value}` : ""}`}
+          variant="default"
+        >
+          <PenLine />
+          New post
+        </ButtonLink>
+      </BaseHeroSection>
 
       <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_19rem]">
         <section aria-labelledby="feed-heading" className="min-w-0">

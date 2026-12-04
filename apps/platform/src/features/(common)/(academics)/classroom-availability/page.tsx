@@ -1,4 +1,5 @@
 import RoomCard, { RoomCardSkeleton } from "@/components/application/room/card";
+import { BaseHeroSection } from "@/components/application/base-hero";
 import SearchBox from "@/components/application/room/search";
 import { RoomFloor } from "@/components/illustrations/room-floor";
 import { TiltedChip } from "@/components/site/sections";
@@ -42,30 +43,22 @@ export default function RoomsPage(props: { searchParams: SearchParams }) {
 
   return (
     <div className="@container mx-auto flex w-full max-w-(--max-app-width) flex-col px-4 pb-12 md:px-6">
-      <header className="grid grid-cols-1 items-center gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="flex flex-col items-start">
+      <BaseHeroSection
+        badge={
           <TiltedChip>
             <span className="text-primary">Classrooms</span>, labs and halls
           </TiltedChip>
-          <h1 className="mt-4 text-balance text-heading-lg font-medium text-foreground md:text-display">
-            Find a free
-            <br />
-            <span className="text-primary">classroom</span>
-          </h1>
-          <p className="mt-3 max-w-xl text-pretty text-body text-muted-foreground md:text-body-lg">
-            Class representatives and faculty mark rooms as they use them, so
-            check when a room was last updated before you walk over.
-          </p>
-          <div className="mt-8 w-full rounded-3xl bg-card/85 p-2 backdrop-blur-xl dark:bg-background/85">
-            <Suspense
-              fallback={<Skeleton className="h-14 w-full rounded-2xl" />}
-            >
-              <SearchBox />
-            </Suspense>
-          </div>
+        }
+        title="Find a free"
+        accent="classroom"
+        description="Class representatives and faculty mark rooms as they use them, so check when a room was last updated before you walk over."
+      >
+        <div className="w-full max-w-2xl">
+          <Suspense fallback={<Skeleton className="h-12 w-full rounded-xl" />}>
+            <SearchBox />
+          </Suspense>
         </div>
-        <RoomFloor className="mx-auto hidden max-w-sm lg:block" />
-      </header>
+      </BaseHeroSection>
 
       <ErrorBoundaryWithSuspense
         key={`${query}|${status ?? ""}`}

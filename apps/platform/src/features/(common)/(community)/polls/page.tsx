@@ -1,3 +1,4 @@
+import { BaseHeroSection } from "@/components/application/base-hero";
 import {
   PollCard,
   PollCardSkeleton,
@@ -50,25 +51,17 @@ export default function PollsPage(props: { searchParams: { tab?: string } }) {
 
   return (
     <>
-      <header className="grid grid-cols-1 items-center gap-8 border-b border-border py-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_14rem]">
-        <div className="flex flex-col items-start">
-          <TiltedChip>{orgConfig.shortName} polls</TiltedChip>
-          <h1 className="mt-4 text-balance text-heading-lg font-medium text-foreground md:text-display">
-            Ask a question,
-            <br />
-            <span className="text-primary">let campus decide</span>
-          </h1>
-          <p className="mt-3 max-w-xl text-pretty text-body text-muted-foreground md:text-body-lg">
-            Quick polls from students. Pick an answer, vote, and see where
-            everyone stands.
-          </p>
-          <ButtonLink href="/polls/create" variant="default" className="mt-6">
-            <Plus />
-            New poll
-          </ButtonLink>
-        </div>
-        <BallotBox className="hidden lg:block" />
-      </header>
+      <BaseHeroSection
+        badge={`${orgConfig.shortName} polls`}
+        title="Ask a question,"
+        accent="let campus decide"
+        description="Quick polls from students. Pick an answer, vote, and see where everyone stands."
+      >
+        <ButtonLink href="/polls/create" variant="default">
+          <Plus />
+          New poll
+        </ButtonLink>
+      </BaseHeroSection>
 
       <section aria-labelledby="polls-heading" className="mt-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
