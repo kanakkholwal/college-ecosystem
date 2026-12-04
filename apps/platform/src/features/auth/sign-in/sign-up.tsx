@@ -260,7 +260,11 @@ export default function SignUpForm() {
                   {LABELS.password}
                 </FormLabel>
                 <FormControl>
-                  <PasswordInput {...field} autoComplete="new-password" />
+                  <PasswordInput
+                    {...field}
+                    autoComplete="new-password"
+                    placeholder="At least 8 characters"
+                  />
                 </FormControl>
                 <FormDescription className="text-caption">
                   At least 8 characters, with an uppercase letter, a lowercase

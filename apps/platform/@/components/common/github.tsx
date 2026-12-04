@@ -25,11 +25,11 @@ function RepoButton({
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${label} on GitHub, ${count}`}
-      className="inline-flex h-9 items-center gap-2 rounded-lg bg-card pl-3 pr-1.5 text-body font-medium text-foreground outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-background px-2.5 text-sm font-medium text-foreground shadow-(--surface-shadow) outline-none transition-[scale,color] duration-(--duration-fast) hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:scale-(--press-scale) dark:bg-popover"
     >
-      <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
+      <Icon className="size-3.5 text-muted-foreground" aria-hidden="true" />
       {label}
-      <span className="rounded-full bg-muted px-2 py-0.5 text-caption tabular-nums text-foreground">
+      <span className="tabular-nums text-muted-foreground">
         {compact.format(count)}
       </span>
     </a>

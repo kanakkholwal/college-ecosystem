@@ -178,7 +178,11 @@ export default function SignInForm() {
                   </Link>
                 </div>
                 <FormControl>
-                  <PasswordInput {...field} autoComplete="current-password" />
+                  <PasswordInput
+                    {...field}
+                    autoComplete="current-password"
+                    placeholder="Your password"
+                  />
                 </FormControl>
                 <FormMessage aria-live="polite" />
               </FormItem>

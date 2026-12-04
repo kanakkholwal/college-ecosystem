@@ -1,20 +1,17 @@
-import {
-  StaggerChildrenContainer,
-  StaggerChildrenItem,
-} from "@/components/animation/motion";
 import { Icon, type IconType } from "@/components/icons";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { GitBranch, Github, Star, Users } from "lucide-react";
+import { GitBranch, Star, Users } from "lucide-react";
 import { Suspense } from "react";
 import { useServerData } from "~/lib/query";
 import { getRepoStatsFn } from "~/lib/third-party/github.fn";
 import { appConfig } from "~/project.config";
-import { ButtonLink } from "../utils/link";
-import GithubRepoButtons from "./github";
 
 interface GithubBannerProps {
   className?: string;
 }
+
+const compact = new Intl.NumberFormat("en", { notation: "compact" });
 
 export default function GithubBanner(props: GithubBannerProps) {
   return (
@@ -26,129 +23,81 @@ export default function GithubBanner(props: GithubBannerProps) {
 
 function GithubBannerContent({ className }: GithubBannerProps) {
   const stats = useServerData(["github-stats"], () => getRepoStatsFn());
+  const [owner, repo] = appConfig.githubUri.split("/");
 
   return (
-    <section className={cn("py-20 lg:py-28 overflow-hidden", className)}>
-      <StaggerChildrenContainer className="container mx-auto px-4 max-w-5xl">
-        <div className="text-center space-y-4 mb-12">
-          <div className="inline-flex -rotate-2 items-center rounded-md px-2.5 py-1 text-caption font-semibold text-foreground bg-card">
-            <Github className="mr-2 size-3" /> Open Source
-          </div>
-          <h2 className="text-heading-lg font-medium text-foreground">
-            Transparency at Core.
-          </h2>
-          <p className="mx-auto max-w-2xl text-balance text-body text-muted-foreground md:text-body-lg">
-            This platform is built by students, for students. We believe in open
-            collaboration to make academic resources accessible to everyone.
-          </p>
-        </div>
-
-        <StaggerChildrenItem>
-          <div className="relative w-full overflow-hidden rounded-3xl bg-card">
-            {/* Background Grid Pattern */}
-            <div className="plate-grid pointer-events-none absolute inset-0 opacity-50" />
-            <div className="pointer-events-none absolute right-0 bottom-0 z-0 h-2/3 w-2/3">
-              <svg
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 hidden h-full w-full"
-                style={{
-                  maskImage:
-                    "radial-gradient(circle at 100% 100%, black 60%, transparent 100%)",
-                  WebkitMaskImage:
-                    "radial-gradient(circle at 100% 100%, black 60%, transparent 100%)",
-                  opacity: "0.4",
-                }}
-              >
-                <defs>
-                  <pattern
-                    id=":S1:"
-                    width={40}
-                    height={40}
-                    patternUnits="userSpaceOnUse"
-                    x={-1}
-                    y={-1}
-                  >
-                    <path d="M.5 40V.5H40" fill="none" strokeDasharray={0} />
-                  </pattern>
-                </defs>
-                <rect
-                  width="100%"
-                  height="100%"
-                  strokeWidth={0}
-                  fill="url(#:S1:)"
-                />
-              </svg>
-            </div>
-            <div className="flex flex-col lg:flex-row">
-              {/* Left: Repo Info */}
-              <div className="flex-1 p-8 lg:p-12 space-y-8">
-                <div>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2 font-mono">
-                    <Icon name="github" className="size-4" />
-                    <span>github.com</span>
-                  </div>
-                  <h3 className="font-mono text-heading-sm font-medium text-foreground">
-                    {appConfig.githubUri.split("/")[0]}{" "}
-                    <span className="text-muted-foreground">/</span>{" "}
-                    {appConfig.githubUri.split("/")[1]}
-                  </h3>
-                </div>
-
-                {/* Stats Row */}
-                <div className="flex items-center gap-6 border-t border-border pt-8 sm:gap-12">
-                  <StatItem
-                    Icon={Star}
-                    value={stats.stars}
-                    label="Stars"
-                    href={`${appConfig.githubRepo}/stargazers`}
-                  />
-                  <div className="h-8 w-px bg-border" />
-                  <StatItem
-                    Icon={GitBranch}
-                    value={stats.forks}
-                    label="Forks"
-                    href={`${appConfig.githubRepo}/network/members`}
-                  />
-                  <div className="h-8 w-px bg-border" />
-                  <StatItem
-                    Icon={Users}
-                    value={`${stats.contributors}+`}
-                    label="Contributors"
-                    href={`${appConfig.githubRepo}/graphs/contributors`}
-                  />
-                </div>
-              </div>
-
-              {/* Right: Actions (Desktop) / Bottom (Mobile) */}
-              <div className="relative flex flex-col justify-center gap-3 border-t border-border p-8 lg:w-72 lg:border-t-0 lg:border-l">
-                <GithubRepoButtons />
-                <ButtonLink
-                  href={`${appConfig.githubRepo}/issues`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="ghost"
-                  size="sm"
-                  className="w-fit px-0 text-muted-foreground hover:bg-transparent hover:text-foreground"
-                >
-                  Report an issue
-                </ButtonLink>
-              </div>
-            </div>
-          </div>
-        </StaggerChildrenItem>
-
-        {/* --- SOCIAL DOCK (Footer) --- */}
-        <StaggerChildrenItem className="mt-16 text-center space-y-6">
-          <div className="space-y-1">
-            <h4 className="text-caption font-semibold text-muted-foreground">
-              Maintained By
-            </h4>
-            <p className="text-body-lg font-medium text-foreground">
-              {appConfig.creator || "The Community"}
+    <section
+      aria-labelledby="open-source"
+      className={cn("mx-auto w-full max-w-3xl px-4 py-16", className)}
+    >
+      <div className="rounded-2xl bg-card p-1">
+        <div className="flex flex-col gap-6 rounded-xl bg-background p-6 sm:p-8 dark:bg-popover">
+          <div className="flex flex-col gap-2">
+            <p className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+              <Icon name="github" className="size-3.5" />
+              {owner}/{repo}
+            </p>
+            <h2
+              id="open-source"
+              className="text-2xl font-medium tracking-tight text-foreground"
+            >
+              Built in the open
+            </h2>
+            <p className="max-w-xl text-pretty text-sm text-muted-foreground">
+              Students build and run this platform. The code is public, so
+              anyone can read how it works, report a bug or send a fix.
             </p>
           </div>
 
-          <div className="inline-flex items-center justify-center rounded-2xl bg-card p-1.5">
+          <dl className="grid grid-cols-3 gap-4">
+            <Stat
+              Icon={Star}
+              label="Stars"
+              value={compact.format(stats.stars)}
+            />
+            <Stat
+              Icon={GitBranch}
+              label="Forks"
+              value={compact.format(stats.forks)}
+            />
+            <Stat
+              Icon={Users}
+              label="Contributors"
+              value={`${stats.contributors}+`}
+            />
+          </dl>
+
+          <div className="flex flex-wrap gap-2">
+            <Button
+              href={appConfig.githubRepo}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="dark"
+              size="sm"
+            >
+              <Star />
+              Star on GitHub
+            </Button>
+            <Button
+              href={`${appConfig.githubRepo}/issues`}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="secondary"
+              size="sm"
+            >
+              Report an issue
+            </Button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-2.5 pb-1.5">
+          <p className="text-xs text-muted-foreground">
+            Maintained by{" "}
+            <span className="text-foreground">
+              {appConfig.creator || "the community"}
+            </span>
+          </p>
+          <div className="flex items-center gap-0.5">
             {(Object.entries(appConfig.socials) as [IconType, string][]).map(
               ([key, value]) => (
                 <a
@@ -156,52 +105,39 @@ function GithubBannerContent({ className }: GithubBannerProps) {
                   href={value}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group relative flex items-center justify-center size-10 rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground transition-all active:scale-95"
-                  aria-label={`Visit our ${key}`}
+                  aria-label={key}
+                  title={key}
+                  className="grid size-7 place-items-center rounded-md text-muted-foreground outline-none transition-colors duration-(--duration-fast) hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-popover"
                 >
-                  <Icon name={key} className="size-5" />
-
-                  {/* Tooltip */}
-                  <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-popover px-2 py-1 text-caption font-medium capitalize text-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
-                    {key}
-                  </span>
+                  <Icon name={key} className="size-3.5" />
                 </a>
               )
             )}
           </div>
-        </StaggerChildrenItem>
-      </StaggerChildrenContainer>
+        </div>
+      </div>
     </section>
   );
 }
 
-// --- SUB-COMPONENTS ---
-
-function StatItem({
-  Icon,
-  value,
+function Stat({
+  Icon: StatIcon,
   label,
-  href,
+  value,
 }: {
-  Icon: React.FC<React.SVGProps<SVGSVGElement>>;
-  value: string | number;
+  Icon: typeof Star;
   label: string;
-  href: string;
+  value: string;
 }) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group flex flex-col gap-1 hover:opacity-80 transition-opacity"
-    >
-      <div className="flex items-center gap-2 text-heading-sm font-medium tabular-nums text-foreground">
-        <Icon className="size-5 text-muted-foreground group-hover:text-primary transition-colors" />
-        {value}
-      </div>
-      <span className="pl-7 text-caption font-medium text-muted-foreground">
+    <div className="flex flex-col gap-1 rounded-xl bg-card p-3">
+      <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <StatIcon className="size-3.5" aria-hidden="true" />
         {label}
-      </span>
-    </a>
+      </dt>
+      <dd className="text-xl font-medium tabular-nums text-foreground">
+        {value}
+      </dd>
+    </div>
   );
 }

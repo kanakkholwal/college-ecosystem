@@ -165,7 +165,11 @@ export default function ResetPassword() {
                   {LABELS.newPassword}
                 </FormLabel>
                 <FormControl>
-                  <PasswordInput {...field} autoComplete="new-password" />
+                  <PasswordInput
+                    {...field}
+                    autoComplete="new-password"
+                    placeholder="New password"
+                  />
                 </FormControl>
                 <FormDescription className="text-caption">
                   At least 8 characters, with an uppercase letter, a lowercase
@@ -185,7 +189,11 @@ export default function ResetPassword() {
                   {LABELS.confirmNewPassword}
                 </FormLabel>
                 <FormControl>
-                  <PasswordInput {...field} autoComplete="new-password" />
+                  <PasswordInput
+                    {...field}
+                    autoComplete="new-password"
+                    placeholder="Repeat the new password"
+                  />
                 </FormControl>
                 <FormMessage aria-live="polite" />
               </FormItem>
