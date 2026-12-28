@@ -31,6 +31,7 @@ import {
   type EmailTemplateProps,
   sendEmail,
 } from "~/lib/email";
+import { resolveEmailProvider } from "~/lib/email/providers";
 
 const VERIFY_EMAIL_PATH_PREFIX = "/auth/verify-mail";
 const RESET_PASSWORD_PATH_PREFIX = "/auth/reset-password";
@@ -68,6 +69,21 @@ export function isOrgEmail(email: string): boolean {
 // recorded per request and turned into an error response by the after hook below.
 const emailSendFailed = defineRequestState(() => false);
 
+function describeError(err: unknown): string {
+  if (!(err instanceof Error)) return String(err);
+  const { code, cause } = err as Error & { code?: unknown };
+  const causeText = cause instanceof Error ? ` (cause: ${cause.message})` : "";
+  return `${err.name}: ${err.message || "no message"}${code ? ` [${String(code)}]` : ""}${causeText}`;
+}
+
+function emailProviderName(): string {
+  try {
+    return resolveEmailProvider();
+  } catch (err) {
+    return `unresolved (${err instanceof Error ? err.message : String(err)})`;
+  }
+}
+
 async function sendAuthEmail<T extends EmailTemplateId>(
   template: T,
   to: string,
@@ -76,7 +92,11 @@ async function sendAuthEmail<T extends EmailTemplateId>(
   try {
     await sendEmail({ template, to, props });
   } catch (err) {
-    console.error(`[auth] ${template} email to ${to} failed`, err);
+    // Workers logs keep only the stack of a logged Error, so the cause is spelled out in the message.
+    console.error(
+      `[auth] ${template} email to ${to} failed via ${emailProviderName()}: ${describeError(err)}`,
+      err
+    );
     if (await hasRequestState()) await emailSendFailed.set(true);
   }
 }

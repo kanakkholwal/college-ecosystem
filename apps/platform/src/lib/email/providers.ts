@@ -28,10 +28,28 @@ export type Transport = {
   sendMail(message: MailMessage): Promise<{ rejected?: unknown }>;
 };
 
-// nodemailer needs raw sockets, so it loads only for the SMTP providers, never on the Workers HTTP path.
+// nodemailer loads only for the SMTP providers. On Workers it rides node:net/node:tls, but workerd
+// refuses TLS to a bare IP, so the socket is opened by hostname instead of nodemailer's resolved
+// address; nodemailer still upgrades with STARTTLS on 587 and checks the certificate.
 async function smtp(options: SMTPOptions): Promise<Transport> {
-  const { default: nodemailer } = await import("nodemailer");
-  return nodemailer.createTransport(options);
+  const [{ default: nodemailer }, net, tls] = await Promise.all([
+    import("nodemailer"),
+    import("node:net"),
+    import("node:tls"),
+  ]);
+  const { host, port, secure } = options;
+  return nodemailer.createTransport({
+    ...options,
+    getSocket(_options, callback) {
+      const socket = secure
+        ? tls.connect({ host, port, servername: host })
+        : net.connect({ host, port });
+      socket.once(secure ? "secureConnect" : "connect", () =>
+        callback(null, { connection: socket, secured: secure })
+      );
+      socket.once("error", (error) => callback(error));
+    },
+  });
 }
 type SMTPOptions = {
   host: string;
@@ -112,11 +130,15 @@ function isEmailProvider(value: string): value is EmailProvider {
 export function resolveEmailProvider(): EmailProvider {
   const configured = process.env.EMAIL_PROVIDER?.trim().toLowerCase();
   if (!configured) {
+    // Resend first: plain HTTPS, so it needs nothing from the Workers socket layer that SMTP does.
+    if (process.env.RESEND_API_KEY) return "resend";
     if (process.env.MAIL_EMAIL && process.env.MAIL_PASSWORD)
       return "mail-server";
+    if (process.env.BREVO_SMTP_LOGIN && process.env.BREVO_SMTP_KEY)
+      return "brevo";
     if (process.env.NODE_ENV === "production") {
       throw new Error(
-        "[email] Set EMAIL_PROVIDER, or MAIL_EMAIL and MAIL_PASSWORD for the mail-server SMTP setup"
+        "[email] Set RESEND_API_KEY, MAIL_EMAIL and MAIL_PASSWORD, or EMAIL_PROVIDER"
       );
     }
     return "console";
