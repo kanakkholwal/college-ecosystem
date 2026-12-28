@@ -22,18 +22,13 @@
     "cors": "^2.8.5",
     "dotenv": "^17.4.2",
     "drizzle-orm": "^0.45.2",
-    "exceljs": "^4.4.0",
     "express": "^4.22.2",
     "express-rate-limit": "^8.6.2",
-    "multer": "^2.0.1",
     "node-html-parser": "^9.0.1",
-    "read-excel-file": "^9.3.10",
-    "socket.io": "^4.8.1",
     "zod": "^3.25.76"
   },
   "devDependencies": {
     "@types/express": "^5.0.0",
-    "@types/multer": "^2.2.0",
     "@types/node": "^26.2.0",
     "@types/ws": "^8.5.14",
     "tsconfig-paths": "^4.2.0",
