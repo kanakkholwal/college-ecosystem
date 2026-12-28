@@ -47,3 +47,6 @@ src/routeTree.gen.ts
 
 # cloudflare workers local secrets
 .dev.vars
+
+# cf CLI output and generated types
+.cloudflare/
