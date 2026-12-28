@@ -80,109 +80,40 @@ Please follow these steps:
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) >= 20
-- [Yarn](https://yarnpkg.com/) or [NPM](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm)
-- [Next.js](https://nextjs.org/docs)
+- [Bun](https://bun.sh) 1.3 or newer and [Node.js](https://nodejs.org/) 22 or newer
+- A PostgreSQL database: a free [Neon](https://neon.com) project, or the Postgres in `docker-compose.yml`
 
-### Initial Setup
-
-To get started with the College Ecosystem on your local machine, follow these steps:
-
-### Clone the Repository
+### Clone and install
 
 ```bash
 git clone https://github.com/kanakkholwal/college-ecosystem.git
 cd college-ecosystem
-
+bun install
 ```
 
-### Install Dependencies
+`bun install` at the root installs every app in `apps/*` (Bun workspaces). Add a package to one app with:
 
 ```bash
-yarn install
-# or
-npm install
-# or
-pnpm install --no-frozen-lockfile --prod=false
-
+cd apps/platform && bun add some-package
 ```
 
-This command installs dependencies for all projects defined in the apps directory.
+### Configure and run
 
-#### For individual projects
+Env setup, database tables and running each app are covered in the [README](README.md#getting-started). In short:
 
 ```bash
-npm install --workspace=platform
+cp apps/platform/.env.example apps/platform/.env.development
+cd apps/platform && bun run db:push:dev && cd ../..
+bun run dev:platform   # the web app on http://localhost:3000
+bun run dev:server     # the scraping and mail Worker under cf dev
 ```
 
-#### Specific package
+### Checks before a pull request
 
 ```bash
-npm install some-package --workspace=platform
+bun run check                      # Biome lint and format
+cd apps/platform && bun run build  # Vite build plus a full typecheck
+cd apps/server && bun run typecheck
 ```
 
-## Usage
-
-### Running Projects/Apps (app/\*)
-
-To run individual projects locally:
-
-```bash
-yarn workspace [app-name] run dev
-# or
-npm run --workspace=[app-name] dev
-# or
-turbo dev --filter=[app-name]
-# e.g.
-turbo dev --filter=platform
-
-```
-
-### Building Projects/Apps (app/\*)
-
-To build individual projects for production:
-
-#### Platform
-
-```bash
-yarn workspace [app-name] run build
-# or
-npm run --workspace=[app-name] build
-# or
-turbo build --filter=[app-name]
-# e.g.
-turbo build --filter=platform
-
-
-```
-
-### Running Turbo Commands
-
-To utilize Turbo Repo for optimized workflows:
-
-```bash
-yarn turbo run [command]
-# or
-npx turbo run [command]
-# or
-turbo [command]
-```
-
-Replace [command] with `build`, `dev`, `lint`, or `test` as needed.
-
-## Scripts
-
-The root `package.json` file defines scripts for common tasks:
-
-```json
-{
-  "scripts": {
-    "dev": "turbo run dev",
-    "build": "turbo run build",
-    "lint": "turbo run lint",
-    "test": "turbo run test",
-    "format": "biome format --write .",
-    "check": "biome check ."
-  }
-}
-```
+Both apps deploy to Cloudflare Workers from `main` through GitHub Actions; pull requests do not deploy.
