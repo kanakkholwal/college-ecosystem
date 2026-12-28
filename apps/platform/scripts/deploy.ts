@@ -19,7 +19,6 @@ const force = flag("--force");
 // Must be set or the deployed app cannot sign in or reach its data.
 const REQUIRED = [
   "DATABASE_URL",
-  "MONGODB_URI",
   "BETTER_AUTH_SECRET",
   "BETTER_AUTH_URL",
   "GOOGLE_ID",

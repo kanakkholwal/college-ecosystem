@@ -1,24 +1,38 @@
 import { createServerFn } from "@tanstack/react-start";
+import { and, asc, eq } from "drizzle-orm";
 import { invalidateRouter } from "~/lib/router-ref";
-import dbConnect from "src/lib/dbConnect";
 import { getCurrentSession } from "~/auth/guards";
 import { ROLES_ENUMS } from "~/constants";
 import {
   type RawAnnouncementType,
   rawAnnouncementSchema,
 } from "~/constants/common.announcement";
-import { isObjectIdString } from "~/constants/hostel_n_outpass";
+import { db } from "~/db/connect";
+import { isEntityId } from "~/db/ids";
+import { announcements } from "~/db/schema";
 import {
   type ActionResult,
   runAction,
   UserFacingError,
 } from "~/lib/action-result";
-import Announcement, {
+import {
   type AnnouncementTypeWithId,
-} from "~/models/announcement";
-import { serialize } from "~/utils/serialize";
+  liveAnnouncement,
+  toAnnouncement,
+} from "./content.rows";
+
+export type { AnnouncementTypeWithId } from "./content.rows";
 
 const ANNOUNCEMENT_NOT_FOUND = "Announcement not found";
+
+async function findLiveAnnouncement(id: string) {
+  const [row] = await db
+    .select()
+    .from(announcements)
+    .where(and(eq(announcements.id, id), liveAnnouncement))
+    .limit(1);
+  return row;
+}
 
 const createAnnouncementServerFn = createServerFn({ method: "POST" })
   .validator((args: unknown) => args as [RawAnnouncementType])
@@ -32,16 +46,15 @@ const createAnnouncementServerFn = createServerFn({ method: "POST" })
           );
         }
         const data = rawAnnouncementSchema.parse(announcementData);
-        await dbConnect();
-        const announcement = new Announcement({
-          ...data,
-          createdBy: {
-            id: session.user.id,
-            name: session.user.name,
-            username: session.user.username,
-          },
+        await db.insert(announcements).values({
+          title: data.title,
+          content: data.content,
+          relatedFor: data.relatedFor,
+          expiresAt: data.expiresAt,
+          createdById: session.user.id,
+          createdByName: session.user.name,
+          createdByUsername: session.user.username,
         });
-        await announcement.save();
         return "Announcement created successfully";
       });
     }
@@ -58,9 +71,12 @@ export const createAnnouncement = async (
 const getAnnouncementsServerFn = createServerFn({ method: "POST" }).handler(
   async (): Promise<AnnouncementTypeWithId[]> => {
     try {
-      await dbConnect();
-      const announcements = await Announcement.find();
-      return serialize<AnnouncementTypeWithId[]>(announcements);
+      const rows = await db
+        .select()
+        .from(announcements)
+        .where(liveAnnouncement)
+        .orderBy(asc(announcements.createdAt));
+      return rows.map(toAnnouncement);
     } catch (err) {
       console.error(err);
       throw new Error("Failed to fetch announcements");
@@ -76,11 +92,10 @@ export const getAnnouncements = async () => {
 const getAnnouncementByIdServerFn = createServerFn({ method: "POST" })
   .validator((args: unknown) => args as [string])
   .handler(async ({ data: [id] }): Promise<AnnouncementTypeWithId | null> => {
-    if (!isObjectIdString(id)) return null;
+    if (!isEntityId(id)) return null;
     try {
-      await dbConnect();
-      const announcement = await Announcement.findById(id);
-      return serialize<AnnouncementTypeWithId | null>(announcement);
+      const row = await findLiveAnnouncement(id);
+      return row ? toAnnouncement(row) : null;
     } catch (err) {
       console.error(err);
       throw new Error("Failed to fetch announcement");
@@ -103,23 +118,28 @@ const updateAnnouncementServerFn = createServerFn({ method: "POST" })
             "You need to be logged in to update an announcement"
           );
         }
-        if (!isObjectIdString(id))
-          throw new UserFacingError(ANNOUNCEMENT_NOT_FOUND);
+        if (!isEntityId(id)) throw new UserFacingError(ANNOUNCEMENT_NOT_FOUND);
         // Parsing strips unknown keys, so the client can never overwrite createdBy.
         const data = rawAnnouncementSchema.parse(announcementData);
-        await dbConnect();
-        const announcement = await Announcement.findById(id);
+        const announcement = await findLiveAnnouncement(id);
         if (!announcement) throw new UserFacingError(ANNOUNCEMENT_NOT_FOUND);
         if (
-          announcement.createdBy.id !== session.user.id &&
+          announcement.createdById !== session.user.id &&
           session.user.role !== ROLES_ENUMS.ADMIN
         ) {
           throw new UserFacingError(
             "You are not authorized to update this announcement"
           );
         }
-        announcement.set(data);
-        await announcement.save();
+        await db
+          .update(announcements)
+          .set({
+            title: data.title,
+            content: data.content,
+            relatedFor: data.relatedFor,
+            expiresAt: data.expiresAt,
+          })
+          .where(eq(announcements.id, id));
         return "Announcement updated successfully";
       });
     }
@@ -146,20 +166,18 @@ const deleteAnnouncementServerFn = createServerFn({ method: "POST" })
           "You need to be logged in to delete an announcement"
         );
       }
-      if (!isObjectIdString(id))
-        throw new UserFacingError(ANNOUNCEMENT_NOT_FOUND);
-      await dbConnect();
-      const announcement = await Announcement.findById(id);
+      if (!isEntityId(id)) throw new UserFacingError(ANNOUNCEMENT_NOT_FOUND);
+      const announcement = await findLiveAnnouncement(id);
       if (!announcement) throw new UserFacingError(ANNOUNCEMENT_NOT_FOUND);
       if (
-        announcement.createdBy.id !== session.user.id &&
+        announcement.createdById !== session.user.id &&
         session.user.role !== ROLES_ENUMS.ADMIN
       ) {
         throw new UserFacingError(
           "You are not authorized to delete this announcement"
         );
       }
-      await announcement.deleteOne();
+      await db.delete(announcements).where(eq(announcements.id, id));
       return "Announcement deleted successfully";
     });
   });

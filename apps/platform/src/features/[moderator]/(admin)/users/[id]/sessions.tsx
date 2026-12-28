@@ -216,7 +216,7 @@ export function UserSessions({
                     {session.ipAddress && (
                       <>
                         {" · "}
-                        <span className="font-mono">{session.ipAddress}</span>
+                        <span>{session.ipAddress}</span>
                       </>
                     )}
                   </p>

@@ -7,7 +7,7 @@ import {
   Clock,
   LogOut,
 } from "lucide-react";
-import type { OutPassType } from "~/models/hostel_n_outpass";
+import type { OutPassType } from "~/types/hostel";
 
 export type PassState =
   | "pending"

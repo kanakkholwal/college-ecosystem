@@ -14,7 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ButtonLink } from "@/components/utils/link";
 import { cn } from "@/lib/utils";
 import { Link } from "~/lib/router";
-import type { HostelType, OutPassType } from "~/models/hostel_n_outpass";
+import type { HostelType, OutPassType } from "~/types/hostel";
 
 /** Grey rim that holds raised tiles, as on the admin dashboard. */
 export const FRAME = "rounded-2xl bg-card p-1";

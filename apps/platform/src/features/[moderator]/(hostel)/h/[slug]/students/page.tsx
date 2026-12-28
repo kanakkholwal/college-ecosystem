@@ -254,7 +254,7 @@ function ResidentName({
       >
         {resident.name}
       </Link>
-      <span className="block font-mono text-caption text-muted-foreground">
+      <span className="block text-caption text-muted-foreground">
         {resident.rollNumber}
       </span>
     </span>
@@ -265,7 +265,7 @@ function Room({ value }: { value: string }) {
   return value === "UNKNOWN" ? (
     <span className="text-muted-foreground">not set</span>
   ) : (
-    <span className="font-mono text-foreground">{value}</span>
+    <span className="text-foreground">{value}</span>
   );
 }
 

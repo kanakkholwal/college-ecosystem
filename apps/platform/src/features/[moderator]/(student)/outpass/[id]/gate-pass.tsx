@@ -62,7 +62,7 @@ export function GatePassCode({
           className="h-auto w-full"
         />
       </div>
-      <p className="text-center font-mono text-caption text-muted-foreground">
+      <p className="text-center text-caption text-muted-foreground">
         {value}
       </p>
       <Button variant="outline" size="lg" onClick={download} disabled={saving}>

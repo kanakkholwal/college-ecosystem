@@ -1,7 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { eq } from "drizzle-orm";
+import { db } from "~/db/connect";
+import { outpasses } from "~/db/schema";
 import { authorizeHostelManager } from "~/lib/hostel-access";
-import { OutPassModel, type OutPassType } from "~/models/hostel_n_outpass";
-import { serialize } from "~/utils/serialize";
+import { findOutpasses } from "~/lib/hostel-db";
+import type { OutPassType } from "~/types/hostel";
 
 const toInt = (value: string | null, fallback: number) =>
   Number.parseInt(value ?? "", 10) || fallback;
@@ -29,19 +32,13 @@ async function GET(request: Request) {
     );
     const hostelId = access.hostel._id;
 
-    const [outPasses, totalCount] = await Promise.all([
-      OutPassModel.find({ hostel: hostelId })
-        .populate("hostel", "_id name slug gender")
-        .populate("student", "_id name email rollNumber")
-        .sort({ createdAt: -1 })
-        .skip((page - 1) * limit)
-        .limit(limit)
-        .lean(),
-      OutPassModel.countDocuments({ hostel: hostelId }),
+    const mine = eq(outpasses.hostelId, hostelId);
+    const [rows, totalCount] = await Promise.all([
+      findOutpasses(mine, { limit, offset: (page - 1) * limit }),
+      db.$count(outpasses, mine),
     ]);
 
     const groupedOutPasses: Record<string, OutPassType[]> = {};
-    const rows = serialize<OutPassType[]>(outPasses);
     for (const outPass of rows) {
       groupedOutPasses[outPass.status] ??= [];
       groupedOutPasses[outPass.status].push(outPass);

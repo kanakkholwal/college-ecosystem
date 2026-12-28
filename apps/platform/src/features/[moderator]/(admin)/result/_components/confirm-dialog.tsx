@@ -82,7 +82,7 @@ export function ConfirmDialog({
         {requireText && (
           <div className="flex flex-col gap-2">
             <Label htmlFor={inputId} className="text-body text-foreground">
-              Type <span className="font-mono font-medium">{requireText}</span>{" "}
+              Type <span className="font-medium">{requireText}</span>{" "}
               to confirm
             </Label>
             <Input

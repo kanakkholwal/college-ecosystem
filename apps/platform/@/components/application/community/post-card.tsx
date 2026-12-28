@@ -4,7 +4,7 @@ import { formatDistanceToNowStrict } from "date-fns";
 import { Eye } from "lucide-react";
 import { Image } from "@unpic/react";
 import { Link } from "~/lib/router";
-import type { CommunityPostTypeWithId } from "~/models/community";
+import type { CommunityPostTypeWithId } from "~/actions/common.community";
 import { formatNumber } from "~/utils/number";
 import { PostActions } from "./post-actions";
 import { PostMenu } from "./post-menu";

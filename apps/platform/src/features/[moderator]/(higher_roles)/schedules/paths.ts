@@ -1,4 +1,4 @@
-import type { TimeTableWithID } from "~/models/time-table";
+import type { TimeTableWithID } from "~/actions/common.time-table";
 
 type Key = Pick<
   Partial<TimeTableWithID>,

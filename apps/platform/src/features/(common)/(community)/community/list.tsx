@@ -1,5 +1,5 @@
 import { PostCard } from "@/components/application/community/post-card";
-import type { CommunityPostTypeWithId } from "src/models/community";
+import type { CommunityPostTypeWithId } from "~/actions/common.community";
 import type { Session } from "~/auth";
 
 const TIME_ZONE = "Asia/Kolkata";

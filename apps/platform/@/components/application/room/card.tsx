@@ -58,7 +58,7 @@ export default function RoomCard({
       {...props}
     >
       <div className="flex items-start justify-between gap-3">
-        <h3 className="min-w-0 truncate font-mono text-body-lg font-medium text-foreground">
+        <h3 className="min-w-0 truncate text-body-lg font-medium text-foreground">
           {room.roomNumber}
         </h3>
         <RoomStatus occupied={occupied} />

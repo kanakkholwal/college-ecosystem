@@ -54,7 +54,7 @@ export default function EditCoursePage({ params }: Props) {
         titleNode={course.name}
         descriptionNode={
           <p>
-            <span className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-caption text-foreground">
+            <span className="rounded-sm bg-muted px-1.5 py-0.5 text-caption text-foreground">
               {course.code}
             </span>{" "}
             {canEdit

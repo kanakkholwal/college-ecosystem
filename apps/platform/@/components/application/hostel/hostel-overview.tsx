@@ -25,7 +25,7 @@ import { getHostelRooms } from "~/actions/hostel.allotment-process";
 import { getPendingOutpasses } from "~/actions/warden.dashboard";
 import { useServerData } from "~/lib/query";
 import { Link } from "~/lib/router";
-import type { HostelType, OutPassType } from "~/models/hostel_n_outpass";
+import type { HostelType, OutPassType } from "~/types/hostel";
 import {
   FactList,
   FRAME,
@@ -205,7 +205,7 @@ function PendingPreview({ slug, base }: { slug: string; base: string }) {
                 {request.student?.name ?? "Unknown student"}
               </span>
               <span className="block text-caption text-muted-foreground">
-                <span className="font-mono">
+                <span>
                   {request.student?.rollNumber ?? "No roll number"}
                 </span>
                 , room {request.roomNumber}

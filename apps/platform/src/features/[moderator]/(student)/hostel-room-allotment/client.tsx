@@ -22,7 +22,7 @@ import {
   type MyAllotment,
 } from "~/actions/hostel.allotment-process";
 import { callAction } from "~/lib/call-action";
-import type { HostelRoomJson } from "~/models/allotment";
+import type { HostelRoomJson } from "~/types/hostel";
 
 type Availability = "free" | "full" | "locked";
 
@@ -144,7 +144,7 @@ export function RoomPicker({
                   onClick={() => setChosen(room)}
                   className="flex h-full w-full flex-col gap-2 rounded-2xl bg-card p-4 text-left outline-none transition-colors duration-200 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:hover:bg-card"
                 >
-                  <span className="font-mono text-body-lg font-medium text-foreground">
+                  <span className="text-body-lg font-medium text-foreground">
                     {room.roomNumber}
                   </span>
                   <span
@@ -260,7 +260,7 @@ export function MyRoomPanel({
             id="my-room-heading"
             className="text-heading-sm font-medium text-foreground"
           >
-            Room <span className="font-mono">{room.roomNumber}</span>
+            Room <span>{room.roomNumber}</span>
           </h2>
           <p className="text-body text-muted-foreground">
             {room.occupied} of {room.capacity} beds taken
@@ -286,7 +286,7 @@ export function MyRoomPanel({
                   <span className="text-muted-foreground"> (you)</span>
                 )}
               </span>
-              <span className="block font-mono text-caption text-muted-foreground">
+              <span className="block text-caption text-muted-foreground">
                 {m.rollNumber}
               </span>
             </span>

@@ -1,6 +1,21 @@
 "use client";
 
-import { ROLES_ENUMS } from "~/constants";
+import {
+  ArrowLeftRight,
+  ArrowUpRight,
+  Check,
+  ChevronDown,
+  GraduationCap,
+  LayoutGrid,
+  LifeBuoy,
+  LoaderCircle,
+  LogOut,
+  type LucideIcon,
+  Settings,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react";
+import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Drawer,
@@ -19,29 +34,14 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { SUPPORT_LINKS } from "@/constants/links";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
-import {
-  ArrowLeftRight,
-  ArrowUpRight,
-  Check,
-  ChevronDown,
-  GraduationCap,
-  LayoutGrid,
-  LifeBuoy,
-  LoaderCircle,
-  LogOut,
-  type LucideIcon,
-  Settings,
-  ShieldCheck,
-  UserRound,
-} from "lucide-react";
-import { Link } from "~/lib/router";
-import { usePathname, useRouter } from "~/lib/router";
-import { useState } from "react";
 import type { Session } from "~/auth/client";
 import { authClient } from "~/auth/client";
+import { ROLES_ENUMS } from "~/constants";
+import { Link, usePathname, useRouter } from "~/lib/router";
 import { changeCase } from "~/utils/string";
 
 interface ProfileDropdownProps {
@@ -241,34 +241,34 @@ export default function ProfileDropdown({ user }: ProfileDropdownProps) {
                 </span>
               </DropdownMenuSubTrigger>
               {/* Portaled: the parent panel clips (overflow + transform) any submenu rendered inside it. */}
-              <DropdownMenuSubContent
-                sideOffset={6}
-                className="max-h-80 w-56 overflow-y-auto rounded-xl border-border bg-popover p-1.5 shadow-lg backdrop-blur-none"
-              >
-                {dashboards.map((d) => (
-                  <DropdownMenuItem
-                    key={d.href}
-                    className={desktopRow}
-                    render={
-                      <Link
-                        href={d.href}
-                        aria-current={d === current ? "page" : undefined}
-                      />
-                    }
-                  >
-                    <d.Icon
-                      className="size-4 text-muted-foreground"
-                      aria-hidden="true"
-                    />
-                    <span className="min-w-0 flex-1 truncate">{d.label}</span>
-                    {d === current && (
-                      <Check
-                        className="size-4 text-primary"
+              <DropdownMenuSubContent sideOffset={6} className="w-56 p-1.5">
+                {/* Long role lists scroll with edge fades instead of a native scrollbar. */}
+                <ScrollArea maxHeight="20rem" scrollbar="hidden">
+                  {dashboards.map((d) => (
+                    <DropdownMenuItem
+                      key={d.href}
+                      className={desktopRow}
+                      render={
+                        <Link
+                          href={d.href}
+                          aria-current={d === current ? "page" : undefined}
+                        />
+                      }
+                    >
+                      <d.Icon
+                        className="size-4 text-muted-foreground"
                         aria-hidden="true"
                       />
-                    )}
-                  </DropdownMenuItem>
-                ))}
+                      <span className="min-w-0 flex-1 truncate">{d.label}</span>
+                      {d === current && (
+                        <Check
+                          className="size-4 text-primary"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </DropdownMenuItem>
+                  ))}
+                </ScrollArea>
               </DropdownMenuSubContent>
             </DropdownMenuSub>
           )}

@@ -98,7 +98,6 @@ export function DeleteCourse({
               onChange={(e) => setTyped(e.target.value)}
               placeholder={code}
               autoComplete="off"
-              className="font-mono"
             />
           </div>
           <AlertDialogFooter className="gap-2">

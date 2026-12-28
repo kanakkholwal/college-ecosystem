@@ -43,7 +43,7 @@ export default function ApplyNowPage() {
         </div>
 
         {/* Footer info */}
-        <div className="mt-8 text-center text-xs text-muted-foreground font-mono">
+        <div className="mt-8 text-center text-xs text-muted-foreground">
           <p>SECURE TRANSMISSION // SSL ENCRYPTED</p>
           <p>ID: BLD-HSE-V1.0</p>
         </div>

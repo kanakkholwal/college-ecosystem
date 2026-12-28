@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { invalidateRouter } from "~/lib/router-ref";
 
 import { ROLES_ENUMS } from "~/constants";
-import { eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { getCurrentSession } from "~/auth/guards";
 import { getSession } from "~/auth/server";
 import {
@@ -10,21 +10,30 @@ import {
   type RawCommunityPostType,
   rawCommunityPostSchema,
 } from "~/constants/common.community";
-import { isObjectIdString } from "~/constants/hostel_n_outpass";
 import { db } from "~/db/connect";
-import { comments, rates, users } from "~/db/schema";
+import { isEntityId } from "~/db/ids";
+import {
+  comments,
+  communityPosts,
+  type POST_REACTIONS,
+  postReactions,
+  rates,
+  users,
+} from "~/db/schema";
 import {
   type ActionResult,
   runAction,
   UserFacingError,
 } from "~/lib/action-result";
-import dbConnect from "~/lib/dbConnect";
-import CommunityPost, {
-  CommunityComment,
+import {
   type CommunityPostTypeWithId,
-  type ICommunityPost,
-} from "~/models/community";
-import { serialize } from "~/utils/serialize";
+  loadReactions,
+  postListColumns,
+  toPost,
+  toPostsWithReactions,
+} from "./content.rows";
+
+export type { CommunityPostTypeWithId } from "./content.rows";
 
 const MAX_PAGE_SIZE = 50;
 const POST_NOT_FOUND = "Post not found";
@@ -34,6 +43,22 @@ function normalisePost(data: Partial<RawCommunityPostType>) {
     return { ...data, subCategory: null };
   }
   return data;
+}
+
+function toPostValues(data: Partial<RawCommunityPostType>) {
+  const { content_json, ...fields } = normalisePost(data);
+  return content_json === undefined
+    ? fields
+    : { ...fields, contentJson: content_json as Record<string, unknown> };
+}
+
+async function findPost(id: string) {
+  const [post] = await db
+    .select()
+    .from(communityPosts)
+    .where(eq(communityPosts.id, id))
+    .limit(1);
+  return post;
 }
 
 const createPostServerFn = createServerFn({ method: "POST" })
@@ -52,19 +77,15 @@ const createPostServerFn = createServerFn({ method: "POST" })
         );
       }
 
-      await dbConnect();
-      const post = new CommunityPost({
-        ...normalisePost(parsed.data),
-        author: {
-          id: session.user.id,
-          name: session.user.name,
-          username: session.user.username,
-        },
-        views: 0,
-        likes: [],
-        savedBy: [],
+      await db.insert(communityPosts).values({
+        ...toPostValues(parsed.data),
+        title: parsed.data.title,
+        content: parsed.data.content,
+        category: parsed.data.category,
+        authorId: session.user.id,
+        authorName: session.user.name,
+        authorUsername: session.user.username,
       });
-      await post.save();
       return "Post created successfully";
     });
   });
@@ -94,18 +115,18 @@ const getPostsByCategoryServerFn = createServerFn({ method: "POST" })
       );
 
       try {
-        await dbConnect();
-        const posts = await CommunityPost.find(isAll ? {} : { category })
-          .select("-content_json")
-          .sort(
-            sort === "popular"
-              ? { views: -1, createdAt: -1 }
-              : { createdAt: -1 }
+        const rows = await db
+          .select(postListColumns)
+          .from(communityPosts)
+          .where(isAll ? undefined : eq(communityPosts.category, category))
+          .orderBy(
+            ...(sort === "popular"
+              ? [desc(communityPosts.views), desc(communityPosts.createdAt)]
+              : [desc(communityPosts.createdAt)])
           )
-          .skip((safePage - 1) * safeLimit)
-          .limit(safeLimit)
-          .lean();
-        return serialize<CommunityPostTypeWithId[]>(posts);
+          .offset((safePage - 1) * safeLimit)
+          .limit(safeLimit);
+        return toPostsWithReactions(rows);
       } catch (err) {
         console.error(err);
         throw new Error("Failed to fetch posts");
@@ -130,17 +151,24 @@ const getPostByIdServerFn = createServerFn({ method: "POST" })
   .validator((args: unknown) => args as [string, boolean])
   .handler(
     async ({ data: [id, cached] }): Promise<CommunityPostTypeWithId | null> => {
-      if (!isObjectIdString(id)) return null;
+      if (!isEntityId(id)) return null;
       try {
-        await dbConnect();
         const post = cached
-          ? await CommunityPost.findById(id).lean()
-          : await CommunityPost.findByIdAndUpdate(
-              id,
-              { $inc: { views: 1 } },
-              { returnDocument: "after", timestamps: false }
-            ).lean();
-        return post ? serialize<CommunityPostTypeWithId>(post) : null;
+          ? await findPost(id)
+          : (
+              await db
+                .update(communityPosts)
+                // Setting updatedAt to itself keeps $onUpdate from treating a view as an edit.
+                .set({
+                  views: sql`${communityPosts.views} + 1`,
+                  updatedAt: sql`${communityPosts.updatedAt}`,
+                })
+                .where(eq(communityPosts.id, id))
+                .returning()
+            )[0];
+        if (!post) return null;
+        const reactions = await loadReactions([id]);
+        return toPost(post, reactions.get(id));
       } catch (err) {
         console.error(err);
         throw new Error("Failed to fetch post");
@@ -178,33 +206,38 @@ const updatePostServerFn = createServerFn({ method: "POST" })
             "You need to be logged in to update a post"
           );
         }
-        if (!isObjectIdString(id)) throw new UserFacingError(POST_NOT_FOUND);
+        if (!isEntityId(id)) throw new UserFacingError(POST_NOT_FOUND);
 
-        await dbConnect();
-
-        const post = await CommunityPost.findById(id);
+        let post = await findPost(id);
         if (!post) throw new UserFacingError(POST_NOT_FOUND);
 
-        let updated: unknown;
         switch (action.type) {
           case "toggleLike":
           case "toggleSave": {
-            const field = action.type === "toggleLike" ? "likes" : "savedBy";
-            const has = (post[field] as string[]).includes(session.user.id);
-            // Atomic operators so concurrent reactions don't overwrite each other's array writes.
-            updated = await CommunityPost.findByIdAndUpdate(
-              id,
-              has
-                ? { $pull: { [field]: session.user.id } }
-                : { $addToSet: { [field]: session.user.id } },
-              { returnDocument: "after", timestamps: false }
-            ).lean();
+            const kind: (typeof POST_REACTIONS)[number] =
+              action.type === "toggleLike" ? "like" : "save";
+            const mine = and(
+              eq(postReactions.postId, id),
+              eq(postReactions.userId, session.user.id),
+              eq(postReactions.kind, kind)
+            );
+            // Delete-or-insert on the (post, user, kind) key, so concurrent toggles can't duplicate a row.
+            const removed = await db
+              .delete(postReactions)
+              .where(mine)
+              .returning({ postId: postReactions.postId });
+            if (removed.length === 0) {
+              await db
+                .insert(postReactions)
+                .values({ postId: id, userId: session.user.id, kind })
+                .onConflictDoNothing();
+            }
             break;
           }
 
           case "edit": {
             if (
-              post.author.id !== session.user.id &&
+              post.authorId !== session.user.id &&
               session.user.role !== ROLES_ENUMS.ADMIN
             ) {
               throw new UserFacingError(
@@ -216,9 +249,15 @@ const updatePostServerFn = createServerFn({ method: "POST" })
               .partial()
               .safeParse(action.data);
             if (!parsed.success) throw new UserFacingError("Invalid post data");
-            post.set(normalisePost(parsed.data));
-            await post.save();
-            updated = post.toObject();
+            const values = toPostValues(parsed.data);
+            if (Object.values(values).some((v) => v !== undefined)) {
+              [post] = await db
+                .update(communityPosts)
+                .set(values)
+                .where(eq(communityPosts.id, id))
+                .returning();
+              if (!post) throw new UserFacingError(POST_NOT_FOUND);
+            }
             break;
           }
 
@@ -226,7 +265,8 @@ const updatePostServerFn = createServerFn({ method: "POST" })
             throw new UserFacingError("Unknown update action");
         }
 
-        return serialize<CommunityPostTypeWithId>(updated);
+        const reactions = await loadReactions([id]);
+        return toPost(post, reactions.get(id));
       });
     }
   );
@@ -245,35 +285,36 @@ const deletePostServerFn = createServerFn({ method: "POST" })
       if (!session) {
         throw new UserFacingError("You need to be logged in to update a post");
       }
-      if (!isObjectIdString(id)) throw new UserFacingError(POST_NOT_FOUND);
+      if (!isEntityId(id)) throw new UserFacingError(POST_NOT_FOUND);
 
-      await dbConnect();
-      const post = await CommunityPost.findById(id);
+      const post = await findPost(id);
       if (!post) throw new UserFacingError(POST_NOT_FOUND);
 
       if (
-        post.author.id !== session.user.id &&
+        post.authorId !== session.user.id &&
         session.user.role !== ROLES_ENUMS.ADMIN
       ) {
         throw new UserFacingError("You are not authorized to delete this post");
       }
-      await post.deleteOne();
-      await CommunityComment.deleteMany({ postId: id });
-      // Live comments are Fuma threads in Postgres, keyed by page id.
-      const page = `community.posts.${id}`;
-      const thread = await db
-        .select({ id: comments.id })
-        .from(comments)
-        .where(eq(comments.page, page));
-      if (thread.length > 0) {
-        await db.delete(rates).where(
-          inArray(
-            rates.commentId,
-            thread.map((c) => c.id)
-          )
-        );
-        await db.delete(comments).where(eq(comments.page, page));
-      }
+      // Reactions go with the post through ON DELETE CASCADE.
+      await db.transaction(async (tx) => {
+        await tx.delete(communityPosts).where(eq(communityPosts.id, id));
+        // Comments are Fuma threads keyed by page id.
+        const page = `community.posts.${id}`;
+        const thread = await tx
+          .select({ id: comments.id })
+          .from(comments)
+          .where(eq(comments.page, page));
+        if (thread.length > 0) {
+          await tx.delete(rates).where(
+            inArray(
+              rates.commentId,
+              thread.map((c) => c.id)
+            )
+          );
+          await tx.delete(comments).where(eq(comments.page, page));
+        }
+      });
       return "Post deleted successfully";
     });
   });
@@ -302,40 +343,40 @@ const getPostActivityServerFn = createServerFn({ method: "POST" })
       return runAction("Failed to fetch post stats", async () => {
         const session = await getCurrentSession();
         if (!session) throw new UserFacingError("Sign in to see post activity");
-        if (!isObjectIdString(id)) throw new UserFacingError(POST_NOT_FOUND);
-        await dbConnect();
-        const post = await CommunityPost.findById<ICommunityPost>(id);
+        if (!isEntityId(id)) throw new UserFacingError(POST_NOT_FOUND);
+        const [post] = await db
+          .select({ authorId: communityPosts.authorId })
+          .from(communityPosts)
+          .where(eq(communityPosts.id, id))
+          .limit(1);
         if (!post) throw new UserFacingError(POST_NOT_FOUND);
         // Bookmarks are private: only the author and admins see who saved a post.
         const canSeeSaves =
-          post.author.id === session.user.id ||
+          post.authorId === session.user.id ||
           session.user.role === ROLES_ENUMS.ADMIN;
 
-        const likedBy =
-          post.likes.length === 0
-            ? []
-            : await db
-                .select({
-                  id: users.id,
-                  name: users.name,
-                  username: users.username,
-                  image: users.image,
-                })
-                .from(users)
-                .where(inArray(users.id, post.likes));
-
-        const savedBy =
-          !canSeeSaves || post.savedBy.length === 0
-            ? []
-            : await db
-                .select({
-                  id: users.id,
-                  name: users.name,
-                  username: users.username,
-                  image: users.image,
-                })
-                .from(users)
-                .where(inArray(users.id, post.savedBy));
+        const rows = await db
+          .select({
+            kind: postReactions.kind,
+            id: users.id,
+            name: users.name,
+            username: users.username,
+            image: users.image,
+          })
+          .from(postReactions)
+          .innerJoin(users, eq(users.id, postReactions.userId))
+          .where(
+            and(
+              eq(postReactions.postId, id),
+              canSeeSaves ? undefined : eq(postReactions.kind, "like")
+            )
+          )
+          .orderBy(asc(postReactions.createdAt));
+        const likedBy: ActivityUser[] = [];
+        const savedBy: ActivityUser[] = [];
+        for (const { kind, ...user } of rows) {
+          (kind === "like" ? likedBy : savedBy).push(user);
+        }
         return { likedBy, savedBy };
       });
     }

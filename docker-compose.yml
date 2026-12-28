@@ -64,12 +64,8 @@ services:
       - "8080:8080"
     environment:
       - NODE_ENV=production
-      - MONGODB_URI=mongodb://mongodb:27017/college-ecosystem
-      - REDIS_URL=redis://redis:6379
+      - DATABASE_URL=${DATABASE_URL}
       - SERVER_IDENTITY=${SERVER_IDENTITY}
-    depends_on:
-      - redis
-      - mongodb
     deploy:
       resources:
         limits:

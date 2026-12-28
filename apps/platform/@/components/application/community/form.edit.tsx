@@ -1,6 +1,6 @@
 "use client";
 
-import type { CommunityPostTypeWithId } from "~/models/community";
+import type { CommunityPostTypeWithId } from "~/actions/common.community";
 import { PostForm } from "./post-form";
 
 type EditablePost = Pick<

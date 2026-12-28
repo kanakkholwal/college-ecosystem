@@ -50,7 +50,7 @@ export function OutpassQueue({ items }: { items: OutpassQueueItem[] }) {
               </h4>
               <OutpassStatusTag status="pending" />
             </div>
-            <p className="font-mono text-caption text-muted-foreground">
+            <p className="text-caption text-muted-foreground">
               {item.student?.rollNumber ?? "No roll number"}, room{" "}
               {item.roomNumber}
             </p>

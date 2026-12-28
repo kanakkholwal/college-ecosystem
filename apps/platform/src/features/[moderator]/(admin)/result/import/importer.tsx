@@ -510,7 +510,7 @@ export function FreshersImporter({ scrapeHref }: { scrapeHref: string }) {
                           <td className="px-4 py-2.5 tabular-nums text-muted-foreground">
                             {row.row}
                           </td>
-                          <td className="px-4 py-2.5 font-mono text-foreground">
+                          <td className="px-4 py-2.5 text-foreground">
                             {row.rollNo || <Missing />}
                           </td>
                           <td className="max-w-48 truncate px-4 py-2.5 text-foreground">

@@ -71,7 +71,7 @@ export default function CoursePage(props: Props) {
       <header className="flex items-end justify-between gap-8">
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
-            <span className="rounded-md bg-card px-1.5 py-0.5 font-mono text-foreground">
+            <span className="rounded-md bg-card px-1.5 py-0.5 text-foreground">
               {course.code}
             </span>
             <span className="capitalize">{course.type} course</span>
@@ -253,7 +253,7 @@ function ChapterRow({
 }) {
   return (
     <li className="flex items-start gap-4 rounded-xl bg-background p-4 sm:p-5 dark:bg-popover">
-      <span className="font-mono text-sm tabular-nums text-muted-foreground">
+      <span className="text-sm tabular-nums text-muted-foreground">
         {String(index + 1).padStart(2, "0")}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-3">
@@ -336,7 +336,7 @@ function PaperCard({ paper }: { paper: PreviousPaperSelect & { url: URL } }) {
       rel="noopener noreferrer nofollow ugc"
       className="group flex h-full items-center gap-4 rounded-2xl bg-card p-4 outline-none transition-colors duration-(--duration-fast) hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className="grid h-10 shrink-0 place-items-center rounded-lg bg-background px-2 font-mono text-sm font-medium tabular-nums text-foreground shadow-(--surface-shadow) dark:bg-popover">
+      <span className="grid h-10 shrink-0 place-items-center rounded-lg bg-background px-2 text-sm font-medium tabular-nums text-foreground shadow-(--surface-shadow) dark:bg-popover">
         {paper.year}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">

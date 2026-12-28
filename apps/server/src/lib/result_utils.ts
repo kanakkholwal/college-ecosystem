@@ -1,4 +1,5 @@
 import axios from "axios";
+import { asc, eq, type SQL, sql } from "drizzle-orm";
 import HTMLParser from "node-html-parser";
 import {
   getDepartmentCoursePrefix,
@@ -10,10 +11,14 @@ import {
   LIST_TYPE,
   type listType,
 } from "../constants/result_scraping";
-import { type headerMap, HeaderSchemaModel } from "../models/header";
-import ResultModel from "../models/result";
+import { db } from "../db";
+import {
+  type HeaderSchemeRow,
+  results,
+  scrapeHeaderSchemes,
+  semesterArraySchema,
+} from "../db/schema";
 import type { rawResultType } from "../types/result";
-import dbConnect from "../utils/dbConnect";
 import { scrapeResult } from "./scrape";
 import { sleep } from "./utils";
 
@@ -124,6 +129,33 @@ export function determineBranchChange(
   return [false, null];
 }
 
+export type headerMap = {
+  url: string;
+  scheme: string;
+  Referer: string;
+  CSRFToken: string;
+  RequestVerificationToken: string;
+  available: boolean;
+};
+
+const toHeaderMap = (row: HeaderSchemeRow): headerMap => ({
+  url: row.url,
+  scheme: row.scheme,
+  Referer: row.referer,
+  CSRFToken: row.csrfToken,
+  RequestVerificationToken: row.requestVerificationToken,
+  available: row.available,
+});
+
+async function findHeaderScheme(scheme: string) {
+  const [row] = await db
+    .select()
+    .from(scrapeHeaderSchemes)
+    .where(eq(scrapeHeaderSchemes.scheme, scheme))
+    .limit(1);
+  return row ? toHeaderMap(row) : null;
+}
+
 const localCache = new Map<string, headerMap>();
 // Concurrent rows of one scheme share a single fetch, so the scheme is scraped and saved once.
 const inFlightHeaders = new Map<string, Promise<headerMap>>();
@@ -132,9 +164,8 @@ const inFlightHeaders = new Map<string, Promise<headerMap>>();
 class HeaderError extends Error {}
 
 async function loadHeaders(scheme: string): Promise<headerMap> {
-  await dbConnect();
-  const existingHeader = await HeaderSchemaModel.findOne({ scheme });
-  if (existingHeader) return existingHeader.toObject();
+  const existingHeader = await findHeaderScheme(scheme);
+  if (existingHeader) return existingHeader;
 
   const header = {
     url: `http://results.nith.ac.in/${scheme}/studentresult/result.asp`,
@@ -155,13 +186,19 @@ async function loadHeaders(scheme: string): Promise<headerMap> {
   if (!header.CSRFToken || !header.RequestVerificationToken) {
     throw new HeaderError("Failed to fetch CSRF tokens");
   }
-  // Upsert: another process may have saved this scheme meanwhile, and scheme is a unique index.
-  const saved = await HeaderSchemaModel.findOneAndUpdate(
-    { scheme },
-    { $setOnInsert: header },
-    { upsert: true, new: true }
-  );
-  const headers: headerMap = saved.toObject();
+  // Another process may have saved this scheme meanwhile; scheme is unique, so keep its row.
+  await db
+    .insert(scrapeHeaderSchemes)
+    .values({
+      scheme,
+      url: header.url,
+      referer: header.Referer,
+      csrfToken: header.CSRFToken,
+      requestVerificationToken: header.RequestVerificationToken,
+    })
+    .onConflictDoNothing({ target: scrapeHeaderSchemes.scheme });
+  const headers = await findHeaderScheme(scheme);
+  if (!headers) throw new Error(`Header scheme ${scheme} was not saved`);
   localCache.set(scheme, headers);
   return headers;
 }
@@ -229,15 +266,7 @@ export async function scrapeAndSaveResult(rollNo: string) {
         error: result.error || "Scraping failed",
       };
     }
-    // check if result already exists
-    const existingResult = await ResultModel.findOne({ rollNo });
-    if (existingResult) {
-      existingResult.semesters = result.data.semesters;
-      await existingResult.save();
-      return { rollNo, success: true, error: null };
-    }
-    // create new result if not exists
-    await ResultModel.create(result.data);
+    await saveScrapedResult(result.data);
     return { rollNo, success: true, error: null };
   } catch (e) {
     if (e instanceof Error) {
@@ -251,141 +280,109 @@ export async function scrapeAndSaveResult(rollNo: string) {
   }
 }
 
+/** New records get every scraped field; existing ones only fresh semesters. Never writes generated columns. */
+export async function saveScrapedResult(data: rawResultType) {
+  const semesters = semesterArraySchema.parse(data.semesters);
+  await db
+    .insert(results)
+    .values({
+      rollNo: data.rollNo,
+      name: data.name,
+      branch: data.branch,
+      batch: data.batch,
+      programme: data.programme,
+      gender: data.gender ?? "not_specified",
+      semesters,
+    })
+    .onConflictDoUpdate({
+      target: results.rollNo,
+      set: { semesters, updatedAt: new Date() },
+    });
+}
+
+async function rollNosWhere(where: SQL | undefined, byUpdatedAt = false) {
+  const rows = await db
+    .select({ rollNo: results.rollNo })
+    .from(results)
+    .where(where)
+    .orderBy(
+      byUpdatedAt ? asc(results.updatedAt) : sql`${results.id} collate "C"`
+    );
+  return new Set(rows.map((r) => r.rollNo));
+}
+
+const latestBatch = sql`(select max(batch) from results)`;
+
+function extractPrefixSuffix(rollNo: string): {
+  prefix: string;
+  number: number;
+} {
+  const match = rollNo.match(/^(\D+)(\d+)$/) || rollNo.match(/^(\d+\D+)(\d+)$/);
+  if (!match) throw new Error(`Invalid rollNo format: ${rollNo}`);
+  return { prefix: match[1], number: Number.parseInt(match[2], 10) };
+}
+
+function generateRollNos(prefix: string, start: number, end: number): string[] {
+  const rollNos = [];
+  for (let i = start; i <= end; i++) {
+    rollNos.push(`${prefix}${i.toString().padStart(3, "0")}`);
+  }
+  return rollNos;
+}
+
 export async function getListOfRollNos(
   list_type: listType
 ): Promise<Set<string>> {
-  await dbConnect();
-
   switch (list_type) {
-    case LIST_TYPE.BACKLOG: {
-      const results = await ResultModel.find({ "semesters.courses.cgpi": 0 })
-        .allowDiskUse(true)
-        .select("rollNo updatedAt")
-        .sort("updatedAt");
-      return new Set(results.map((r) => r.rollNo));
-    }
+    case LIST_TYPE.BACKLOG:
+      return rollNosWhere(sql`${results.hasBacklog}`, true);
 
-    case LIST_TYPE.NEW_SEMESTER: {
-      const results = await ResultModel.find({
-        $expr: {
-          $lt: [
-            { $size: "$semesters" },
-            {
-              $switch: {
-                branches: [
-                  { case: { $eq: ["$programme", "B.Tech"] }, then: 8 },
-                  { case: { $eq: ["$programme", "B.Arch"] }, then: 10 },
-                  { case: { $eq: ["$programme", "Dual Degree"] }, then: 12 },
-                ],
-                default: 0,
-              },
-            },
-          ],
-        },
-      })
-        .select("rollNo updatedAt")
-        .allowDiskUse(true);
-      return new Set(results.map((r) => r.rollNo));
-    }
+    case LIST_TYPE.NEW_SEMESTER:
+      return rollNosWhere(
+        sql`${results.semesterCount} < case ${results.programme}
+          when 'B.Tech' then 8 when 'B.Arch' then 10 when 'Dual Degree' then 12 else 0 end`
+      );
 
-    case LIST_TYPE.DUAL_DEGREE: {
-      const results = await ResultModel.find({
-        programme: "Dual Degree",
-        $expr: { $gt: [{ $size: "$semesters" }, 6] },
-      })
-        .select("rollNo updatedAt")
-        .allowDiskUse(true);
-      return new Set(results.map((r) => r.rollNo));
-    }
+    case LIST_TYPE.DUAL_DEGREE:
+      return rollNosWhere(
+        sql`${results.programme} = 'Dual Degree' and ${results.semesterCount} > 6`
+      );
 
     case LIST_TYPE.NEW_BATCH: {
-      const [{ maxBatch }] = await ResultModel.aggregate([
-        { $group: { _id: null, maxBatch: { $max: "$batch" } } },
-      ]);
-
-      const groups = await ResultModel.aggregate([
-        { $match: { batch: maxBatch } },
-        { $sort: { rollNo: 1 } },
-        {
-          $group: {
-            _id: { programme: "$programme", branch: "$branch" },
-            minRollNo: { $first: "$rollNo" },
-            maxRollNo: { $last: "$rollNo" },
-          },
-        },
-      ]).allowDiskUse(true);
-
-      function extractPrefixSuffix(rollNo: string): {
-        prefix: string;
-        number: number;
-      } {
-        const match =
-          rollNo.match(/^(\D+)(\d+)$/) || rollNo.match(/^(\d+\D+)(\d+)$/);
-        if (!match) throw new Error(`Invalid rollNo format: ${rollNo}`);
-        return {
-          prefix: match[1],
-          number: parseInt(match[2], 10),
-        };
-      }
-
-      function generateRollNos(
-        prefix: string,
-        start: number,
-        end: number
-      ): string[] {
-        const rollNos = [];
-        for (let i = start; i <= end; i++) {
-          rollNos.push(`${prefix}${i.toString().padStart(3, "0")}`);
-        }
-        return rollNos;
-      }
+      // Mongo sorted roll numbers by binary string order, hence collate "C".
+      const groups = await db
+        .select({
+          minRollNo: sql<string>`min(${results.rollNo} collate "C")`,
+          maxRollNo: sql<string>`max(${results.rollNo} collate "C")`,
+        })
+        .from(results)
+        .where(sql`${results.batch} = ${latestBatch}`)
+        .groupBy(results.programme, results.branch);
 
       const rollNoSet = new Set<string>();
       for (const { minRollNo, maxRollNo } of groups) {
         const { prefix, number: startNum } = extractPrefixSuffix(minRollNo);
         const { number: endNum } = extractPrefixSuffix(maxRollNo);
-
         // next batch rollNos
         const nextPrefix = prefix.replace(/^(\d{2})/, (y) =>
           String(Number(y) + 1).padStart(2, "0")
         );
-        generateRollNos(nextPrefix, startNum, endNum).forEach((r) =>
-          rollNoSet.add(r)
-        );
+        for (const r of generateRollNos(nextPrefix, startNum, endNum)) {
+          rollNoSet.add(r);
+        }
       }
-
       return rollNoSet;
     }
 
-    case LIST_TYPE.FRESHERS: {
-      // Get the latest batch and have semesters size of 0 or 1
-      const [{ maxBatch }] = await ResultModel.aggregate([
-        { $group: { _id: null, maxBatch: { $max: "$batch" } } },
-      ]);
-      const results = await ResultModel.find({
-        batch: maxBatch,
-        $expr: { $lte: [{ $size: "$semesters" }, 1] },
-      })
-        .select("rollNo updatedAt")
-        .allowDiskUse(true);
-      return new Set(results.map((r) => r.rollNo));
-    }
+    case LIST_TYPE.FRESHERS:
+      return rollNosWhere(
+        sql`${results.batch} = ${latestBatch} and ${results.semesterCount} <= 1`
+      );
 
-    case LIST_TYPE.ALL: {
-      const results = await ResultModel.find({})
-        .select("rollNo updatedAt")
-        .sort("updatedAt")
-        .allowDiskUse(true);
-      return new Set(results.map((r) => r.rollNo));
-    }
+    case LIST_TYPE.ALL:
+    case LIST_TYPE.FULL_RESET:
+      return rollNosWhere(undefined, true);
 
-    case LIST_TYPE.FULL_RESET: {
-      const results = await ResultModel.find({})
-        .select("rollNo updatedAt")
-        .sort("updatedAt")
-        .allowDiskUse(true);
-      return new Set(results.map((r) => r.rollNo));
-    }
     default:
       return new Set<string>();
   }

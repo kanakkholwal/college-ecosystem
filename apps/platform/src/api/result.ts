@@ -1,5 +1,6 @@
 import { isValidRollNumber } from "~/constants/common.result";
-import type { IResultType, ResultTypeWithId } from "~/models/result";
+import { getStoredResult } from "~/lib/results/admin";
+import type { ResultTypeWithId } from "~/lib/results/record";
 
 const getResultByRollNo = async (
   rollNo: string
@@ -7,7 +8,7 @@ const getResultByRollNo = async (
   message: string;
   error: unknown;
   data: ResultTypeWithId | null;
-  /** True when the lookup itself failed (e.g. Mongo down), as opposed to no record. */
+  /** True when the lookup itself failed (e.g. the database is down), as opposed to no record. */
   failed?: boolean;
 }> => {
   if (!isValidRollNumber(rollNo)) {
@@ -18,12 +19,7 @@ const getResultByRollNo = async (
     });
   }
   try {
-    // The Mongo driver is loaded on demand: it pulls Node-only modules that
-    // the Workers runtime cannot resolve while the module graph is loading.
-    const [{ default: dbConnect }, { default: ResultModel }] =
-      await Promise.all([import("~/lib/dbConnect"), import("~/models/result")]);
-    await dbConnect();
-    const resultData = await ResultModel.findOne<IResultType>({ rollNo });
+    const resultData = await getStoredResult(rollNo);
     if (!resultData) {
       return Promise.resolve({
         message: "Result not found",
@@ -32,7 +28,7 @@ const getResultByRollNo = async (
       });
     }
     return Promise.resolve({
-      data: JSON.parse(JSON.stringify(resultData)),
+      data: resultData,
       message: "Result found",
       error: false,
     });

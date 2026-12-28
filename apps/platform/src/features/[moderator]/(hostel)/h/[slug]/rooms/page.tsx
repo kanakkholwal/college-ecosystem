@@ -31,7 +31,7 @@ import { ButtonLink } from "@/components/utils/link";
 import { getHostelRooms } from "~/actions/hostel.allotment-process";
 import { checkHostelManagerFn } from "~/lib/hostel-access.fn";
 import { useServerData } from "~/lib/query";
-import type { HostelRoomJson } from "~/models/allotment";
+import type { HostelRoomJson } from "~/types/hostel";
 import { ImportRooms, RoomLockButton, RoomToolbar } from "./client";
 import { RoomsBodySkeleton } from "./loading";
 
@@ -219,7 +219,7 @@ function RoomsBody({
               <tbody>
                 {shown.map((room) => (
                   <tr key={room._id} className="group/row">
-                    <Td className="font-mono font-medium">{room.roomNumber}</Td>
+                    <Td className="font-medium">{room.roomNumber}</Td>
                     <Td className="tabular-nums">
                       <span className="flex items-center gap-3">
                         {room.occupied_seats} of {room.capacity}
@@ -248,7 +248,7 @@ function RoomsBody({
               {shown.map((room) => (
                 <MobileRow key={room._id}>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="font-mono text-body-lg font-medium text-foreground">
+                    <span className="text-body-lg font-medium text-foreground">
                       {room.roomNumber}
                     </span>
                     <RoomStatus room={room} />

@@ -26,7 +26,7 @@ import {
 } from "~/constants/common.time-table";
 import { getDepartmentName } from "~/constants/core.departments";
 import { callAction } from "~/lib/call-action";
-import type { TimeTableWithID } from "~/models/time-table";
+import type { TimeTableWithID } from "~/actions/common.time-table";
 import { timetableEditHref } from "app/[moderator]/(higher_roles)/schedules/paths";
 import { EditTimetableDialog, TimeTableMetaData } from "./components";
 import { daysMap, timeMap } from "./constants";

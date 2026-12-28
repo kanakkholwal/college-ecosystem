@@ -1,6 +1,9 @@
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { genderSchema } from "~/constants";
-import type { HostelStudentJson } from "~/models/hostel_n_outpass";
+import { db } from "~/db/connect";
+import { type HostelStudentRow, hostelStudents, results } from "~/db/schema";
+import type { HostelStudentJson } from "~/types/hostel";
 
 const getHostelStudentSchema = z.object({
   name: z.string(),
@@ -24,34 +27,45 @@ export async function getHostelStudent(
   const data = response.data;
 
   try {
-    // The Mongo driver is loaded on demand: it pulls Node-only modules that
-    // the Workers runtime cannot resolve while the module graph is loading.
-    const [{ default: dbConnect }, { HostelStudentModel }] = await Promise.all([
-      import("~/lib/dbConnect"),
-      import("~/models/hostel_n_outpass"),
-    ]);
-    await dbConnect();
-    const hostelStudent = await HostelStudentModel.findOne({
-      email: data.email,
-    }).lean();
+    const [existing] = await db
+      .select()
+      .from(hostelStudents)
+      .where(eq(hostelStudents.email, data.email))
+      .limit(1);
+    if (existing) return toHostelStudentJson(existing);
 
-    if (!hostelStudent) {
-      const hostel = new HostelStudentModel({
+    const [created] = await db
+      .insert(hostelStudents)
+      .values({
         name: data.name,
         email: data.email,
         rollNumber: data.rollNo,
         position: "none",
         roomNumber: "UNKNOWN",
-        gender: data.gender,
+        // Missing gender fails the NOT NULL like the Mongo required check did.
+        gender: data.gender as HostelStudentRow["gender"],
         cgpi: data.cgpi,
         hostelId: null,
-      });
-      await hostel.save();
-      return JSON.parse(JSON.stringify(hostel));
-    }
-    return JSON.parse(JSON.stringify(hostelStudent));
+      })
+      .returning();
+    // Was the HostelStudent post-save hook: fill a result's unknown gender from the new record.
+    await db
+      .update(results)
+      .set({ gender: created.gender })
+      .where(
+        and(
+          eq(results.rollNo, created.rollNumber),
+          eq(results.gender, "not_specified")
+        )
+      );
+    return toHostelStudentJson(created);
   } catch (err) {
     console.error("Failed to fetch student", err);
     return null;
   }
+}
+
+function toHostelStudentJson(row: HostelStudentRow): HostelStudentJson {
+  const { id, ...rest } = row;
+  return { ...rest, _id: id };
 }

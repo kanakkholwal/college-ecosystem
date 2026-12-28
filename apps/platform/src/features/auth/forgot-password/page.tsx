@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, KeyRound, MailCheck } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
@@ -18,67 +18,59 @@ import { Input } from "@/components/ui/input";
 import { ButtonLink } from "@/components/utils/link";
 import { authClient } from "~/auth/client";
 import { type AuthErrorInfo, getAuthError } from "~/auth/errors";
-import { emailSchema } from "~/constants";
+import { useSearchParams } from "~/lib/router";
 import { orgConfig } from "~/project.config";
-import { AuthErrorAlert } from "../auth-error-alert";
 import {
-  authInputClass,
-  authLabelClass,
-  ErrorSummary,
+  AuthAlert,
+  EMAIL_PLACEHOLDER,
   SubmitButton,
+  useCooldown,
+  useFocusOnShow,
 } from "../auth-form-ui";
 import { AuthHeader } from "../auth-header";
 
 const FormSchema = z.object({
-  email: emailSchema,
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(1, "Enter your college email")
+    .email("Enter a valid email address")
+    .refine((val) => val.endsWith(orgConfig.mailSuffix), {
+      message: `Use your ${orgConfig.mailSuffix} address`,
+    }),
 });
 
 type ForgotValues = z.infer<typeof FormSchema>;
 
-const LABELS = { email: "College email" } as const;
 const RESEND_COOLDOWN_S = 60;
 
 export default function ForgotPassword() {
+  const searchParams = useSearchParams();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [formError, setFormError] = useState<AuthErrorInfo | null>(null);
-  const [showSummary, setShowSummary] = useState(false);
-  const [cooldown, setCooldown] = useState(0);
+  const [cooldown, setCooldown] = useCooldown();
   const [resent, setResent] = useState(false);
-  const successRef = useRef<HTMLDivElement>(null);
+  const successRef = useFocusOnShow<HTMLDivElement>(!!sentTo);
 
   const form = useForm<ForgotValues>({
     resolver: zodResolver(FormSchema),
     mode: "onTouched",
-    defaultValues: {
-      email: "",
-    },
+    // Prefilled from the sign-in form so a failed password attempt is one click from a reset.
+    defaultValues: { email: searchParams.get("email") ?? "" },
   });
-
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const id = setTimeout(() => setCooldown((s) => s - 1), 1000);
-    return () => clearTimeout(id);
-  }, [cooldown]);
-
-  useEffect(() => {
-    if (sentTo) successRef.current?.focus();
-  }, [sentTo]);
 
   async function requestLink(email: string) {
     if (isSubmitting) return false;
     setIsSubmitting(true);
     setFormError(null);
     try {
-      const res = await authClient.requestPasswordReset(
-        {
-          email,
-          redirectTo: "/auth/sign-in?tab=reset-password",
-        },
-        {
-          credentials: "include",
-        }
-      );
+      // The email link is built in ~/auth from the token; redirectTo only has to pass the origin check.
+      const res = await authClient.requestPasswordReset({
+        email,
+        redirectTo: "/auth/reset-password",
+      });
       if (res.error) {
         setFormError(getAuthError(res.error));
         return false;
@@ -94,7 +86,6 @@ export default function ForgotPassword() {
   }
 
   async function onSubmit(data: ForgotValues) {
-    setShowSummary(false);
     if (await requestLink(data.email)) {
       setResent(false);
       setSentTo(data.email);
@@ -106,7 +97,7 @@ export default function ForgotPassword() {
       <div
         ref={successRef}
         tabIndex={-1}
-        className="flex flex-col gap-6 outline-none"
+        className="flex flex-col gap-5 outline-none"
       >
         <AuthHeader
           icon={<MailCheck />}
@@ -116,43 +107,50 @@ export default function ForgotPassword() {
             <>
               If an account exists for{" "}
               <span className="font-medium text-foreground">{sentTo}</span>, a
-              password reset link is on its way.
+              reset link is on its way. It works for an hour.
             </>
           }
         />
-        <ol className="list-decimal space-y-1 pl-5 text-body text-muted-foreground">
-          <li>Open the email from us in your college inbox.</li>
-          <li>Follow the link to choose a new password.</li>
-          <li>Sign in with the new password.</li>
+        <ol className="flex flex-col gap-1 rounded-2xl bg-card p-1 text-body text-muted-foreground">
+          {[
+            "Open the email from us in your college inbox.",
+            "Follow the link and choose a password.",
+            "Sign in with your email and that password.",
+          ].map((step, i) => (
+            <li
+              key={step}
+              className="flex items-center gap-3 rounded-xl bg-background px-3 py-2.5 shadow-(--surface-shadow) dark:bg-popover"
+            >
+              <span className="grid size-5 shrink-0 place-items-center rounded-full bg-muted text-caption font-medium text-foreground">
+                {i + 1}
+              </span>
+              {step}
+            </li>
+          ))}
         </ol>
 
-        <AuthErrorAlert error={formError} />
+        <AuthAlert error={formError} />
+        <AuthAlert
+          tone="success"
+          error={resent ? { title: "Sent again. Use the newest email." } : null}
+        />
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2">
           <ButtonLink href="/auth/sign-in" variant="default" className="w-full">
             Back to sign in
           </ButtonLink>
-          <p className="text-center text-caption text-muted-foreground">
-            Nothing after a few minutes? Check Spam, then{" "}
-            <Button
-              variant="link"
-              className="h-auto p-0 text-caption underline"
-              disabled={cooldown > 0 || isSubmitting}
-              onClick={async () => {
-                if (await requestLink(sentTo)) setResent(true);
-              }}
-            >
-              {isSubmitting
-                ? "sending..."
-                : cooldown > 0
-                  ? `${resent ? "sent again, " : ""}resend in ${cooldown}s`
-                  : "resend the link"}
-            </Button>
-            .
-          </p>
-          <p className="sr-only" aria-live="polite">
-            {resent ? "Link sent again." : ""}
-          </p>
+          <Button
+            variant="secondary"
+            className="w-full"
+            loading={isSubmitting}
+            loadingLabel="Sending..."
+            disabled={cooldown > 0}
+            onClick={async () => {
+              if (await requestLink(sentTo)) setResent(true);
+            }}
+          >
+            {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend the link"}
+          </Button>
           <Button
             variant="ghost"
             size="sm"
@@ -170,33 +168,36 @@ export default function ForgotPassword() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <AuthHeader
         icon={<KeyRound />}
-        title="Reset your password"
-        description="Enter your college email and we'll send you a link to choose a new password."
+        title="Set or reset your password"
+        description="We'll email you a link to choose a new password."
       />
 
-      <AuthErrorAlert error={formError} />
+      <AuthAlert
+        tone="info"
+        error={{
+          title: "Never had a password here?",
+          description:
+            "Accounts created by Google sign in have none. Request a link to add one, or just use Continue with Google.",
+        }}
+      />
+
+      <AuthAlert error={formError} />
 
       <Form {...form}>
         <form
           noValidate
-          onSubmit={form.handleSubmit(onSubmit, () => setShowSummary(true))}
+          onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col gap-4"
         >
-          <ErrorSummary
-            control={form.control}
-            labels={LABELS}
-            visible={showSummary}
-            onSelect={(name) => form.setFocus(name)}
-          />
           <FormField
             control={form.control}
             name="email"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className={authLabelClass}>{LABELS.email}</FormLabel>
+                <FormLabel>College email</FormLabel>
                 <FormControl>
                   <Input
                     {...field}
@@ -206,8 +207,7 @@ export default function ForgotPassword() {
                     autoCapitalize="none"
                     autoCorrect="off"
                     spellCheck={false}
-                    placeholder={`you${orgConfig.mailSuffix}`}
-                    className={authInputClass}
+                    placeholder={EMAIL_PLACEHOLDER}
                   />
                 </FormControl>
                 <FormMessage aria-live="polite" />
@@ -215,11 +215,7 @@ export default function ForgotPassword() {
             )}
           />
 
-          <SubmitButton
-            variant="default"
-            pending={isSubmitting}
-            pendingLabel="Sending link..."
-          >
+          <SubmitButton pending={isSubmitting} pendingLabel="Sending link...">
             Send reset link
           </SubmitButton>
         </form>

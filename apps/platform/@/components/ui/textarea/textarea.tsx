@@ -73,7 +73,7 @@ export function TextareaCount({
     <p
       data-slot="textarea-count"
       className={cn(
-        "ml-auto shrink-0 font-mono text-muted-foreground text-xs tabular-nums",
+        "ml-auto shrink-0 text-muted-foreground text-xs tabular-nums",
         className
       )}
       {...props}

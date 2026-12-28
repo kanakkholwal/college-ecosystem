@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { notFound } from "@tanstack/react-router";
 import { getOutPassById } from "~/actions/hostel.outpass";
-import type { OutPassType } from "~/models/hostel_n_outpass";
+import type { OutPassType } from "~/types/hostel";
 import { getResidentContext } from "../data";
 import {
   formatIst,
@@ -66,7 +66,7 @@ export default function OutpassDetailPage({ params }: Props) {
         titleNode={`${REASON_LABEL[pass.reason]}, ${pass.address}`}
         descriptionNode={
           <p>
-            Pass <span className="font-mono">{passRef(pass._id)}</span>,
+            Pass <span>{passRef(pass._id)}</span>,
             requested {pass.createdAt ? formatIst(pass.createdAt) : "earlier"}.
           </p>
         }
@@ -92,7 +92,7 @@ export default function OutpassDetailPage({ params }: Props) {
             <p className="text-heading-sm font-medium text-foreground">
               {pass.student.name}
             </p>
-            <p className="font-mono text-body-lg text-foreground">
+            <p className="text-body-lg text-foreground">
               {pass.student.rollNumber}
             </p>
             <p className="text-body text-muted-foreground">

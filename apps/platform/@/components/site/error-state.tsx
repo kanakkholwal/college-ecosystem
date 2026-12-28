@@ -117,7 +117,7 @@ export function ErrorState({
                   Hide error details
                 </span>
               </summary>
-              <dl className="mt-3 flex flex-col gap-2 rounded-lg bg-muted px-3 py-2.5 font-mono text-caption text-foreground">
+              <dl className="mt-3 flex flex-col gap-2 rounded-lg bg-muted px-3 py-2.5 text-caption text-foreground">
                 {error?.digest && (
                   <div className="flex flex-wrap gap-x-2">
                     <dt className="text-muted-foreground">Digest</dt>

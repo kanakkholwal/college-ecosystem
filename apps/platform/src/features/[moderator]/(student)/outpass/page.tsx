@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { ArrowRight, BedDouble, CircleAlert, Plus, Ticket } from "lucide-react";
 import { Link } from "~/lib/router";
 import { getOutPassForHosteler } from "~/actions/hostel.outpass";
-import type { OutPassType } from "~/models/hostel_n_outpass";
+import type { OutPassType } from "~/types/hostel";
 import { getResidentContext } from "./data";
 import { OutpassListSkeleton } from "./skeletons";
 import {
@@ -98,11 +98,11 @@ function OutpassOverview({ base }: { base: string }) {
           </h2>
           <p className="text-body text-muted-foreground">
             Room{" "}
-            <span className="font-mono text-foreground">
+            <span className="text-foreground">
               {resident.roomNumber}
             </span>
             , roll no{" "}
-            <span className="font-mono text-foreground">
+            <span className="text-foreground">
               {resident.rollNumber}
             </span>
           </p>
@@ -256,7 +256,7 @@ function OpenPassCard({
           <h3 className="truncate text-body-lg font-medium text-foreground">
             {REASON_LABEL[pass.reason]}, {pass.address}
           </h3>
-          <p className="font-mono text-caption text-muted-foreground">
+          <p className="text-caption text-muted-foreground">
             Pass {passRef(pass._id)}
           </p>
         </div>

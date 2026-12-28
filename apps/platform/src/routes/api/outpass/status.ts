@@ -4,7 +4,7 @@ import {
   getOutPassHistoryByRollNo,
 } from "~/actions/hostel.outpass";
 import { isValidRollNumber } from "~/constants/core.departments";
-import { isObjectIdString } from "~/constants/hostel_n_outpass";
+import { isEntityId } from "~/db/ids";
 import { authorizeGate } from "~/lib/hostel-access";
 
 const noStore = { "Cache-Control": "no-store" };
@@ -20,7 +20,7 @@ async function GET(request: Request) {
     );
   }
   const isRollNo = isValidRollNumber(identifier);
-  if (!isRollNo && !isObjectIdString(identifier)) {
+  if (!isRollNo && !isEntityId(identifier)) {
     return Response.json(
       {
         identifier: "unknown",

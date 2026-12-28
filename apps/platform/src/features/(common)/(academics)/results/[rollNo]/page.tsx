@@ -16,7 +16,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { notFound } from "@tanstack/react-router";
-import type { ResultTypeWithId } from "src/models/result";
+import type { ResultTypeWithId } from "~/lib/results/record";
 import { getResultWithRefresh } from "~/actions/common.result";
 import { orgConfig } from "~/project.config";
 import { useServerData } from "~/lib/query";
@@ -120,7 +120,7 @@ export default function ResultsPage(props: Props) {
               {result.name}
             </h1>
             <ul className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-              <li className="rounded-md bg-card px-1.5 py-0.5 font-mono text-foreground">
+              <li className="rounded-md bg-card px-1.5 py-0.5 text-foreground">
                 {result.rollNo}
               </li>
               <li className="flex items-center gap-1.5">
@@ -287,7 +287,7 @@ function SummaryRow({
       <dt className="text-muted-foreground">{label}</dt>
       <dd
         className={cn(
-          "font-mono font-medium tabular-nums text-foreground",
+          "font-medium tabular-nums text-foreground",
           className
         )}
       >
@@ -365,7 +365,7 @@ function SemesterItem({ sem }: { sem: Semester }) {
                     {courseName(course)}
                   </p>
                   <p className="mt-1 flex items-center gap-2 text-caption">
-                    <span className="rounded-sm bg-muted px-1.5 font-mono text-muted-foreground">
+                    <span className="rounded-sm bg-muted px-1.5 text-muted-foreground">
                       {course.code}
                     </span>
                     {course.grade && (
@@ -448,7 +448,7 @@ function TranscriptTable({ sem }: { sem: Semester }) {
           <tbody className="divide-y divide-border">
             {sem.courses.map((course) => (
               <tr key={course.code}>
-                <td className="whitespace-nowrap px-5 py-2.5 font-mono text-caption text-muted-foreground">
+                <td className="whitespace-nowrap px-5 py-2.5 text-caption text-muted-foreground">
                   {course.code}
                 </td>
                 <td className="whitespace-nowrap px-3 py-2.5 text-foreground">
@@ -464,7 +464,7 @@ function TranscriptTable({ sem }: { sem: Semester }) {
                     "N/A"
                   )}
                 </td>
-                <td className="px-5 py-2.5 text-right font-mono tabular-nums">
+                <td className="px-5 py-2.5 text-right tabular-nums">
                   {course.sub_points ??
                     (course.credits && course.cgpi
                       ? course.credits * course.cgpi

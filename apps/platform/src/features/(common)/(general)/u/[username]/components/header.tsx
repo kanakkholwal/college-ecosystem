@@ -51,7 +51,7 @@ export function ProfileHeader({
           <h1 className="text-balance text-heading-sm font-medium text-foreground md:text-heading-lg">
             {profile.name}
           </h1>
-          <p className="mt-1 truncate font-mono text-body text-muted-foreground">
+          <p className="mt-1 truncate text-body text-muted-foreground">
             @{profile.username}
           </p>
           <ul className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-body text-muted-foreground">

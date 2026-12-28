@@ -390,7 +390,7 @@ export function ErrorTable({
             {errors.map((row, index) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: a roll number can fail more than once
               <tr key={`${row.rollNo}-${index}`}>
-                <td className="whitespace-nowrap px-4 py-2 font-mono text-foreground">
+                <td className="whitespace-nowrap px-4 py-2 text-foreground">
                   {row.rollNo}
                 </td>
                 <td className="px-4 py-2 text-muted-foreground">{row.error}</td>

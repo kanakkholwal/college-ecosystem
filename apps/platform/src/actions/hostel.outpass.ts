@@ -2,18 +2,31 @@ import { createServerFn } from "@tanstack/react-start";
 import { invalidateRouter } from "~/lib/router-ref";
 
 import { format } from "date-fns";
-import type mongoose from "mongoose";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gt,
+  ilike,
+  inArray,
+  isNull,
+  or,
+  type SQL,
+} from "drizzle-orm";
 import type z from "zod";
 import { ROLES_ENUMS } from "~/constants";
 import { REASONS, requestOutPassSchema } from "~/constants/hostel.outpass";
-import { isObjectIdString } from "~/constants/hostel_n_outpass";
+import { db } from "~/db/connect";
+import { isEntityId } from "~/db/ids";
+import { hostelStudents, hostels, outpasses } from "~/db/schema";
 import {
   type ActionResult,
   fail,
   runAction,
   UserFacingError,
 } from "~/lib/action-result";
-import dbConnect from "~/lib/dbConnect";
 import {
   authorizeGate,
   authorizeHostelManager,
@@ -24,20 +37,16 @@ import {
   isCampusWide,
   isListedStaff,
 } from "~/lib/hostel-access";
-import {
-  HostelStudentModel,
-  OPEN_OUTPASS_STATUSES,
-  OutPassModel,
-  type OutPassType,
-} from "~/models/hostel_n_outpass";
-import { serialize } from "~/utils/serialize";
+import { findOutpasses, loadHostel } from "~/lib/hostel-db";
+import { isUniqueViolation } from "~/lib/pg-errors";
+import { OPEN_OUTPASS_STATUSES, type OutPassType } from "~/types/hostel";
 
 const OPEN_PASS_MESSAGE =
   "You already have a request waiting for review or a pass in use";
 const SOMETHING_WENT_WRONG = "Something went wrong";
 
-const STUDENT_FIELDS = "_id name email rollNumber";
-const HOSTEL_FIELDS = "_id name slug gender";
+const iso = (date: Date) => date.toISOString();
+const isoOrNull = (date: Date | null) => date?.toISOString() ?? null;
 
 const endOfDay = (date: Date, addDays = 0) => {
   const d = new Date(date);
@@ -56,66 +65,75 @@ const createOutPassServerFn = createServerFn({ method: "POST", strict: false })
       );
     }
     const input = validationResponse.data;
-    return runAction(
-      SOMETHING_WENT_WRONG,
-      async () => {
-        const access = await authorizeResident();
-        if (!access.ok) throw new UserFacingError(access.error);
-        const { hosteler, hostel } = access;
+    return runAction(SOMETHING_WENT_WRONG, async () => {
+      const access = await authorizeResident();
+      if (!access.ok) throw new UserFacingError(access.error);
+      const { hosteler, hostel } = access;
 
-        const now = new Date();
-        if (
-          hosteler.banned &&
-          (!hosteler.bannedTill || hosteler.bannedTill > now)
-        ) {
-          throw new UserFacingError(
-            `You can't request outpasses until ${hosteler.bannedTill ? format(new Date(hosteler.bannedTill), "dd/MM/yyyy HH:mm") : "the warden lifts the ban"}`
-          );
-        }
-        if (!REASONS.includes(input.reason)) {
-          throw new UserFacingError("Invalid Reason");
-        }
+      const now = new Date();
+      if (
+        hosteler.banned &&
+        (!hosteler.bannedTill || hosteler.bannedTill > now)
+      ) {
+        throw new UserFacingError(
+          `You can't request outpasses until ${hosteler.bannedTill ? format(new Date(hosteler.bannedTill), "dd/MM/yyyy HH:mm") : "the warden lifts the ban"}`
+        );
+      }
+      if (!REASONS.includes(input.reason)) {
+        throw new UserFacingError("Invalid Reason");
+      }
 
-        const open = await OutPassModel.exists({
-          student: hosteler._id,
-          status: { $in: [...OPEN_OUTPASS_STATUSES] },
-        });
-        if (open) throw new UserFacingError(OPEN_PASS_MESSAGE);
+      const [open] = await db
+        .select({ id: outpasses.id })
+        .from(outpasses)
+        .where(
+          and(
+            eq(outpasses.studentId, hosteler._id),
+            inArray(outpasses.status, [...OPEN_OUTPASS_STATUSES])
+          )
+        )
+        .limit(1);
+      if (open) throw new UserFacingError(OPEN_PASS_MESSAGE);
 
-        if (
-          input.roomNumber !== hosteler.roomNumber &&
-          input.roomNumber !== "UNKNOWN"
-        ) {
-          await HostelStudentModel.updateOne(
-            { _id: hosteler._id },
-            { roomNumber: input.roomNumber }
-          );
-        }
+      if (
+        input.roomNumber !== hosteler.roomNumber &&
+        input.roomNumber !== "UNKNOWN"
+      ) {
+        await db
+          .update(hostelStudents)
+          .set({ roomNumber: input.roomNumber })
+          .where(eq(hostelStudents.id, hosteler._id));
+      }
 
-        // Home and medical passes stay valid four days past the return date; the rest end that day.
-        const returnDate = new Date(input.expectedInTime);
-        const validTill =
-          input.reason === "home" || input.reason === "medical"
-            ? endOfDay(returnDate, 4)
-            : endOfDay(returnDate);
+      // Home and medical passes stay valid four days past the return date; the rest end that day.
+      const returnDate = new Date(input.expectedInTime);
+      const validTill =
+        input.reason === "home" || input.reason === "medical"
+          ? endOfDay(returnDate, 4)
+          : endOfDay(returnDate);
 
-        await OutPassModel.create({
-          student: hosteler._id,
-          hostel: hostel._id,
-          rollNumber: hosteler.rollNumber,
+      try {
+        await db.insert(outpasses).values({
+          studentId: hosteler._id,
+          hostelId: hostel._id,
           roomNumber: input.roomNumber,
           address: input.address,
           reason: input.reason,
-          expectedInTime: input.expectedInTime,
-          expectedOutTime: input.expectedOutTime,
+          expectedInTime: new Date(input.expectedInTime),
+          expectedOutTime: new Date(input.expectedOutTime),
           status: "pending",
           validTill,
         });
+      } catch (err) {
+        // A concurrent request won the race past the check above.
+        if (isUniqueViolation(err, "one_open_outpass_per_student")) {
+          throw new UserFacingError(OPEN_PASS_MESSAGE);
+        }
+        throw err;
+      }
 
-        return "Outpass Requested Successfully";
-      },
-      { duplicate: OPEN_PASS_MESSAGE }
-    );
+      return "Outpass Requested Successfully";
+    });
   });
 
 export const createOutPass = async (
@@ -132,13 +150,9 @@ const getOutPassForHostelerServerFn = createServerFn({
   return runAction(SOMETHING_WENT_WRONG, async () => {
     const access = await authorizeResident();
     if (!access.ok) throw new UserFacingError(access.error);
-    const outPasses = await OutPassModel.find({ student: access.hosteler._id })
-      .populate("hostel", HOSTEL_FIELDS)
-      .populate("student", STUDENT_FIELDS)
-      .sort({ createdAt: -1 })
-      .limit(10)
-      .lean();
-    return serialize<OutPassType[]>(outPasses);
+    return findOutpasses(eq(outpasses.studentId, access.hosteler._id), {
+      limit: 10,
+    });
   });
 });
 
@@ -165,21 +179,20 @@ const getOutPassHistoryByRollNoServerFn = createServerFn({
       ) {
         throw new UserFacingError("Unauthorized");
       }
-      await dbConnect();
       const roll = rollNo.trim();
-      const student = await HostelStudentModel.findOne({
-        rollNumber: { $in: [roll, roll.toLowerCase(), roll.toUpperCase()] },
-      })
-        .select("_id")
-        .lean<{ _id: mongoose.Types.ObjectId }>();
+      const [student] = await db
+        .select({ id: hostelStudents.id })
+        .from(hostelStudents)
+        .where(
+          inArray(hostelStudents.rollNumber, [
+            roll,
+            roll.toLowerCase(),
+            roll.toUpperCase(),
+          ])
+        )
+        .limit(1);
       if (!student) return [];
-      const outPasses = await OutPassModel.find({ student: student._id })
-        .populate("student", STUDENT_FIELDS)
-        .populate("hostel", HOSTEL_FIELDS)
-        .sort({ createdAt: -1 })
-        .limit(10)
-        .lean();
-      return serialize<OutPassType[]>(outPasses);
+      return findOutpasses(eq(outpasses.studentId, student.id), { limit: 10 });
     });
   });
 
@@ -196,31 +209,25 @@ const getOutPassByIdServerFn = createServerFn({ method: "POST", strict: false })
       return runAction(SOMETHING_WENT_WRONG, async () => {
         const session = await getHostelSession();
         if (!session?.user) throw new UserFacingError("Unauthorized");
-        if (!isObjectIdString(id)) return null;
-        await dbConnect();
-        const outPass = await OutPassModel.findById(id)
-          .populate("hostel", `${HOSTEL_FIELDS} warden administrators`)
-          .populate("student", STUDENT_FIELDS)
-          .lean<
-            OutPassType & {
-              hostel: Parameters<typeof isListedStaff>[1] & { _id: unknown };
-            }
-          >();
+        if (!isEntityId(id)) return null;
+        const [outPass] = await findOutpasses(eq(outpasses.id, id), {
+          limit: 1,
+        });
         if (!outPass) return null;
 
         const user = session.user;
         const email = user.email.trim().toLowerCase();
+        const isStaffOf = async () => {
+          if (!hasRole(user, HOSTEL_STAFF_ROLES)) return false;
+          const hostel = await loadHostel(eq(hostels.id, outPass.hostel._id));
+          return !!hostel && isListedStaff(user, hostel);
+        };
         const allowed =
-          outPass.student?.email?.toLowerCase() === email ||
+          outPass.student.email.toLowerCase() === email ||
           isCampusWide(user) ||
           hasRole(user, [ROLES_ENUMS.GUARD]) ||
-          (hasRole(user, HOSTEL_STAFF_ROLES) &&
-            !!outPass.hostel &&
-            isListedStaff(user, outPass.hostel));
-        if (!allowed) return null;
-
-        const { warden, administrators, ...hostel } = outPass.hostel;
-        return serialize<OutPassType>({ ...outPass, hostel });
+          (await isStaffOf());
+        return allowed ? outPass : null;
       });
     }
   );
@@ -251,37 +258,41 @@ const allowEntryExitServerFn = createServerFn({ method: "POST", strict: false })
       return runAction("Couldn't update the outpass. Try again.", async () => {
         const access = await authorizeGate();
         if (!access.ok) throw new UserFacingError(access.error);
-        if (!isObjectIdString(id))
-          throw new UserFacingError("Outpass not found");
+        if (!isEntityId(id)) throw new UserFacingError("Outpass not found");
         if (action_type !== "entry" && action_type !== "exit") {
           throw new UserFacingError("Invalid action type provided.");
         }
-        await dbConnect();
         const now = new Date();
         const loggedBy = access.session.user.id;
+        const currentStatus = async () => {
+          const [row] = await db
+            .select({ status: outpasses.status })
+            .from(outpasses)
+            .where(eq(outpasses.id, id))
+            .limit(1);
+          return row;
+        };
 
         if (action_type === "exit") {
-          const updated = await OutPassModel.findOneAndUpdate(
-            {
-              _id: id,
-              status: "approved",
-              actualOutTime: null,
-              expectedInTime: { $gt: now },
-            },
-            {
-              $set: {
-                status: "in_use",
-                actualOutTime: now,
-                exitLoggedBy: loggedBy,
-              },
-            },
-            { new: true }
-          ).lean();
+          const [updated] = await db
+            .update(outpasses)
+            .set({
+              status: "in_use",
+              actualOutTime: now,
+              exitLoggedBy: loggedBy,
+            })
+            .where(
+              and(
+                eq(outpasses.id, id),
+                eq(outpasses.status, "approved"),
+                isNull(outpasses.actualOutTime),
+                gt(outpasses.expectedInTime, now)
+              )
+            )
+            .returning({ id: outpasses.id });
           if (updated) return "Exit logged.";
 
-          const current = await OutPassModel.findById(id)
-            .select("status expectedInTime")
-            .lean<{ status: string; expectedInTime: Date }>();
+          const current = await currentStatus();
           if (!current) throw new UserFacingError("Outpass not found");
           if (current.status === "in_use") return "Exit was already logged.";
           if (current.status === "approved") {
@@ -290,22 +301,24 @@ const allowEntryExitServerFn = createServerFn({ method: "POST", strict: false })
           throw new UserFacingError(describeGateState(current.status));
         }
 
-        const updated = await OutPassModel.findOneAndUpdate(
-          { _id: id, status: "in_use", actualInTime: null },
-          {
-            $set: {
-              status: "processed",
-              actualInTime: now,
-              entryLoggedBy: loggedBy,
-            },
-          },
-          { new: true }
-        ).lean();
+        const [updated] = await db
+          .update(outpasses)
+          .set({
+            status: "processed",
+            actualInTime: now,
+            entryLoggedBy: loggedBy,
+          })
+          .where(
+            and(
+              eq(outpasses.id, id),
+              eq(outpasses.status, "in_use"),
+              isNull(outpasses.actualInTime)
+            )
+          )
+          .returning({ id: outpasses.id });
         if (updated) return "Return logged.";
 
-        const current = await OutPassModel.findById(id)
-          .select("status")
-          .lean<{ status: string }>();
+        const current = await currentStatus();
         if (!current) throw new UserFacingError("Outpass not found");
         if (current.status === "processed") return "Return was already logged.";
         if (current.status === "approved") {
@@ -335,7 +348,7 @@ const approveRejectOutPassServerFn = createServerFn({
   )
   .handler(
     async ({ data: [id, action, reason] }): Promise<ActionResult<string>> => {
-      if (!isObjectIdString(id)) return fail("Outpass not found");
+      if (!isEntityId(id)) return fail("Outpass not found");
       if (action !== "approve" && action !== "reject") {
         return fail("Invalid action type");
       }
@@ -344,39 +357,43 @@ const approveRejectOutPassServerFn = createServerFn({
         return fail("Add a reason so the student knows what to fix");
       }
       return runAction("Couldn't update the request. Try again.", async () => {
-        await dbConnect();
-        const target = await OutPassModel.findById(id)
-          .select("hostel status")
-          .lean<{ hostel: mongoose.Types.ObjectId; status: string }>();
+        const [target] = await db
+          .select({ hostelId: outpasses.hostelId })
+          .from(outpasses)
+          .where(eq(outpasses.id, id))
+          .limit(1);
         if (!target) throw new UserFacingError("Outpass not found");
 
-        const access = await authorizeHostelManager(
-          target.hostel.toString(),
-          "id"
-        );
+        const access = await authorizeHostelManager(target.hostelId, "id");
         if (!access.ok) throw new UserFacingError(access.error);
 
         const nextStatus = action === "approve" ? "approved" : "rejected";
-        const updated = await OutPassModel.findOneAndUpdate(
-          { _id: id, hostel: access.hostel._id, status: "pending" },
-          {
-            $set: {
-              status: nextStatus,
-              reviewedBy: access.session.user.id,
-              reviewedAt: new Date(),
-              rejectionReason: action === "reject" ? rejectionReason : null,
-            },
-          },
-          { new: true }
-        ).lean();
+        const [updated] = await db
+          .update(outpasses)
+          .set({
+            status: nextStatus,
+            reviewedBy: access.session.user.id,
+            reviewedAt: new Date(),
+            rejectionReason: action === "reject" ? rejectionReason : null,
+          })
+          .where(
+            and(
+              eq(outpasses.id, id),
+              eq(outpasses.hostelId, access.hostel._id),
+              eq(outpasses.status, "pending")
+            )
+          )
+          .returning({ id: outpasses.id });
 
         if (updated) {
           return action === "approve" ? "Outpass approved" : "Outpass rejected";
         }
 
-        const current = await OutPassModel.findById(id)
-          .select("status")
-          .lean<{ status: string }>();
+        const [current] = await db
+          .select({ status: outpasses.status })
+          .from(outpasses)
+          .where(eq(outpasses.id, id))
+          .limit(1);
         if (current?.status === nextStatus) {
           return action === "approve"
             ? "Outpass was already approved"
@@ -431,20 +448,39 @@ const getOutpassQueueServerFn = createServerFn({
         if (!access.ok) throw new UserFacingError(access.error);
         const hostelId = access.hostel._id;
         const [pending, grouped] = await Promise.all([
-          OutPassModel.find({ hostel: hostelId, status: "pending" })
-            .select(
-              "reason address roomNumber expectedOutTime expectedInTime createdAt student"
+          db
+            .select({
+              _id: outpasses.id,
+              reason: outpasses.reason,
+              address: outpasses.address,
+              roomNumber: outpasses.roomNumber,
+              expectedOutTime: outpasses.expectedOutTime,
+              expectedInTime: outpasses.expectedInTime,
+              createdAt: outpasses.createdAt,
+              student: {
+                _id: hostelStudents.id,
+                name: hostelStudents.name,
+                rollNumber: hostelStudents.rollNumber,
+              },
+            })
+            .from(outpasses)
+            .leftJoin(
+              hostelStudents,
+              eq(hostelStudents.id, outpasses.studentId)
             )
-            .populate("student", "name rollNumber")
-            .sort({ createdAt: 1 })
-            .limit(Math.min(Math.max(1, limit), 100))
-            .lean(),
-          OutPassModel.aggregate<{ _id: OutPassType["status"]; count: number }>(
-            [
-              { $match: { hostel: hostelId } },
-              { $group: { _id: "$status", count: { $sum: 1 } } },
-            ]
-          ),
+            .where(
+              and(
+                eq(outpasses.hostelId, hostelId),
+                eq(outpasses.status, "pending")
+              )
+            )
+            .orderBy(asc(outpasses.createdAt))
+            .limit(Math.min(Math.max(1, limit), 100)),
+          db
+            .select({ status: outpasses.status, count: count() })
+            .from(outpasses)
+            .where(eq(outpasses.hostelId, hostelId))
+            .groupBy(outpasses.status),
         ]);
         const counts: OutpassStatusCounts = {
           pending: 0,
@@ -454,9 +490,17 @@ const getOutpassQueueServerFn = createServerFn({
           processed: 0,
         };
         for (const g of grouped) {
-          if (g._id in counts) counts[g._id] = g.count;
+          if (g.status in counts) counts[g.status] = g.count;
         }
-        return { pending: serialize<OutpassQueueItem[]>(pending), counts };
+        return {
+          pending: pending.map((p) => ({
+            ...p,
+            expectedOutTime: iso(p.expectedOutTime),
+            expectedInTime: iso(p.expectedInTime),
+            createdAt: iso(p.createdAt),
+          })),
+          counts,
+        };
       });
     }
   );
@@ -480,8 +524,7 @@ export type OutpassLogRow = {
   student: { _id: string; name: string; rollNumber: string } | null;
 };
 
-const escapeRegex = (value: string) =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const escapeLike = (value: string) => value.replace(/[\\%_]/g, "\\$&");
 
 type getOutPassHistoryForHostelQuery = {
   slug: string;
@@ -513,37 +556,83 @@ const getOutPassHistoryForHostelServerFn = createServerFn({
         const access = await authorizeHostelManager(slug);
         if (!access.ok) throw new UserFacingError(access.error);
         const hostelId = access.hostel._id;
-        const filter: Record<string, unknown> = { hostel: hostelId };
-        if (status && status !== "all") filter.status = status;
+        const filters: SQL[] = [eq(outpasses.hostelId, hostelId)];
+        if (status && status !== "all") {
+          filters.push(eq(outpasses.status, status as OutPassType["status"]));
+        }
 
         const term = query?.trim();
         if (term) {
-          const pattern = new RegExp(escapeRegex(term), "i");
-          const students = await HostelStudentModel.find({
-            hostelId,
-            $or: [{ name: pattern }, { rollNumber: pattern }],
-          })
-            .select("_id")
-            .limit(500)
-            .lean<{ _id: mongoose.Types.ObjectId }[]>();
-          filter.student = { $in: students.map((s) => s._id) };
+          const pattern = `%${escapeLike(term)}%`;
+          filters.push(
+            inArray(
+              outpasses.studentId,
+              db
+                .select({ id: hostelStudents.id })
+                .from(hostelStudents)
+                .where(
+                  and(
+                    eq(hostelStudents.hostelId, hostelId),
+                    or(
+                      ilike(hostelStudents.name, pattern),
+                      ilike(hostelStudents.rollNumber, pattern)
+                    )
+                  )
+                )
+                .limit(500)
+            )
+          );
         }
+        const where = and(...filters);
 
         const safeLimit = Math.min(Math.max(1, limit), 100);
         const safePage = Math.max(1, page);
         const [rows, total] = await Promise.all([
-          OutPassModel.find(filter)
-            .select(
-              "status reason roomNumber expectedOutTime expectedInTime actualOutTime actualInTime createdAt updatedAt student"
+          db
+            .select({
+              _id: outpasses.id,
+              status: outpasses.status,
+              reason: outpasses.reason,
+              roomNumber: outpasses.roomNumber,
+              expectedOutTime: outpasses.expectedOutTime,
+              expectedInTime: outpasses.expectedInTime,
+              actualOutTime: outpasses.actualOutTime,
+              actualInTime: outpasses.actualInTime,
+              createdAt: outpasses.createdAt,
+              updatedAt: outpasses.updatedAt,
+              student: {
+                _id: hostelStudents.id,
+                name: hostelStudents.name,
+                rollNumber: hostelStudents.rollNumber,
+              },
+            })
+            .from(outpasses)
+            .leftJoin(
+              hostelStudents,
+              eq(hostelStudents.id, outpasses.studentId)
             )
-            .populate("student", "name rollNumber")
-            .sort({ createdAt: sortBy === "asc" ? 1 : -1 })
-            .skip((safePage - 1) * safeLimit)
-            .limit(safeLimit)
-            .lean(),
-          OutPassModel.countDocuments(filter),
+            .where(where)
+            .orderBy(
+              sortBy === "asc"
+                ? asc(outpasses.createdAt)
+                : desc(outpasses.createdAt)
+            )
+            .offset((safePage - 1) * safeLimit)
+            .limit(safeLimit),
+          db.$count(outpasses, where),
         ]);
-        return { rows: serialize<OutpassLogRow[]>(rows), total };
+        return {
+          rows: rows.map((row) => ({
+            ...row,
+            expectedOutTime: iso(row.expectedOutTime),
+            expectedInTime: iso(row.expectedInTime),
+            actualOutTime: isoOrNull(row.actualOutTime),
+            actualInTime: isoOrNull(row.actualInTime),
+            createdAt: iso(row.createdAt),
+            updatedAt: iso(row.updatedAt),
+          })),
+          total,
+        };
       });
     }
   );
@@ -575,41 +664,33 @@ const getOutPassByIdForHostelerServerFn = createServerFn({
     }): Promise<
       ActionResult<{ outpasses: OutPassType[]; student: HostelerProfile }>
     > => {
-      if (!isObjectIdString(studentId)) return fail("Student not found");
+      if (!isEntityId(studentId)) return fail("Student not found");
       return runAction(SOMETHING_WENT_WRONG, async () => {
-        await dbConnect();
-        const student = await HostelStudentModel.findById(studentId)
-          .select("_id name rollNumber email roomNumber hostelId")
-          .lean<{
-            _id: mongoose.Types.ObjectId;
-            name: string;
-            rollNumber: string;
-            email: string;
-            roomNumber: string;
-            hostelId: mongoose.Types.ObjectId | null;
-          }>();
+        const [student] = await db
+          .select({
+            _id: hostelStudents.id,
+            name: hostelStudents.name,
+            rollNumber: hostelStudents.rollNumber,
+            email: hostelStudents.email,
+            roomNumber: hostelStudents.roomNumber,
+            hostelId: hostelStudents.hostelId,
+          })
+          .from(hostelStudents)
+          .where(eq(hostelStudents.id, studentId))
+          .limit(1);
         if (!student?.hostelId) throw new UserFacingError("Student not found");
-        const access = await authorizeHostelManager(
-          student.hostelId.toString(),
-          "id"
-        );
+        const access = await authorizeHostelManager(student.hostelId, "id");
         if (!access.ok) throw new UserFacingError(access.error);
         if (slug && access.hostel.slug !== slug) {
           throw new UserFacingError("Student not found");
         }
 
-        const outPasses = await OutPassModel.find({ student: student._id })
-          .populate("hostel", HOSTEL_FIELDS)
-          .populate("student", STUDENT_FIELDS)
-          .sort({ createdAt: -1 })
-          .limit(200)
-          .lean();
+        const list = await findOutpasses(eq(outpasses.studentId, student._id), {
+          limit: 200,
+        });
 
         const { hostelId, ...profile } = student;
-        return {
-          outpasses: serialize<OutPassType[]>(outPasses),
-          student: serialize<HostelerProfile>(profile),
-        };
+        return { outpasses: list, student: profile };
       });
     }
   );

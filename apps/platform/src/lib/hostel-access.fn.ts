@@ -1,6 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-import type { HostelType } from "~/models/hostel_n_outpass";
-import { serialize } from "~/utils/serialize";
 import {
   authorizeHostelManager,
   getHostelSession,
@@ -16,7 +14,7 @@ export const checkHostelManagerFn = createServerFn({ method: "GET" })
       return {
         ok: true as const,
         scope: access.scope,
-        hostel: serialize<HostelType>(access.hostel),
+        hostel: access.hostel,
       };
     }
     return { ok: false as const, status: access.status, error: access.error };

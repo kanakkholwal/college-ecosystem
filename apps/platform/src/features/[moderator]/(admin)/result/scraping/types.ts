@@ -8,7 +8,7 @@ export const EVENTS = {
   TASK_RETRY_FAILED: "task_retry_failed",
 } as const;
 
-/** Statuses apps/server writes; `in_progress` comes from its create-batch endpoint. */
+/** Statuses apps/server writes; `in_progress` only appears on legacy create-batch tasks. */
 export const TASK_STATUS = {
   SCRAPING: "scraping",
   COMPLETED: "completed",

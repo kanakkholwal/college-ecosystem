@@ -18,7 +18,7 @@ import { cache, Suspense } from "react";
 import { getAllTimeTables } from "~/actions/common.time-table";
 import { useSession } from "~/lib/session";
 import { DEPARTMENTS_LIST } from "~/constants/core.departments";
-import type { TimeTableWithID } from "~/models/time-table";
+import type { TimeTableWithID } from "~/actions/common.time-table";
 import { canManageTimetables } from "../access";
 import { timetableEditHref } from "./paths";
 import { useServerData } from "~/lib/query";
@@ -219,7 +219,7 @@ function TimetableGroups({
             >
               {dept.name}
             </h2>
-            <span className="rounded-full bg-muted px-2 py-0.5 font-mono text-caption text-foreground">
+            <span className="rounded-full bg-muted px-2 py-0.5 text-caption text-foreground">
               {dept.short}
             </span>
             <span className="ml-auto text-caption tabular-nums text-muted-foreground">

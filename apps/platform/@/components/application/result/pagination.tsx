@@ -206,7 +206,7 @@ function JumpToPage({
               min={1}
               max={totalPages}
               placeholder="#"
-              className="h-9 font-mono"
+              className="h-9"
               value={val}
               onChange={(e) => setVal(e.target.value)}
             />

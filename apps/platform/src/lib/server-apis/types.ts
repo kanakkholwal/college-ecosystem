@@ -1,10 +1,6 @@
 import type { z } from "zod";
 
-import type {
-  RawResultType,
-  freshersDataSchema,
-  rollNoSchema,
-} from "~/types/result";
+import type { RawResultType, rollNoSchema } from "~/types/result";
 /*
  **  APIs schemas
  */
@@ -45,13 +41,6 @@ export type HostelType = {
   administrators: FunctionaryType[];
 };
 
-export type FacultyType = {
-  _id: string;
-  name: string;
-  email: string;
-  department: string;
-};
-
 export type Department = {
   name: string;
   code: string;
@@ -78,60 +67,9 @@ export type ApiResponse<T> = {
 
 export type APITypes = {
   results: {
-    importFreshers: {
-      payload: z.infer<typeof freshersDataSchema>;
-      response: Record<string, string>;
-    };
-    assignRank: {
-      payload: undefined;
-      response: Record<string, string>;
-    };
-    assignBranchChange: {
-      payload: undefined;
-      response: Record<string, string>;
-    };
     getResultByRollNoFromSite: {
       payload: z.infer<typeof rollNoSchema>;
       response: rawResultSchemaType;
-    };
-    getResultByRollNo: {
-      payload: z.infer<typeof rollNoSchema>;
-      response: ResultType;
-    };
-    addResultByRollNo: {
-      payload: z.infer<typeof rollNoSchema>;
-      response: ResultType;
-    };
-    deleteResultByRollNo: {
-      payload: z.infer<typeof rollNoSchema>;
-      response: deleteResponseType;
-    };
-    updateResultByRollNo: {
-      payload: [z.infer<typeof rollNoSchema>, Partial<rawResultSchemaType>];
-      response: ResultType;
-    };
-    getAbnormalResults: {
-      payload: undefined;
-      response: AbNormalResult[];
-    };
-    deleteAbNormalResults: {
-      payload: undefined;
-      response: deleteResponseType;
-    };
-    bulkUpdateResults: {
-      payload: z.infer<typeof rollNoSchema>[];
-      response: {
-        total: number;
-        updated: number;
-        errors: {
-          rollNo: z.infer<typeof rollNoSchema>;
-          error: string;
-        }[];
-      };
-    };
-    bulkDeleteResults: {
-      payload: z.infer<typeof rollNoSchema>[];
-      response: deleteResponseType;
     };
   };
   hostels: {
@@ -146,20 +84,6 @@ export type APITypes = {
     allotRoomsFromExcel: {
       payload: FormData;
       response: Blob;
-    };
-  };
-  faculties: {
-    searchByEmail: {
-      payload: string;
-      response: FacultyType;
-    };
-    refresh: {
-      payload: undefined;
-      response: FacultyType[];
-    };
-    getByDepartment: {
-      payload: string;
-      response: FacultyType[];
     };
   };
   departments: {

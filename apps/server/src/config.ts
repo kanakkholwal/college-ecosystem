@@ -2,7 +2,7 @@ import dotenv from "dotenv";
 dotenv.config({ quiet: true });
 
 // This file contains the configuration for the server.
-// It includes the server identity, port, database URL, Redis URL, and CORS settings.
+// It includes the server identity, port, database URL and proxy settings.
 
 function parseProxyHops(value: string | undefined): number {
   const hops = Number.parseInt(value ?? "", 10);
@@ -19,10 +19,8 @@ export const config = {
   // The port on which the server will run
   PORT: Number.parseInt(process.env.PORT || "8080"),
 
-  // The URL of the database
-  MONGODB_URI: process.env.MONGODB_URI || "mongodb://localhost:27017/nith",
-  // The URL of the Redis server
-  REDIS_URL: process.env.REDIS_URL || "redis://localhost:6379",
+  // Postgres (Neon) connection string; the platform owns the schema and migrations.
+  DATABASE_URL: process.env.DATABASE_URL || "",
 
   // Proxy hops in front of the server, so req.ip is the real client for rate limiting.
   TRUST_PROXY: parseProxyHops(process.env.TRUST_PROXY),
@@ -30,9 +28,8 @@ export const config = {
   isDev: process.env.NODE_ENV !== "production",
 } as const;
 
-// The localhost fallback is for development; in production it would silently point at nothing.
-if (!config.isDev && !process.env.MONGODB_URI) {
-  throw new Error("MONGODB_URI is required in production");
+if (!config.DATABASE_URL) {
+  throw new Error("DATABASE_URL is required");
 }
 
 export type Config = typeof config;

@@ -36,7 +36,7 @@ export default function ErrorBoundary({
         </ButtonLink>
       </div>
       {error.digest && (
-        <p className="mt-6 font-mono text-caption text-muted-foreground">
+        <p className="mt-6 text-caption text-muted-foreground">
           Reference: {error.digest}
         </p>
       )}

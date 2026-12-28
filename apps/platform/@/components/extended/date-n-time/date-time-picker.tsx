@@ -103,7 +103,7 @@ export function DateTimePicker({
           <span className="flex items-center gap-2">
             <span>{format(date, "PPP")}</span>
             <span className="text-muted-foreground">at</span>
-            <span className="font-mono text-xs bg-muted px-1 py-0.5 rounded">
+            <span className="text-xs bg-muted px-1 py-0.5 rounded">
               {format(date, "hh:mm aa")}
             </span>
           </span>

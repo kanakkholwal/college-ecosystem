@@ -14,7 +14,7 @@ import {
   Wrench,
 } from "lucide-react";
 import Markdown, { type Components } from "react-markdown";
-import type { AnnouncementTypeWithId } from "src/models/announcement";
+import type { AnnouncementTypeWithId } from "~/actions/common.announcement";
 import type { Session } from "~/auth/client";
 import DeleteButton from "./delete-btn";
 import {

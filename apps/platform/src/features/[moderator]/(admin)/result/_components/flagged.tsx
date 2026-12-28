@@ -270,7 +270,7 @@ export function FlaggedRecords({ records }: { records: AbNormalResult[] }) {
                   {record.name}
                 </button>
                 <p className="flex flex-wrap gap-x-3 text-caption text-muted-foreground">
-                  <span className="font-mono text-foreground">
+                  <span className="text-foreground">
                     {record.rollNo}
                   </span>
                   <span>

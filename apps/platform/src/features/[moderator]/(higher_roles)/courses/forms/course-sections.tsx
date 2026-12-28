@@ -308,7 +308,7 @@ export function BasicsSection({
           name="code"
           label="Course code"
           placeholder="CS-201"
-          inputClassName="font-mono"
+          inputClassName=""
           description={
             codeChanged ? (
               <span className="text-warning">
@@ -317,8 +317,8 @@ export function BasicsSection({
               </span>
             ) : (
               <>
-                Public page: <span className="font-mono">/syllabus/</span>
-                <span className="font-mono">{code || "..."}</span>
+                Public page: <span>/syllabus/</span>
+                <span>{code || "..."}</span>
               </>
             )
           }

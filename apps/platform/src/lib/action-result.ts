@@ -1,5 +1,5 @@
 import { ZodError } from "zod";
-import { isDuplicateKeyError } from "~/lib/mongo-errors";
+import { isUniqueViolation } from "~/lib/pg-errors";
 
 export type ActionResult<T> =
   | { ok: true; data: T }
@@ -42,7 +42,7 @@ export async function runAction<T>(
     if (err instanceof ZodError) {
       return fail(`${fallback}: the request had invalid data.`);
     }
-    if (options.duplicate && isDuplicateKeyError(err)) {
+    if (options.duplicate && isUniqueViolation(err)) {
       return fail(options.duplicate);
     }
     console.error(fallback, err);

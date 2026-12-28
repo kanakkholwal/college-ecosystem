@@ -8,7 +8,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { Link } from "~/lib/router";
-import type { ResultTypeWithId } from "src/models/result";
+import type { ResultTypeWithId } from "~/lib/results/record";
 
 type ResultType = Omit<ResultTypeWithId, "semesters"> & {
   cgpi: number;
@@ -89,7 +89,7 @@ export function ResultCard({
             {result.name}
           </h3>
           <p className="mt-1 flex min-w-0 items-center gap-2 text-caption text-muted-foreground">
-            <span className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-foreground">
+            <span className="rounded-sm bg-muted px-1.5 py-0.5 text-foreground">
               {result.rollNo}
             </span>
             <span className="truncate">{result.branch}</span>
@@ -110,15 +110,15 @@ export function ResultCard({
         </div>
         <dl className="grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5 text-caption">
           <dt className="text-muted-foreground">Branch</dt>
-          <dd className="text-right font-mono tabular-nums text-foreground">
+          <dd className="text-right tabular-nums text-foreground">
             #{result.rank.branch}
           </dd>
           <dt className="text-muted-foreground">Batch</dt>
-          <dd className="text-right font-mono tabular-nums text-foreground">
+          <dd className="text-right tabular-nums text-foreground">
             #{result.rank.batch}
           </dd>
           <dt className="text-muted-foreground">Class</dt>
-          <dd className="text-right font-mono tabular-nums text-foreground">
+          <dd className="text-right tabular-nums text-foreground">
             #{result.rank.class}
           </dd>
         </dl>

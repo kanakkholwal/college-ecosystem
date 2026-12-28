@@ -43,7 +43,7 @@ export default function ErrorBoundary({
             <summary className="cursor-pointer font-medium text-foreground">
               Error details
             </summary>
-            <p className="mt-2 wrap-break-word font-mono text-caption text-muted-foreground">
+            <p className="mt-2 wrap-break-word text-caption text-muted-foreground">
               {error.message}
               {error.digest ? ` (digest ${error.digest})` : ""}
             </p>

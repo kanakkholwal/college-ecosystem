@@ -1,11 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 
+import { inArray } from "drizzle-orm";
 import { z } from "zod";
 import { isValidRollNumber } from "~/constants";
-import dbConnect from "~/lib/dbConnect";
-import serverApis from "~/lib/server-apis/server";
-import ResultModel from "~/models/result";
-import { guarded, unwrap } from "../guard";
+import { db } from "~/db/connect";
+import { results } from "~/db/schema";
+import { importFreshers, UnresolvedFreshersError } from "~/lib/results/admin";
+import { guarded, ReportedError } from "../guard";
 
 const MAX_ROWS = 3000;
 const MAX_CHUNK = 200;
@@ -22,11 +23,11 @@ export type SkippedRow = { row: number; rollNo: string; reason: string };
 
 async function existingRollNos(rollNos: string[]) {
   if (rollNos.length === 0) return new Set<string>();
-  await dbConnect();
-  const docs = await ResultModel.find({ rollNo: { $in: rollNos } })
-    .select("rollNo")
-    .lean<{ rollNo: string }[]>();
-  return new Set(docs.map((d) => d.rollNo));
+  const rows = await db
+    .select({ rollNo: results.rollNo })
+    .from(results)
+    .where(inArray(results.rollNo, rollNos));
+  return new Set(rows.map((r) => r.rollNo));
 }
 
 /** Dry run: nothing is written. Splits rows into ready and skipped, with a reason per skipped row. */
@@ -96,7 +97,7 @@ export const previewFreshersImport = async (input: ImportRow[]) => {
   return result;
 };
 
-// apps/server rejects the whole request if any roll number already exists, so re-check each chunk.
+// Re-checked per chunk, since rows may have been added after the preview.
 const importFreshersChunkServerFn = createServerFn({ method: "POST" })
   .validator((args: [ImportRow[]]) => args)
   .handler(async ({ data: [input] }) => {
@@ -118,10 +119,20 @@ const importFreshersChunkServerFn = createServerFn({ method: "POST" })
         }));
 
       if (toInsert.length > 0) {
-        const res = await serverApis.results.importFreshers(
-          toInsert.map(({ name, rollNo, gender }) => ({ name, rollNo, gender }))
-        );
-        unwrap(res, "Import request failed");
+        try {
+          await importFreshers(
+            toInsert.map(({ name, rollNo, gender }) => ({
+              name,
+              rollNo,
+              gender,
+            }))
+          );
+        } catch (err) {
+          if (err instanceof UnresolvedFreshersError) {
+            throw new ReportedError(err.message);
+          }
+          throw err;
+        }
       }
       return { imported: toInsert.length, skipped };
     });

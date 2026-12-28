@@ -9,7 +9,6 @@ import {
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
-import { nanoid } from "nanoid";
 import { DEPARTMENTS } from "~/constants/core.departments";
 
 export const departmentNameEnum = pgEnum("department_name_enum", [
@@ -114,23 +113,6 @@ export const verifications = pgTable("verifications", {
   expiresAt: timestamp("expiresAt").notNull(),
   createdAt: timestamp("createdAt"),
   updatedAt: timestamp("updatedAt"),
-});
-
-export const emailVerifications = pgTable("email_verifications", {
-  // $defaultFn runs per insert. A plain default(nanoid(21)) would be evaluated
-  // once when the module loads, giving every row the same id.
-  id: text("id")
-    .primaryKey()
-    .$defaultFn(() => nanoid(21)),
-  userId: text("userId")
-    .notNull()
-    .references(() => users.id),
-  email: text("email").notNull(),
-  expiresAt: timestamp("expiresAt").notNull(),
-  verified: boolean("verified").notNull().default(false),
-  token: text("token").notNull().unique(),
-  // The token is a unique identifier for the email verification process
-  createdAt: timestamp("createdAt").notNull(),
 });
 
 /** Backs `rateLimit.storage: "database"` — memory storage is per-lambda and does nothing on serverless. */

@@ -1,12 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
-import dbConnect from "src/lib/dbConnect";
+import { and, desc, eq } from "drizzle-orm";
 import { getStudentInfo } from "src/lib/student/actions";
-import Timetable from "src/models/time-table";
 import type { studentInfoType } from "src/types/student";
 import { auth } from "~/auth";
 import { ROLES_ENUMS } from "~/constants";
-import { serialize } from "~/utils/serialize";
+import { db } from "~/db/connect";
+import { timetables as timetablesTable } from "~/db/schema";
 
 export type CrTimetableSummary = {
   _id: string;
@@ -45,17 +45,29 @@ const getInfoServerFn = createServerFn({ method: "POST" }).handler(
       };
     }
 
-    await dbConnect();
-    // The cards only need metadata; the schedule grid is the heavy part of each document.
-    const timetables = await Timetable.find({
-      department_code: studentInfo.departmentCode,
-      year: studentInfo.currentYear,
-    })
-      .select("department_code sectionName year semester updatedAt")
-      .sort({ updatedAt: -1 })
-      .lean();
+    // The cards only need metadata; the schedule grid is the heavy part of each row.
+    const rows = await db
+      .select({
+        _id: timetablesTable.id,
+        department_code: timetablesTable.departmentCode,
+        sectionName: timetablesTable.sectionName,
+        year: timetablesTable.year,
+        semester: timetablesTable.semester,
+        updatedAt: timetablesTable.updatedAt,
+      })
+      .from(timetablesTable)
+      .where(
+        and(
+          eq(timetablesTable.departmentCode, studentInfo.departmentCode),
+          eq(timetablesTable.year, studentInfo.currentYear)
+        )
+      )
+      .orderBy(desc(timetablesTable.updatedAt));
 
-    const plain: CrTimetableSummary[] = serialize(timetables);
+    const plain: CrTimetableSummary[] = rows.map((row) => ({
+      ...row,
+      updatedAt: row.updatedAt.toISOString(),
+    }));
     return {
       studentInfo,
       timetables: plain,

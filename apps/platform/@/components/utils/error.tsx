@@ -47,7 +47,7 @@ export default function ErrorBanner({
             <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70">
               ID
             </span>
-            <code className="truncate text-xs font-mono text-foreground">
+            <code className="truncate text-xs text-foreground">
               {error.digest}
             </code>
             <Button

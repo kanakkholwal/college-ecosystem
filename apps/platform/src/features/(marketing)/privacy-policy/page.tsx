@@ -15,8 +15,8 @@ const sections: LegalSection[] = [
         <h3>Scope</h3>
         <p>
           This Policy covers all properties we operate, including{" "}
-          <code className="font-mono text-foreground">nith.eu.org</code> and{" "}
-          <code className="font-mono text-foreground">app.nith.eu.org</code>,
+          <code className="text-foreground">nith.eu.org</code> and{" "}
+          <code className="text-foreground">app.nith.eu.org</code>,
           and any related pages, tools, or APIs that link to this Policy.
         </p>
       </>

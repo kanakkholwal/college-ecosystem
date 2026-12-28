@@ -16,7 +16,7 @@ export default function TimelineItem({
 
       {/* Day / Time */}
       <div className="md:col-span-1 md:text-right mb-2 md:mb-0">
-        <span className="inline-block px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-bold font-mono">
+        <span className="inline-block px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-bold">
           Day {day}
         </span>
       </div>

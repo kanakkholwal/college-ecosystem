@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { getHostelOverview } from "~/actions/hostel.core";
 import { useServerData } from "~/lib/query";
 import { Link, usePathname } from "~/lib/router";
-import type { HostelType } from "~/models/hostel_n_outpass";
+import type { HostelType } from "~/types/hostel";
 import { DataFrame, FrameRowsSkeleton, HOSTEL_KIND, Pill } from "./ui";
 
 /** Shared with the overview KPIs and the directory rows, so one fetch serves all three. */

@@ -104,7 +104,7 @@ export function ProblemState({
                 Hide error details
               </span>
             </summary>
-            <pre className="mt-3 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-background p-3 font-mono text-caption text-foreground dark:bg-popover">
+            <pre className="mt-3 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-background p-3 text-caption text-foreground dark:bg-popover">
               {details}
             </pre>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-caption text-muted-foreground">
