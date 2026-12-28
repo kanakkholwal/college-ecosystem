@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { lte, sql } from "drizzle-orm";
+import { and, like, lt, lte, sql } from "drizzle-orm";
 import { db } from "~/db/connect";
-import { announcements, appState, polls } from "~/db/schema";
+import { announcements, appState, polls, rateLimits } from "~/db/schema";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
@@ -21,25 +21,37 @@ async function POST(request: Request) {
     );
   }
   try {
-    const [announcementRows, pollRows, stateRows] = await Promise.all([
-      db
-        .delete(announcements)
-        .where(lte(announcements.expiresAt, sql`now()`))
-        .returning({ id: announcements.id }),
-      db
-        .delete(polls)
-        .where(lte(polls.closesAt, sql`now() - interval '7 days'`))
-        .returning({ id: polls.id }),
-      db
-        .delete(appState)
-        .where(lte(appState.expiresAt, sql`now()`))
-        .returning({ key: appState.key }),
-    ]);
+    const [announcementRows, pollRows, stateRows, limitRows] =
+      await Promise.all([
+        db
+          .delete(announcements)
+          .where(lte(announcements.expiresAt, sql`now()`))
+          .returning({ id: announcements.id }),
+        db
+          .delete(polls)
+          .where(lte(polls.closesAt, sql`now() - interval '7 days'`))
+          .returning({ id: polls.id }),
+        db
+          .delete(appState)
+          .where(lte(appState.expiresAt, sql`now()`))
+          .returning({ key: appState.key }),
+        // Feedback limiter rows outlive their longest window (1 day); lastRequest is epoch milliseconds.
+        db
+          .delete(rateLimits)
+          .where(
+            and(
+              like(rateLimits.key, "feedback:%"),
+              lt(rateLimits.lastRequest, Date.now() - 2 * 24 * 60 * 60 * 1000)
+            )
+          )
+          .returning({ key: rateLimits.key }),
+      ]);
     return Response.json(
       {
         announcements: announcementRows.length,
         polls: pollRows.length,
         appState: stateRows.length,
+        feedbackLimits: limitRows.length,
       },
       { headers: NO_STORE }
     );

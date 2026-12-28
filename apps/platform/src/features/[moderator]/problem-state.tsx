@@ -8,10 +8,12 @@ import {
   RotateCw,
   TriangleAlert,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { ReportProblemButton } from "@/components/common/feedback/report-problem-button";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/utils/link";
 import { cn } from "@/lib/utils";
+import { autoOpenFeedback, errorContext } from "~/lib/feedback/store";
 import { appConfig } from "~/project.config";
 
 type ProblemStateProps = {
@@ -36,6 +38,10 @@ export function ProblemState({
     : "";
   const [copied, setCopied] = useState(false);
   const Icon = notFound ? Compass : TriangleAlert;
+
+  useEffect(() => {
+    if (!notFound) autoOpenFeedback(errorContext(error));
+  }, [notFound, error]);
 
   const goBack = () => {
     if (window.history.length > 1) window.history.back();
@@ -93,6 +99,7 @@ export function ProblemState({
               <ArrowLeft />
               Go back
             </Button>
+            {!notFound && <ReportProblemButton error={error} />}
           </div>
         </div>
 

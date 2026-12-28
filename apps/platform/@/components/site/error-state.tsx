@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+import { ReportProblemButton } from "@/components/common/feedback/report-problem-button";
 import { LostBlock } from "@/components/illustrations/lost-block";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/utils/link";
@@ -14,6 +16,7 @@ import {
   Home,
   RotateCw,
 } from "lucide-react";
+import { autoOpenFeedback, errorContext } from "~/lib/feedback/store";
 import { Link } from "~/lib/router";
 import { appConfig } from "~/project.config";
 
@@ -44,6 +47,10 @@ export function ErrorState({
   const error = rawError as (Error & { digest?: string }) | undefined;
   const notFound = variant === "404";
   const hasDetails = !notFound && (error?.digest || error?.message);
+
+  useEffect(() => {
+    if (!notFound) autoOpenFeedback(errorContext(error));
+  }, [notFound, error]);
 
   const goBack = () => {
     if (window.history.length > 1) window.history.back();
@@ -105,6 +112,7 @@ export function ErrorState({
                   <Home aria-hidden="true" />
                   Home
                 </ButtonLink>
+                <ReportProblemButton error={error} />
               </>
             )}
           </div>

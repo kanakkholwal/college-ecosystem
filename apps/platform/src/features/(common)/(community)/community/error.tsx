@@ -1,5 +1,6 @@
 "use client";
 import type { ErrorComponentProps } from "@tanstack/react-router";
+import { ReportProblemButton } from "@/components/common/feedback/report-problem-button";
 import { TiltedChip } from "@/components/site/sections";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/utils/link";
@@ -35,6 +36,7 @@ export default function ErrorBoundary({
         <ButtonLink href="/community" variant="outline">
           Back to the feed
         </ButtonLink>
+        <ReportProblemButton error={error} />
       </div>
       {(error.digest || error.message) && (
         <details className="mt-6 w-full rounded-xl bg-card px-4 py-3 text-body">

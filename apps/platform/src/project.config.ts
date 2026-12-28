@@ -206,6 +206,8 @@ export const appConfig = {
     schemaType: "WebApplication",
   },
   contact: "https://forms.gle/PXbaDm9waeJWYWUP8",
+  // Inboxes that receive in-app feedback. `contact` stays the public form link.
+  supportEmails: ["me@kanak.eu.org"] as string[],
   // Structured data templates
   jsonLds: {
     WebApplication: {

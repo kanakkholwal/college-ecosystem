@@ -1,6 +1,9 @@
 import { ShieldAlert } from "lucide-react";
+import { useEffect } from "react";
+import { ReportProblemButton } from "@/components/common/feedback/report-problem-button";
 import { ButtonLink } from "@/components/utils/link";
 import { type AuthErrorInfo, getAuthError } from "~/auth/errors";
+import { autoOpenFeedback, errorContext } from "~/lib/feedback/store";
 import { orgConfig } from "~/project.config";
 import { GoogleButton, safeNext, withNext } from "../auth-form-ui";
 import { AuthHeader } from "../auth-header";
@@ -58,6 +61,18 @@ const NO_RETRY = new Set([
   "ACCOUNT_ALREADY_LINKED_TO_DIFFERENT_USER",
 ]);
 
+// Failures on our side; user errors (wrong password, cancelled, wrong account) never auto-open feedback.
+const SERVER_FAILURES = new Set([
+  "UNABLE_TO_CREATE_USER",
+  "FAILED_TO_CREATE_USER",
+  "UNABLE_TO_CREATE_SESSION",
+  "FAILED_TO_CREATE_SESSION",
+  "RESULT_LOOKUP_FAILED",
+  "FACULTY_LOOKUP_FAILED",
+  "EMAIL_SEND_FAILED",
+  "INTERNAL_SERVER_ERROR",
+]);
+
 const WRONG_ACCOUNT = new Set([
   "ORG_EMAIL_REQUIRED",
   "UNABLE_TO_GET_USER_INFO",
@@ -70,6 +85,12 @@ export default function AuthErrorPage({ searchParams }: Props) {
   const { title, description, action } =
     (code && OAUTH_ERRORS[code]) || getAuthError(code ? { code } : null);
   const canRetry = !code || !NO_RETRY.has(code);
+
+  useEffect(() => {
+    if (code && SERVER_FAILURES.has(code)) {
+      autoOpenFeedback({ ...errorContext(null, code), message: title });
+    }
+  }, [code, title]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -120,6 +141,14 @@ export default function AuthErrorPage({ searchParams }: Props) {
           </code>
           . Share it if you contact the admin.
         </p>
+      )}
+      {code && (
+        <ReportProblemButton
+          code={code}
+          error={{ message: title }}
+          size="sm"
+          className="mx-auto"
+        />
       )}
     </div>
   );

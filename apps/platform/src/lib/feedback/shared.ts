@@ -21,12 +21,43 @@ export function countUrls(text: string): number {
   return text.match(URL_PATTERN)?.length ?? 0;
 }
 
-// Keeps tab and newline; drops other C0/C1 controls, bidi overrides and zero-width characters.
-const CONTROL_CHARS =
-  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F​-‏‪-‮⁦-⁩﻿]/g;
+// Keeps tab and newline; drops other C0/C1 controls, zero-width marks and bidi overrides.
+function isStrippedChar(code: number): boolean {
+  if (code === 0x09 || code === 0x0a) return false;
+  return (
+    code < 0x20 ||
+    (code >= 0x7f && code <= 0x9f) ||
+    (code >= 0x200b && code <= 0x200f) ||
+    (code >= 0x202a && code <= 0x202e) ||
+    (code >= 0x2066 && code <= 0x2069) ||
+    code === 0xfeff
+  );
+}
 
 export function stripControlChars(text: string): string {
-  return text.replace(CONTROL_CHARS, "");
+  let out = "";
+  for (const char of text) {
+    if (!isStrippedChar(char.charCodeAt(0))) out += char;
+  }
+  return out;
+}
+
+const SECRET_PARAM = /token|code|state|secret|password|otp|key|sig/i;
+
+/** Drops the hash and masks secret-looking query values (reset tokens, OAuth codes) before a URL is mailed. */
+export function redactUrl(raw: string): string {
+  try {
+    const url = new URL(raw, "http://local");
+    url.hash = "";
+    for (const name of [...url.searchParams.keys()]) {
+      if (SECRET_PARAM.test(name)) url.searchParams.set(name, "redacted");
+    }
+    return url.origin === "http://local"
+      ? url.pathname + url.search
+      : url.toString();
+  } catch {
+    return raw.split(/[?#]/)[0];
+  }
 }
 
 const cleanText = (max: number) =>

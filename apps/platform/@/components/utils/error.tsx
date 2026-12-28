@@ -1,4 +1,5 @@
 "use client";
+import { ReportProblemButton } from "@/components/common/feedback/report-problem-button";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/utils/link";
 import { AlertCircle, Copy, Home, MoveLeft, RefreshCcw } from "lucide-react";
@@ -85,6 +86,7 @@ export default function ErrorBanner({
             </Button>
           )}
         </div>
+        <ReportProblemButton error={error} size="sm" />
       </div>
     </div>
   );

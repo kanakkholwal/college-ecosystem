@@ -379,7 +379,10 @@ export function CourseEditor(props: CourseEditorProps) {
             </fieldset>
 
             {!readOnly && (
-              <div className="sticky bottom-4 z-10 flex flex-col gap-3 rounded-2xl bg-popover p-3 shadow-(--overlay-shadow) sm:flex-row sm:items-center sm:justify-between">
+              <div
+                data-floating-bar
+                className="sticky bottom-4 z-10 flex flex-col gap-3 rounded-2xl bg-popover p-3 shadow-(--overlay-shadow) sm:flex-row sm:items-center sm:justify-between"
+              >
                 <p
                   aria-live="polite"
                   className="flex min-w-0 items-center gap-2 px-1 text-body text-muted-foreground"

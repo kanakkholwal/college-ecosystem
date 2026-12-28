@@ -2,6 +2,10 @@ import { render, toPlainText } from "@react-email/components";
 import type { ReactElement } from "react";
 import { appConfig } from "~/project.config";
 import { getTransport } from "./providers";
+import FeedbackEmail, {
+  type FeedbackEmailProps,
+  feedbackSubject,
+} from "./templates/feedback";
 import ResetPassword, {
   type ResetPasswordProps,
   resetPasswordSubject,
@@ -37,6 +41,10 @@ export const emailTemplates = {
     subject: (props) => props.subject,
     bulk: true,
   }),
+  feedback: define<FeedbackEmailProps>({
+    render: (props) => <FeedbackEmail {...props} />,
+    subject: feedbackSubject,
+  }),
 };
 
 export type EmailTemplateId = keyof typeof emailTemplates;
@@ -70,10 +78,13 @@ export async function sendEmail<T extends EmailTemplateId>({
   template,
   to,
   props,
+  replyTo: replyToOverride,
 }: {
   template: T;
   to: string | string[];
   props: EmailTemplateProps<T>;
+  /** Overrides `EMAIL_REPLY_TO` for this message, e.g. the person who sent feedback. */
+  replyTo?: string;
 }): Promise<SendEmailResult> {
   // Each entry's props match its own render/subject; TS can't correlate them through the generic.
   const def = emailTemplates[template] as unknown as TemplateDef<
@@ -86,7 +97,7 @@ export async function sendEmail<T extends EmailTemplateId>({
   const text = toPlainText(html);
   const subject = def.subject(props);
   const from = process.env.EMAIL_FROM || DEFAULT_FROM;
-  const replyTo = process.env.EMAIL_REPLY_TO || undefined;
+  const replyTo = replyToOverride || process.env.EMAIL_REPLY_TO || undefined;
   const { provider, transport } = await getTransport();
 
   const batches = def.bulk
