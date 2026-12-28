@@ -1,9 +1,9 @@
 name: Cloudflare CD - Server
 
-# Runs from main only, so nothing deploys before this branch is merged at the cutover.
 on:
   push:
-    branches: [main]
+    # TEMP: feat/scraper-worker deploys the Worker for the cutover test; drop it before merging.
+    branches: [main, feat/scraper-worker]
     # bun.lock is shared by every app; the app's own package.json still triggers this deploy.
     paths:
       - "apps/server/**"
@@ -23,11 +23,12 @@ jobs:
     defaults:
       run:
         working-directory: apps/server
-    # CLOUDFLARE_ACCOUNT_ID is the secondary account that runs the scraper.
+    # CLOUDFLARE_ACCOUNT_ID is the secondary account that runs the Worker.
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       CF_SEND_TELEMETRY: "false"
+      QUEUE_NAME: result-scrape
 
     steps:
       - uses: actions/checkout@v4
@@ -47,6 +48,26 @@ jobs:
       - name: Build
         run: bunx cf build
 
-      # Secrets (DATABASE_URL, SERVER_IDENTITY) live on the Worker and persist across deploys.
+      - name: Ensure the queue exists
+        run: |
+          if bunx cf queues list | grep -q "\"$QUEUE_NAME\""; then
+            echo "Queue $QUEUE_NAME exists"
+          else
+            bunx cf queues create --queue-name "$QUEUE_NAME"
+          fi
+
+      # The file holds only $VAR references; cf expands them from the step env, so no value is
+      # written to disk or passed as an argument. Required secrets must ship with the first version.
       - name: Deploy
-        run: bunx cf deploy --prebuilt
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SERVER_IDENTITY: ${{ secrets.SERVER_IDENTITY }}
+        run: |
+          for name in DATABASE_URL SERVER_IDENTITY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Repository secret $name is not set"
+              exit 1
+            fi
+          done
+          printf 'DATABASE_URL=${DATABASE_URL}\nSERVER_IDENTITY=${SERVER_IDENTITY}\n' > "$RUNNER_TEMP/worker-secrets.env"
+          bunx cf deploy --prebuilt --secrets-file "$RUNNER_TEMP/worker-secrets.env"
