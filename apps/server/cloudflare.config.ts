@@ -12,8 +12,10 @@ export default defineConfig({
     compatibilityDate: "2026-12-01",
     entrypoint,
     observability: { enabled: true },
-    // Kept on next to the route: the platform can always fall back to workers.dev.
+    // The only public URL: nith.eu.org is on the main account, and routes or custom domains can
+    // only use zones in the Worker's own account (tried: error 10082 / 10084).
     workersDev: true,
+    domains:[],
     env: {
       DATABASE_URL: bindings.secret(),
       SERVER_IDENTITY: bindings.secret(),
@@ -23,8 +25,6 @@ export default defineConfig({
       SCRAPE_QUEUE: bindings.queue<ScrapeMessage>({ name: SCRAPE_QUEUE }),
     },
     triggers: [
-      // Trial: the zone is on the main account; a route names it explicitly (domains cannot).
-      triggers.fetch({ pattern: "server.nith.eu.org/*", zone: "nith.eu.org" }),
       triggers.queue({
         name: SCRAPE_QUEUE,
         maxBatchSize: 1,
