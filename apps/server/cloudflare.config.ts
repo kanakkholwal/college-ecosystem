@@ -13,6 +13,8 @@ export default defineConfig({
     entrypoint,
     observability: { enabled: true },
     domains: ["server.nith.eu.org"],
+    // Kept on next to the custom domain: the platform can always fall back to workers.dev.
+    workersDev: true,
     env: {
       DATABASE_URL: bindings.secret(),
       SERVER_IDENTITY: bindings.secret(),

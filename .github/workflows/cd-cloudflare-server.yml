@@ -56,7 +56,8 @@ jobs:
             bunx cf queues create --queue-name "$QUEUE_NAME"
           fi
 
-      # Secrets normally live on the Worker (set in the dashboard) and persist across deploys.
+      # --force: cloudflare.config.ts is the source of truth, so dashboard edits to settings are
+      # overwritten. Secrets are not settings and persist; they normally live on the Worker.
       # When both repository secrets exist they are shipped with this version instead, through a
       # file of $VAR references that cf expands from the step env (no value on disk or in args).
       - name: Deploy
@@ -68,7 +69,7 @@ jobs:
             f="$RUNNER_TEMP/worker-secrets.env"
             echo 'DATABASE_URL=${DATABASE_URL}' > "$f"
             echo 'SERVER_IDENTITY=${SERVER_IDENTITY}' >> "$f"
-            bunx cf deploy --prebuilt --secrets-file "$f"
+            bunx cf deploy --prebuilt --force --secrets-file "$f"
           else
-            bunx cf deploy --prebuilt
+            bunx cf deploy --prebuilt --force
           fi
