@@ -135,12 +135,14 @@ export const getRepoContributors = cache(
       if (response.error) {
         return Promise.reject(response.error);
       }
-      return response.data.map((contributor) => ({
-        name: contributor.login,
-        username: contributor.login,
-        avatar: contributor.avatar_url,
-        contributions: contributor.contributions,
-      }));
+      return response.data
+        .filter((c) => c.type !== "Bot" && !c.login.endsWith("[bot]"))
+        .map((contributor) => ({
+          name: contributor.login,
+          username: contributor.login,
+          avatar: contributor.avatar_url,
+          contributions: contributor.contributions,
+        }));
     } catch (error) {
       console.error("Error fetching GitHub contributors:", error);
       return Promise.reject(error);

@@ -46,14 +46,21 @@ async function github<T>(path: string, accept?: string) {
   return { data: (await res.json()) as T, link: res.headers.get("link") };
 }
 
-/** Contributors from the `last` page number at one per page, so a single small request. */
+const isBot = (c: { login?: string; type?: string }) =>
+  c.type === "Bot" || Boolean(c.login?.endsWith("[bot]"));
+
+/** People who contributed, bots (dependabot, github-actions) excluded; pages until a short page. */
 async function countContributors(repo: string): Promise<number | null> {
   try {
-    const { data, link } = await github<unknown[]>(
-      `/repos/${repo}/contributors?per_page=1&anon=false`
-    );
-    const last = link?.match(/[?&]page=(\d+)>;\s*rel="last"/);
-    return last ? Number(last[1]) : data.length;
+    let people = 0;
+    for (let page = 1; page <= 5; page++) {
+      const { data } = await github<{ login?: string; type?: string }[]>(
+        `/repos/${repo}/contributors?per_page=100&page=${page}&anon=false`
+      );
+      people += data.filter((c) => !isBot(c)).length;
+      if (data.length < 100) break;
+    }
+    return people;
   } catch (error) {
     console.error("[github-stats] contributors failed:", error);
     return null;

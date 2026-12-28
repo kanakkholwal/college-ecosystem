@@ -1,5 +1,9 @@
 "use client";
 
+import { useSuspenseQueries } from "@tanstack/react-query";
+import { TrendingDown, TrendingUp } from "lucide-react";
+import { type ReactNode, Suspense } from "react";
+import { LuGithub } from "react-icons/lu";
 import {
   dayTime,
   formatDay,
@@ -10,10 +14,6 @@ import { useImpressions } from "@/components/common/impressions";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorBoundary } from "@/components/utils/error-boundary";
 import { cn } from "@/lib/utils";
-import { useSuspenseQueries } from "@tanstack/react-query";
-import { TrendingDown, TrendingUp } from "lucide-react";
-import { type ReactNode, Suspense } from "react";
-import { LuGithub } from "react-icons/lu";
 import {
   type AnalyticsTotals,
   percentChange,
@@ -170,9 +170,9 @@ function GithubTile({ repo }: { repo: RepoStats }) {
           href={repo.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-muted px-2 text-caption text-muted-foreground hover:text-foreground"
+          className="inline-flex h-8 min-w-0 items-center gap-2 rounded-full bg-muted px-3 text-body font-medium text-foreground outline-none transition-colors duration-150 hover:bg-foreground/[0.08] focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <LuGithub className="size-3.5 shrink-0" aria-hidden="true" />
+          <LuGithub className="size-4 shrink-0" aria-hidden="true" />
           <span className="truncate">{repo.repo}</span>
         </a>
       </div>
