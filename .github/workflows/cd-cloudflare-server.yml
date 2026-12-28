@@ -2,8 +2,7 @@ name: Cloudflare CD - Server
 
 on:
   push:
-    # TEMP: feat/scraper-worker deploys the Worker for the cutover test; drop it before merging.
-    branches: [main, feat/scraper-worker]
+    branches: [main]
     # bun.lock is shared by every app; the app's own package.json still triggers this deploy.
     paths:
       - "apps/server/**"
