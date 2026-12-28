@@ -56,18 +56,19 @@ jobs:
             bunx cf queues create --queue-name "$QUEUE_NAME"
           fi
 
-      # The file holds only $VAR references; cf expands them from the step env, so no value is
-      # written to disk or passed as an argument. Required secrets must ship with the first version.
+      # Secrets normally live on the Worker (set in the dashboard) and persist across deploys.
+      # When both repository secrets exist they are shipped with this version instead, through a
+      # file of $VAR references that cf expands from the step env (no value on disk or in args).
       - name: Deploy
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           SERVER_IDENTITY: ${{ secrets.SERVER_IDENTITY }}
         run: |
-          for name in DATABASE_URL SERVER_IDENTITY; do
-            if [ -z "${!name}" ]; then
-              echo "::error::Repository secret $name is not set"
-              exit 1
-            fi
-          done
-          printf 'DATABASE_URL=${DATABASE_URL}\nSERVER_IDENTITY=${SERVER_IDENTITY}\n' > "$RUNNER_TEMP/worker-secrets.env"
-          bunx cf deploy --prebuilt --secrets-file "$RUNNER_TEMP/worker-secrets.env"
+          if [ -n "$DATABASE_URL" ] && [ -n "$SERVER_IDENTITY" ]; then
+            printf 'DATABASE_URL=${DATABASE_URL}
+SERVER_IDENTITY=${SERVER_IDENTITY}
+' > "$RUNNER_TEMP/worker-secrets.env"
+            bunx cf deploy --prebuilt --secrets-file "$RUNNER_TEMP/worker-secrets.env"
+          else
+            bunx cf deploy --prebuilt
+          fi
