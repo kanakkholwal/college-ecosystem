@@ -65,10 +65,10 @@ jobs:
           SERVER_IDENTITY: ${{ secrets.SERVER_IDENTITY }}
         run: |
           if [ -n "$DATABASE_URL" ] && [ -n "$SERVER_IDENTITY" ]; then
-            printf 'DATABASE_URL=${DATABASE_URL}
-SERVER_IDENTITY=${SERVER_IDENTITY}
-' > "$RUNNER_TEMP/worker-secrets.env"
-            bunx cf deploy --prebuilt --secrets-file "$RUNNER_TEMP/worker-secrets.env"
+            f="$RUNNER_TEMP/worker-secrets.env"
+            echo 'DATABASE_URL=${DATABASE_URL}' > "$f"
+            echo 'SERVER_IDENTITY=${SERVER_IDENTITY}' >> "$f"
+            bunx cf deploy --prebuilt --secrets-file "$f"
           else
             bunx cf deploy --prebuilt
           fi
