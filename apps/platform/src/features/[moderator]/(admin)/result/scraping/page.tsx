@@ -23,7 +23,7 @@ export default function ScrapeResultsPage({ params, searchParams }: PageProps) {
       <HeaderBar
         Icon={RadioTower}
         titleNode="Scrape results"
-        descriptionNode="Fetch results from the college site for a list of students. Progress streams live and stopped tasks can be resumed."
+        descriptionNode="Fetch results from the college site for a list of students. It runs on a background queue; stopped tasks can be resumed."
         actionNode={
           <ButtonLink href={`/${moderator}/result`} variant="outline">
             <ArrowLeft aria-hidden="true" />

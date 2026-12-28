@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "college-ecosystem-server",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  // Secrets (wrangler secret put): DATABASE_URL, SERVER_IDENTITY.
+  "vars": {
+    // Workers Free allows 10 ms CPU per invocation and a page parses in ~2-3 ms, so 2 rolls per
+    // message leave headroom; a full 5.4k-roll scrape is ~8.1k of the 10k daily queue operations.
+    "ROLLS_PER_MESSAGE": "2"
+  },
+  "queues": {
+    "producers": [{ "binding": "SCRAPE_QUEUE", "queue": "result-scrape" }],
+    "consumers": [
+      {
+        "queue": "result-scrape",
+        "max_batch_size": 1,
+        // Five in flight matches the old 5-wide batches against the college site.
+        "max_concurrency": 5,
+        "max_retries": 5,
+        "retry_delay": 30
+      }
+    ]
+  }
+}

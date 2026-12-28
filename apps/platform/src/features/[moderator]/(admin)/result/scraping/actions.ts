@@ -5,21 +5,19 @@ import { db } from "~/db/connect";
 import { isEntityId } from "~/db/ids";
 import { results } from "~/db/schema";
 import { serverFetch } from "~/lib/fetch-server";
+import {
+  clearScrapeTaskRows,
+  deleteScrapeTaskRow,
+  getScrapeTaskData,
+  listScrapeTaskData,
+  stopScrapeTaskRow,
+} from "~/lib/results/scrape-tasks";
 import { assertAdmin, guarded, upstreamFailure } from "../guard";
-import { EVENTS, LIST_TYPE, type TaskData } from "./types";
-
-const TASKS_PATH = "/api/results/scrape-sse";
+import { LIST_TYPE } from "./types";
 
 const listScrapeTasksServerFn = createServerFn({ method: "POST" }).handler(
-  async () => {
-    return guarded("Couldn't load scrape history", async () => {
-      const { data, error } = await serverFetch<{ data: TaskData[] }>(
-        `${TASKS_PATH}?action=${EVENTS.TASK_GET_LIST}`
-      );
-      if (error) throw upstreamFailure(error, "Couldn't load scrape history");
-      return data?.data ?? [];
-    });
-  }
+  async () =>
+    guarded("Couldn't load scrape history", () => listScrapeTaskData())
 );
 
 export const listScrapeTasks = async () => {
@@ -27,18 +25,93 @@ export const listScrapeTasks = async () => {
   return result;
 };
 
+const getScrapeTaskServerFn = createServerFn({ method: "POST" })
+  .validator((args: unknown) => args as [string])
+  .handler(async ({ data: [taskId] }) =>
+    guarded("Couldn't load the task", async () => {
+      if (!isEntityId(taskId)) throw new Error("Invalid task id.");
+      return getScrapeTaskData(taskId);
+    })
+  );
+
+/** Polled by the console while a task runs; null once the task is deleted. */
+export const getScrapeTask = async (taskId: string) => {
+  const result = await getScrapeTaskServerFn({ data: [taskId] });
+  return result;
+};
+
+const startScrapeTaskServerFn = createServerFn({ method: "POST" })
+  .validator((args: unknown) => args as [string])
+  .handler(async ({ data: [listType] }) =>
+    guarded("Couldn't start the scrape", async () => {
+      if (!Object.values(LIST_TYPE).includes(listType as never)) {
+        throw new Error("Unknown list type.");
+      }
+      const { data, error } = await serverFetch<{ data: { id: string } }>(
+        "/api/results/tasks",
+        { method: "POST", body: { list_type: listType } }
+      );
+      if (error) throw upstreamFailure(error, "Couldn't start the scrape");
+      const id = data?.data?.id;
+      if (!id) throw new Error("The results server didn't return a task.");
+      return getScrapeTaskData(id);
+    })
+  );
+
+export const startScrapeTask = async (listType: string) => {
+  const result = await startScrapeTaskServerFn({ data: [listType] });
+  return result;
+};
+
+const requeueScrapeTaskServerFn = createServerFn({ method: "POST" })
+  .validator((args: unknown) => args as [string, "resume" | "retry"])
+  .handler(async ({ data: [taskId, mode] }) =>
+    guarded("Couldn't queue the task again", async () => {
+      if (!isEntityId(taskId)) throw new Error("Invalid task id.");
+      if (mode !== "resume" && mode !== "retry")
+        throw new Error("Invalid mode.");
+      const { error } = await serverFetch("/api/results/tasks/:id/requeue", {
+        method: "POST",
+        params: { id: taskId },
+        body: { mode },
+      });
+      if (error) throw upstreamFailure(error, "Couldn't queue the task again");
+      return getScrapeTaskData(taskId);
+    })
+  );
+
+export const requeueScrapeTask = async (
+  taskId: string,
+  mode: "resume" | "retry"
+) => {
+  const result = await requeueScrapeTaskServerFn({ data: [taskId, mode] });
+  return result;
+};
+
+const stopScrapeTaskServerFn = createServerFn({ method: "POST" })
+  .validator((args: unknown) => args as [string])
+  .handler(async ({ data: [taskId] }) =>
+    guarded("Couldn't stop the task", async () => {
+      if (!isEntityId(taskId)) throw new Error("Invalid task id.");
+      await stopScrapeTaskRow(taskId);
+      return getScrapeTaskData(taskId);
+    })
+  );
+
+export const stopScrapeTask = async (taskId: string) => {
+  const result = await stopScrapeTaskServerFn({ data: [taskId] });
+  return result;
+};
+
 const deleteScrapeTaskServerFn = createServerFn({ method: "POST" })
   .validator((args: unknown) => args as [string])
-  .handler(async ({ data: [taskId] }) => {
-    return guarded("Couldn't delete that task log", async () => {
+  .handler(async ({ data: [taskId] }) =>
+    guarded("Couldn't delete that task log", async () => {
       if (!isEntityId(taskId)) throw new Error("Invalid task id.");
-      const { error } = await serverFetch(
-        `${TASKS_PATH}?action=${EVENTS.TASK_DELETE}&deleteTaskId=${taskId}`
-      );
-      if (error) throw upstreamFailure(error, "Couldn't delete that task log");
+      await deleteScrapeTaskRow(taskId);
       return taskId;
-    });
-  });
+    })
+  );
 
 export const deleteScrapeTask = async (taskId: string) => {
   const result = await deleteScrapeTaskServerFn({ data: [taskId] });
@@ -46,15 +119,11 @@ export const deleteScrapeTask = async (taskId: string) => {
 };
 
 const clearScrapeTasksServerFn = createServerFn({ method: "POST" }).handler(
-  async () => {
-    return guarded("Couldn't clear the history", async () => {
-      const { error } = await serverFetch(
-        `${TASKS_PATH}?action=${EVENTS.TASK_CLEAR_ALL}`
-      );
-      if (error) throw upstreamFailure(error, "Couldn't clear the history");
+  async () =>
+    guarded("Couldn't clear the history", async () => {
+      await clearScrapeTaskRows();
       return true;
-    });
-  }
+    })
 );
 
 export const clearScrapeTasks = async () => {
@@ -62,7 +131,7 @@ export const clearScrapeTasks = async () => {
   return result;
 };
 
-/** Queue sizes the server would build, from the same filters as apps/server getListOfRollNos. */
+/** Queue sizes apps/server would build, from the same filters as its getListOfRollNos. */
 const getScrapeEstimatesServerFn = createServerFn({ method: "POST" }).handler(
   async (): Promise<Record<string, number | null>> => {
     await assertAdmin();

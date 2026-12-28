@@ -1,39 +1,32 @@
 {
   "name": "server",
-  "version": "1.0.0",
-  "description": "Node.js TypeScript Express and WebSocket application",
-  "main": "dist/src/index.js",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Result scraping Worker: Hono on Cloudflare Workers with a Queues consumer",
+  "type": "module",
   "scripts": {
-    "start": "node dist/src/index.js",
-    "build": "tsc",
-    "dev": "tsx watch src/index.ts",
+    "build": "tsc --noEmit && wrangler deploy --dry-run --outdir dist",
+    "typecheck": "tsc --noEmit",
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "cf-typegen": "wrangler types --env-interface CloudflareBindings",
     "lint": "biome lint .",
-    "lint:fix": "biome lint --write .",
-    "test": "echo \"Error: no test specified\" && exit 1",
     "format": "biome format --write .",
     "check": "biome check ."
   },
-  "keywords": ["nodejs", "typescript", "express", "websocket"],
   "author": "https://github.com/kanakkholwal",
   "license": "ISC",
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",
-    "axios": "^1.19.0",
-    "cors": "^2.8.5",
-    "dotenv": "^17.4.2",
     "drizzle-orm": "^0.45.2",
-    "express": "^4.22.2",
-    "express-rate-limit": "^8.6.2",
+    "hono": "^4.13.28",
     "node-html-parser": "^9.0.1",
     "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@types/express": "^5.0.0",
-    "@types/node": "^26.2.0",
-    "@types/ws": "^8.5.14",
-    "tsconfig-paths": "^4.2.0",
-    "tsx": "^4.23.12",
-    "typescript": "^5.9.3"
+    "@cloudflare/workers-types": "^4.20251201.0",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.171.0"
   },
   "packageManager": "bun@1.3.0"
 }

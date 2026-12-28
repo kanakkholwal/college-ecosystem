@@ -1,7 +1,6 @@
 "use client";
 
 import { formatDistanceToNow } from "date-fns";
-import { type ErrorEvent, EventSource } from "eventsource";
 import {
   CheckCircle2,
   CircleSlash,
@@ -15,8 +14,8 @@ import {
   XCircle,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { toast } from "@/components/ui/toast";
 import { EmptyNote } from "@/components/application/dashboard/primitives";
+import { ControlledResponsiveDialog } from "@/components/common/responsive-dialog";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -25,7 +24,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ControlledResponsiveDialog } from "@/components/common/responsive-dialog";
+import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { callAction } from "../_components/call-action";
 import { ConfirmDialog } from "../_components/confirm-dialog";
@@ -40,9 +39,16 @@ import {
   Stepper,
   TILE,
 } from "../_components/job-ui";
-import { clearScrapeTasks, deleteScrapeTask, listScrapeTasks } from "./actions";
 import {
-  EVENTS,
+  clearScrapeTasks,
+  deleteScrapeTask,
+  getScrapeTask,
+  listScrapeTasks,
+  requeueScrapeTask,
+  startScrapeTask,
+  stopScrapeTask,
+} from "./actions";
+import {
   LIST_LABELS,
   LIST_OPTIONS,
   LIST_TYPE,
@@ -51,10 +57,10 @@ import {
   type TaskData,
 } from "./types";
 
-const SSE_PATH = "/api/admin/results/scrape-sse";
-// The server emits task_status once per batch of 5 scrapes; keep-alive comments aren't visible to EventSource.
-const SILENCE_LIMIT_MS = 90_000;
-const MAX_RECONNECTS = 3;
+// The task runs on a queue in the background; this page only polls its row.
+const POLL_MS = 4000;
+// Polls may fail during a blip; give up after about a minute of failures in a row.
+const MAX_POLL_FAILURES = 15;
 const STEPS = [
   { label: "Configure", hint: "Pick who to scrape" },
   { label: "Run", hint: "Live progress" },
@@ -68,6 +74,9 @@ type Outcome =
   | { kind: "stopped" }
   | { kind: "lost"; message: string }
   | { kind: "failed"; message: string };
+
+/** A task still running on the queue, so opening the page attaches to it instead of the form. */
+const isLive = (t: TaskData) => t.status === TASK_STATUS.SCRAPING && !t.stalled;
 
 type Baseline = { processed: number; total: number | null };
 type RunStart = { at: number; processed: number };
@@ -108,23 +117,22 @@ export function ScrapeConsole({
   /** From `?list=`, so a link can open the console on a list. */
   initialList?: string;
 }) {
-  const esRef = useRef<EventSource | null>(null);
-  const watchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const reconnectRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const attemptsRef = useRef(0);
+  const pollRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const failuresRef = useRef(0);
   const taskRef = useRef<TaskData | null>(null);
+  const live = initialTasks.find(isLive) ?? null;
 
-  const [phase, setPhase] = useState<Phase>("configure");
+  const [phase, setPhase] = useState<Phase>(live ? "running" : "configure");
   const [listType, setListType] = useState<ListType>(
     isListType(initialList) ? initialList : LIST_TYPE.BACKLOG
   );
   const [mode, setMode] = useState<RunMode>("start");
-  const [task, setTask] = useState<TaskData | null>(null);
+  const [task, setTask] = useState<TaskData | null>(live);
   const [baseline, setBaseline] = useState<Baseline>({
     processed: 0,
-    total: null,
+    total: live ? live.processable : null,
   });
-  const [reconnecting, setReconnecting] = useState<number | null>(null);
+  const [stalePolls, setStalePolls] = useState(0);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [history, setHistory] = useState(initialTasks);
   const [historyNote, setHistoryNote] = useState(historyError);
@@ -135,22 +143,16 @@ export function ScrapeConsole({
     | null
   >(null);
   const [failuresFor, setFailuresFor] = useState<TaskData | null>(null);
-  const [runStart, setRunStart] = useState<RunStart | null>(null);
+  const [runStart, setRunStart] = useState<RunStart | null>(
+    live ? { at: Date.now(), processed: live.processed } : null
+  );
 
   const running = phase === "running";
 
-  const clearTimers = useCallback(() => {
-    if (watchdogRef.current) clearTimeout(watchdogRef.current);
-    if (reconnectRef.current) clearTimeout(reconnectRef.current);
-    watchdogRef.current = null;
-    reconnectRef.current = null;
+  const stopPolling = useCallback(() => {
+    if (pollRef.current) clearTimeout(pollRef.current);
+    pollRef.current = null;
   }, []);
-
-  const closeStream = useCallback(() => {
-    clearTimers();
-    esRef.current?.close();
-    esRef.current = null;
-  }, [clearTimers]);
 
   const reloadHistory = useCallback(async () => {
     const res = await callAction(listScrapeTasks);
@@ -158,167 +160,129 @@ export function ScrapeConsole({
       setHistoryNote(`Couldn't refresh the history. ${res.error}`);
       return;
     }
-    const tasks = res.data;
-    setHistory(tasks);
+    setHistory(res.data);
     setHistoryNote(null);
-    const mine = taskRef.current?._id
-      ? tasks.find((t) => t._id === taskRef.current?._id)
-      : undefined;
-    if (mine) {
-      taskRef.current = mine;
-      setTask(mine);
-    }
   }, []);
 
   const finish = useCallback(
     (next: Outcome) => {
-      closeStream();
-      setReconnecting(null);
+      stopPolling();
+      setStalePolls(0);
       setOutcome(next);
       setPhase("summary");
-      // The server writes the final status on disconnect, a moment after the stream closes.
-      setTimeout(reloadHistory, 1500);
+      void reloadHistory();
     },
-    [closeStream, reloadHistory]
+    [stopPolling, reloadHistory]
   );
 
-  const openRef = useRef<
-    (action: string, list: string, resumeId?: string) => void
-  >(() => {});
-
-  const onTransportLost = useCallback(
-    (message: string, code?: number) => {
-      closeStream();
-      const id = taskRef.current?._id;
-      if (id && code !== 429 && attemptsRef.current < MAX_RECONNECTS) {
-        attemptsRef.current += 1;
-        setReconnecting(attemptsRef.current);
-        reconnectRef.current = setTimeout(
-          () =>
-            openRef.current(
-              EVENTS.TASK_PAUSED_RESUME,
-              taskRef.current?.list_type ?? LIST_TYPE.BACKLOG,
-              id
-            ),
-          3000 * attemptsRef.current
-        );
-        return;
-      }
-      finish({ kind: "lost", message });
-    },
-    [closeStream, finish]
-  );
-
-  const armWatchdog = useCallback(() => {
-    if (watchdogRef.current) clearTimeout(watchdogRef.current);
-    watchdogRef.current = setTimeout(
-      () => onTransportLost("No progress from the server for 90 seconds."),
-      SILENCE_LIMIT_MS
-    );
-  }, [onTransportLost]);
-
-  const open = useCallback(
-    (action: string, list: string, resumeId?: string) => {
-      closeStream();
-      const url = new URL(SSE_PATH, window.location.origin);
-      url.searchParams.set("list_type", list);
-      url.searchParams.set("action", action);
-      if (resumeId) url.searchParams.set("task_resume_id", resumeId);
-
-      // Same-origin proxy: the session cookie authorizes it, and the server identity stays server-side.
-      const es = new EventSource(url.toString());
-      esRef.current = es;
-      armWatchdog();
-
-      es.addEventListener("task_status", (event) => {
-        if (esRef.current !== es) return;
-        armWatchdog();
-        attemptsRef.current = 0;
-        setReconnecting(null);
-        try {
-          const payload = JSON.parse((event as MessageEvent).data)?.data;
-          if (!payload) return;
-          const merged = { ...(taskRef.current ?? {}), ...payload } as TaskData;
-          taskRef.current = merged;
-          setTask(merged);
-          if (merged.status === TASK_STATUS.COMPLETED) {
-            toast.success("Scraping finished");
-            finish({ kind: "completed" });
-          } else if (merged.status === TASK_STATUS.CANCELLED) {
-            finish({ kind: "stopped" });
-          }
-        } catch {
-          // A malformed frame is skipped; the next batch update carries full state.
-        }
-      });
-
-      es.addEventListener("error", (event) => {
-        if (esRef.current !== es) return;
-        const data = (event as MessageEvent).data;
-        if (typeof data === "string" && data) {
-          let message = "The server stopped the task.";
-          try {
-            message = JSON.parse(data)?.error || message;
-          } catch {}
-          finish({ kind: "failed", message });
+  const poll = useCallback(
+    async (id: string) => {
+      const res = await callAction(() => getScrapeTask(id));
+      if (taskRef.current?._id !== id) return;
+      if (!res.ok) {
+        failuresRef.current += 1;
+        setStalePolls(failuresRef.current);
+        if (failuresRef.current >= MAX_POLL_FAILURES) {
+          finish({
+            kind: "lost",
+            message: `${res.error} The task keeps running on the queue; check the history later.`,
+          });
           return;
         }
-        // Close before the library auto-reconnects: a replayed start URL would create a second task.
-        const err = event as ErrorEvent;
-        onTransportLost(
-          err.code === 429
-            ? "The server refused a new stream: another scrape is open in one of your tabs, or the scrape rate limit was hit. Close other tabs, wait a few minutes, then resume."
-            : err.message || "Lost the connection to the server.",
-          err.code
-        );
-      });
+      } else {
+        failuresRef.current = 0;
+        setStalePolls(0);
+        const next = res.data;
+        if (!next) {
+          finish({ kind: "failed", message: "The task was deleted." });
+          return;
+        }
+        taskRef.current = next;
+        setTask(next);
+        if (next.status === TASK_STATUS.COMPLETED) {
+          toast.success("Scraping finished");
+          finish({ kind: "completed" });
+          return;
+        }
+        if (next.status === TASK_STATUS.CANCELLED) {
+          finish({ kind: "stopped" });
+          return;
+        }
+      }
+      pollRef.current = setTimeout(() => void poll(id), POLL_MS);
     },
-    [armWatchdog, closeStream, finish, onTransportLost]
+    [finish]
   );
-  openRef.current = open;
 
-  useEffect(() => closeStream, [closeStream]);
+  const watch = useCallback(
+    (next: TaskData) => {
+      stopPolling();
+      failuresRef.current = 0;
+      taskRef.current = next;
+      setTask(next);
+      setBaseline({ processed: next.processed, total: next.queue.length });
+      setRunStart({ at: Date.now(), processed: next.processed });
+      pollRef.current = setTimeout(() => void poll(next._id), POLL_MS);
+    },
+    [poll, stopPolling]
+  );
 
+  // Attach once to a task that was already running when the page opened.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: first render only
   useEffect(() => {
-    if (!running) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [running]);
+    if (!live) return;
+    taskRef.current = live;
+    pollRef.current = setTimeout(() => void poll(live._id), POLL_MS);
+    return stopPolling;
+  }, []);
 
-  const begin = (runMode: RunMode, source: TaskData | null, list: string) => {
-    attemptsRef.current = 0;
+  useEffect(() => stopPolling, [stopPolling]);
+
+  const begin = async (
+    runMode: RunMode,
+    source: TaskData | null,
+    list: string
+  ) => {
     taskRef.current = source;
     setTask(source);
     setMode(runMode);
     setOutcome(null);
-    setBaseline(
-      runMode === "retry" && source
-        ? { processed: source.processed, total: source.failedRollNos.length }
-        : { processed: 0, total: null }
-    );
-    setRunStart({
-      at: Date.now(),
-      processed: runMode === "resume" ? (source?.processed ?? 0) : 0,
-    });
+    setRunStart(null);
+    setBaseline({ processed: 0, total: null });
     setPhase("running");
     toast.info(
-      runMode === "start" ? "Building the queue" : "Reconnecting to the task"
+      runMode === "start" ? "Queueing roll numbers" : "Queueing the task again"
     );
-    if (runMode === "start") open(EVENTS.STREAM_SCRAPING, list);
-    else
-      open(
-        runMode === "resume"
-          ? EVENTS.TASK_PAUSED_RESUME
-          : EVENTS.TASK_RETRY_FAILED,
-        list,
-        source?._id
-      );
+    const res =
+      runMode === "start"
+        ? await callAction(() => startScrapeTask(list))
+        : source
+          ? await callAction(() => requeueScrapeTask(source._id, runMode))
+          : null;
+    if (!res) return;
+    if (!res.ok || !res.data) {
+      finish({
+        kind: "failed",
+        message: res.ok ? "The task wasn't found after queueing." : res.error,
+      });
+      return;
+    }
+    watch(res.data);
   };
 
-  const stop = () => {
-    closeStream();
-    toast.info("Stopping. Remaining roll numbers stay queued for resume.");
+  const stop = async () => {
+    const id = taskRef.current?._id;
+    stopPolling();
+    if (id) {
+      const res = await callAction(() => stopScrapeTask(id));
+      if (res.ok && res.data) {
+        taskRef.current = res.data;
+        setTask(res.data);
+      } else if (!res.ok) {
+        toast.error(res.error);
+      }
+    }
+    toast.info("Stopped. Remaining roll numbers stay queued for resume.");
     finish({ kind: "stopped" });
   };
 
@@ -329,6 +293,7 @@ export function ScrapeConsole({
     (t) =>
       t.list_type === listType &&
       t.status !== TASK_STATUS.COMPLETED &&
+      !isLive(t) &&
       (t.queue?.length ?? 0) > 0
   );
 
@@ -409,7 +374,7 @@ export function ScrapeConsole({
                         : "Known after start"
                     }
                   />
-                  <FactRow label="In parallel" value="5" />
+                  <FactRow label="In parallel" value="Up to 5" />
                   <FactRow label="Writes to" value="Stored results" />
                 </dl>
                 <ul className="flex list-disc flex-col gap-1.5 px-4 pt-2 pb-3 pl-8 text-caption text-muted-foreground">
@@ -418,8 +383,12 @@ export function ScrapeConsole({
                     replaced; new roll numbers are created.
                   </li>
                   <li>
-                    Keep this page open. Closing it or pressing Stop pauses the
-                    task; you can resume it from the history.
+                    It runs on a queue, so you can close this page. Stop pauses
+                    the task; resume it from the history.
+                  </li>
+                  <li>
+                    The free queue plan covers about 3,300 roll numbers a day; a
+                    longer list carries on after a resume the next day.
                   </li>
                   <li>Ranks are not recalculated automatically afterwards.</li>
                 </ul>
@@ -472,7 +441,7 @@ export function ScrapeConsole({
             mode={mode}
             baseline={baseline}
             runStart={runStart}
-            reconnecting={reconnecting}
+            stalePolls={stalePolls}
             onStop={stop}
           />
         )}
@@ -670,30 +639,26 @@ function RunView({
   mode,
   baseline,
   runStart,
-  reconnecting,
+  stalePolls,
   onStop,
 }: {
   task: TaskData | null;
   mode: RunMode;
   baseline: Baseline;
   runStart: RunStart | null;
-  reconnecting: number | null;
+  stalePolls: number;
   onStop: () => void;
 }) {
   const now = useNow(true);
-  const total = mode === "retry" ? baseline.total : task?.processable || null;
-  const done = task
-    ? Math.max(0, task.processed - (mode === "retry" ? baseline.processed : 0))
-    : 0;
-  const remaining =
-    total !== null ? Math.max(0, total - done) : (task?.queue?.length ?? 0);
-  const label = reconnecting
-    ? `Reconnecting, attempt ${reconnecting} of ${MAX_RECONNECTS}`
-    : !task
-      ? "Building the queue"
-      : mode === "retry"
-        ? "Retrying failed roll numbers"
-        : `Scraping ${listLabel(task.list_type)}`;
+  // Baseline is the task as queued for this run, so resume and retry count from zero.
+  const total = baseline.total;
+  const done = task ? Math.max(0, task.processed - baseline.processed) : 0;
+  const remaining = task?.queue?.length ?? 0;
+  const label = !task
+    ? "Building the queue"
+    : mode === "retry"
+      ? "Retrying failed roll numbers"
+      : `Scraping ${listLabel(task.list_type)}`;
 
   // A resume counts from where the task stood, so the rate reflects this run only.
   const minutes = runStart ? (now - runStart.at) / 60_000 : 0;
@@ -701,11 +666,7 @@ function RunView({
     ? Math.max(0, (task?.processed ?? 0) - runStart.processed)
     : 0;
   const perMinute =
-    mode !== "retry" && minutes > 0.1 && doneThisRun > 0
-      ? doneThisRun / minutes
-      : mode === "retry" && minutes > 0.1 && done > 0
-        ? done / minutes
-        : null;
+    minutes > 0.1 && doneThisRun > 0 ? doneThisRun / minutes : null;
   const eta =
     perMinute && remaining > 0 ? Math.ceil(remaining / perMinute) : null;
 
@@ -721,17 +682,22 @@ function RunView({
             {label}
           </h2>
           <p className="text-caption text-muted-foreground">
-            {task?._id ? `Task ${task._id}` : "Waiting for the server"}
+            {task?._id ? `Task ${task._id}` : "Queueing roll numbers"}
           </p>
         </div>
         <Button variant="outline" onClick={onStop}>
           Stop
         </Button>
       </div>
-      {reconnecting !== null && (
-        <AlertTile tone="warning" title="The stream dropped">
-          Reconnecting to the same task, attempt {reconnecting} of{" "}
-          {MAX_RECONNECTS}. Nothing is scraped twice.
+      {task?.stalled && (
+        <AlertTile tone="warning" title="No progress for 10 minutes">
+          The queue may have dropped its messages. Stop the task, then resume it
+          to send the remaining roll numbers again.
+        </AlertTile>
+      )}
+      {stalePolls > 2 && (
+        <AlertTile tone="warning" title="Can't refresh the progress">
+          The task keeps running on the queue. Retrying, attempt {stalePolls}.
         </AlertTile>
       )}
       <div className={cn(FRAME, "flex flex-col gap-1")}>
@@ -766,7 +732,8 @@ function RunView({
         </dl>
       </div>
       <p className="text-caption text-muted-foreground">
-        Counts update after every 5 roll numbers.
+        Counts refresh every few seconds. Closing this page doesn't stop the
+        task.
       </p>
     </div>
   );
@@ -922,7 +889,8 @@ function TaskMenu({
   onDelete,
 }: Omit<HistoryProps, "tasks" | "onShowFailures"> & { task: TaskData }) {
   const queued = task.queue?.length ?? 0;
-  const canResume = task.status !== TASK_STATUS.COMPLETED && queued > 0;
+  const canResume =
+    task.status !== TASK_STATUS.COMPLETED && queued > 0 && !isLive(task);
   const canRetry = (task.failedRollNos?.length ?? 0) > 0;
   return (
     <DropdownMenu>

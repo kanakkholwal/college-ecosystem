@@ -1,4 +1,3 @@
-import axios from "axios";
 import { asc, eq, type SQL, sql } from "drizzle-orm";
 import HTMLParser from "node-html-parser";
 import {
@@ -19,8 +18,9 @@ import {
   semesterArraySchema,
 } from "../db/schema";
 import type { rawResultType } from "../types/result";
-import { scrapeResult } from "./scrape";
-import { sleep } from "./utils";
+import { FETCH_TIMEOUT_MS, scrapeResult } from "./scrape";
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Determines the department based on the roll number.
@@ -174,8 +174,11 @@ async function loadHeaders(scheme: string): Promise<headerMap> {
     CSRFToken: "",
     RequestVerificationToken: "",
   };
-  const response = await axios.get(header.Referer);
-  const document = HTMLParser.parse(response.data.toString());
+  const response = await fetch(header.Referer, {
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  });
+  if (!response.ok) throw new HeaderError("The results site is unavailable");
+  const document = HTMLParser.parse(await response.text());
   header.CSRFToken =
     document.querySelector('input[name="CSRFToken"]')?.getAttribute("value") ||
     "";

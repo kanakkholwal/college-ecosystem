@@ -1,4 +1,3 @@
-import axios from "axios";
 import HTMLParser from "node-html-parser";
 import type { rawResultType } from "../types/result";
 import {
@@ -15,6 +14,9 @@ import {
  * @returns A promise that resolves to a tuple containing the result data and a message.
  */
 
+// The college site sometimes hangs; a stuck fetch would hold a queue consumer until its 15 min limit.
+export const FETCH_TIMEOUT_MS = 20_000;
+
 const fetchData = async (
   url: string,
   RollNo: string,
@@ -23,7 +25,9 @@ const fetchData = async (
   const data = `RollNumber=${RollNo}&CSRFToken=${headers.CSRFToken}&RequestVerificationToken=${headers.RequestVerificationToken}&B1=Submit`;
 
   try {
-    const response = await axios.post(url, data, {
+    const response = await fetch(url, {
+      method: "POST",
+      body: data,
       headers: {
         Accept:
           "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9",
@@ -31,16 +35,15 @@ const fetchData = async (
         "Cache-Control": "max-age=0",
         "Content-Type": "application/x-www-form-urlencoded",
         "Upgrade-Insecure-Requests": "1",
-        "Referrer-Policy": "strict-origin-when-cross-origin",
         Referer: headers.Referer,
       },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
-    //  only if the status is 200
     if (response.status !== 200) {
-      console.log("Invalid Roll No");
-      return Promise.resolve([null, "Invalid Roll No"]);
+      await response.body?.cancel();
+      return [null, "Invalid Roll No"];
     }
-    return Promise.resolve([response.data.toString(), "successfully fetched"]);
+    return [await response.text(), "successfully fetched"];
   } catch (error) {
     console.error("Error fetching data:");
     return Promise.resolve([null, (error as Error).toString()]);
@@ -63,12 +66,12 @@ const parseResult = async (
     programme: string;
   }
 ): Promise<rawResultType> => {
-  if (!result || !result.trim()) {
+  if (!result?.trim()) {
     console.log("Invalid Roll No");
     return Promise.reject("Invalid Roll No");
   }
 
-  let document;
+  let document: ReturnType<typeof HTMLParser.parse>;
   try {
     document = HTMLParser.parse(result);
   } catch (err) {
@@ -143,9 +146,9 @@ const parseResult = async (
         const subPointsText = tds[5]?.textContent ?? "0";
         const creditsText = tds[3]?.textContent ?? "0";
         const sub_points =
-          Number.parseFloat(subPointsText.replace(/[^0-9.\-]+/g, "")) || 0;
+          Number.parseFloat(subPointsText.replace(/[^0-9.-]+/g, "")) || 0;
         const credits =
-          Number.parseFloat(creditsText.replace(/[^0-9.\-]+/g, "")) || 0;
+          Number.parseFloat(creditsText.replace(/[^0-9.-]+/g, "")) || 0;
         const cgpi = credits > 0 ? sub_points / credits : 0;
 
         semesterObj.courses.push({
@@ -159,7 +162,7 @@ const parseResult = async (
       }
     }
 
-    // Parse summary (sgpi, cgpi totals) from resTable — do it once, not per-td
+    // Summary row (sgpi, cgpi totals): parsed once per table, not per td
     if (resTable) {
       const tds = Array.from(resTable.querySelectorAll("td"));
       // Expecting at least 5 tds based on original indexing
@@ -182,14 +185,14 @@ const parseResult = async (
         const cgpiTotalRaw = extractLastToken(tds[4].innerText);
 
         semesterObj.sgpi =
-          Number.parseFloat(String(sgpiRaw).replace(/[^0-9.\-]+/g, "")) || 0;
+          Number.parseFloat(String(sgpiRaw).replace(/[^0-9.-]+/g, "")) || 0;
         semesterObj.sgpi_total =
-          Number.parseFloat(String(sgpiTotalRaw).replace(/[^0-9.\-]+/g, "")) ||
+          Number.parseFloat(String(sgpiTotalRaw).replace(/[^0-9.-]+/g, "")) ||
           0;
         semesterObj.cgpi =
-          Number.parseFloat(String(cgpiRaw).replace(/[^0-9.\-]+/g, "")) || 0;
+          Number.parseFloat(String(cgpiRaw).replace(/[^0-9.-]+/g, "")) || 0;
         semesterObj.cgpi_total =
-          Number.parseFloat(String(cgpiTotalRaw).replace(/[^0-9.\-]+/g, "")) ||
+          Number.parseFloat(String(cgpiTotalRaw).replace(/[^0-9.-]+/g, "")) ||
           0;
       }
     }

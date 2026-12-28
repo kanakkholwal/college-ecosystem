@@ -59,7 +59,7 @@ A Bun workspace orchestrated with Turborepo:
 | App | What it does | Stack |
 | --- | --- | --- |
 | [`apps/platform`](apps/platform) | The web app at [app.nith.eu.org](https://app.nith.eu.org): every page, dashboard and API route | TanStack Start, React 19, Tailwind CSS 4, [baby-ui](https://baby-ui.nexonauts.com), Drizzle ORM, Better Auth |
-| [`apps/server`](apps/server) | Result scraping from the college results site, with resumable jobs streamed over SSE | Express, Drizzle ORM |
+| [`apps/server`](apps/server) | Result scraping from the college results site: single lookups, and bulk jobs on a queue that survive restarts | Hono on Cloudflare Workers, Cloudflare Queues, Drizzle ORM |
 | [`apps/mail-server`](apps/mail-server) | Transactional email (verification, password reset, notifications) | Next.js, React Email, Nodemailer |
 | [`apps/go-server`](apps/go-server) | Experimental Go service, not deployed by CI | Go, Fiber |
 
@@ -73,8 +73,10 @@ All data lives in **one PostgreSQL database** on [Neon](https://neon.com).
 graph LR
     Browser["Browser"] --> Platform["Platform<br/>(TanStack Start)"]
     Platform --> Postgres[("PostgreSQL<br/>(Neon)")]
-    Platform --> Server["Server<br/>(result scraping)"]
+    Platform --> Server["Scraper Worker<br/>(Hono)"]
     Platform --> Mail["Mail server"]
+    Server --> Queue[["Cloudflare Queue"]]
+    Queue --> Server
     Server --> Postgres
     Server --> Results["College results site"]
     Platform -. stats .-> GA["Google Analytics"]
@@ -85,10 +87,10 @@ graph LR
 college-ecosystem/
 ├── apps/
 │   ├── platform/        # Web app: src/ (routes, features, actions, db), @/ (components)
-│   ├── server/          # Result scraping service
+│   ├── server/          # Result scraping Worker (Hono + Queues)
 │   ├── mail-server/     # Email service and templates
 │   └── go-server/       # Experimental Go service
-├── .github/workflows/   # Azure deploys, daily purge, manual Cloudflare/Vercel deploys
+├── .github/workflows/   # Azure and Cloudflare deploys, daily purge, manual platform deploys
 ├── docker-compose.yml   # Local full stack with Postgres
 ├── turbo.json
 └── package.json         # Workspace root
@@ -108,7 +110,7 @@ college-ecosystem/
 | AI | [Vercel AI SDK](https://sdk.vercel.ai) with Google Gemini for document imports |
 | Email | React Email, Nodemailer |
 | Tooling | Bun, Turborepo, Biome, Drizzle Kit, Docker |
-| Hosting | Azure Container Apps (platform, server, mail server) via GitHub Actions |
+| Hosting | Azure Container Apps (platform, mail server) and Cloudflare Workers (scraper) via GitHub Actions |
 
 ---
 
@@ -137,7 +139,7 @@ cd ../..
 bun run dev:platform   # http://localhost:3000
 ```
 
-Other apps: `bun run dev:server` (port 8080) and `bun run dev:mail` (port 3001).
+Other apps: `bun run dev:server` (the scraper Worker under `wrangler dev`, port 8787) and `bun run dev:mail` (port 3001).
 
 ### Full stack with Docker
 
@@ -146,7 +148,7 @@ cp .env.example .env   # fill in the values
 docker compose up --build
 ```
 
-This starts the platform (3000), the scraping server (8080), the mail server (3001) and Postgres (5432).
+This starts the platform (3000), the mail server (3001) and Postgres (5432). The scraper is a Worker: point `BASE_SERVER_URL` at its deployed URL or run `bun run dev:server` on the host.
 
 ### Checks
 
@@ -159,16 +161,16 @@ cd apps/platform && bun run build  # Vite build plus a full typecheck
 
 ## Deployment
 
-Pushes to `main` deploy to Azure Container Apps through GitHub Actions. Each workflow runs only when its own app changes, so one app's change doesn't redeploy the others.
+Pushes to `main` deploy through GitHub Actions. Each workflow runs only when its own app changes, so one app's change doesn't redeploy the others.
 
 | Workflow | Deploys | Runs when |
 | --- | --- | --- |
 | [`cd-azure-platform.yml`](.github/workflows/cd-azure-platform.yml) | Platform | `apps/platform/**` or the root `package.json` changes |
-| [`cd-azure-server.yml`](.github/workflows/cd-azure-server.yml) | Scraping server | `apps/server/**` or the root `package.json` changes |
+| [`cd-cloudflare-server.yml`](.github/workflows/cd-cloudflare-server.yml) | Scraper Worker and its queue consumer | `apps/server/**` or the root `package.json` changes |
 | [`cd-azure-mail.yml`](.github/workflows/cd-azure-mail.yml) | Mail server | `apps/mail-server/**` or the root `package.json` changes |
 | [`cron-purge.yml`](.github/workflows/cron-purge.yml) | Daily clean-up of expired data | Every day at 03:00 IST |
 
-Cloudflare Workers and Vercel deploys of the platform are available as manual workflows. Runtime env vars and secrets are set on each container app, not in the workflows.
+Cloudflare Workers and Vercel deploys of the platform are available as manual workflows. Runtime env vars and secrets live on each container app and on the Worker, not in the workflows.
 
 ---
 

@@ -29,3 +29,7 @@ yarn-error.log*
 Thumbs.db
 .vercel
 .env*.local
+
+# Wrangler state and local secrets
+.wrangler/
+.dev.vars*
