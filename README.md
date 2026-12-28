@@ -90,7 +90,7 @@ college-ecosystem/
 │   ├── server/          # Result scraping Worker (Hono + Queues)
 │   ├── mail-server/     # Email service and templates
 │   └── go-server/       # Experimental Go service
-├── .github/workflows/   # Azure and Cloudflare deploys, daily purge, manual platform deploys
+├── .github/workflows/   # Cloudflare deploys and the daily purge
 ├── docker-compose.yml   # Local full stack with Postgres
 ├── turbo.json
 └── package.json         # Workspace root
@@ -110,7 +110,7 @@ college-ecosystem/
 | AI | [Vercel AI SDK](https://sdk.vercel.ai) with Google Gemini for document imports |
 | Email | React Email, Nodemailer |
 | Tooling | Bun, Turborepo, Biome, Drizzle Kit, Docker |
-| Hosting | Azure Container Apps (platform, mail server) and Cloudflare Workers (scraper) via GitHub Actions |
+| Hosting | Cloudflare Workers (platform and scraper) via GitHub Actions and the `cf` CLI |
 
 ---
 
@@ -168,12 +168,11 @@ Pushes to `main` deploy through GitHub Actions. Each workflow runs only when its
 
 | Workflow | Deploys | Runs when |
 | --- | --- | --- |
-| [`cd-azure-platform.yml`](.github/workflows/cd-azure-platform.yml) | Platform | `apps/platform/**` or the root `package.json` changes |
-| [`cd-cloudflare-server.yml`](.github/workflows/cd-cloudflare-server.yml) | Scraper Worker and its queue consumer, on the secondary Cloudflare account | `apps/server/**` or the root `package.json` changes, or run by hand |
-| [`cd-azure-mail.yml`](.github/workflows/cd-azure-mail.yml) | Mail server | `apps/mail-server/**` or the root `package.json` changes |
+| [`cd-cloudflare-platform.yml`](.github/workflows/cd-cloudflare-platform.yml) | Platform Worker on app.nith.eu.org, nith.eu.org and platform.nith.eu.org | `apps/platform/**` or the root `package.json` changes, or run by hand |
+| [`cd-cloudflare-server.yml`](.github/workflows/cd-cloudflare-server.yml) | Scraper Worker on server.nith.eu.org and its queue consumer | `apps/server/**` or the root `package.json` changes, or run by hand |
 | [`cron-purge.yml`](.github/workflows/cron-purge.yml) | Daily clean-up of expired data | Every day at 03:00 IST |
 
-Cloudflare Workers and Vercel deploys of the platform are available as manual workflows. A first Worker deploy, before its workflow exists on `main`, runs locally: `cd apps/server && bunx cf deploy`. Runtime env vars and secrets live on each container app and on the Worker, not in the workflows.
+Both Workers run on one Cloudflare account, which also holds the `nith.eu.org` zone. Each app's `cloudflare.config.ts` declares its bindings and required secrets; secret values are set on the Worker in the dashboard, never in the workflows. The platform's full env list is `apps/platform/src/types/global-env.ts`.
 
 ---
 

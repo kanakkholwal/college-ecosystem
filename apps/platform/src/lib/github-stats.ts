@@ -25,7 +25,7 @@ const MAX_STAR_PAGES = 20;
 
 function githubToken() {
   // biome-ignore lint/suspicious/noUndeclaredEnvVars: runtime secret, not a build input
-  return process.env.GITHUB_TOKEN ?? process.env.GITHUB_OAUTH_TOKEN;
+  return process.env.GITHUB_TOKEN;
 }
 
 function headers(accept = "application/vnd.github+json"): HeadersInit {

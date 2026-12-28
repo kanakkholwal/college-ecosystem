@@ -2,7 +2,7 @@ import { bindings, defineConfig } from "cf/config";
 
 // Secondary Cloudflare account (CLOUDFLARE_ACCOUNT_ID), next to the server Worker.
 // Decision (product): app.nith.eu.org stays the canonical URL (BETTER_AUTH_URL, email links);
-// nith.eu.org and platform.nith.eu.org serve the same app once domains are attached.
+// nith.eu.org and platform.nith.eu.org serve the same app.
 export default defineConfig({
   worker: {
     name: "platform",
@@ -10,11 +10,10 @@ export default defineConfig({
     compatibilityDate: "2026-12-01",
     entrypoint: "@tanstack/react-start/server-entry",
     observability: { enabled: true },
-
     workersDev: true,
     domains: ["app.nith.eu.org", "nith.eu.org", "platform.nith.eu.org"],
-    // Plain values only. A deploy replaces settings with these, so anything else (mail, AI, GA key,
-    // GitHub token, cron secret) is set as a secret on the Worker, where it persists.
+    // Required keys only (a deploy fails without them). A deploy replaces plain values with these;
+    // optional secrets live on the Worker and are listed in src/types/global-env.ts.
     env: {
       BETTER_AUTH_URL: bindings.text("https://app.nith.eu.org"),
       BASE_SERVER_URL: bindings.secret(),

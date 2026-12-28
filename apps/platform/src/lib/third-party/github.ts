@@ -12,9 +12,9 @@ export const FALLBACK_STATS = {
 
 export const githubApiFetch = createFetch({
   baseURL: "https://api.github.com",
-  headers: process.env.GITHUB_OAUTH_TOKEN
+  headers: process.env.GITHUB_TOKEN
     ? {
-        Authorization: `Bearer ${process.env.GITHUB_OAUTH_TOKEN}`,
+        Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
         "Content-Type": "application/json",
         Accept: "application/vnd.github+json",
       }
