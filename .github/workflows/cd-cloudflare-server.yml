@@ -1,7 +1,14 @@
 name: Cloudflare CD - Server
 
-# Manual only until the cutover: Azure still runs the old Express server from main.
+# Runs from main only, so nothing deploys before this branch is merged at the cutover.
 on:
+  push:
+    branches: [main]
+    # bun.lock is shared by every app; the app's own package.json still triggers this deploy.
+    paths:
+      - "apps/server/**"
+      - "package.json"
+      - ".github/workflows/cd-cloudflare-server.yml"
   workflow_dispatch:
 
 concurrency:

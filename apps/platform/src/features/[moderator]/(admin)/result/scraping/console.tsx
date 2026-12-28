@@ -118,6 +118,8 @@ export function ScrapeConsole({
   initialList?: string;
 }) {
   const pollRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Bumped whenever polling stops or restarts; a reply from an older generation is dropped.
+  const genRef = useRef(0);
   const failuresRef = useRef(0);
   const taskRef = useRef<TaskData | null>(null);
   const live = initialTasks.find(isLive) ?? null;
@@ -133,6 +135,7 @@ export function ScrapeConsole({
     total: live ? live.processable : null,
   });
   const [stalePolls, setStalePolls] = useState(0);
+  const [stopping, setStopping] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [history, setHistory] = useState(initialTasks);
   const [historyNote, setHistoryNote] = useState(historyError);
@@ -150,6 +153,7 @@ export function ScrapeConsole({
   const running = phase === "running";
 
   const stopPolling = useCallback(() => {
+    genRef.current += 1;
     if (pollRef.current) clearTimeout(pollRef.current);
     pollRef.current = null;
   }, []);
@@ -176,9 +180,9 @@ export function ScrapeConsole({
   );
 
   const poll = useCallback(
-    async (id: string) => {
+    async (id: string, gen: number) => {
       const res = await callAction(() => getScrapeTask(id));
-      if (taskRef.current?._id !== id) return;
+      if (gen !== genRef.current) return;
       if (!res.ok) {
         failuresRef.current += 1;
         setStalePolls(failuresRef.current);
@@ -209,22 +213,30 @@ export function ScrapeConsole({
           return;
         }
       }
-      pollRef.current = setTimeout(() => void poll(id), POLL_MS);
+      pollRef.current = setTimeout(() => void poll(id, gen), POLL_MS);
     },
     [finish]
   );
 
+  const schedulePolling = useCallback(
+    (id: string) => {
+      stopPolling();
+      const gen = genRef.current;
+      pollRef.current = setTimeout(() => void poll(id, gen), POLL_MS);
+    },
+    [poll, stopPolling]
+  );
+
   const watch = useCallback(
     (next: TaskData) => {
-      stopPolling();
       failuresRef.current = 0;
       taskRef.current = next;
       setTask(next);
       setBaseline({ processed: next.processed, total: next.queue.length });
       setRunStart({ at: Date.now(), processed: next.processed });
-      pollRef.current = setTimeout(() => void poll(next._id), POLL_MS);
+      schedulePolling(next._id);
     },
-    [poll, stopPolling]
+    [schedulePolling]
   );
 
   // Attach once to a task that was already running when the page opened.
@@ -232,7 +244,7 @@ export function ScrapeConsole({
   useEffect(() => {
     if (!live) return;
     taskRef.current = live;
-    pollRef.current = setTimeout(() => void poll(live._id), POLL_MS);
+    schedulePolling(live._id);
     return stopPolling;
   }, []);
 
@@ -243,6 +255,8 @@ export function ScrapeConsole({
     source: TaskData | null,
     list: string
   ) => {
+    stopPolling();
+    const gen = genRef.current;
     taskRef.current = source;
     setTask(source);
     setMode(runMode);
@@ -259,7 +273,7 @@ export function ScrapeConsole({
         : source
           ? await callAction(() => requeueScrapeTask(source._id, runMode))
           : null;
-    if (!res) return;
+    if (!res || gen !== genRef.current) return;
     if (!res.ok || !res.data) {
       finish({
         kind: "failed",
@@ -270,20 +284,30 @@ export function ScrapeConsole({
     watch(res.data);
   };
 
+  // Reports Stopped only once the database says so; on failure the run stays watched so Stop can be retried.
   const stop = async () => {
     const id = taskRef.current?._id;
+    if (!id || stopping) return;
+    setStopping(true);
     stopPolling();
-    if (id) {
-      const res = await callAction(() => stopScrapeTask(id));
-      if (res.ok && res.data) {
-        taskRef.current = res.data;
-        setTask(res.data);
-      } else if (!res.ok) {
-        toast.error(res.error);
+    const res = await callAction(() => stopScrapeTask(id));
+    setStopping(false);
+    if (res.ok && res.data) {
+      taskRef.current = res.data;
+      setTask(res.data);
+      if (res.data.status === TASK_STATUS.COMPLETED) {
+        toast.success("Scraping finished");
+        finish({ kind: "completed" });
+        return;
+      }
+      if (res.data.status === TASK_STATUS.CANCELLED) {
+        toast.info("Stopped. Remaining roll numbers stay queued for resume.");
+        finish({ kind: "stopped" });
+        return;
       }
     }
-    toast.info("Stopped. Remaining roll numbers stay queued for resume.");
-    finish({ kind: "stopped" });
+    toast.error(res.ok ? "The task didn't stop. Try again." : res.error);
+    schedulePolling(id);
   };
 
   const stepIndex = { configure: 0, running: 1, summary: 2 }[phase];
@@ -442,6 +466,7 @@ export function ScrapeConsole({
             baseline={baseline}
             runStart={runStart}
             stalePolls={stalePolls}
+            stopping={stopping}
             onStop={stop}
           />
         )}
@@ -640,6 +665,7 @@ function RunView({
   baseline,
   runStart,
   stalePolls,
+  stopping,
   onStop,
 }: {
   task: TaskData | null;
@@ -647,6 +673,7 @@ function RunView({
   baseline: Baseline;
   runStart: RunStart | null;
   stalePolls: number;
+  stopping: boolean;
   onStop: () => void;
 }) {
   const now = useNow(true);
@@ -685,8 +712,12 @@ function RunView({
             {task?._id ? `Task ${task._id}` : "Queueing roll numbers"}
           </p>
         </div>
-        <Button variant="outline" onClick={onStop}>
-          Stop
+        <Button
+          variant="outline"
+          onClick={onStop}
+          disabled={!task?._id || stopping}
+        >
+          {stopping ? "Stopping" : "Stop"}
         </Button>
       </div>
       {task?.stalled && (

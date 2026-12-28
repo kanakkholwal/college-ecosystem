@@ -12,7 +12,8 @@ services:
       - "3000:3000"
     environment:
       - NODE_ENV=production
-      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      # Must be the database the scraper Worker writes to; set DATABASE_URL to share a Neon one.
+      - DATABASE_URL=${DATABASE_URL:-postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}}
       - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}
       - BETTER_AUTH_URL=${BETTER_AUTH_URL:-http://localhost:3000}
       - GOOGLE_ID=${GOOGLE_ID}
@@ -29,6 +30,9 @@ services:
       - GA_SERVICE_ACCOUNT_KEY=${GA_SERVICE_ACCOUNT_KEY}
       - GA_PROPERTY_ID=${GA_PROPERTY_ID}
       - GITHUB_TOKEN=${GITHUB_TOKEN}
+    # Docker Desktop resolves host.docker.internal itself; native Linux Engine needs this mapping.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       - postgres
     deploy:

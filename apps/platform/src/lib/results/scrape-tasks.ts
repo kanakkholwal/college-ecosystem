@@ -52,15 +52,20 @@ async function toTaskData(tasks: ScrapeTaskRow[]): Promise<TaskData[]> {
   return tasks.map((t) => {
     const list = lists.get(t.taskId);
     const beat = t.lastHeartbeat?.getTime() ?? t.startTime.getTime();
+    // Counters come from the same item read as the lists: the task row is read earlier, and a
+    // consumer commit in between would pair old counters with newer lists.
+    const success = list?.successfulRollNos.length ?? 0;
+    const failed = list?.failedRollNos.length ?? 0;
+    const fromItems = success + failed + (list?.queue.length ?? 0) > 0;
     return {
       _id: t.id,
       taskId: t.taskId,
       list_type: t.listType,
       status: t.status,
       processable: t.processable,
-      processed: t.processed,
-      success: t.success,
-      failed: t.failed,
+      processed: fromItems ? success + failed : t.processed,
+      success: fromItems ? success : t.success,
+      failed: fromItems ? failed : t.failed,
       startTime: t.startTime.toISOString(),
       endTime: t.endTime?.toISOString() ?? null,
       stalled: t.status === "scraping" && now - beat > STALL_AFTER_MS,

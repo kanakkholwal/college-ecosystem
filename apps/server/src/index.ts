@@ -36,22 +36,24 @@ app.post("/api/results/:rollNo/scrape", async (c) => {
 });
 
 // Task state is read, stopped and deleted by the platform straight from Postgres; only queueing lives here.
+/** The JSON body as a plain object; `null`, arrays and invalid JSON read as empty. */
+async function jsonObject(req: Request): Promise<Record<string, unknown>> {
+  const body: unknown = await req.json().catch(() => null);
+  return body && typeof body === "object" && !Array.isArray(body)
+    ? (body as Record<string, unknown>)
+    : {};
+}
+
 app.post("/api/results/tasks", async (c) => {
-  const body = await c.req.json<{ list_type?: unknown }>().catch(() => ({}));
-  return c.json({
-    data: await createTask(c.env, (body as { list_type?: unknown }).list_type),
-    error: null,
-  });
+  const body = await jsonObject(c.req.raw);
+  return c.json({ data: await createTask(c.env, body.list_type), error: null });
 });
 
 app.post("/api/results/tasks/:id/requeue", async (c) => {
   const id = c.req.param("id");
   if (!isEntityId(id)) throw new TaskError("Invalid task id");
-  const body = await c.req.json<{ mode?: unknown }>().catch(() => ({}));
-  return c.json({
-    data: await requeueTask(c.env, id, (body as { mode?: unknown }).mode),
-    error: null,
-  });
+  const body = await jsonObject(c.req.raw);
+  return c.json({ data: await requeueTask(c.env, id, body.mode), error: null });
 });
 
 app.notFound((c) =>

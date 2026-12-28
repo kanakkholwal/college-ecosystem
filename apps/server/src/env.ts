@@ -5,5 +5,9 @@ export type Bindings = {
   SCRAPE_QUEUE: Queue<ScrapeMessage>;
 };
 
-/** One queue message: a few roll numbers of one task, in queue order. */
-export type ScrapeMessage = { taskKey: string; rollNos: string[] };
+/** One queue message: a few roll numbers of one run of a task, in queue order. */
+export type ScrapeMessage = {
+  taskKey: string;
+  runId: string;
+  rollNos: string[];
+};
