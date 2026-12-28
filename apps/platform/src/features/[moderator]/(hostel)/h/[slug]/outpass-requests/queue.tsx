@@ -1,15 +1,19 @@
 "use client";
 
-import { CircleCheck } from "lucide-react";
-import { useRouter } from "~/lib/router";
+import { CalendarClock, CircleCheck, MapPin } from "lucide-react";
 import { useState } from "react";
-import { EmptyNote } from "@/components/application/dashboard/primitives";
 import { OutpassActionFooter } from "@/components/application/hostel/outpass-actions";
 import {
+  FrameState,
+  OutpassStatusTag,
+  Pill,
   REASON_LABEL,
   shortDateTime,
+  TILE,
 } from "@/components/application/hostel/ui";
+import { cn } from "@/lib/utils";
 import type { OutpassQueueItem } from "~/actions/hostel.outpass";
+import { useRouter } from "~/lib/router";
 
 export function OutpassQueue({ items }: { items: OutpassQueueItem[] }) {
   const router = useRouter();
@@ -18,7 +22,7 @@ export function OutpassQueue({ items }: { items: OutpassQueueItem[] }) {
 
   if (open.length === 0) {
     return (
-      <EmptyNote
+      <FrameState
         icon={<CircleCheck />}
         title="Queue is clear"
         description="New requests from residents appear here, oldest first."
@@ -27,51 +31,59 @@ export function OutpassQueue({ items }: { items: OutpassQueueItem[] }) {
   }
 
   return (
-    <ol className="flex flex-col gap-3" aria-label="Pending outpass requests">
+    <ol className="flex flex-col gap-1" aria-label="Pending outpass requests">
       {open.map((item, index) => (
         <li
           key={item._id}
-          className="flex flex-col gap-4 rounded-2xl bg-card p-5 @3xl:flex-row @3xl:items-center @3xl:justify-between"
+          className={cn(
+            TILE,
+            "flex flex-col gap-4 p-4 @3xl:flex-row @3xl:items-center @3xl:justify-between @3xl:gap-6"
+          )}
         >
           <div className="flex min-w-0 flex-col gap-2">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="text-caption tabular-nums text-muted-foreground">
                 #{index + 1}
               </span>
-              <h3 className="truncate text-body-lg font-medium text-foreground">
+              <h4 className="truncate text-body-lg font-medium text-foreground">
                 {item.student?.name ?? "Unknown student"}
-              </h3>
-              <span className="font-mono text-caption text-muted-foreground">
-                {item.student?.rollNumber ?? "No roll number"}, room{" "}
-                {item.roomNumber}
+              </h4>
+              <OutpassStatusTag status="pending" />
+            </div>
+            <p className="font-mono text-caption text-muted-foreground">
+              {item.student?.rollNumber ?? "No roll number"}, room{" "}
+              {item.roomNumber}
+            </p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-body">
+              <Pill>{REASON_LABEL[item.reason] ?? item.reason}</Pill>
+              <span className="inline-flex items-center gap-1.5 tabular-nums text-foreground">
+                <CalendarClock
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <span>
+                  <span className="sr-only">Out </span>
+                  {shortDateTime(item.expectedOutTime)}
+                </span>
+                <span className="text-muted-foreground" aria-hidden="true">
+                  to
+                </span>
+                <span>
+                  <span className="sr-only">, back by </span>
+                  {shortDateTime(item.expectedInTime)}
+                </span>
               </span>
             </div>
-            <dl className="grid grid-cols-1 gap-x-6 gap-y-1 text-body @xl:grid-cols-3">
-              <div className="flex gap-1.5">
-                <dt className="text-muted-foreground">Reason</dt>
-                <dd className="font-medium text-foreground">
-                  {REASON_LABEL[item.reason] ?? item.reason}
-                </dd>
-              </div>
-              <div className="flex gap-1.5">
-                <dt className="text-muted-foreground">Out</dt>
-                <dd className="tabular-nums text-foreground">
-                  {shortDateTime(item.expectedOutTime)}
-                </dd>
-              </div>
-              <div className="flex gap-1.5">
-                <dt className="text-muted-foreground">Back by</dt>
-                <dd className="tabular-nums text-foreground">
-                  {shortDateTime(item.expectedInTime)}
-                </dd>
-              </div>
-              <div className="flex min-w-0 gap-1.5 @xl:col-span-3">
-                <dt className="shrink-0 text-muted-foreground">Going to</dt>
-                <dd className="truncate text-foreground" title={item.address}>
-                  {item.address}
-                </dd>
-              </div>
-            </dl>
+            <p className="flex min-w-0 items-center gap-1.5 text-body text-foreground">
+              <MapPin
+                className="size-4 shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <span className="sr-only">Going to </span>
+              <span className="truncate" title={item.address}>
+                {item.address}
+              </span>
+            </p>
             <p className="text-caption text-muted-foreground">
               Requested {shortDateTime(item.createdAt)}
             </p>

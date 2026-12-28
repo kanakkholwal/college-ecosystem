@@ -97,8 +97,9 @@ function Spinner({ spinning }: { spinning: boolean }) {
 }
 
 export function Button(props: ButtonProps) {
+  // Defaulted here, not only in tv(), so `data-variant` is always written for nested parts to read.
   const {
-    variant,
+    variant = "default",
     size,
     roundness,
     loading = false,

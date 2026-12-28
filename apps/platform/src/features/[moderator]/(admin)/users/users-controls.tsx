@@ -1,7 +1,5 @@
 "use client";
 
-import BaseSearchBox from "@/components/application/base-search";
-import type { FilterOption } from "@/components/application/filter-panel";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -11,63 +9,198 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Copy, Ellipsis, Mail, UserRound } from "lucide-react";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Copy, Ellipsis, Mail, Search, UserRound, X } from "lucide-react";
 import { Link } from "~/lib/router";
-import { usePathname, useRouter, useSearchParams } from "~/lib/router";
-import { useTransition } from "react";
-import toast from "@/lib/toast";
+import { usePathname, useRouter } from "~/lib/router";
+import { useEffect, useRef, useTransition } from "react";
+import { useDebouncedCallback } from "use-debounce";
+import { toast } from "@/components/ui/toast";
+import { toSearch, type UsersQuery } from "./shared";
 
-const FILTERS: FilterOption[] = [
-  {
-    key: "field",
-    label: "Search in",
-    values: [
-      { value: "email", label: "Email" },
-      { value: "name", label: "Name" },
-    ],
-  },
-  {
-    key: "role",
-    label: "Primary role",
-    values: [
-      { value: "admin", label: "Admin" },
-      { value: "user", label: "User" },
-    ],
-  },
+const FIELD_ITEMS = [
+  { value: "email", label: "Email" },
+  { value: "name", label: "Name" },
 ];
 
-export function UsersSearch() {
-  const searchParams = useSearchParams();
-  const byName = searchParams.get("field") === "name";
+const ROLE_FILTERS = [
+  { value: "all", label: "All" },
+  { value: "admin", label: "Admins" },
+  { value: "user", label: "Users" },
+];
+
+const SORT_ITEMS = [
+  { value: "createdAt:desc", label: "Newest first" },
+  { value: "createdAt:asc", label: "Oldest first" },
+  { value: "name:asc", label: "Name, A to Z" },
+  { value: "name:desc", label: "Name, Z to A" },
+  { value: "department:asc", label: "Department, A to Z" },
+  { value: "department:desc", label: "Department, Z to A" },
+];
+
+function useUsersNav(query: UsersQuery) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [pending, startTransition] = useTransition();
+  const go = (patch: Partial<UsersQuery>) =>
+    startTransition(() =>
+      router.replace(`${pathname}${toSearch(query, { page: 1, ...patch })}`, {
+        scroll: false,
+      })
+    );
+  return { go, pending };
+}
+
+/** Search, role filter and sort, all bound to the URL so a filtered list can be shared. */
+export function UsersToolbar({ query }: { query: UsersQuery }) {
+  const { go, pending } = useUsersNav(query);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const search = useDebouncedCallback(
+    (term: string) => go({ query: term.trim() }),
+    300
+  );
+
+  // Syncs "Clear search" links; keying the input would drop focus on every debounced search.
+  useEffect(() => {
+    const input = inputRef.current;
+    if (
+      input &&
+      document.activeElement !== input &&
+      input.value !== query.query
+    ) {
+      input.value = query.query;
+    }
+  }, [query.query]);
+
+  const byName = query.field === "name";
+
   return (
-    <BaseSearchBox
-      id="users-search"
-      searchPlaceholder={byName ? "Search by name" : "Search by email"}
-      filterOptions={FILTERS}
-      filterDialogTitle="Filter users"
-      filterDialogDescription="Choose what the search matches and narrow by role."
-      className="max-w-none"
-    />
+    <search
+      aria-label="Find users"
+      aria-busy={pending}
+      className="flex flex-col gap-2 @3xl:flex-row @3xl:items-center"
+    >
+      <div className="flex min-w-0 flex-1 gap-2">
+        <InputGroup className="min-w-0 flex-1">
+          <InputGroupAddon>
+            <Search aria-hidden="true" />
+          </InputGroupAddon>
+          <InputGroupInput
+            ref={inputRef}
+            enterKeyHint="search"
+            aria-label={byName ? "Search by name" : "Search by email"}
+            placeholder={byName ? "Aarav Sharma" : "23bec001@nith.ac.in"}
+            defaultValue={query.query}
+            onChange={(event) => search(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") search.flush();
+            }}
+          />
+          {query.query && (
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton
+                size="icon-xs"
+                aria-label="Clear search"
+                onClick={() => {
+                  search.cancel();
+                  if (inputRef.current) inputRef.current.value = "";
+                  go({ query: "" });
+                }}
+              >
+                <X aria-hidden="true" />
+              </InputGroupButton>
+            </InputGroupAddon>
+          )}
+        </InputGroup>
+        <Select
+          value={query.field}
+          items={FIELD_ITEMS}
+          onValueChange={(next) =>
+            go({ field: next === "name" ? "name" : "email" })
+          }
+        >
+          <SelectTrigger aria-label="Search in" className="w-28 shrink-0">
+            <SelectValue placeholder="Email" className="truncate text-left" />
+          </SelectTrigger>
+          <SelectContent>
+            {FIELD_ITEMS.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <ToggleGroup
+          variant="segmented"
+          label="Primary role"
+          value={query.role ?? "all"}
+          onValueChange={(next) => {
+            if (typeof next !== "string" || !next) return;
+            go({ role: next === "admin" || next === "user" ? next : null });
+          }}
+        >
+          {ROLE_FILTERS.map((option) => (
+            <ToggleGroupItem key={option.value} value={option.value}>
+              {option.label}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+        <Select
+          value={`${query.sort}:${query.dir}`}
+          items={SORT_ITEMS}
+          onValueChange={(next) => {
+            const [sort, dir] = next.split(":") as [
+              UsersQuery["sort"],
+              UsersQuery["dir"],
+            ];
+            go({ sort, dir });
+          }}
+        >
+          <SelectTrigger aria-label="Sort by" className="w-48">
+            <SelectValue
+              placeholder="Newest first"
+              className="truncate text-left"
+            />
+          </SelectTrigger>
+          <SelectContent>
+            {SORT_ITEMS.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    </search>
   );
 }
 
 export function PageSizeSelect({
-  value,
+  query,
   sizes,
 }: {
-  value: number;
+  query: UsersQuery;
   sizes: readonly number[];
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const [pending, startTransition] = useTransition();
+  const { go, pending } = useUsersNav(query);
+  const items = sizes.map((size) => ({
+    value: String(size),
+    label: String(size),
+  }));
 
   return (
     <div className="flex items-center gap-2">
@@ -75,25 +208,21 @@ export function PageSizeSelect({
         htmlFor="users-page-size"
         className="text-body text-muted-foreground"
       >
-        Rows
+        Rows per page
       </label>
       <Select
-        value={String(value)}
+        value={String(query.size)}
+        items={items}
         disabled={pending}
-        onValueChange={(next) => {
-          const params = new URLSearchParams(searchParams.toString());
-          params.set("size", next);
-          params.delete("page");
-          startTransition(() => router.replace(`${pathname}?${params}`));
-        }}
+        onValueChange={(next) => go({ size: Number(next) })}
       >
         <SelectTrigger id="users-page-size" className="w-20">
-          <SelectValue placeholder="25" />
+          <SelectValue placeholder="10" />
         </SelectTrigger>
         <SelectContent>
-          {sizes.map((size) => (
-            <SelectItem key={size} value={String(size)}>
-              {size}
+          {items.map((item) => (
+            <SelectItem key={item.value} value={item.value}>
+              {item.label}
             </SelectItem>
           ))}
         </SelectContent>
@@ -137,26 +266,17 @@ export function UserRowActions({
         <Ellipsis aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
-        <DropdownMenuItem
-          className="cursor-pointer gap-2"
-          render={<Link href={href} />}
-        >
-          <UserRound className="size-4" aria-hidden="true" />
+        <DropdownMenuItem render={<Link href={href} />}>
+          <UserRound aria-hidden="true" />
           View details
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem
-          className="cursor-pointer gap-2"
-          onClick={() => copy(email, "Email")}
-        >
-          <Mail className="size-4" aria-hidden="true" />
+        <DropdownMenuItem onClick={() => copy(email, "Email")}>
+          <Mail aria-hidden="true" />
           Copy email
         </DropdownMenuItem>
-        <DropdownMenuItem
-          className="cursor-pointer gap-2"
-          onClick={() => copy(id, "User ID")}
-        >
-          <Copy className="size-4" aria-hidden="true" />
+        <DropdownMenuItem onClick={() => copy(id, "User ID")}>
+          <Copy aria-hidden="true" />
           Copy user ID
         </DropdownMenuItem>
       </DropdownMenuContent>

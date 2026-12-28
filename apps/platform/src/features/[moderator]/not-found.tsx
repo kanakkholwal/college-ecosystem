@@ -1,9 +1,5 @@
-import { ErrorState } from "@/components/site/error-state";
+import { ProblemState } from "./problem-state";
 
 export default function DashboardNotFound() {
-  return (
-    <div className="py-6 md:py-10">
-      <ErrorState variant="404" />
-    </div>
-  );
+  return <ProblemState variant="404" />;
 }

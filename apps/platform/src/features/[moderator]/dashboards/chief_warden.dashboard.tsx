@@ -1,31 +1,42 @@
+import { Building2, List } from "lucide-react";
 import {
   DashboardHeader,
   DashboardRoot,
   DashboardSection,
-  EmptyNote,
   SectionError,
 } from "@/components/application/dashboard/primitives";
 import { greeting, useViewer } from "@/components/application/dashboard/viewer";
+import {
+  HostelRows,
+  HostelRowsSkeleton,
+} from "@/components/application/hostel/hostel-card";
+import { OverviewColumns } from "@/components/application/hostel/hostel-overview";
+import {
+  FRAME,
+  FrameState,
+  HOSTEL_KIND,
+  RowList,
+  RowListSkeleton,
+  TILE,
+} from "@/components/application/hostel/ui";
 import {
   KpiCard,
   KpiGrid,
   KpiGridSkeleton,
 } from "@/components/application/stats-card";
-import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorBoundaryWithSuspense } from "@/components/utils/error-boundary";
-import { ArrowRight, Building2, Plus } from "lucide-react";
-import { Link } from "~/lib/router";
+import { cn } from "@/lib/utils";
 import { getHostelsStats } from "~/actions/hostel.core";
-import type { HostelType } from "~/models/hostel_n_outpass";
-import { CreateHostelForm, ImportFromSiteButton } from "../hostels/client";
 import { useServerData } from "~/lib/query";
-import { CardSkeleton } from "./skeletons";
+import type { HostelType } from "~/models/hostel_n_outpass";
+import {
+  HostelDirectoryActions,
+  ImportFromSiteButton,
+} from "../hostels/client";
 
-const GENDER_LABEL: Record<HostelType["gender"], string> = {
-  male: "Boys",
-  female: "Girls",
-  guest_hostel: "Guest",
-};
+const KINDS: HostelType["gender"][] = ["male", "female", "guest_hostel"];
+const KIND_TONES = ["bg-chart-1", "bg-chart-2", "bg-chart-3"];
 
 export default function ChiefWardenDashboard({ role }: { role: string }) {
   const viewer = useViewer();
@@ -35,40 +46,20 @@ export default function ChiefWardenDashboard({ role }: { role: string }) {
       <DashboardHeader
         title={greeting(viewer?.name)}
         context="Campus residency at a glance: hostels, the people running them, and who lives where."
-        actions={
-          <ResponsiveDialog
-            title="Add a hostel"
-            description="Add a new building to the campus accommodation system."
-            btnProps={{
-              variant: "default",
-              children: (
-                <>
-                  <Plus aria-hidden="true" /> Add hostel
-                </>
-              ),
-            }}
-          >
-            <CreateHostelForm />
-          </ResponsiveDialog>
-        }
+        actions={<HostelDirectoryActions />}
       />
 
       <ErrorBoundaryWithSuspense
-        loadingFallback={
-          <div className="flex flex-col gap-10">
-            <KpiGridSkeleton count={3} />
-            <CardSkeleton rows={4} />
-          </div>
-        }
+        loadingFallback={<ChiefWardenSkeleton />}
         fallback={<SectionError what="Hostel directory" />}
       >
-        <HostelOverview role={role} />
+        <CampusOverview role={role} />
       </ErrorBoundaryWithSuspense>
     </DashboardRoot>
   );
 }
 
-function HostelOverview({ role }: { role: string }) {
+function CampusOverview({ role }: { role: string }) {
   const response = useServerData(
     ["dashboards/chief_warden.dashboard/HostelOverview", role],
     () => getHostelsStats()
@@ -103,60 +94,147 @@ function HostelOverview({ role }: { role: string }) {
         />
       </KpiGrid>
 
-      <DashboardSection
-        id="hostels"
-        title="Hostels"
-        description="Open a hostel to manage its residents, rooms and outpasses."
-        viewAll={
-          hostels.length > 0
-            ? { href: `/${role}/hostels`, label: "Manage hostels" }
-            : undefined
+      <OverviewColumns
+        sideLabel="Campus tools"
+        main={
+          <DashboardSection
+            id="hostels"
+            title="Hostels"
+            description="Live occupancy and requests waiting in each hostel."
+            viewAll={
+              hostels.length > 0
+                ? { href: `/${role}/hostels`, label: "Manage hostels" }
+                : undefined
+            }
+          >
+            <div className={FRAME}>
+              {hostels.length === 0 ? (
+                <FrameState
+                  icon={<Building2 />}
+                  title="No hostels yet"
+                  description="Import the hostels listed on the college site, or add one by hand."
+                  action={<ImportFromSiteButton />}
+                />
+              ) : (
+                <HostelRows
+                  hostels={hostels}
+                  hrefFor={(slug) => `/${role}/hostels/${slug}`}
+                />
+              )}
+            </div>
+          </DashboardSection>
         }
-      >
-        {hostels.length === 0 ? (
-          <EmptyNote
-            icon={<Building2 />}
-            title="No hostels yet"
-            description="Import the hostels listed on the college site, or add one by hand."
-            action={<ImportFromSiteButton />}
-          />
-        ) : (
-          <ul className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
-            {hostels.map((hostel) => (
-              <li key={hostel.slug}>
-                <Link
-                  href={`/${role}/hostels/${hostel.slug}`}
-                  className="group flex h-full flex-col gap-3 rounded-2xl bg-card p-5 outline-none transition-colors duration-200 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground bg-background shadow-(--surface-shadow) dark:bg-popover">
-                      <Building2 className="size-5" aria-hidden="true" />
-                    </span>
-                    <span className="rounded-full bg-background px-2 py-0.5 text-caption font-medium text-foreground shadow-(--surface-shadow) dark:bg-popover">
-                      {GENDER_LABEL[hostel.gender] ?? "Hostel"}
-                    </span>
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="truncate text-body-lg font-medium text-foreground">
-                      {hostel.name}
-                    </h3>
-                    <p className="truncate text-body text-muted-foreground">
-                      Warden: {hostel.warden?.name ?? "Not assigned"}
-                    </p>
-                  </div>
-                  <p className="mt-auto flex items-center justify-between text-caption text-muted-foreground">
-                    {hostel.administrators?.length ?? 0} administrators
-                    <ArrowRight
-                      className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </p>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </DashboardSection>
+        side={
+          <>
+            <DashboardSection id="quick-actions" title="Quick actions">
+              <RowList
+                label="Quick actions"
+                rows={[
+                  {
+                    label: "Hostel directory",
+                    href: `/${role}/hostels`,
+                    Icon: List,
+                  },
+                  {
+                    label: "Boys' hostels",
+                    href: `/${role}/hostels?type=male`,
+                    Icon: Building2,
+                    value: count("male"),
+                  },
+                  {
+                    label: "Girls' hostels",
+                    href: `/${role}/hostels?type=female`,
+                    Icon: Building2,
+                    value: count("female"),
+                  },
+                ]}
+              />
+            </DashboardSection>
+            <DashboardSection id="kinds" title="By type">
+              <div className={FRAME}>
+                <div className={cn(TILE, "p-5")}>
+                  <KindShare
+                    items={KINDS.map((kind) => ({
+                      label: HOSTEL_KIND[kind].short,
+                      value: count(kind),
+                    }))}
+                  />
+                </div>
+              </div>
+            </DashboardSection>
+          </>
+        }
+      />
     </>
+  );
+}
+
+function KindShare({ items }: { items: { label: string; value: number }[] }) {
+  const total = items.reduce((sum, item) => sum + item.value, 0);
+  if (total === 0) {
+    return <p className="text-body text-muted-foreground">No hostels yet</p>;
+  }
+  return (
+    <div className="flex flex-col gap-3">
+      <div
+        className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full"
+        aria-hidden="true"
+      >
+        {items.map((item, i) =>
+          item.value > 0 ? (
+            <span
+              key={item.label}
+              className={cn("h-full", KIND_TONES[i])}
+              style={{ width: `${(item.value / total) * 100}%` }}
+            />
+          ) : null
+        )}
+      </div>
+      <ul className="flex flex-col gap-1.5 text-body">
+        {items.map((item, i) => (
+          <li key={item.label} className="flex items-center gap-2">
+            <span
+              className={cn("size-2 rounded-full", KIND_TONES[i])}
+              aria-hidden="true"
+            />
+            <span className="flex-1 text-foreground">{item.label}</span>
+            <span className="tabular-nums text-muted-foreground">
+              {item.value}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function ChiefWardenSkeleton() {
+  return (
+    <div className="flex flex-col gap-10" aria-busy="true">
+      <span className="sr-only">Loading hostels</span>
+      <KpiGridSkeleton count={3} />
+      <OverviewColumns
+        main={
+          <div className="flex flex-col gap-4">
+            <Skeleton className="h-6 w-28" />
+            <div className={FRAME}>
+              <HostelRowsSkeleton rows={4} />
+            </div>
+          </div>
+        }
+        side={
+          <>
+            <div className="flex flex-col gap-4">
+              <Skeleton className="h-6 w-32" />
+              <RowListSkeleton rows={3} />
+            </div>
+            <div className="flex flex-col gap-4">
+              <Skeleton className="h-6 w-20" />
+              <RowListSkeleton rows={2} />
+            </div>
+          </>
+        }
+      />
+    </div>
   );
 }

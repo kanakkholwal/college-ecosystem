@@ -29,7 +29,7 @@ import {
 import { dynamic } from "~/lib/lazy";
 import { useRouter } from "~/lib/router";
 import { startTransition, useMemo, useOptimistic, useState } from "react";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import {
   type AttendanceLog,
   deleteAttendanceLog,

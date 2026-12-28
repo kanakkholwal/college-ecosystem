@@ -1,10 +1,10 @@
-export { type ButtonProps, Button } from "./button";
+export { Button, type ButtonProps } from "./button";
 export {
-  button,
-  buttonFace,
-  type ButtonVariant,
-  type ButtonSize,
   type ButtonRoundness,
+  type ButtonSize,
+  type ButtonVariant,
+  button,
+  button as buttonVariants,
+  buttonFace,
   isIconSize,
 } from "./variants";
-export { button as buttonVariants } from "./variants";

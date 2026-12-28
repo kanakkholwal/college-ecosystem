@@ -1,5 +1,5 @@
 import { notFound } from "@tanstack/react-router";
-import { HostelOverview } from "@/components/application/hostel/hostel-overview";
+import { HostelOverviewBody } from "@/components/application/hostel/hostel-overview";
 import { checkHostelManagerFn } from "~/lib/hostel-access.fn";
 import { useServerData } from "~/lib/query";
 
@@ -9,10 +9,15 @@ export default function HostelPage({
   params: { moderator: string; slug: string };
 }) {
   const { slug, moderator } = params;
-  const access = useServerData(["[slug]/page/HostelPage", params], () =>
+  const access = useServerData(["hostel-manager", slug], () =>
     checkHostelManagerFn({ data: slug })
   );
   if (!access.ok) throw notFound();
 
-  return <HostelOverview hostel={access.hostel} moderator={moderator} />;
+  return (
+    <HostelOverviewBody
+      hostel={access.hostel}
+      base={`/${moderator}/h/${slug}`}
+    />
+  );
 }

@@ -28,7 +28,7 @@ import { useRouter } from "~/lib/router";
 import { useForm } from "react-hook-form";
 import type { ComponentProps } from "react";
 import { lazy, Suspense } from "react";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import type { z } from "zod";
 import { createAnnouncement } from "~/actions/common.announcement";
 import {

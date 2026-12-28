@@ -1,26 +1,34 @@
+import { KpiGridSkeleton } from "@/components/application/stats-card";
 import {
-  HeaderBarSkeleton,
-  StatTilesSkeleton,
-  TableSkeleton,
-  ToolbarSkeleton,
-} from "../../../../dashboards/skeletons";
+  DataFrame,
+  FrameRowsSkeleton,
+} from "@/components/application/hostel/ui";
+import { ListPageSkeleton } from "@/components/application/hostel/workspace";
+import { Skeleton } from "@/components/ui/skeleton";
 
-export function RoomsSkeleton() {
+export function RoomsBodySkeleton() {
   return (
-    <div className="flex flex-col gap-6" aria-busy="true">
-      <span className="sr-only">Loading rooms</span>
-      <StatTilesSkeleton />
-      <ToolbarSkeleton filters={2} />
-      <TableSkeleton rows={8} cols={5} />
-    </div>
+    <>
+      <KpiGridSkeleton />
+      <DataFrame
+        label="Loading rooms"
+        toolbar={
+          <>
+            <Skeleton className="h-8 w-full max-w-xs rounded-md bg-muted" />
+            <Skeleton className="h-8 w-56 rounded-full bg-muted" />
+          </>
+        }
+      >
+        <FrameRowsSkeleton rows={8} />
+      </DataFrame>
+    </>
   );
 }
 
 export default function Loading() {
   return (
-    <div className="@container flex flex-col gap-6">
-      <HeaderBarSkeleton action />
-      <RoomsSkeleton />
-    </div>
+    <ListPageSkeleton filters={2}>
+      <KpiGridSkeleton />
+    </ListPageSkeleton>
   );
 }

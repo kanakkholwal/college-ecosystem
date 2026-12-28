@@ -16,7 +16,7 @@ import { dynamic } from "~/lib/lazy";
 import { useRouter } from "~/lib/router";
 import { useEffect, useState, useTransition } from "react";
 import { type FieldErrors, useForm, useWatch } from "react-hook-form";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import { saveCourse } from "../actions";
 import {
   BasicsSection,

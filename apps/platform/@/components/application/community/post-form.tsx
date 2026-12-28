@@ -29,7 +29,7 @@ import { useRouter } from "~/lib/router";
 import { useForm } from "react-hook-form";
 import type { ComponentProps } from "react";
 import { lazy, Suspense } from "react";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import type { z } from "zod";
 import { createPost, updatePost } from "~/actions/common.community";
 import { callAction } from "~/lib/call-action";

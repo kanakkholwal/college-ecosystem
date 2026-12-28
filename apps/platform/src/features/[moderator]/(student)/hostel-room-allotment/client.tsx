@@ -10,11 +10,11 @@ import {
 } from "lucide-react";
 import { useRouter } from "~/lib/router";
 import { useMemo, useState } from "react";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import { EmptyNote } from "@/components/application/dashboard/primitives";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ControlledResponsiveDialog } from "@/components/ui/responsive-dialog";
+import { ControlledResponsiveDialog } from "@/components/common/responsive-dialog";
 import { cn } from "@/lib/utils";
 import {
   addRoomMembers,

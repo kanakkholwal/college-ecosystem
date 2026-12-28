@@ -4,21 +4,37 @@ import {
   ArrowLeft,
   CircleAlert,
   CircleCheck,
-  FileSpreadsheet,
   LoaderCircle,
   Lock,
   LockOpen,
   RotateCcw,
 } from "lucide-react";
-import { useRouter } from "~/lib/router";
 import { useId, useState } from "react";
-import toast from "@/lib/toast";
 import { readSheet as readXlsxFile } from "read-excel-file/browser";
-import BaseSearchBox from "@/components/application/base-search";
-import type { FilterOption } from "@/components/application/filter-panel";
-import { TableFrame, Td, Th } from "@/components/application/hostel/ui";
+import {
+  ToolbarSearch,
+  ToolbarSegments,
+} from "@/components/application/hostel/toolbar";
+import {
+  DataFrame,
+  FigureStrip,
+  FileDrop,
+  FrameFooter,
+  Notice,
+  Pill,
+  Stepper,
+  TableFrame,
+  Td,
+  Th,
+} from "@/components/application/hostel/ui";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import {
+  Field,
+  FieldDescription,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
 import {
   Select,
   SelectContent,
@@ -26,43 +42,43 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { cn } from "@/lib/utils";
+import { toast } from "@/components/ui/toast";
 import {
   addHostelRooms,
   lockToggleRoom,
 } from "~/actions/hostel.allotment-process";
 import { callAction } from "~/lib/call-action";
+import { useRouter } from "~/lib/router";
 
-const FILTERS: FilterOption[] = [
-  {
-    key: "availability",
-    label: "Availability",
-    values: [
-      { value: "free", label: "Has free beds" },
-      { value: "full", label: "Full" },
-      { value: "locked", label: "Locked" },
-    ],
-  },
-  {
-    key: "capacity",
-    label: "Beds per room",
-    values: ["1", "2", "3", "4", "5", "6", "7"].map((v) => ({
-      value: v,
-      label: `${v} ${v === "1" ? "bed" : "beds"}`,
-    })),
-  },
-];
-
-export function RoomSearch() {
+export function RoomToolbar({ capacities }: { capacities: string[] }) {
   return (
-    <BaseSearchBox
-      id="room-search"
-      searchPlaceholder="Search by room number"
-      filterOptions={FILTERS}
-      filterDialogTitle="Filter rooms"
-      filterDialogDescription="Narrow by free beds, lock state or room size."
-      className="max-w-none"
-    />
+    <>
+      <ToolbarSearch
+        id="room-search"
+        label="Search rooms"
+        placeholder="Room number, e.g. 204"
+      />
+      <ToolbarSegments
+        param="availability"
+        label="Availability"
+        options={[
+          { value: "free", label: "Free beds" },
+          { value: "full", label: "Full" },
+          { value: "locked", label: "Locked" },
+        ]}
+      />
+      {capacities.length > 1 && (
+        <ToolbarSegments
+          param="capacity"
+          label="Beds per room"
+          allLabel="Any size"
+          options={capacities.map((v) => ({
+            value: v,
+            label: `${v} ${v === "1" ? "bed" : "beds"}`,
+          }))}
+        />
+      )}
+    </>
   );
 }
 
@@ -144,6 +160,8 @@ function parseCapacity(raw: unknown): number | null {
   if (Number.isFinite(asNumber)) return asNumber;
   return CAPACITY_WORDS[first] ?? null;
 }
+
+const STEPS = ["Upload", "Match columns", "Review", "Done"];
 
 export function ImportRooms({ hostelId }: { hostelId: string }) {
   const router = useRouter();
@@ -239,68 +257,49 @@ export function ImportRooms({ hostelId }: { hostelId: string }) {
   };
 
   const step = result ? 4 : reviewing ? 3 : fileName ? 2 : 1;
+  const columns = [
+    ["Room number", roomCol, setRoomCol],
+    ["Capacity", capCol, setCapCol],
+  ] as const;
 
   return (
-    <section
-      aria-labelledby="room-import-heading"
-      className="flex flex-col gap-5 rounded-2xl bg-card p-5"
-    >
-      <div className="space-y-1">
-        <h2
-          id="room-import-heading"
-          className="text-subheading font-medium text-foreground"
-        >
-          Import rooms from a sheet
-        </h2>
-        <p className="text-body text-muted-foreground">
-          Rooms that already exist are skipped. Nothing is saved until you
-          confirm.
-        </p>
-      </div>
+    <section aria-label="Import rooms" className="flex flex-col gap-6">
+      <Stepper steps={STEPS} current={step} label="Import steps" />
 
       {step === 1 && (
-        <label
-          htmlFor={fileId}
-          className="flex cursor-pointer flex-col items-center gap-2 rounded-xl bg-background px-4 py-10 text-center shadow-(--surface-shadow) transition-colors duration-150 hover:bg-foreground/[0.04] has-focus-visible:ring-2 has-focus-visible:ring-ring dark:bg-popover"
-        >
-          <span className="flex size-10 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-            <FileSpreadsheet className="size-5" aria-hidden="true" />
-          </span>
-          <span className="text-body font-medium text-foreground">
-            Choose an .xlsx file
-          </span>
-          <span className="text-body text-muted-foreground">
-            One row per room, with a room number and a capacity column ("2",
-            "Double" and "Two seater" all work).
-          </span>
-          <input
-            id={fileId}
-            type="file"
-            accept=".xlsx"
-            className="sr-only"
-            onChange={(e) => onFile(e.target.files?.[0])}
-          />
-        </label>
+        <FileDrop
+          id={fileId}
+          onFile={onFile}
+          hint={
+            <>
+              One row per room, with a room number and a capacity column
+              (&quot;2&quot;, &quot;Double&quot; and &quot;Two seater&quot; all
+              work).
+            </>
+          }
+        />
       )}
 
       {step === 2 && (
-        <div className="flex flex-col gap-4">
-          <p className="text-body text-muted-foreground">
+        <FieldSet>
+          <FieldLegend>Match the columns</FieldLegend>
+          <FieldDescription>
             <span className="font-medium text-foreground">{fileName}</span>,{" "}
             {rows.length} rows.
-          </p>
-          <div className="grid grid-cols-1 gap-4 @2xl:grid-cols-2">
-            {(
-              [
-                ["Room number", roomCol, setRoomCol],
-                ["Capacity", capCol, setCapCol],
-              ] as const
-            ).map(([label, value, set]) => (
-              <div key={label} className="flex flex-col gap-1.5">
-                <Label htmlFor={`room-map-${label}`}>{label}</Label>
-                <Select value={value} onValueChange={set}>
-                  <SelectTrigger id={`room-map-${label}`}>
-                    <SelectValue placeholder="Pick a column" />
+          </FieldDescription>
+          <div className="grid gap-x-6 gap-y-5 @2xl:grid-cols-2">
+            {columns.map(([label, value, set]) => (
+              <Field key={label}>
+                <FieldLabel htmlFor={`room-map-${label}`}>{label}</FieldLabel>
+                <Select
+                  value={value}
+                  onValueChange={(v) => set(String(v ?? ""))}
+                >
+                  <SelectTrigger id={`room-map-${label}`} className="w-full">
+                    <SelectValue
+                      placeholder="Pick a column"
+                      className="truncate text-left"
+                    />
                   </SelectTrigger>
                   <SelectContent>
                     {headers.filter(Boolean).map((h) => (
@@ -310,7 +309,7 @@ export function ImportRooms({ hostelId }: { hostelId: string }) {
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
+              </Field>
             ))}
           </div>
           <div className="flex flex-wrap justify-end gap-2">
@@ -326,61 +325,67 @@ export function ImportRooms({ hostelId }: { hostelId: string }) {
               Check rows
             </Button>
           </div>
-        </div>
+        </FieldSet>
       )}
 
       {step === 3 && (
         <div className="flex flex-col gap-4">
-          <p className="text-body text-foreground">
-            {valid.length} rooms ready
-            {problems > 0 && (
-              <span className="text-destructive">
-                , {problems} with problems (skipped)
-              </span>
-            )}
-          </p>
-          <TableFrame
-            caption="Rooms in the file"
-            className="max-h-96 overflow-y-auto"
-          >
-            <thead>
-              <tr>
-                <Th className="w-16">Row</Th>
-                <Th>Room</Th>
-                <Th>Beds</Th>
-                <Th>Result</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {parsed.slice(0, 300).map((p) => (
-                <tr key={p.row} className="group/row">
-                  <Td className="tabular-nums text-muted-foreground">
-                    {p.row}
-                  </Td>
-                  <Td className="font-mono">{p.roomNumber || "empty"}</Td>
-                  <Td className="tabular-nums">{p.capacity ?? "unknown"}</Td>
-                  <Td>
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-1.5",
-                        p.problem ? "text-destructive" : "text-foreground"
-                      )}
-                    >
-                      {p.problem ? (
-                        <CircleAlert className="size-4" aria-hidden="true" />
-                      ) : (
-                        <CircleCheck
-                          className="size-4 text-success"
-                          aria-hidden="true"
-                        />
-                      )}
-                      {p.problem ?? "Ready"}
-                    </span>
-                  </Td>
+          <FigureStrip
+            label="What the import will do"
+            items={[
+              { label: "Rows", value: parsed.length },
+              { label: "Rooms ready", value: valid.length },
+              {
+                label: "Beds added",
+                value: valid.reduce((a, p) => a + (p.capacity ?? 0), 0),
+              },
+              {
+                label: "Problems, skipped",
+                value: problems,
+                tone: problems > 0 ? "text-destructive" : undefined,
+              },
+            ]}
+          />
+          <DataFrame label="Rooms in the file">
+            <TableFrame
+              caption="Rooms in the file"
+              variant="tile"
+              className="max-h-96 overflow-y-auto"
+            >
+              <thead>
+                <tr>
+                  <Th className="w-16">Row</Th>
+                  <Th>Room</Th>
+                  <Th>Beds</Th>
+                  <Th>Result</Th>
                 </tr>
-              ))}
-            </tbody>
-          </TableFrame>
+              </thead>
+              <tbody>
+                {parsed.slice(0, 300).map((p) => (
+                  <tr key={p.row} className="group/row">
+                    <Td className="tabular-nums text-muted-foreground">
+                      {p.row}
+                    </Td>
+                    <Td className="font-mono">{p.roomNumber || "empty"}</Td>
+                    <Td className="tabular-nums">{p.capacity ?? "unknown"}</Td>
+                    <Td>
+                      <Pill
+                        Icon={p.problem ? CircleAlert : CircleCheck}
+                        tone={p.problem ? "text-destructive" : "text-success"}
+                      >
+                        {p.problem ?? "Ready"}
+                      </Pill>
+                    </Td>
+                  </tr>
+                ))}
+              </tbody>
+            </TableFrame>
+            {parsed.length > 300 && (
+              <FrameFooter>
+                Showing the first 300 of {parsed.length} rows.
+              </FrameFooter>
+            )}
+          </DataFrame>
           <div className="flex flex-wrap justify-end gap-2">
             <Button variant="ghost" onClick={() => setReviewing(false)}>
               <ArrowLeft aria-hidden="true" />
@@ -401,22 +406,21 @@ export function ImportRooms({ hostelId }: { hostelId: string }) {
       )}
 
       {step === 4 && result && (
-        <div className="flex flex-col gap-3">
-          <p className="flex items-center gap-2 text-body-lg font-medium text-foreground">
-            <CircleCheck className="size-5 text-success" aria-hidden="true" />
-            Added {result.added} rooms
-          </p>
-          {result.skipped.length > 0 && (
-            <p className="text-body text-muted-foreground">
-              Skipped:{" "}
-              {result.skipped
-                .slice(0, 20)
-                .map((s) => `${s.roomNumber} (${s.reason.toLowerCase()})`)
-                .join(", ")}
-              {result.skipped.length > 20 &&
-                ` and ${result.skipped.length - 20} more`}
-            </p>
-          )}
+        <div className="flex flex-col gap-4">
+          <Notice tone="success" Icon={CircleCheck}>
+            <span className="font-medium">Added {result.added} rooms</span>
+            {result.skipped.length > 0 && (
+              <span className="mt-1 block text-muted-foreground">
+                Skipped:{" "}
+                {result.skipped
+                  .slice(0, 20)
+                  .map((s) => `${s.roomNumber} (${s.reason.toLowerCase()})`)
+                  .join(", ")}
+                {result.skipped.length > 20 &&
+                  ` and ${result.skipped.length - 20} more`}
+              </span>
+            )}
+          </Notice>
           <div className="flex justify-end">
             <Button variant="outline" onClick={reset}>
               Import another file

@@ -1,15 +1,25 @@
-import { Tickets } from "lucide-react";
-import { Link } from "~/lib/router";
+import { History, TriangleAlert } from "lucide-react";
 import { Suspense } from "react";
-import { SectionError } from "@/components/application/dashboard/primitives";
-import { OUTPASS_STATUS_META } from "@/components/application/hostel/ui";
-import { HeaderBar } from "@/components/common/header-bar";
+import {
+  DataFrame,
+  FRAME,
+  FrameFooter,
+  FrameState,
+  OUTPASS_STATUS_META,
+  TILE,
+} from "@/components/application/hostel/ui";
+import {
+  WorkspaceHead,
+  WorkspacePage,
+} from "@/components/application/hostel/workspace";
 import { ButtonLink } from "@/components/utils/link";
+import { cn } from "@/lib/utils";
 import { getOutpassQueue } from "~/actions/hostel.outpass";
 import { OUTPASS_STATUS } from "~/constants/hostel.outpass";
+import { useServerData } from "~/lib/query";
+import { Link } from "~/lib/router";
 import { QueueSkeleton } from "./loading";
 import { OutpassQueue } from "./queue";
-import { useServerData } from "~/lib/query";
 
 export default function OutpassRequestsPage({
   params,
@@ -20,13 +30,13 @@ export default function OutpassRequestsPage({
   const base = `/${moderator}/h/${slug}`;
 
   return (
-    <div className="@container flex flex-col gap-6">
-      <HeaderBar
-        Icon={Tickets}
-        titleNode="Outpass requests"
-        descriptionNode="Approve or reject pending requests, oldest first. Decided passes move to the logs."
-        actionNode={
+    <WorkspacePage>
+      <WorkspaceHead
+        title="Outpass requests"
+        description="Approve or reject pending requests, oldest first. Decided passes move to the logs."
+        actions={
           <ButtonLink href={`${base}/outpass-logs`} variant="outline">
+            <History aria-hidden="true" />
             Open logs
           </ButtonLink>
         }
@@ -34,22 +44,37 @@ export default function OutpassRequestsPage({
       <Suspense fallback={<QueueSkeleton />}>
         <QueueSection slug={slug} base={base} />
       </Suspense>
-    </div>
+    </WorkspacePage>
   );
 }
 
 function QueueSection({ slug, base }: { slug: string; base: string }) {
-  const res = useServerData(
-    ["outpass-requests/page/QueueSection", slug, base],
-    () => getOutpassQueue(slug)
+  const res = useServerData(["hostel-outpass-queue", slug], () =>
+    getOutpassQueue(slug)
   );
-  if (!res.ok) return <SectionError what="Outpass requests" />;
+  if (!res.ok) {
+    return (
+      <div className={FRAME}>
+        <FrameState
+          tone="error"
+          icon={<TriangleAlert />}
+          title="Outpass requests couldn't load"
+          description="Refresh the page to try again."
+        />
+      </div>
+    );
+  }
   const { counts, pending } = res.data;
 
   return (
     <>
       <nav aria-label="Outpasses by status">
-        <ul className="flex flex-wrap gap-2">
+        <ul
+          className={cn(
+            FRAME,
+            "grid grid-cols-2 gap-1 @xl:grid-cols-3 @4xl:grid-cols-5"
+          )}
+        >
           {OUTPASS_STATUS.map((status) => {
             const meta = OUTPASS_STATUS_META[status];
             const isQueue = status === "pending";
@@ -60,14 +85,21 @@ function QueueSection({ slug, base }: { slug: string; base: string }) {
                     isQueue ? "#queue" : `${base}/outpass-logs?status=${status}`
                   }
                   aria-current={isQueue ? "true" : undefined}
-                  className="inline-flex h-10 items-center gap-2 rounded-lg bg-card px-3 text-body outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-[current]:bg-primary/10"
+                  className={cn(
+                    "flex h-full flex-col gap-1 rounded-xl px-4 py-3 outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring",
+                    isQueue ? TILE : "hover:bg-background/60"
+                  )}
                 >
-                  <meta.Icon
-                    className={`size-4 ${meta.tone}`}
-                    aria-hidden="true"
-                  />
-                  <span className="text-foreground">{meta.label}</span>
-                  <span className="font-medium tabular-nums text-foreground">
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1.5 text-caption font-medium",
+                      meta.tone
+                    )}
+                  >
+                    <meta.Icon className="size-3.5" aria-hidden="true" />
+                    {meta.label}
+                  </span>
+                  <span className="font-heading text-heading-sm font-medium tabular-nums text-foreground">
                     {counts[status].toLocaleString("en-IN")}
                   </span>
                 </Link>
@@ -77,26 +109,27 @@ function QueueSection({ slug, base }: { slug: string; base: string }) {
         </ul>
       </nav>
 
-      <section
-        id="queue"
-        aria-labelledby="queue-heading"
-        className="flex flex-col gap-3"
+      <DataFrame
+        label="Pending outpass requests"
+        className="scroll-mt-6"
+        toolbar={
+          <h3
+            id="queue"
+            className="px-2 py-1 text-body-lg font-medium text-foreground"
+          >
+            {counts.pending === 0
+              ? "Nothing waiting"
+              : `${counts.pending.toLocaleString("en-IN")} waiting for you`}
+          </h3>
+        }
       >
-        <h2
-          id="queue-heading"
-          className="text-subheading font-medium text-foreground"
-        >
-          {counts.pending === 0
-            ? "Nothing waiting"
-            : `${counts.pending.toLocaleString("en-IN")} waiting for you`}
-        </h2>
-        {counts.pending > pending.length && (
-          <p className="text-body text-muted-foreground">
-            Showing the oldest {pending.length}. Clear these to load more.
-          </p>
-        )}
         <OutpassQueue items={pending} />
-      </section>
+        {counts.pending > pending.length && (
+          <FrameFooter>
+            Showing the oldest {pending.length}. Clear these to load more.
+          </FrameFooter>
+        )}
+      </DataFrame>
     </>
   );
 }

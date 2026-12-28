@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { Bookmark, Heart, MessageSquare } from "lucide-react";
 import { Link } from "~/lib/router";
 import { useOptimistic, useTransition } from "react";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import { updatePost } from "~/actions/common.community";
 import { callAction } from "~/lib/call-action";
 import { formatNumber } from "~/utils/number";

@@ -3,7 +3,7 @@
 import { Loader2, MailQuestion, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useSearchParams } from "~/lib/router";
 import { useEffect, useRef, useState } from "react";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import { ButtonLink } from "@/components/utils/link";
 import { authClient } from "~/auth/client";
 import { type AuthErrorInfo, getAuthError } from "~/auth/errors";

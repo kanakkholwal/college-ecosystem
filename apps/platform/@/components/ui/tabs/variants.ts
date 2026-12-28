@@ -47,7 +47,7 @@ export const tabsFrame = tv({
       },
     },
     size: {
-      sm: { list: "h-8", trigger: "gap-1.5 px-2.5 text-xs [&_svg]:size-3.5" },
+      sm: { list: "h-8", trigger: "gap-1.5 px-2.5 text-md [&_svg]:size-3.5" },
       default: { list: "h-9", trigger: "gap-2 px-3 text-sm [&_svg]:size-4" },
       lg: { list: "h-10", trigger: "gap-2 px-3.5 text-sm [&_svg]:size-4" },
       xl: { list: "h-12", trigger: "gap-2 px-4 text-base [&_svg]:size-4.5" },
@@ -55,16 +55,13 @@ export const tabsFrame = tv({
     // Vertical lists grow with their triggers; the marker follows on both axes.
     orientation: {
       horizontal: {},
-      vertical: {
-        list: "h-auto w-full flex-col rounded",
-        trigger: "justify-start",
-      },
+      vertical: { list: "h-auto w-full flex-col", trigger: "justify-start" },
     },
-    // A short hairline between neighbours, hidden beside the selected tab and after the last.
+    // A short hairline centred in the gap between neighbours, hidden beside the selected tab and after the last.
     divided: {
       true: {
         trigger: [
-          "after:pointer-events-none after:absolute after:inset-y-[28%] after:right-[-1px] after:w-px after:bg-foreground/15 after:transition-opacity after:duration-(--duration-fast)",
+          "after:pointer-events-none after:absolute after:inset-y-[28%] after:-end-[2.5px] after:w-px after:bg-foreground/15 after:transition-opacity after:duration-(--duration-fast)",
           "last-of-type:after:hidden aria-selected:after:opacity-0 [&:has(+[aria-selected=true])]:after:opacity-0",
         ],
       },
@@ -73,25 +70,45 @@ export const tabsFrame = tv({
   },
   compoundVariants: [
     // Stacked, a full-round track turns into an oval: use the card radius, rows concentric inside it.
+    // The marker's x comes from the trigger's offset, which already includes the rim padding.
     {
       variant: "segment",
       orientation: "vertical",
       class: {
         list: "rounded-2xl",
         trigger: "rounded-xl",
-        indicator: "inset-x-1 rounded-xl",
+        indicator: "rounded-xl",
       },
     },
     {
       variant: "pill",
       orientation: "vertical",
-      class: { trigger: "rounded-xl", indicator: "inset-x-0 rounded-xl" },
+      class: { trigger: "rounded-xl", indicator: "rounded-xl" },
     },
-    // An edge rule has no vertical form, so selection reads from the trigger text alone.
+    // Stacked, the underline becomes a rail on the start edge; the marker draws its 2px bar there.
     {
-      variant: ["underline", "enclosed"],
+      variant: "underline",
       orientation: "vertical",
-      class: { list: "border-b-0", indicator: "hidden" },
+      class: {
+        list: "border-b-0 border-s",
+        indicator:
+          "h-auto bg-transparent before:absolute before:inset-y-1.5 before:-start-px before:w-0.5 before:rounded-full before:bg-primary",
+      },
+    },
+    // Stacked, enclosed tabs open into a panel on the end side, covering the list's end edge by 1px.
+    {
+      variant: "enclosed",
+      orientation: "vertical",
+      class: {
+        list: "border-b-0 border-e",
+        indicator: "translate-x-px border-b-border border-e-background",
+      },
+    },
+    // The segment rim is 2px narrower than the others' gap, so its dividers sit closer.
+    {
+      variant: "segment",
+      divided: true,
+      class: { trigger: "after:-end-[1.5px]" },
     },
     // Stacked triggers take the ladder height the horizontal list gives them by stretching.
     { orientation: "vertical", size: "sm", class: { trigger: "h-8" } },
@@ -146,6 +163,34 @@ export const tabsFrame = tv({
       variant: "enclosed",
       size: "xl",
       class: { trigger: "rounded-t-xl", indicator: "rounded-t-xl" },
+    },
+    // Stacked enclosed tabs round on the start side instead of the top.
+    {
+      variant: "enclosed",
+      orientation: "vertical",
+      size: "sm",
+      class: {
+        trigger: "rounded-none rounded-s-md",
+        indicator: "rounded-none rounded-s-md",
+      },
+    },
+    {
+      variant: "enclosed",
+      orientation: "vertical",
+      size: ["default", "lg"],
+      class: {
+        trigger: "rounded-none rounded-s-lg",
+        indicator: "rounded-none rounded-s-lg",
+      },
+    },
+    {
+      variant: "enclosed",
+      orientation: "vertical",
+      size: "xl",
+      class: {
+        trigger: "rounded-none rounded-s-xl",
+        indicator: "rounded-none rounded-s-xl",
+      },
     },
   ],
   defaultVariants: {

@@ -255,18 +255,38 @@ const SHAPES: Record<string, Shape> = {
       </div>,
     ],
   },
+  // Warden layouts: KPIs, then a main column beside a 20rem side column.
   warden: {
     actions: 1,
     kpis: 4,
     sections: [
-      <CardSkeleton key="p" rows={5} />,
-      <LinkCardsSkeleton key="o" />,
+      <div
+        key="m"
+        className="grid grid-cols-1 gap-6 @5xl:grid-cols-[minmax(0,1fr)_20rem]"
+      >
+        <div className="flex flex-col gap-6">
+          <CardSkeleton rows={5} />
+          <CardSkeleton rows={4} />
+        </div>
+        <CardSkeleton rows={5} />
+      </div>,
     ],
   },
   chief_warden: {
     actions: 1,
     kpis: 3,
-    sections: [<CardSkeleton key="h" rows={4} />],
+    sections: [
+      <div
+        key="m"
+        className="grid grid-cols-1 gap-6 @5xl:grid-cols-[minmax(0,1fr)_20rem]"
+      >
+        <div className="flex flex-col gap-6">
+          <CardSkeleton rows={5} />
+          <CardSkeleton rows={4} />
+        </div>
+        <CardSkeleton rows={5} />
+      </div>,
+    ],
   },
   cr: {
     actions: 1,

@@ -23,7 +23,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, Loader2, Lock, Plus, TriangleAlert } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import { z } from "zod";
 import { createRoom } from "~/actions/common.room";
 import { roomTypes } from "~/constants/common.room";

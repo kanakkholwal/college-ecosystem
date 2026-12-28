@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { FileText, Loader2, Save, Sparkles, TriangleAlert } from "lucide-react";
 import { useRouter } from "~/lib/router";
 import { useId, useState, useTransition } from "react";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import { saveNewEvents } from "~/actions/common.events";
 import {
   rawEventsSchema,

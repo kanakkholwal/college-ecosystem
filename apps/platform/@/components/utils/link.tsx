@@ -9,7 +9,7 @@ import { getWindowOrigin } from "@/lib/env";
 import { Link } from "~/lib/router";
 import { usePathname, useRouter, useSearchParams } from "~/lib/router";
 import { Icon } from "../icons";
-import { ResponsiveDialog } from "../ui/responsive-dialog";
+import { ResponsiveDialog } from "@/components/common/responsive-dialog";
 
 type ButtonStyle = Pick<ButtonProps, "variant" | "size" | "roundness">;
 

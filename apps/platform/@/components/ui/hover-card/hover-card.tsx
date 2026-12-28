@@ -8,8 +8,8 @@ import {
   useContext,
   useMemo,
 } from "react";
-import { cn } from "@/lib/cn";
 import { ANCHORED } from "@/lib/anchor";
+import { cn } from "@/lib/cn";
 
 const DelayCtx = createContext({ openDelay: 300, closeDelay: 150 });
 
@@ -78,7 +78,7 @@ export function HoverCardContent({
           data-slot="hover-card-content"
           className={cn(
             ANCHORED,
-            "static z-50 w-64 rounded-xl bg-popover p-3 text-sm shadow-(--overlay-shadow)",
+            "static z-50 w-64 rounded-(--menu-radius) bg-popover p-3 text-sm shadow-(--overlay-shadow)",
             className
           )}
           {...props}

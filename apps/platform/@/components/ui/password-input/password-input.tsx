@@ -29,8 +29,6 @@ export interface PasswordInputProps
   > {
   /** Accessible name of the field. */
   label: string;
-  /** Decision (product): required, like Input. */
-  placeholder: string;
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string, strength: PasswordStrength) => void;

@@ -1,35 +1,58 @@
 "use client";
 
-import { Check, CircleAlert, Loader2, RefreshCw } from "lucide-react";
-import { useRouter } from "~/lib/router";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  Check,
+  CheckCircle2,
+  CircleAlert,
+  Info,
+  Loader2,
+  type LucideIcon,
+  RefreshCw,
+  TriangleAlert,
+} from "lucide-react";
 import { useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export function StepIndicator({
+export const FRAME = "rounded-2xl bg-card p-1";
+export const TILE =
+  "rounded-xl bg-background shadow-(--surface-shadow) dark:bg-popover";
+
+const STEP_COLS: Record<number, string> = {
+  3: "grid-cols-3",
+  4: "grid-cols-4",
+  5: "grid-cols-5",
+};
+
+/** `current` past the last index marks every step done. */
+export function Stepper({
   steps,
   current,
   label = "Progress",
 }: {
-  steps: string[];
+  steps: { label: string; hint: string }[];
   current: number;
   label?: string;
 }) {
   return (
     <nav aria-label={label}>
-      <ol className="flex flex-wrap items-center gap-x-2 gap-y-2">
+      <ol className={cn(FRAME, "grid gap-1", STEP_COLS[steps.length])}>
         {steps.map((step, index) => {
           const done = index < current;
           const active = index === current;
           return (
             <li
-              key={step}
-              className="flex items-center gap-2"
+              key={step.label}
               aria-current={active ? "step" : undefined}
+              className={cn(
+                "flex min-w-0 flex-col items-start gap-2 rounded-xl px-3 py-3 @xl:flex-row @xl:items-center @xl:gap-3 @xl:px-4",
+                active && TILE
+              )}
             >
               <span
                 className={cn(
-                  "grid size-6 shrink-0 place-items-center rounded-full text-caption font-medium tabular-nums",
+                  "grid size-7 shrink-0 place-items-center rounded-full text-caption font-medium tabular-nums",
                   done && "bg-primary text-primary-foreground",
                   active && "bg-primary/10 text-primary",
                   !done && !active && "bg-muted text-muted-foreground"
@@ -41,23 +64,22 @@ export function StepIndicator({
                   index + 1
                 )}
               </span>
-              <span
-                className={cn(
-                  "text-body",
-                  active
-                    ? "font-medium text-foreground"
-                    : "text-muted-foreground"
-                )}
-              >
-                {step}
-                {done && <span className="sr-only"> (done)</span>}
-              </span>
-              {index < steps.length - 1 && (
+              <span className="flex min-w-0 flex-col">
                 <span
-                  className="mx-1 hidden h-px w-6 bg-border sm:block"
-                  aria-hidden="true"
-                />
-              )}
+                  className={cn(
+                    "truncate text-body",
+                    active || done
+                      ? "font-medium text-foreground"
+                      : "text-muted-foreground"
+                  )}
+                >
+                  {step.label}
+                  {done && <span className="sr-only"> (done)</span>}
+                </span>
+                <span className="hidden truncate text-caption text-muted-foreground @3xl:block">
+                  {done ? "Done" : step.hint}
+                </span>
+              </span>
             </li>
           );
         })}
@@ -83,7 +105,7 @@ export function JobProgress({
       <div className="flex items-baseline justify-between gap-3 text-body">
         <span className="flex items-center gap-2 text-foreground">
           <Loader2
-            className="size-4 animate-spin text-muted-foreground"
+            className="size-4 animate-spin text-muted-foreground motion-reduce:animate-none"
             aria-hidden="true"
           />
           {label}
@@ -116,78 +138,210 @@ export function JobProgress({
   );
 }
 
+const STRIP_COLS: Record<number, string> = {
+  2: "@xl:grid-cols-2",
+  3: "@xl:grid-cols-3",
+  4: "@xl:grid-cols-4",
+};
+
+/** Framed row of counts, the KPI strip look for job results. */
+export function StatStrip({
+  children,
+  columns = 4,
+  label,
+  className,
+}: {
+  children: React.ReactNode;
+  columns?: 2 | 3 | 4;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <dl
+      aria-label={label}
+      className={cn(
+        FRAME,
+        "grid grid-cols-2 gap-1",
+        STRIP_COLS[columns],
+        className
+      )}
+    >
+      {children}
+    </dl>
+  );
+}
+
+const TONE_TEXT = {
+  neutral: "text-foreground",
+  success: "text-success",
+  destructive: "text-destructive",
+  warning: "text-warning",
+} as const;
+
 export function CountTile({
   label,
   value,
+  hint,
   tone = "neutral",
+  className,
 }: {
   label: string;
   value: number | string;
-  tone?: "neutral" | "success" | "destructive" | "warning";
+  hint?: React.ReactNode;
+  tone?: keyof typeof TONE_TEXT;
+  className?: string;
 }) {
   return (
-    <div className="flex flex-col gap-1 rounded-xl bg-background p-3 shadow-(--surface-shadow) dark:bg-popover">
-      <dt className="text-caption text-muted-foreground">{label}</dt>
+    <div
+      className={cn(
+        "flex min-w-0 flex-col gap-1 rounded-xl bg-background p-4 dark:bg-popover",
+        className
+      )}
+    >
+      <dt className="truncate text-caption text-muted-foreground">{label}</dt>
       <dd
         className={cn(
-          "font-heading text-subheading font-medium tabular-nums",
-          tone === "neutral" && "text-foreground",
-          tone === "success" && "text-success",
-          tone === "destructive" && "text-destructive",
-          tone === "warning" && "text-warning"
+          "font-heading text-heading-sm font-medium tabular-nums",
+          TONE_TEXT[tone]
         )}
       >
         {typeof value === "number" ? value.toLocaleString("en-IN") : value}
       </dd>
+      {hint && <dd className="text-caption text-muted-foreground">{hint}</dd>}
     </div>
   );
 }
 
-/** A section whose data failed to load, with the reason and a retry that re-runs the server loaders. */
+const ALERT = {
+  destructive: {
+    Icon: CircleAlert,
+    bg: "bg-destructive/5 dark:bg-destructive/10",
+    fg: "text-destructive",
+  },
+  warning: {
+    Icon: TriangleAlert,
+    bg: "bg-warning/5 dark:bg-warning/10",
+    fg: "text-warning",
+  },
+  success: {
+    Icon: CheckCircle2,
+    bg: "bg-success/5 dark:bg-success/10",
+    fg: "text-success",
+  },
+  info: { Icon: Info, bg: "bg-info/5 dark:bg-info/10", fg: "text-info" },
+  neutral: { Icon: Info, bg: "bg-muted", fg: "text-muted-foreground" },
+} as const;
+
+export function AlertTile({
+  tone = "destructive",
+  title,
+  children,
+  action,
+  icon,
+  className,
+}: {
+  tone?: keyof typeof ALERT;
+  title: React.ReactNode;
+  children?: React.ReactNode;
+  action?: React.ReactNode;
+  icon?: LucideIcon;
+  className?: string;
+}) {
+  const meta = ALERT[tone];
+  const Icon = icon ?? meta.Icon;
+  return (
+    <div
+      role={tone === "destructive" || tone === "warning" ? "alert" : "status"}
+      className={cn(
+        "flex flex-wrap items-start justify-between gap-3 rounded-xl p-4",
+        meta.bg,
+        className
+      )}
+    >
+      <div className="flex min-w-0 flex-1 items-start gap-3">
+        <Icon
+          className={cn("mt-0.5 size-5 shrink-0", meta.fg)}
+          aria-hidden="true"
+        />
+        <div className="min-w-0 space-y-0.5">
+          <p className="text-body font-medium text-foreground">{title}</p>
+          {children && (
+            <div className="text-body text-muted-foreground">{children}</div>
+          )}
+        </div>
+      </div>
+      {action && <div className="flex shrink-0 flex-wrap gap-2">{action}</div>}
+    </div>
+  );
+}
+
+export function StatusPill({
+  label,
+  Icon,
+  tone,
+  spin = false,
+}: {
+  label: string;
+  Icon: LucideIcon;
+  tone: string;
+  spin?: boolean;
+}) {
+  return (
+    <span className="inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full bg-muted px-2 text-caption font-medium text-foreground">
+      <Icon
+        className={cn(
+          "size-3.5",
+          tone,
+          spin && "animate-spin motion-reduce:animate-none"
+        )}
+        aria-hidden="true"
+      />
+      {label}
+    </span>
+  );
+}
+
+/** A section whose data failed to load, with the reason and a retry that refetches its query. */
 export function LoadError({
   what,
   reason,
-  bare = false,
+  queryKey,
+  className,
 }: {
   what: string;
   reason: string;
-  bare?: boolean;
+  queryKey: readonly unknown[];
+  className?: string;
 }) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const [retrying, startRetry] = useTransition();
   return (
-    <div
-      role="alert"
-      className={cn(
-        "flex flex-wrap items-start justify-between gap-3",
-        !bare && "rounded-2xl bg-card p-5"
-      )}
+    <AlertTile
+      title={`${what} couldn't load`}
+      className={className}
+      action={
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={retrying}
+          onClick={() =>
+            startRetry(async () => {
+              await queryClient.invalidateQueries({ queryKey });
+            })
+          }
+        >
+          <RefreshCw
+            className={cn(
+              retrying && "animate-spin motion-reduce:animate-none"
+            )}
+            aria-hidden="true"
+          />
+          {retrying ? "Retrying" : "Retry"}
+        </Button>
+      }
     >
-      <div className="flex min-w-0 items-start gap-3">
-        <CircleAlert
-          className="mt-0.5 size-5 shrink-0 text-destructive"
-          aria-hidden="true"
-        />
-        <div className="min-w-0">
-          <p className="text-body font-medium text-foreground">
-            {what} couldn't load
-          </p>
-          <p className="text-body text-muted-foreground">{reason}</p>
-        </div>
-      </div>
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={retrying}
-        onClick={() => startRetry(() => router.refresh())}
-      >
-        <RefreshCw
-          className={cn(retrying && "animate-spin")}
-          aria-hidden="true"
-        />
-        {retrying ? "Retrying" : "Retry"}
-      </Button>
-    </div>
+      {reason}
+    </AlertTile>
   );
 }
 
@@ -208,14 +362,17 @@ export function InlineError({ children }: { children: React.ReactNode }) {
 
 export function ErrorTable({
   errors,
+  noun = "row",
 }: {
   errors: { rollNo: string; error: string }[];
+  noun?: string;
 }) {
   return (
-    <div className="overflow-hidden rounded-xl bg-background shadow-(--surface-shadow) dark:bg-popover">
-      <p className="border-b border-border px-4 py-2 text-body font-medium text-foreground">
+    <div className={cn(TILE, "overflow-hidden")}>
+      <p className="flex items-center gap-2 px-4 pt-3 pb-1 text-body font-medium text-foreground">
+        <CircleAlert className="size-4 text-destructive" aria-hidden="true" />
         {errors.length.toLocaleString("en-IN")}{" "}
-        {errors.length === 1 ? "row" : "rows"} failed
+        {errors.length === 1 ? noun : `${noun}s`} failed
       </p>
       <div className="max-h-72 overflow-auto">
         <table className="w-full text-left text-body">
@@ -233,7 +390,7 @@ export function ErrorTable({
             {errors.map((row, index) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: a roll number can fail more than once
               <tr key={`${row.rollNo}-${index}`}>
-                <td className="px-4 py-2 font-mono text-foreground">
+                <td className="whitespace-nowrap px-4 py-2 font-mono text-foreground">
                   {row.rollNo}
                 </td>
                 <td className="px-4 py-2 text-muted-foreground">{row.error}</td>

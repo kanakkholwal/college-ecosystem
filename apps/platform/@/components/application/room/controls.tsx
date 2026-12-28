@@ -5,7 +5,7 @@ import { Switch } from "@/components/ui/switch";
 import { Trash2 } from "lucide-react";
 import { useRouter } from "~/lib/router";
 import { useOptimistic, useState, useTransition } from "react";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import { deleteRoom, updateRoom } from "~/actions/common.room";
 import { callAction } from "~/lib/call-action";
 

@@ -11,7 +11,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { ControlledResponsiveDialog } from "@/components/ui/responsive-dialog";
+import { ControlledResponsiveDialog } from "@/components/common/responsive-dialog";
 import {
   Select,
   SelectContent,
@@ -24,7 +24,7 @@ import { Plus } from "lucide-react";
 import { useRouter } from "~/lib/router";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import * as z from "zod";
 import {
   updateBooksAndRefPublic,

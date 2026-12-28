@@ -29,7 +29,7 @@ import { Lock } from "lucide-react";
 import { useRouter } from "~/lib/router";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import * as z from "zod";
 import { changeUserPassword, updateUser } from "~/actions/dashboard.admin";
 import { emailSchema, passwordSchema, ROLES_ENUMS } from "~/constants";

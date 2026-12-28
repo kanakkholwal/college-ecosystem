@@ -3,10 +3,10 @@
 import { useShare } from "@/hooks/useShare";
 import { sendGAEvent } from "~/lib/analytics";
 import { useMemo, useState } from "react";
-import { toast } from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import { Icon } from "../icons";
 import { Button } from "../ui/button";
-import { ResponsiveDialog } from "../ui/responsive-dialog";
+import { ResponsiveDialog } from "@/components/common/responsive-dialog";
 import { type ActionButtonProps, ButtonLink } from "../utils/link";
 
 type ShareButtonProps = {

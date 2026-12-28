@@ -31,7 +31,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { getNavLinks, getSideNavLinks } from "@/constants/links";
 import { useCookieWithUtils } from "@/hooks/use-cookie";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { authClient, type Session } from "~/auth/client";
 import { ALLOWED_ROLES } from "~/constants";

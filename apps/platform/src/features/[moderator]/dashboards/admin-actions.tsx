@@ -11,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import { flushCache } from "~/actions/dashboard.admin";
 
 /** Rare maintenance actions, kept out of the header's main row. */

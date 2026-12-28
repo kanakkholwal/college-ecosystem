@@ -13,7 +13,7 @@ import { LuFacebook } from "react-icons/lu";
 import { TbBrandTelegram } from "react-icons/tb";
 
 import { useMemo } from "react";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import { FaPinterestP, FaXTwitter } from "react-icons/fa6";
 
 type Social = {

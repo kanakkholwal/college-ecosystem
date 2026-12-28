@@ -2,9 +2,9 @@
 
 import { Menu } from "@base-ui/react/menu";
 import type { ComponentProps } from "react";
+import { ANCHORED } from "@/lib/anchor";
 import { cn } from "@/lib/cn";
 import { type MenuContentSize, type MenuItemVariant, menu } from "@/lib/menu";
-import { ANCHORED } from "@/lib/anchor";
 
 export const DropdownMenu = Menu.Root;
 export const DropdownMenuSub = Menu.SubmenuRoot;
@@ -143,7 +143,7 @@ export function DropdownMenuLabel({
       data-slot="dropdown-menu-label"
       data-inset={inset || undefined}
       className={cn(
-        "px-2.5 py-1.5 font-medium text-muted-foreground text-xs data-[inset]:pl-8",
+        "px-2 py-1.5 font-medium text-muted-foreground text-xs data-[inset]:pl-8",
         className
       )}
       {...props}
@@ -158,7 +158,10 @@ export function DropdownMenuSeparator({
   return (
     <Menu.Separator
       data-slot="dropdown-menu-separator"
-      className={cn("-mx-1 my-1 h-px bg-border", className)}
+      className={cn(
+        "-mx-1 my-1 h-[0.5px] bg-foreground/[0.06] dark:bg-foreground/[0.08]",
+        className
+      )}
       {...props}
     />
   );

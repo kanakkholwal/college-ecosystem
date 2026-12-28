@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { ArrowRight, Check, ClipboardCheck, X } from "lucide-react";
 import { Link } from "~/lib/router";
 import { startTransition, useOptimistic, useState } from "react";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import {
   type AttendanceSubject,
   deleteAttendanceLog,

@@ -21,7 +21,7 @@ import { Eye, Loader2, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { Link } from "~/lib/router";
 import { useRouter } from "~/lib/router";
 import { useState, useTransition } from "react";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import { deleteEvent } from "~/actions/common.events";
 import { callAction } from "~/lib/call-action";
 

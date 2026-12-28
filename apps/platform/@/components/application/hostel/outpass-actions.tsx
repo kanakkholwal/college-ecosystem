@@ -2,10 +2,10 @@
 
 import { Check, LoaderCircle, X } from "lucide-react";
 import { useId, useState } from "react";
-import toast from "@/lib/toast";
+import { ControlledResponsiveDialog } from "@/components/common/responsive-dialog";
 import { Button } from "@/components/ui/button";
-import { ControlledResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { approveRejectOutPass } from "~/actions/hostel.outpass";
 import { callAction } from "~/lib/call-action";
@@ -73,7 +73,7 @@ export function OutpassActionFooter({
         {busy === "approve" ? "Approving" : "Approve"}
       </Button>
       <Button
-        variant="outline"
+        variant="destructive_soft"
         onClick={() => setRejectOpen(true)}
         disabled={busy !== null}
         aria-label={`Reject outpass${who}`}
@@ -116,7 +116,8 @@ export function OutpassActionFooter({
                 key={text}
                 type="button"
                 onClick={() => setReason(text)}
-                className="h-8 rounded-full bg-muted px-3 text-caption text-foreground outline-none transition-colors duration-150 hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-ring"
+                aria-pressed={reason === text}
+                className="h-8 rounded-full bg-muted px-3 text-caption text-foreground outline-none transition-colors duration-150 hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-primary/10 aria-pressed:text-primary"
               >
                 {text}
               </button>

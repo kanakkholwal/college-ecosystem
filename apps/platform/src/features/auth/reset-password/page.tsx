@@ -5,7 +5,7 @@ import { ArrowLeft, KeyRound, LinkIcon } from "lucide-react";
 import { useRouter, useSearchParams } from "~/lib/router";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import * as z from "zod";
 import {
   Form,

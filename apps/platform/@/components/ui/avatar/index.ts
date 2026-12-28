@@ -1,14 +1,14 @@
 export {
   Avatar,
-  AvatarImage,
-  AvatarFallback,
   AvatarBadge,
+  AvatarFallback,
   AvatarGroup,
   AvatarGroupCount,
+  AvatarImage,
 } from "./avatar";
 export {
+  type AvatarShape,
+  type AvatarSize,
   avatar,
   avatarGroup,
-  type AvatarSize,
-  type AvatarShape,
 } from "./variants";

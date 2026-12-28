@@ -10,11 +10,16 @@ import {
   X,
 } from "lucide-react";
 import { useRef, useState } from "react";
-import { toast } from "sonner";
-import { Panel } from "@/components/application/dashboard/primitives";
+import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
-import { FieldLegend, FieldSet } from "@/components/ui/field";
-import { Label } from "@/components/ui/label";
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
 import {
   Select,
   SelectContent,
@@ -26,11 +31,14 @@ import { ButtonLink } from "@/components/utils/link";
 import { cn } from "@/lib/utils";
 import { callAction } from "../_components/call-action";
 import {
+  AlertTile,
   CountTile,
   ErrorTable,
-  InlineError,
+  FRAME,
   JobProgress,
-  StepIndicator,
+  StatStrip,
+  Stepper,
+  TILE,
 } from "../_components/job-ui";
 import {
   type ImportRow,
@@ -39,7 +47,12 @@ import {
   type SkippedRow,
 } from "./actions";
 
-const STEPS = ["Upload", "Map columns", "Review", "Import", "Summary"];
+const STEPS = [
+  { label: "Upload", hint: "An .xlsx sheet" },
+  { label: "Map columns", hint: "Match headers to fields" },
+  { label: "Review", hint: "Check before saving" },
+  { label: "Import", hint: "Create the records" },
+];
 const MAX_BYTES = 5 * 1024 * 1024;
 const MAX_ROWS = 3000;
 const CHUNK = 100;
@@ -47,26 +60,30 @@ const XLSX_MIME =
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const NOT_MAPPED = "__none__";
 
-type Field = "name" | "rollNo" | "gender";
-const FIELDS: { key: Field; label: string; required: boolean; hint: string }[] =
-  [
-    {
-      key: "rollNo",
-      label: "Roll number",
-      required: true,
-      hint: "e.g. 25bcs001",
-    },
-    { key: "name", label: "Student name", required: true, hint: "Full name" },
-    {
-      key: "gender",
-      label: "Gender",
-      required: false,
-      hint: "male/female or M/F; blank becomes not specified",
-    },
-  ];
+type MapField = "name" | "rollNo" | "gender";
+const FIELDS: {
+  key: MapField;
+  label: string;
+  required: boolean;
+  hint: string;
+}[] = [
+  {
+    key: "rollNo",
+    label: "Roll number",
+    required: true,
+    hint: "e.g. 25bcs001",
+  },
+  { key: "name", label: "Student name", required: true, hint: "Full name" },
+  {
+    key: "gender",
+    label: "Gender",
+    required: false,
+    hint: "male/female or M/F; blank becomes not specified",
+  },
+];
 
 const SYNONYMS: Record<
-  Field,
+  MapField,
   { exact: string[]; contains: string[]; avoid: string[] }
 > = {
   rollNo: {
@@ -82,7 +99,7 @@ const SYNONYMS: Record<
   gender: { exact: ["gender", "sex"], contains: ["gender", "sex"], avoid: [] },
 };
 
-type Mapping = Record<Field, string>;
+type Mapping = Record<MapField, string>;
 type Sheet = {
   fileName: string;
   size: number;
@@ -98,7 +115,7 @@ function guessMapping(headers: string[]): Mapping {
       .replace(/[_\s]+/g, " ")
       .trim()
   );
-  const pick = (field: Field) => {
+  const pick = (field: MapField) => {
     const { exact, contains, avoid } = SYNONYMS[field];
     const exactIdx = normal.findIndex((h) => exact.includes(h));
     if (exactIdx >= 0) return headers[exactIdx];
@@ -136,6 +153,7 @@ export function FreshersImporter({ scrapeHref }: { scrapeHref: string }) {
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [mapping, setMapping] = useState<Mapping>({
     name: "",
     rollNo: "",
@@ -230,7 +248,7 @@ export function FreshersImporter({ scrapeHref }: { scrapeHref: string }) {
 
   const mappedRows = (): ImportRow[] => {
     if (!sheet) return [];
-    const idx = (field: Field) =>
+    const idx = (field: MapField) =>
       mapping[field] ? sheet.headers.indexOf(mapping[field]) : -1;
     const [n, r, g] = [idx("name"), idx("rollNo"), idx("gender")];
     return sheet.rows.map((row, i) => ({
@@ -313,6 +331,7 @@ export function FreshersImporter({ scrapeHref }: { scrapeHref: string }) {
     setPhase("summary");
   };
 
+  // Summary sits past the last step so every step shows as done.
   const stepIndex = { upload: 0, map: 1, review: 2, import: 3, summary: 4 }[
     phase
   ];
@@ -326,355 +345,399 @@ export function FreshersImporter({ scrapeHref }: { scrapeHref: string }) {
     plan?.ready.filter((r) => r.gender === "not_specified").length ?? 0;
 
   return (
-    <Panel as="section" className="flex flex-col gap-6">
-      <StepIndicator steps={STEPS} current={stepIndex} label="Import steps" />
+    <section aria-label="Import freshers" className="flex flex-col gap-6">
+      <Stepper steps={STEPS} current={stepIndex} label="Import steps" />
 
-      {phase === "upload" && (
-        <div className="flex flex-col gap-4">
-          <label
-            htmlFor="freshers-file"
-            className={cn(
-              "flex cursor-pointer flex-col items-center gap-3 rounded-xl bg-background px-6 py-10 text-center shadow-(--surface-shadow) transition-colors duration-150 hover:bg-foreground/[0.04] dark:bg-popover has-focus-visible:ring-2 has-focus-visible:ring-ring",
-              reading && "pointer-events-none opacity-60"
-            )}
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              e.preventDefault();
-              readFile(e.dataTransfer.files?.[0]);
-            }}
-          >
-            <span className="grid size-10 place-items-center rounded-lg bg-muted text-muted-foreground">
-              <UploadCloud className="size-5" aria-hidden="true" />
-            </span>
-            <span className="text-body-lg font-medium text-foreground">
-              {reading ? "Reading workbook" : "Choose or drop an Excel file"}
-            </span>
-            <span className="text-body text-muted-foreground">
-              .xlsx only, up to {formatBytes(MAX_BYTES)} and{" "}
-              {MAX_ROWS.toLocaleString("en-IN")} rows. The first sheet&apos;s
-              first row must be headers.
-            </span>
-            <input
-              ref={inputRef}
-              id="freshers-file"
-              type="file"
-              accept={`.xlsx,${XLSX_MIME}`}
-              className="sr-only"
-              disabled={reading}
-              onChange={(e) => readFile(e.target.files?.[0])}
-            />
-          </label>
-          {fileError && <InlineError>{fileError}</InlineError>}
-          <p className="text-caption text-muted-foreground">
-            Needed columns: roll number and name. Gender is optional. Nothing is
-            saved until the Import step.
-          </p>
-        </div>
-      )}
-
-      {phase === "map" && sheet && (
-        <div className="flex flex-col gap-6">
-          <FileChip sheet={sheet} onRemove={reset} />
-
-          <div className="flex flex-col gap-2">
-            <p className="text-caption text-muted-foreground">Columns found</p>
-            <ul className="flex flex-wrap gap-1.5">
-              {sheet.headers.map((h) => (
-                <li
-                  key={h}
-                  className="rounded-full bg-background px-2 py-0.5 text-caption text-foreground shadow-(--surface-shadow) dark:bg-popover"
+      <div className="grid grid-cols-1 items-start gap-6 @5xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          {phase === "upload" && (
+            <div className="flex flex-col gap-4">
+              <div className={FRAME}>
+                <label
+                  htmlFor="freshers-file"
+                  className={cn(
+                    TILE,
+                    "flex cursor-pointer flex-col items-center gap-3 px-6 py-14 text-center transition-colors duration-150 has-focus-visible:ring-2 has-focus-visible:ring-ring",
+                    dragging
+                      ? "bg-primary/5 dark:bg-primary/10"
+                      : "hover:bg-muted dark:hover:bg-muted",
+                    reading && "pointer-events-none opacity-60"
+                  )}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragging(true);
+                  }}
+                  onDragLeave={() => setDragging(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDragging(false);
+                    readFile(e.dataTransfer.files?.[0]);
+                  }}
                 >
-                  {h}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <FieldSet className="gap-4 rounded-xl bg-background p-4 shadow-(--surface-shadow) dark:bg-popover">
-            <FieldLegend>Match columns to fields</FieldLegend>
-            {FIELDS.map((field) => (
-              <div
-                key={field.key}
-                className="grid grid-cols-1 items-center gap-2 @xl:grid-cols-[12rem_1fr]"
-              >
-                <Label
-                  htmlFor={`map-${field.key}`}
-                  className="flex flex-col items-start gap-0.5"
-                >
-                  <span className="text-body font-medium text-foreground">
-                    {field.label}
-                    {field.required ? (
-                      <span className="text-destructive">
-                        {" "}
-                        *<span className="sr-only">required</span>
-                      </span>
-                    ) : (
-                      <span className="text-muted-foreground"> (optional)</span>
-                    )}
+                  <span className="grid size-12 place-items-center rounded-xl bg-card text-primary">
+                    <UploadCloud className="size-6" aria-hidden="true" />
                   </span>
-                  <span className="text-caption text-muted-foreground">
-                    {field.hint}
+                  <span className="text-body-lg font-medium text-foreground">
+                    {reading
+                      ? "Reading workbook"
+                      : dragging
+                        ? "Drop to upload"
+                        : "Choose or drop an Excel file"}
                   </span>
-                </Label>
-                <Select
-                  value={mapping[field.key] || NOT_MAPPED}
-                  items={columnItems}
-                  onValueChange={(value) =>
-                    setMapping((prev) => ({
-                      ...prev,
-                      [field.key]: value === NOT_MAPPED ? "" : value,
-                    }))
-                  }
-                >
-                  <SelectTrigger id={`map-${field.key}`}>
-                    <SelectValue
-                      placeholder="Not mapped"
-                      className="truncate text-left"
-                    />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {columnItems.map((item) => (
-                      <SelectItem key={item.value} value={item.value}>
-                        {item.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  <span className="max-w-md text-body text-muted-foreground">
+                    The first sheet&apos;s first row must be headers. Nothing is
+                    saved until the Import step.
+                  </span>
+                  <span className="mt-2 inline-flex h-9 items-center gap-2 rounded-lg bg-foreground px-4 text-body font-medium text-background">
+                    <FileSpreadsheet className="size-4" aria-hidden="true" />
+                    Choose file
+                  </span>
+                  <input
+                    ref={inputRef}
+                    id="freshers-file"
+                    type="file"
+                    accept={`.xlsx,${XLSX_MIME}`}
+                    className="sr-only"
+                    disabled={reading}
+                    onChange={(e) => readFile(e.target.files?.[0])}
+                  />
+                </label>
               </div>
-            ))}
-          </FieldSet>
-          {mappingClash && (
-            <InlineError>Each column can map to one field only.</InlineError>
-          )}
-
-          <div className="flex flex-col gap-2">
-            <p className="text-body font-medium text-foreground">
-              First {preview.length} of{" "}
-              {sheet.rows.length.toLocaleString("en-IN")} rows
-            </p>
-            <div className="overflow-x-auto rounded-xl bg-background shadow-(--surface-shadow) dark:bg-popover">
-              <table className="w-full min-w-md text-left text-body">
-                <thead className="border-b border-border text-caption text-muted-foreground">
-                  <tr>
-                    <th scope="col" className="px-4 py-2 font-medium">
-                      Row
-                    </th>
-                    <th scope="col" className="px-4 py-2 font-medium">
-                      Roll number
-                    </th>
-                    <th scope="col" className="px-4 py-2 font-medium">
-                      Name
-                    </th>
-                    <th scope="col" className="px-4 py-2 font-medium">
-                      Gender
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {preview.map((row) => (
-                    <tr key={row.row}>
-                      <td className="px-4 py-2 tabular-nums text-muted-foreground">
-                        {row.row}
-                      </td>
-                      <td className="px-4 py-2 font-mono text-foreground">
-                        {row.rollNo || <Missing />}
-                      </td>
-                      <td className="max-w-48 truncate px-4 py-2 text-foreground">
-                        {row.name || <Missing />}
-                      </td>
-                      <td className="px-4 py-2 text-foreground">
-                        {row.gender === "not_specified"
-                          ? "Not specified"
-                          : row.gender === "male"
-                            ? "Male"
-                            : "Female"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {checking && (
-            <JobProgress
-              done={0}
-              total={null}
-              label={`Checking ${sheet.rows.length.toLocaleString("en-IN")} rows against the database`}
-            />
-          )}
-          {checkError && <InlineError>{checkError}</InlineError>}
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button variant="outline" onClick={reset} disabled={checking}>
-              Choose another file
-            </Button>
-            <Button
-              variant="default"
-              onClick={check}
-              disabled={!mappingComplete || mappingClash || checking}
-            >
-              Check rows
-              <ArrowRight aria-hidden="true" />
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {phase === "review" && plan && sheet && (
-        <div className="flex flex-col gap-4">
-          <FileChip sheet={sheet} onRemove={reset} />
-          <dl className="grid grid-cols-1 gap-2 @xl:grid-cols-3">
-            <CountTile
-              label="Will be created"
-              value={plan.ready.length}
-              tone="success"
-            />
-            <CountTile
-              label="Will be skipped"
-              value={plan.skipped.length}
-              tone={plan.skipped.length > 0 ? "warning" : "neutral"}
-            />
-            <CountTile label="Gender not specified" value={unknownGender} />
-          </dl>
-          <ul className="flex flex-col gap-2 rounded-xl bg-background p-4 text-body text-foreground shadow-(--surface-shadow) dark:bg-popover">
-            <li>
-              Creates one record per ready row with no semesters, and branch,
-              batch and programme read from the roll number.
-            </li>
-            <li>
-              Existing records are never overwritten; they are listed as
-              skipped.
-            </li>
-            <li>New records get results once you scrape the Freshers list.</li>
-          </ul>
-          {plan.skipped.length > 0 && (
-            <ErrorTable errors={toErrorRows(plan.skipped)} />
-          )}
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button variant="outline" onClick={() => setPhase("map")}>
-              Back to mapping
-            </Button>
-            <Button
-              variant="default"
-              onClick={runImport}
-              disabled={plan.ready.length === 0}
-            >
-              Import {plan.ready.length.toLocaleString("en-IN")} students
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {phase === "import" && plan && (
-        <div className="flex flex-col gap-4" aria-live="polite">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <h2 className="text-body-lg font-medium text-foreground">
-              Importing students
-            </h2>
-            <Button
-              variant="outline"
-              onClick={() => {
-                cancelRef.current = true;
-                toast.info("Stopping after the current batch");
-              }}
-            >
-              Cancel
-            </Button>
-          </div>
-          <JobProgress
-            done={progress.done}
-            total={plan.ready.length}
-            label="Rows sent"
-          />
-          <dl className="grid grid-cols-2 gap-2">
-            <CountTile
-              label="Created"
-              value={progress.imported}
-              tone="success"
-            />
-            <CountTile
-              label="Remaining"
-              value={plan.ready.length - progress.done}
-            />
-          </dl>
-          <p className="text-caption text-muted-foreground">
-            Sent in batches of {CHUNK}. Cancelling stops before the next batch;
-            rows already sent stay created.
-          </p>
-        </div>
-      )}
-
-      {phase === "summary" && report && (
-        <div className="flex flex-col gap-4" aria-live="polite">
-          <div className="flex items-start gap-3">
-            {report.stoppedBy ? (
-              <CircleAlert
-                className="mt-0.5 size-5 shrink-0 text-destructive"
-                aria-hidden="true"
-              />
-            ) : report.cancelled ? (
-              <CircleSlash
-                className="mt-0.5 size-5 shrink-0 text-muted-foreground"
-                aria-hidden="true"
-              />
-            ) : (
-              <CheckCircle2
-                className="mt-0.5 size-5 shrink-0 text-success"
-                aria-hidden="true"
-              />
-            )}
-            <div>
-              <h2 className="text-body-lg font-medium text-foreground">
-                {report.stoppedBy
-                  ? "Import stopped"
-                  : report.cancelled
-                    ? "Import cancelled"
-                    : "Import finished"}
-              </h2>
-              <p className="text-body text-muted-foreground">
-                {report.imported.toLocaleString("en-IN")} records created from{" "}
-                {sheet?.fileName}.
-              </p>
-              {report.stoppedBy && (
-                <p className="text-body text-foreground">
-                  {report.stoppedBy} Running the import again skips records that
-                  were already created.
-                </p>
+              {fileError && (
+                <AlertTile title="Couldn't use that file">
+                  {fileError}
+                </AlertTile>
               )}
             </div>
-          </div>
-          <dl className="grid grid-cols-1 gap-2 @xl:grid-cols-3">
-            <CountTile label="Created" value={report.imported} tone="success" />
-            <CountTile
-              label="Skipped"
-              value={report.skipped.length}
-              tone={report.skipped.length > 0 ? "warning" : "neutral"}
-            />
-            <CountTile
-              label="Failed"
-              value={report.failed.length}
-              tone={report.failed.length > 0 ? "destructive" : "neutral"}
-            />
-          </dl>
-          {report.failed.length + report.skipped.length > 0 && (
-            <ErrorTable
-              errors={toErrorRows([...report.failed, ...report.skipped])}
-            />
           )}
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button variant="outline" onClick={reset}>
-              Import another file
-            </Button>
-            {report.imported > 0 && (
-              <ButtonLink href={scrapeHref} variant="default">
-                Scrape their results
-                <ArrowRight aria-hidden="true" />
-              </ButtonLink>
-            )}
-          </div>
+
+          {phase === "map" && sheet && (
+            <div className="flex flex-col gap-8">
+              <FieldSet>
+                <FieldLegend>Match columns to fields</FieldLegend>
+                <FieldDescription>
+                  Guessed from the headers. Columns found:{" "}
+                  {sheet.headers.join(", ")}.
+                </FieldDescription>
+                <FieldGroup className="grid gap-x-6 gap-y-5 @2xl:grid-cols-3">
+                  {FIELDS.map((field) => (
+                    <Field key={field.key}>
+                      <FieldLabel htmlFor={`map-${field.key}`}>
+                        {field.label}
+                        {field.required ? (
+                          <span className="text-destructive">
+                            *<span className="sr-only"> required</span>
+                          </span>
+                        ) : (
+                          <span className="font-normal text-muted-foreground">
+                            (optional)
+                          </span>
+                        )}
+                      </FieldLabel>
+                      <Select
+                        value={mapping[field.key] || NOT_MAPPED}
+                        items={columnItems}
+                        onValueChange={(value) =>
+                          setMapping((prev) => ({
+                            ...prev,
+                            [field.key]: value === NOT_MAPPED ? "" : value,
+                          }))
+                        }
+                      >
+                        <SelectTrigger
+                          id={`map-${field.key}`}
+                          className="w-full"
+                        >
+                          <SelectValue
+                            placeholder="Not mapped"
+                            className="truncate text-left"
+                          />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {columnItems.map((item) => (
+                            <SelectItem key={item.value} value={item.value}>
+                              {item.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FieldDescription>{field.hint}</FieldDescription>
+                    </Field>
+                  ))}
+                </FieldGroup>
+              </FieldSet>
+              {mappingClash && (
+                <AlertTile title="Two fields use the same column">
+                  Each column can map to one field only.
+                </AlertTile>
+              )}
+
+              <section
+                aria-labelledby="import-preview-heading"
+                className={cn(FRAME, "flex flex-col gap-1")}
+              >
+                <h3
+                  id="import-preview-heading"
+                  className="px-4 pt-3 pb-2 text-body-lg font-medium text-foreground"
+                >
+                  Preview{" "}
+                  <span className="text-body font-normal text-muted-foreground">
+                    first {preview.length} of{" "}
+                    {sheet.rows.length.toLocaleString("en-IN")} rows
+                  </span>
+                </h3>
+                <div className={cn(TILE, "overflow-x-auto")}>
+                  <table className="w-full min-w-md text-left text-body">
+                    <thead className="text-caption text-muted-foreground">
+                      <tr>
+                        <th scope="col" className="h-10 px-4 font-medium">
+                          Row
+                        </th>
+                        <th scope="col" className="h-10 px-4 font-medium">
+                          Roll number
+                        </th>
+                        <th scope="col" className="h-10 px-4 font-medium">
+                          Name
+                        </th>
+                        <th scope="col" className="h-10 px-4 font-medium">
+                          Gender
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {preview.map((row) => (
+                        <tr key={row.row}>
+                          <td className="px-4 py-2.5 tabular-nums text-muted-foreground">
+                            {row.row}
+                          </td>
+                          <td className="px-4 py-2.5 font-mono text-foreground">
+                            {row.rollNo || <Missing />}
+                          </td>
+                          <td className="max-w-48 truncate px-4 py-2.5 text-foreground">
+                            {row.name || <Missing />}
+                          </td>
+                          <td className="px-4 py-2.5 text-foreground">
+                            {row.gender === "not_specified"
+                              ? "Not specified"
+                              : row.gender === "male"
+                                ? "Male"
+                                : "Female"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              {checking && (
+                <JobProgress
+                  done={0}
+                  total={null}
+                  label={`Checking ${sheet.rows.length.toLocaleString("en-IN")} rows against the database`}
+                />
+              )}
+              {checkError && (
+                <AlertTile title="Couldn't check the rows">
+                  {checkError}
+                </AlertTile>
+              )}
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button variant="outline" onClick={reset} disabled={checking}>
+                  Choose another file
+                </Button>
+                <Button
+                  variant="default"
+                  onClick={check}
+                  disabled={!mappingComplete || mappingClash || checking}
+                >
+                  Check rows
+                  <ArrowRight aria-hidden="true" />
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {phase === "review" && plan && sheet && (
+            <div className="flex flex-col gap-4">
+              <StatStrip label="Import plan" columns={3}>
+                <CountTile
+                  label="Will be created"
+                  value={plan.ready.length}
+                  tone="success"
+                />
+                <CountTile
+                  label="Will be skipped"
+                  value={plan.skipped.length}
+                  tone={plan.skipped.length > 0 ? "warning" : "neutral"}
+                />
+                <CountTile
+                  label="Gender not specified"
+                  value={unknownGender}
+                  className="col-span-2 @xl:col-span-1"
+                />
+              </StatStrip>
+              <AlertTile tone="info" title="What importing does">
+                <ul className="mt-1 flex list-disc flex-col gap-1 pl-4">
+                  <li>
+                    Creates one record per ready row with no semesters, and
+                    branch, batch and programme read from the roll number.
+                  </li>
+                  <li>
+                    Existing records are never overwritten; they are listed as
+                    skipped.
+                  </li>
+                  <li>
+                    New records get results once you scrape the Freshers list.
+                  </li>
+                </ul>
+              </AlertTile>
+              {plan.skipped.length > 0 && (
+                <ErrorTable errors={toErrorRows(plan.skipped)} />
+              )}
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button variant="outline" onClick={() => setPhase("map")}>
+                  Back to mapping
+                </Button>
+                <Button
+                  variant="default"
+                  onClick={runImport}
+                  disabled={plan.ready.length === 0}
+                >
+                  Import {plan.ready.length.toLocaleString("en-IN")} students
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {phase === "import" && plan && (
+            <div className="flex flex-col gap-4" aria-live="polite">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <h2 className="text-subheading font-medium text-foreground">
+                  Importing students
+                </h2>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    cancelRef.current = true;
+                    toast.info("Stopping after the current batch");
+                  }}
+                >
+                  Cancel
+                </Button>
+              </div>
+              <div className={cn(FRAME, "flex flex-col gap-1")}>
+                <div className="rounded-xl bg-background p-4 dark:bg-popover">
+                  <JobProgress
+                    done={progress.done}
+                    total={plan.ready.length}
+                    label="Rows sent"
+                  />
+                </div>
+                <dl
+                  aria-label="Import progress"
+                  className="grid grid-cols-2 gap-1 @xl:grid-cols-3"
+                >
+                  <CountTile label="Sent" value={progress.done} />
+                  <CountTile
+                    label="Created"
+                    value={progress.imported}
+                    tone="success"
+                  />
+                  <CountTile
+                    label="Remaining"
+                    value={plan.ready.length - progress.done}
+                    className="col-span-2 @xl:col-span-1"
+                  />
+                </dl>
+              </div>
+              <p className="text-caption text-muted-foreground">
+                Sent in batches of {CHUNK}. Cancelling stops before the next
+                batch; rows already sent stay created.
+              </p>
+            </div>
+          )}
+
+          {phase === "summary" && report && (
+            <div className="flex flex-col gap-4" aria-live="polite">
+              <AlertTile
+                tone={
+                  report.stoppedBy
+                    ? "destructive"
+                    : report.cancelled
+                      ? "neutral"
+                      : "success"
+                }
+                icon={
+                  report.stoppedBy
+                    ? CircleAlert
+                    : report.cancelled
+                      ? CircleSlash
+                      : CheckCircle2
+                }
+                title={
+                  report.stoppedBy
+                    ? "Import stopped"
+                    : report.cancelled
+                      ? "Import cancelled"
+                      : "Import finished"
+                }
+              >
+                <p>
+                  {report.imported.toLocaleString("en-IN")} records created from{" "}
+                  {sheet?.fileName}.
+                </p>
+                {report.stoppedBy && (
+                  <p className="text-foreground">
+                    {report.stoppedBy} Running the import again skips records
+                    that were already created.
+                  </p>
+                )}
+              </AlertTile>
+              <StatStrip label="Import results" columns={3}>
+                <CountTile
+                  label="Created"
+                  value={report.imported}
+                  tone="success"
+                />
+                <CountTile
+                  label="Skipped"
+                  value={report.skipped.length}
+                  tone={report.skipped.length > 0 ? "warning" : "neutral"}
+                />
+                <CountTile
+                  label="Failed"
+                  value={report.failed.length}
+                  tone={report.failed.length > 0 ? "destructive" : "neutral"}
+                  className="col-span-2 @xl:col-span-1"
+                />
+              </StatStrip>
+              {report.failed.length + report.skipped.length > 0 && (
+                <ErrorTable
+                  errors={toErrorRows([...report.failed, ...report.skipped])}
+                />
+              )}
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button variant="outline" onClick={reset}>
+                  Import another file
+                </Button>
+                {report.imported > 0 && (
+                  <ButtonLink href={scrapeHref} variant="default">
+                    Scrape their results
+                    <ArrowRight aria-hidden="true" />
+                  </ButtonLink>
+                )}
+              </div>
+            </div>
+          )}
         </div>
-      )}
-    </Panel>
+
+        <SheetFacts
+          sheet={sheet}
+          onRemove={phase === "import" ? undefined : reset}
+        />
+      </div>
+    </section>
   );
 }
 
@@ -682,32 +745,78 @@ function Missing() {
   return <span className="text-destructive">Missing</span>;
 }
 
-function FileChip({ sheet, onRemove }: { sheet: Sheet; onRemove: () => void }) {
+function SheetFacts({
+  sheet,
+  onRemove,
+}: {
+  sheet: Sheet | null;
+  onRemove?: () => void;
+}) {
+  const rows = [
+    { label: "Format", value: "Excel workbook (.xlsx)" },
+    { label: "Size limit", value: formatBytes(MAX_BYTES) },
+    { label: "Row limit", value: MAX_ROWS.toLocaleString("en-IN") },
+    { label: "Required", value: "Roll number, name" },
+    { label: "Optional", value: "Gender" },
+  ];
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl bg-background p-3 shadow-(--surface-shadow) dark:bg-popover">
-      <div className="flex min-w-0 items-center gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">
-          <FileSpreadsheet className="size-5" aria-hidden="true" />
-        </span>
-        <div className="min-w-0">
-          <p className="truncate text-body font-medium text-foreground">
-            {sheet.fileName}
-          </p>
-          <p className="text-caption text-muted-foreground">
-            {formatBytes(sheet.size)},{" "}
-            {sheet.rows.length.toLocaleString("en-IN")} rows,{" "}
-            {sheet.headers.length} columns
-          </p>
-        </div>
-      </div>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        onClick={onRemove}
-        aria-label="Remove file and start over"
+    <aside
+      aria-labelledby="sheet-facts-heading"
+      className={cn(FRAME, "flex flex-col gap-1 @5xl:sticky @5xl:top-4")}
+    >
+      <h2
+        id="sheet-facts-heading"
+        className="px-4 pt-3 pb-2 text-body-lg font-medium text-foreground"
       >
-        <X aria-hidden="true" />
-      </Button>
-    </div>
+        {sheet ? "Your sheet" : "What the sheet needs"}
+      </h2>
+      {sheet && (
+        <div
+          className={cn(TILE, "flex items-center justify-between gap-3 p-3")}
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-card text-success">
+              <FileSpreadsheet className="size-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-body font-medium text-foreground">
+                {sheet.fileName}
+              </p>
+              <p className="text-caption text-muted-foreground">
+                {formatBytes(sheet.size)},{" "}
+                {sheet.rows.length.toLocaleString("en-IN")} rows,{" "}
+                {sheet.headers.length} columns
+              </p>
+            </div>
+          </div>
+          {onRemove && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={onRemove}
+              aria-label="Remove file and start over"
+            >
+              <X aria-hidden="true" />
+            </Button>
+          )}
+        </div>
+      )}
+      <dl
+        className={cn(
+          TILE,
+          "flex flex-col divide-y divide-border px-4 py-1 text-body"
+        )}
+      >
+        {rows.map((row) => (
+          <div
+            key={row.label}
+            className="flex items-baseline justify-between gap-3 py-2.5"
+          >
+            <dt className="text-muted-foreground">{row.label}</dt>
+            <dd className="text-right text-foreground">{row.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </aside>
   );
 }

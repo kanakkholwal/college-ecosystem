@@ -1,3 +1,4 @@
+/** Which view the calendar shows: the day grid, or the month or year chooser above it. */
 export type CalendarView = "days" | "months" | "years";
 
 /** How the next view arrives, written to the root as `data-calendar-motion`. */

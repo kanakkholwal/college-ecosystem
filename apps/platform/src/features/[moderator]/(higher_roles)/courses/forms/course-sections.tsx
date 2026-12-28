@@ -38,7 +38,7 @@ import {
   useFormContext,
   useWatch,
 } from "react-hook-form";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import { DEPARTMENTS_LIST } from "~/constants/core.departments";
 import {
   COURSE_TYPES,
@@ -81,24 +81,10 @@ export function Section({
 }
 
 function undoableRemove(what: string, restore: () => void) {
-  toast(
-    (t) => (
-      <span className="flex items-center gap-3 text-body">
-        {what} removed
-        <button
-          type="button"
-          className="rounded-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-          onClick={() => {
-            restore();
-            toast.dismiss(t.id);
-          }}
-        >
-          Undo
-        </button>
-      </span>
-    ),
-    { duration: 6000 }
-  );
+  toast(`${what} removed`, {
+    duration: 6000,
+    action: { label: "Undo", onClick: restore },
+  });
 }
 
 function ItemToolbar({

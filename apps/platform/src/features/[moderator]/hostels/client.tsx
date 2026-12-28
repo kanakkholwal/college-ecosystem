@@ -3,9 +3,17 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "~/lib/router";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { toast } from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import type z from "zod";
+import { Download, Ellipsis, Plus } from "lucide-react";
+import { ResponsiveDialog } from "@/components/common/responsive-dialog";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Form,
   FormControl,
@@ -254,28 +262,73 @@ export function CreateHostelForm() {
   );
 }
 
-export function ImportFromSiteButton() {
+function useImportFromSite() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const run = async () => {
+    setLoading(true);
+    const toastId = toast.loading("Importing hostels");
+    const res = await callAction(importHostelsFromSite);
+    setLoading(false);
+    if (!res.ok) {
+      toast.error(res.error, { id: toastId });
+      return;
+    }
+    toast.success(res.data || "Hostels imported", { id: toastId });
+    router.refresh();
+  };
+  return { run, loading };
+}
 
+export function ImportFromSiteButton() {
+  const { run, loading } = useImportFromSite();
   return (
-    <Button
-      variant="default"
-      onClick={async () => {
-        setLoading(true);
-        const toastId = toast.loading("Importing hostels");
-        const res = await callAction(importHostelsFromSite);
-        setLoading(false);
-        if (!res.ok) {
-          toast.error(res.error, { id: toastId });
-          return;
-        }
-        toast.success(res.data || "Hostels imported", { id: toastId });
-        router.refresh();
-      }}
-      disabled={loading}
-    >
+    <Button variant="default" onClick={run} disabled={loading}>
       {loading ? "Importing hostels" : "Import from college site"}
     </Button>
+  );
+}
+
+/** Add hostel as the primary action; the rare site import sits in a menu. */
+export function HostelDirectoryActions() {
+  const { run, loading } = useImportFromSite();
+  return (
+    <>
+      <ResponsiveDialog
+        title="Add a hostel"
+        description="Add a building to campus accommodation."
+        className="max-h-[90dvh] overflow-y-auto"
+        btnProps={{
+          variant: "default",
+          children: (
+            <>
+              <Plus aria-hidden="true" /> Add hostel
+            </>
+          ),
+        }}
+      >
+        <CreateHostelForm />
+      </ResponsiveDialog>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="More hostel actions"
+              loading={loading}
+            />
+          }
+        >
+          <Ellipsis />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="min-w-56">
+          <DropdownMenuItem onClick={run} disabled={loading}>
+            <Download aria-hidden="true" />
+            Import from college site
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
   );
 }

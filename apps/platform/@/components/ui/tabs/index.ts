@@ -1,7 +1,7 @@
-export { Tabs, TabsList, TabsTrigger, TabsContent } from "./tabs";
+export { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 export {
-  tabsFrame,
-  type TabsVariant,
-  type TabsSize,
   type TabsOrientation,
+  type TabsSize,
+  type TabsVariant,
+  tabsFrame,
 } from "./variants";

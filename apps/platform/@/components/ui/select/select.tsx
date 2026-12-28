@@ -47,11 +47,10 @@ export function Select({
   );
 }
 
-/** Decision (product): `placeholder` is required so an empty select never renders blank. */
 export function SelectValue({
   className,
   ...props
-}: ComponentProps<typeof SelectPrimitive.Value> & { placeholder: ReactNode }) {
+}: ComponentProps<typeof SelectPrimitive.Value>) {
   return (
     <SelectPrimitive.Value
       data-slot="select-value"

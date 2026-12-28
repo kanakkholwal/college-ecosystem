@@ -15,7 +15,7 @@ export const pagination = tv({
   variants: {
     size: {
       // Square links on the control ladder; min-w lets long page numbers widen them.
-      sm: { link: "h-8 min-w-8 rounded-md px-1.5 text-xs [&_svg]:size-3.5" },
+      sm: { link: "h-8 min-w-8 rounded-md px-1.5 text-md [&_svg]:size-3.5" },
       default: { link: "h-9 min-w-9 rounded-lg px-1.5 text-sm [&_svg]:size-4" },
       lg: { link: "h-10 min-w-10 rounded-lg px-2 text-sm [&_svg]:size-4" },
       xl: {

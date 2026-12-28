@@ -6,7 +6,7 @@ import { Link } from "~/lib/router";
 import { useSearchParams } from "~/lib/router";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import { z } from "zod";
 import {
   Form,

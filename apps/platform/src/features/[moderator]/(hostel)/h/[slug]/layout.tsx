@@ -1,6 +1,7 @@
 import { HostelCookieSetter } from "app/[moderator]/dashboards/dashboard-client";
 import { notFound } from "@tanstack/react-router";
 import { AccessNotice } from "@/components/application/hostel/ui";
+import { HostelWorkspaceHeader } from "@/components/application/hostel/workspace";
 import { checkHostelManagerFn } from "~/lib/hostel-access.fn";
 import { useServerData } from "~/lib/query";
 
@@ -27,9 +28,10 @@ export default function HostelLayout({ children, params }: HostelLayoutProps) {
   }
 
   return (
-    <>
+    <div className="@container flex flex-col gap-8">
+      <HostelWorkspaceHeader hostel={access.hostel} moderator={moderator} />
       {children}
       {moderator !== "chief_warden" && <HostelCookieSetter hostelSlug={slug} />}
-    </>
+    </div>
   );
 }

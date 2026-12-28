@@ -1,30 +1,38 @@
 import {
+  ArrowLeft,
   Ban,
   CircleCheck,
   FileSpreadsheet,
   SearchX,
+  TriangleAlert,
   Users,
 } from "lucide-react";
-import { Link } from "~/lib/router";
 import { Suspense } from "react";
 import {
-  EmptyNote,
-  SectionError,
-} from "@/components/application/dashboard/primitives";
-import {
   campusFormat,
+  DataFrame,
+  FrameFooter,
+  FrameRowsSkeleton,
+  FrameState,
+  MobileRow,
+  MobileRows,
+  Pill,
   TableFrame,
   Td,
   Th,
 } from "@/components/application/hostel/ui";
-import { HeaderBar } from "@/components/common/header-bar";
+import {
+  WorkspaceHead,
+  WorkspacePage,
+} from "@/components/application/hostel/workspace";
 import { ButtonLink } from "@/components/utils/link";
-import { getHostelResidents } from "~/actions/hostel.core";
-import { ImportResidents, ResidentSearch } from "./client";
+import { getHostelResidents, type HostelResident } from "~/actions/hostel.core";
 import { useServerData } from "~/lib/query";
-import { ResidentsSkeleton } from "./loading";
+import { Link } from "~/lib/router";
+import { ImportResidents, ResidentToolbar } from "./client";
 
 type RawParams = Record<string, string | string[] | undefined>;
+type Filters = { query: string; status: string | null; room: string | null };
 
 const one = (value: string | string[] | undefined) =>
   Array.isArray(value) ? value[0] : value;
@@ -39,21 +47,25 @@ export default function ResidentsPage({
   const [{ moderator, slug }, raw] = [params, searchParams];
   const importing = one(raw.view) === "import";
   const base = `/${moderator}/h/${slug}`;
-  const filters = {
+  const filters: Filters = {
     query: (one(raw.query) ?? "").trim().toLowerCase(),
     status: one(raw.status) ?? null,
     room: one(raw.room) ?? null,
   };
 
   return (
-    <div className="@container flex flex-col gap-6">
-      <HeaderBar
-        Icon={Users}
-        titleNode="Residents"
-        descriptionNode="Students allotted to this hostel, their rooms and outpass access."
-        actionNode={
+    <WorkspacePage>
+      <WorkspaceHead
+        title={importing ? "Import residents" : "Residents"}
+        description={
+          importing
+            ? "Existing residents keep their room and get the new CGPI."
+            : "Students allotted to this hostel, their rooms and outpass access."
+        }
+        actions={
           importing ? (
             <ButtonLink href={`${base}/students`} variant="outline">
+              <ArrowLeft aria-hidden="true" />
               Back to residents
             </ButtonLink>
           ) : (
@@ -67,38 +79,63 @@ export default function ResidentsPage({
       {importing ? (
         <ImportResidents slug={slug} />
       ) : (
-        <>
-          <ResidentSearch />
-          <Suspense
-            key={JSON.stringify(filters)}
-            fallback={<ResidentsSkeleton />}
-          >
-            <ResidentsTable slug={slug} base={base} filters={filters} />
+        <DataFrame label="Residents" toolbar={<ResidentToolbar />}>
+          <Suspense fallback={<FrameRowsSkeleton rows={8} />}>
+            <ResidentsBody slug={slug} base={base} filters={filters} />
           </Suspense>
-        </>
+        </DataFrame>
       )}
-    </div>
+    </WorkspacePage>
   );
 }
 
-function ResidentsTable({
+const isBarred = (r: HostelResident, now: number) =>
+  r.banned && (!r.bannedTill || new Date(r.bannedTill).getTime() > now);
+
+function matches(r: HostelResident & { barred: boolean }, f: Filters) {
+  const q = f.query;
+  if (
+    q &&
+    !r.name.toLowerCase().includes(q) &&
+    !r.rollNumber.toLowerCase().includes(q) &&
+    !r.roomNumber.toLowerCase().includes(q)
+  ) {
+    return false;
+  }
+  if (f.status === "banned" && !r.barred) return false;
+  if (f.status === "active" && r.barred) return false;
+  if (f.room === "unknown" && r.roomNumber !== "UNKNOWN") return false;
+  if (f.room === "assigned" && r.roomNumber === "UNKNOWN") return false;
+  return true;
+}
+
+// Filters run over the cached list, so changing one never refetches.
+function ResidentsBody({
   slug,
   base,
   filters,
 }: {
   slug: string;
   base: string;
-  filters: { query: string; status: string | null; room: string | null };
+  filters: Filters;
 }) {
-  const res = useServerData(
-    ["students/page/ResidentsTable", slug, base, filters],
-    () => getHostelResidents(slug)
+  const res = useServerData(["hostel-residents", slug], () =>
+    getHostelResidents(slug)
   );
-  if (!res.ok) return <SectionError what="Residents" />;
+  if (!res.ok) {
+    return (
+      <FrameState
+        tone="error"
+        icon={<TriangleAlert />}
+        title="Residents couldn't load"
+        description="Refresh the page to try again."
+      />
+    );
+  }
 
   if (res.data.length === 0) {
     return (
-      <EmptyNote
+      <FrameState
         icon={<Users />}
         title="No residents yet"
         description="Import a sheet of roll numbers, names and CGPI to add residents."
@@ -113,33 +150,12 @@ function ResidentsTable({
 
   const now = Date.now();
   const rows = res.data
-    .map((r) => ({
-      ...r,
-      barred:
-        r.banned && (!r.bannedTill || new Date(r.bannedTill).getTime() > now),
-    }))
-    .filter((r) => {
-      const q = filters.query;
-      if (
-        q &&
-        !r.name.toLowerCase().includes(q) &&
-        !r.rollNumber.toLowerCase().includes(q) &&
-        !r.roomNumber.toLowerCase().includes(q)
-      ) {
-        return false;
-      }
-      if (filters.status === "banned" && !r.barred) return false;
-      if (filters.status === "active" && r.barred) return false;
-      if (filters.room === "unknown" && r.roomNumber !== "UNKNOWN")
-        return false;
-      if (filters.room === "assigned" && r.roomNumber === "UNKNOWN")
-        return false;
-      return true;
-    });
+    .map((r) => ({ ...r, barred: isBarred(r, now) }))
+    .filter((r) => matches(r, filters));
 
   if (rows.length === 0) {
     return (
-      <EmptyNote
+      <FrameState
         icon={<SearchX />}
         title="No residents match"
         description={`None of the ${res.data.length} residents match that search.`}
@@ -153,17 +169,19 @@ function ResidentsTable({
   }
 
   const summary = `${rows.length} of ${res.data.length} residents`;
+  const logHref = (id: string) => `${base}/outpass-logs/${id}`;
   return (
-    <section aria-label="Residents" className="flex flex-col gap-3">
-      <p className="text-body text-muted-foreground" aria-live="polite">
-        {summary}
-      </p>
-      <TableFrame caption={summary}>
+    <>
+      <TableFrame
+        caption={summary}
+        variant="tile"
+        className="hidden @2xl:block"
+      >
         <thead>
           <tr>
             <Th>Resident</Th>
             <Th>Room</Th>
-            <Th className="hidden @2xl:table-cell">CGPI</Th>
+            <Th>CGPI</Th>
             <Th>Outpass access</Th>
           </tr>
         </thead>
@@ -171,27 +189,15 @@ function ResidentsTable({
           {rows.map((r) => (
             <tr
               key={r._id}
-              className="group/row transition-colors duration-150 hover:bg-muted"
+              className="group/row transition-colors duration-150 hover:bg-muted/50"
             >
               <Td>
-                <Link
-                  href={`${base}/outpass-logs/${r._id}`}
-                  className="block rounded-sm font-medium text-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {r.name}
-                </Link>
-                <span className="block font-mono text-caption text-muted-foreground">
-                  {r.rollNumber}
-                </span>
+                <ResidentName resident={r} href={logHref(r._id)} />
               </Td>
               <Td className="whitespace-nowrap">
-                {r.roomNumber === "UNKNOWN" ? (
-                  <span className="text-muted-foreground">Not set</span>
-                ) : (
-                  <span className="font-mono">{r.roomNumber}</span>
-                )}
+                <Room value={r.roomNumber} />
               </Td>
-              <Td className="hidden tabular-nums @2xl:table-cell">
+              <Td className="tabular-nums">
                 {r.cgpi !== null ? (
                   r.cgpi.toFixed(2)
                 ) : (
@@ -199,34 +205,86 @@ function ResidentsTable({
                 )}
               </Td>
               <Td>
-                {r.barred ? (
-                  <span className="inline-flex items-center gap-1.5 font-medium text-destructive">
-                    <Ban className="size-4" aria-hidden="true" />
-                    Barred
-                    {r.bannedTill && (
-                      <span className="font-normal text-muted-foreground">
-                        until{" "}
-                        {campusFormat(r.bannedTill, {
-                          day: "numeric",
-                          month: "short",
-                        })}
-                      </span>
-                    )}
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 text-foreground">
-                    <CircleCheck
-                      className="size-4 text-success"
-                      aria-hidden="true"
-                    />
-                    Allowed
-                  </span>
-                )}
+                <Access barred={r.barred} till={r.bannedTill} />
               </Td>
             </tr>
           ))}
         </tbody>
       </TableFrame>
-    </section>
+      <MobileRows label={summary}>
+        {rows.map((r) => (
+          <MobileRow key={r._id}>
+            <div className="flex items-start justify-between gap-3">
+              <ResidentName resident={r} href={logHref(r._id)} />
+              <Access barred={r.barred} till={r.bannedTill} />
+            </div>
+            <p className="text-body text-muted-foreground">
+              Room <Room value={r.roomNumber} />
+              {r.cgpi !== null && (
+                <>
+                  , CGPI{" "}
+                  <span className="tabular-nums text-foreground">
+                    {r.cgpi.toFixed(2)}
+                  </span>
+                </>
+              )}
+            </p>
+          </MobileRow>
+        ))}
+      </MobileRows>
+      <FrameFooter>
+        <span aria-live="polite">{summary}</span>
+      </FrameFooter>
+    </>
+  );
+}
+
+function ResidentName({
+  resident,
+  href,
+}: {
+  resident: HostelResident;
+  href: string;
+}) {
+  return (
+    <span className="block min-w-0">
+      <Link
+        href={href}
+        className="block truncate rounded-sm font-medium text-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {resident.name}
+      </Link>
+      <span className="block font-mono text-caption text-muted-foreground">
+        {resident.rollNumber}
+      </span>
+    </span>
+  );
+}
+
+function Room({ value }: { value: string }) {
+  return value === "UNKNOWN" ? (
+    <span className="text-muted-foreground">not set</span>
+  ) : (
+    <span className="font-mono text-foreground">{value}</span>
+  );
+}
+
+function Access({ barred, till }: { barred: boolean; till: string | null }) {
+  if (!barred) {
+    return (
+      <Pill Icon={CircleCheck} tone="text-success">
+        Allowed
+      </Pill>
+    );
+  }
+  return (
+    <Pill Icon={Ban} tone="text-destructive">
+      Barred
+      {till && (
+        <span className="font-normal text-muted-foreground">
+          until {campusFormat(till, { day: "numeric", month: "short" })}
+        </span>
+      )}
+    </Pill>
   );
 }

@@ -1,12 +1,12 @@
-export { type ScrollAreaProps, ScrollArea } from "./scroll-area";
+export { ScrollArea, type ScrollAreaProps } from "./scroll-area";
 export {
-  scrollArea,
-  type ScrollAreaScrollbar,
+  readEdges,
+  SCROLL_FADE,
+  type ScrollAreaFade,
   type ScrollAreaGutter,
   type ScrollAreaOrientation,
-  type ScrollAreaFade,
-  SCROLL_FADE,
+  type ScrollAreaScrollbar,
   type ScrollEdges,
-  readEdges,
+  scrollArea,
   writeFade,
 } from "./variants";

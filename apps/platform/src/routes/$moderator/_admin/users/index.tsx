@@ -4,10 +4,12 @@ import Page from "~/features/[moderator]/(admin)/users/page";
 import { metadata } from "~/features/[moderator]/(admin)/users/page.meta";
 import { metadataHead } from "~/lib/seo";
 import NotFound from "~/features/[moderator]/not-found";
+import Pending from "~/features/[moderator]/(admin)/users/loading";
 
 export const Route = createFileRoute("/$moderator/_admin/users/")({
   head: () => metadataHead(metadata),
   notFoundComponent: NotFound,
+  pendingComponent: Pending,
   component: RouteComponent,
 });
 

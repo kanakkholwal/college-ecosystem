@@ -4,10 +4,10 @@ export const avatar = tv({
   base: "group/avatar relative inline-grid shrink-0 place-items-center bg-card",
   variants: {
     size: {
-      sm: "size-8 text-xs",
-      default: "size-10 text-sm",
-      lg: "size-14 text-base",
-      xl: "size-20 text-xl",
+      sm: "size-6 text-2xs",
+      default: "size-8 text-xs",
+      lg: "size-10 text-sm",
+      xl: "size-14 text-base",
     },
     shape: {
       circle: "rounded-full",
@@ -19,7 +19,7 @@ export const avatar = tv({
     { shape: "square", size: "sm", class: "rounded-md" },
     { shape: "square", size: "default", class: "rounded-lg" },
     { shape: "square", size: "lg", class: "rounded-xl" },
-    { shape: "square", size: "xl", class: "rounded-3xl" },
+    { shape: "square", size: "xl", class: "rounded-2xl" },
   ],
   defaultVariants: { size: "default", shape: "circle" },
 });

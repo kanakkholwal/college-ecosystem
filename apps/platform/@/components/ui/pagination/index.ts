@@ -1,11 +1,11 @@
 export {
   Pagination,
   PaginationContent,
+  PaginationEllipsis,
   PaginationItem,
   PaginationLink,
-  PaginationPrevious,
   PaginationNext,
-  PaginationEllipsis,
+  PaginationPrevious,
 } from "./pagination";
 export { paginationRange } from "./range";
-export { pagination, type PaginationSize } from "./variants";
+export { type PaginationSize, pagination } from "./variants";

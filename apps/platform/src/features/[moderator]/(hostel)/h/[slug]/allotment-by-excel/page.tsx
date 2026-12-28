@@ -10,9 +10,13 @@ import {
 } from "lucide-react";
 import { useParams } from "~/lib/router";
 import { useId, useMemo, useState } from "react";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import { readSheet as readXlsxFile } from "read-excel-file/browser";
-import { HeaderBar } from "@/components/common/header-bar";
+import { FileDrop, FRAME, TILE } from "@/components/application/hostel/ui";
+import {
+  WorkspaceHead,
+  WorkspacePage,
+} from "@/components/application/hostel/workspace";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -193,11 +197,10 @@ export default function AllotmentByExcelPage() {
   };
 
   return (
-    <div className="@container flex flex-col gap-6">
-      <HeaderBar
-        Icon={FileSpreadsheet}
-        titleNode="Allot rooms from a sheet"
-        descriptionNode="Upload a fresher list, describe the rooms, and download a room-wise allotment grouped by state."
+    <WorkspacePage>
+      <WorkspaceHead
+        title="Allot rooms from a sheet"
+        description="Upload a fresher list, describe the rooms, and download a room-wise allotment grouped by state."
       />
 
       <div className="grid grid-cols-1 items-start gap-10 @4xl:grid-cols-3">
@@ -208,27 +211,18 @@ export default function AllotmentByExcelPage() {
               An .xlsx sheet with one row per student and a header row.
             </FieldDescription>
             {!file ? (
-              <label
-                htmlFor={fileId}
-                className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl bg-card px-4 py-10 text-center transition-colors duration-150 hover:bg-muted has-focus-visible:ring-2 has-focus-visible:ring-ring"
-              >
-                <span className="flex size-10 items-center justify-center rounded-lg bg-background text-muted-foreground shadow-(--surface-shadow) dark:bg-popover">
-                  <FileSpreadsheet className="size-5" aria-hidden="true" />
-                </span>
-                <span className="text-body font-medium text-foreground">
-                  Choose an .xlsx file
-                </span>
-                <input
-                  id={fileId}
-                  type="file"
-                  accept=".xlsx"
-                  className="sr-only"
-                  onChange={(e) => handleExcelUpload(e.target.files?.[0])}
-                />
-              </label>
+              <FileDrop
+                id={fileId}
+                onFile={handleExcelUpload}
+                hint="Roll number, name, gender and state of eligibility columns are needed."
+              />
             ) : (
               <div className="flex items-center justify-between gap-3 rounded-2xl bg-card p-3 pl-4">
-                <div className="min-w-0">
+                <FileSpreadsheet
+                  className="size-5 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0 flex-1">
                   <p className="truncate text-body font-medium text-foreground">
                     {file.name}
                   </p>
@@ -431,30 +425,36 @@ export default function AllotmentByExcelPage() {
 
         <aside
           aria-labelledby="ready-heading"
-          className="flex flex-col gap-4 rounded-2xl bg-card p-5 @4xl:sticky @4xl:top-4"
+          className={cn(FRAME, "flex flex-col gap-1 @4xl:sticky @4xl:top-4")}
         >
           <h2
             id="ready-heading"
-            className="text-body-lg font-medium text-foreground"
+            className="px-3 pt-2 pb-1 text-body-lg font-medium text-foreground"
           >
             Before you run
           </h2>
-          <ul className="flex flex-col gap-2 text-body">
-            {checks.map((c) => (
+          <ol className="flex flex-col gap-1 text-body">
+            {checks.map((c, i) => (
               <li
                 key={c.label}
+                aria-current={
+                  !c.done && checks.slice(0, i).every((p) => p.done)
+                    ? "step"
+                    : undefined
+                }
                 className={cn(
-                  "flex items-center gap-2",
+                  TILE,
+                  "flex items-center gap-3 px-3 py-2.5",
                   c.done ? "text-foreground" : "text-muted-foreground"
                 )}
               >
                 {c.done ? (
                   <CircleCheck
-                    className="size-4 text-success"
+                    className="size-4 shrink-0 text-success"
                     aria-hidden="true"
                   />
                 ) : (
-                  <Circle className="size-4" aria-hidden="true" />
+                  <Circle className="size-4 shrink-0" aria-hidden="true" />
                 )}
                 <span>
                   {c.label}
@@ -464,24 +464,27 @@ export default function AllotmentByExcelPage() {
                 </span>
               </li>
             ))}
-          </ul>
+          </ol>
           {file && missing.length > 0 && (
-            <p className="text-caption text-muted-foreground">
+            <p className="px-3 pt-1 text-caption text-muted-foreground">
               Still to match: {missing.map((m) => m.label).join(", ")}
             </p>
           )}
-          <Button
-            variant="default"
-            onClick={handleSubmit}
-            disabled={loading || !ready}
-          >
-            {loading && (
-              <LoaderCircle className="animate-spin" aria-hidden="true" />
-            )}
-            {loading ? "Allotting" : "Run allotment"}
-          </Button>
+          <div className="p-1 pt-2">
+            <Button
+              variant="default"
+              className="w-full"
+              onClick={handleSubmit}
+              disabled={loading || !ready}
+            >
+              {loading && (
+                <LoaderCircle className="animate-spin" aria-hidden="true" />
+              )}
+              {loading ? "Allotting" : "Run allotment"}
+            </Button>
+          </div>
         </aside>
       </div>
-    </div>
+    </WorkspacePage>
   );
 }

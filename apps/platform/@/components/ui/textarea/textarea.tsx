@@ -10,8 +10,6 @@ export type { TextareaSize, TextareaVariant };
 
 export interface TextareaProps
   extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "size"> {
-  /** Decision (product): required so no field ships blank. */
-  placeholder: string;
   size?: TextareaSize;
   variant?: TextareaVariant;
   autoGrow?: boolean;

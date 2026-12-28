@@ -6,7 +6,7 @@ import { MailCheck } from "lucide-react";
 import { useSearchParams } from "~/lib/router";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import {

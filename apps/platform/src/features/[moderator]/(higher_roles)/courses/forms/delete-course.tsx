@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Loader2, Trash2 } from "lucide-react";
 import { useRouter } from "~/lib/router";
 import { useId, useState, useTransition } from "react";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import { removeCourse } from "../actions";
 
 export function DeleteCourse({

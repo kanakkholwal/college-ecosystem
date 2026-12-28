@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useRouter } from "~/lib/router";
 import { useId, useState, useTransition } from "react";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import { requestOutpass } from "~/actions/student.outpass";
 import {
   LOCAL_TRIP_REASONS,

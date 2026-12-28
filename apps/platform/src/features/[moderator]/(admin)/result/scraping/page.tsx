@@ -1,18 +1,22 @@
 import { ArrowLeft, RadioTower } from "lucide-react";
 import {
   DashboardRoot,
-  PanelSkeleton,
   SectionError,
 } from "@/components/application/dashboard/primitives";
 import { HeaderBar } from "@/components/common/header-bar";
 import { ErrorBoundaryWithSuspense } from "@/components/utils/error-boundary";
 import { ButtonLink } from "@/components/utils/link";
+import { useServerData } from "~/lib/query";
 import { getScrapeEstimates, listScrapeTasks } from "./actions";
 import { ScrapeConsole } from "./console";
-import { useServerData } from "~/lib/query";
-type PageProps = { params: { moderator: string } };
+import { ScrapeConsoleSkeleton } from "./loading";
 
-export default function ScrapeResultsPage({ params }: PageProps) {
+type PageProps = {
+  params: { moderator: string };
+  searchParams?: { list?: string };
+};
+
+export default function ScrapeResultsPage({ params, searchParams }: PageProps) {
   const { moderator } = params;
   return (
     <DashboardRoot>
@@ -21,28 +25,23 @@ export default function ScrapeResultsPage({ params }: PageProps) {
         titleNode="Scrape results"
         descriptionNode="Fetch results from the college site for a list of students. Progress streams live and stopped tasks can be resumed."
         actionNode={
-          <ButtonLink href={`/${moderator}/result`} variant="outline" size="sm">
+          <ButtonLink href={`/${moderator}/result`} variant="outline">
             <ArrowLeft aria-hidden="true" />
             Result tools
           </ButtonLink>
         }
       />
       <ErrorBoundaryWithSuspense
-        loadingFallback={
-          <div className="flex flex-col gap-10">
-            <PanelSkeleton rows={4} />
-            <PanelSkeleton rows={3} />
-          </div>
-        }
+        loadingFallback={<ScrapeConsoleSkeleton />}
         fallback={<SectionError what="The scraper" />}
       >
-        <ConsoleLoader />
+        <ConsoleLoader initialList={searchParams?.list} />
       </ErrorBoundaryWithSuspense>
     </DashboardRoot>
   );
 }
 
-function ConsoleLoader() {
+function ConsoleLoader({ initialList }: { initialList?: string }) {
   const [tasks, estimates] = useServerData(
     ["scraping/page/ConsoleLoader"],
     () => Promise.all([listScrapeTasks(), getScrapeEstimates()])
@@ -52,6 +51,7 @@ function ConsoleLoader() {
       initialTasks={tasks.ok ? tasks.data : []}
       historyError={tasks.ok ? null : `History is unavailable. ${tasks.error}`}
       estimates={estimates}
+      initialList={initialList}
     />
   );
 }

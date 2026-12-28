@@ -1,13 +1,12 @@
 "use client";
-import GithubStarDialog from "@/components/common/dialog.star";
-import { ThemeSwitcher } from "@/components/common/theme-switcher";
-import { Toaster } from "@/components/ui/sonner";
-import { all_themes } from "@/constants/theme";
-import { cn } from "@/lib/utils";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import { NuqsAdapter } from "nuqs/adapters/tanstack-router";
-import { APP_TOASTER_ID } from "@/lib/toast";
 import type React from "react";
+import GithubStarDialog from "@/components/common/dialog.star";
+import { ThemeSwitcher } from "@/components/common/theme-switcher";
+import { Toaster } from "@/components/ui/toast";
+import { all_themes } from "@/constants/theme";
+import { cn } from "@/lib/utils";
 import { ProgressBar } from "~/components/progress-bar";
 
 export function Provider({ children }: { children: React.ReactNode }) {
@@ -41,8 +40,7 @@ export function Provider({ children }: { children: React.ReactNode }) {
 
         <GithubStarDialog />
       </NextThemesProvider>
-      <Toaster id={APP_TOASTER_ID} position="top-center" duration={2500} />
-      <Toaster position="bottom-right" richColors />
+      <Toaster position="top-center" />
     </>
   );
 }

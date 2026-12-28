@@ -1,9 +1,11 @@
 import {
   createFileRoute,
+  type ErrorComponentProps,
   notFound,
   Outlet,
   rootRouteId,
 } from "@tanstack/react-router";
+import type { Session } from "~/auth";
 import { ALLOWED_ROLES } from "~/constants";
 import ErrorView from "~/features/[moderator]/error";
 import DashboardLayout from "~/features/[moderator]/layout";
@@ -55,8 +57,8 @@ export const Route = createFileRoute("/$moderator")({
       { name: "description", content: `Dashboard for ${params.moderator}` },
     ],
   }),
-  errorComponent: ErrorView,
-  notFoundComponent: NotFound,
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: RouteComponent,
 });
 
@@ -67,5 +69,36 @@ function RouteComponent() {
     <DashboardLayout moderator={moderator} session={session}>
       <Outlet />
     </DashboardLayout>
+  );
+}
+
+// Child routes without their own boundary bubble here, which replaces this route's
+// component; re-mount the shell so navigation survives an error or a 404.
+function WithShell({ children }: { children: React.ReactNode }) {
+  const { moderator } = Route.useParams();
+  const { session } = Route.useRouteContext() as { session?: Session | null };
+  if (!session) {
+    return <div className="px-4 md:px-6">{children}</div>;
+  }
+  return (
+    <DashboardLayout moderator={moderator} session={session}>
+      {children}
+    </DashboardLayout>
+  );
+}
+
+function RouteError(props: ErrorComponentProps) {
+  return (
+    <WithShell>
+      <ErrorView {...props} />
+    </WithShell>
+  );
+}
+
+function RouteNotFound() {
+  return (
+    <WithShell>
+      <NotFound />
+    </WithShell>
   );
 }

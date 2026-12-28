@@ -14,7 +14,7 @@ export default function ImportFreshersPage({ params }: PageProps) {
         titleNode="Import freshers"
         descriptionNode="Create records for a new batch from an Excel sheet. Rows are checked before anything is saved."
         actionNode={
-          <ButtonLink href={`/${moderator}/result`} variant="outline" size="sm">
+          <ButtonLink href={`/${moderator}/result`} variant="outline">
             <ArrowLeft aria-hidden="true" />
             Result tools
           </ButtonLink>

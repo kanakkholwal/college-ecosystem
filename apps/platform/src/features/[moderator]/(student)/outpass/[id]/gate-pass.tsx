@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Download } from "lucide-react";
 import { dynamic } from "~/lib/lazy";
 import { useRef, useState } from "react";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 
 const Barcode = dynamic(() => import("barcode-react"), {
   ssr: false,

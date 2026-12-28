@@ -1,11 +1,11 @@
 export {
   Sheet,
-  SheetTrigger,
-  SheetContent,
-  SheetHeader,
-  SheetFooter,
-  SheetTitle,
-  SheetDescription,
   SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
 } from "./sheet";
-export { sheet, type SheetVariant, type SheetSide } from "./variants";
+export { type SheetSide, type SheetVariant, sheet } from "./variants";

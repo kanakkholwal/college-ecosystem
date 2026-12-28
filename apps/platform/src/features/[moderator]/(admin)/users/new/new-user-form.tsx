@@ -32,7 +32,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Check } from "lucide-react";
 import { useRouter } from "~/lib/router";
 import { useForm } from "react-hook-form";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import * as z from "zod";
 import { authClient } from "~/auth/client";
 import { genderSchema, ROLES } from "~/constants";

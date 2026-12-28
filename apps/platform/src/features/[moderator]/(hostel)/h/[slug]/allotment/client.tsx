@@ -3,10 +3,10 @@
 import { Download, LoaderCircle, RefreshCw } from "lucide-react";
 import { useRouter } from "~/lib/router";
 import { useState } from "react";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
-import { ControlledResponsiveDialog } from "@/components/ui/responsive-dialog";
-import { cn } from "@/lib/utils";
+import { ControlledResponsiveDialog } from "@/components/common/responsive-dialog";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   distributeSlots,
   updateAllotmentProcess,
@@ -49,28 +49,30 @@ export function ProcessControl({
 
   return (
     <>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-body font-medium text-foreground">
+      <div className="flex max-w-full flex-col gap-2 overflow-x-auto">
+        <span
+          className="text-caption font-medium text-muted-foreground"
+          aria-hidden="true"
+        >
           Change status
-        </legend>
-        <div className="flex flex-wrap gap-2">
+        </span>
+        <ToggleGroup
+          variant="segmented"
+          label="Room selection status"
+          value={current}
+          disabled={busy}
+          onValueChange={(next) => {
+            if (typeof next !== "string" || !next || next === current) return;
+            setTarget(next as AllotmentStatus);
+          }}
+        >
           {ALLOTMENT_STATUSES.map((status) => (
-            <Button
-              key={status}
-              variant={status === current ? "outline" : "ghost"}
-              aria-pressed={status === current}
-              disabled={status === current}
-              onClick={() => setTarget(status)}
-              className={cn(
-                status === current &&
-                  "bg-primary/10 text-primary disabled:opacity-100"
-              )}
-            >
+            <ToggleGroupItem key={status} value={status}>
               {STATUS_COPY[status].label}
-            </Button>
+            </ToggleGroupItem>
           ))}
-        </div>
-      </fieldset>
+        </ToggleGroup>
+      </div>
       <ControlledResponsiveDialog
         open={target !== null}
         onOpenChange={(open) => !busy && !open && setTarget(null)}

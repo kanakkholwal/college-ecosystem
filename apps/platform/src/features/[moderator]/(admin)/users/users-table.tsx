@@ -1,6 +1,4 @@
-import { ROLES_ENUMS } from "~/constants";
 import { EmptyNote } from "@/components/application/dashboard/primitives";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ButtonLink } from "@/components/utils/link";
@@ -11,10 +9,9 @@ import {
   ArrowUpDown,
   ChevronLeft,
   ChevronRight,
-  CircleAlert,
-  CircleCheck,
   SearchX,
   TriangleAlert,
+  UserPlus,
   Users,
 } from "lucide-react";
 import { createServerFn } from "@tanstack/react-start";
@@ -22,21 +19,18 @@ import { getRequest } from "@tanstack/react-start/server";
 import { Link } from "~/lib/router";
 import { auth } from "~/auth";
 import { PageSizeSelect, UserRowActions } from "./users-controls";
-import { departmentShort, formatDate, initials, roleLabel } from "./shared";
+import {
+  departmentShort,
+  FRAME,
+  formatDate,
+  PAGE_SIZES,
+  roleLabel,
+  TILE,
+  toSearch,
+  type UsersQuery,
+} from "./shared";
+import { RolePills, UserAvatar, VerifiedPill } from "./ui";
 import { useServerData } from "~/lib/query";
-
-export const PAGE_SIZES: readonly number[] = [10, 20, 50, 100];
-export const SORT_FIELDS = ["name", "department", "createdAt"] as const;
-
-export type UsersQuery = {
-  query: string;
-  field: "email" | "name";
-  role: "admin" | "user" | null;
-  sort: (typeof SORT_FIELDS)[number];
-  dir: "asc" | "desc";
-  page: number;
-  size: number;
-};
 
 type Row = {
   id: string;
@@ -49,20 +43,6 @@ type Row = {
   emailVerified: boolean;
   createdAt: Date;
 };
-
-function toSearch(query: UsersQuery, patch: Partial<UsersQuery>) {
-  const next = { ...query, ...patch };
-  const params = new URLSearchParams();
-  if (next.query) params.set("query", next.query);
-  if (next.field !== "email") params.set("field", next.field);
-  if (next.role) params.set("role", next.role);
-  if (next.sort !== "createdAt") params.set("sort", next.sort);
-  if (next.dir !== "desc") params.set("dir", next.dir);
-  if (next.page > 1) params.set("page", String(next.page));
-  if (next.size !== PAGE_SIZES[0]) params.set("size", String(next.size));
-  const qs = params.toString();
-  return qs ? `?${qs}` : "?";
-}
 
 // better-auth's admin plugin rejects non-admin sessions inside listUsers.
 const fetchUsersFn = createServerFn({ method: "GET" })
@@ -120,6 +100,33 @@ async function fetchUsers(query: UsersQuery) {
   return { rows, total: res.total ?? rows.length };
 }
 
+/** Grey frame holding the list: heading row, then the white tile or the mobile rows. */
+function ListFrame({
+  meta,
+  children,
+}: {
+  meta?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <section
+      aria-labelledby="users-list-heading"
+      className={cn(FRAME, "flex flex-col gap-1")}
+    >
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2">
+        <h2
+          id="users-list-heading"
+          className="text-body-lg font-medium text-foreground"
+        >
+          Accounts
+        </h2>
+        {meta}
+      </div>
+      {children}
+    </section>
+  );
+}
+
 export function UsersResults({
   query,
   basePath,
@@ -132,24 +139,23 @@ export function UsersResults({
   );
   if (!data) {
     return (
-      <div
-        role="alert"
-        className="flex items-start gap-3 rounded-2xl bg-card p-5"
-      >
-        <TriangleAlert
-          className="mt-0.5 size-5 shrink-0 text-destructive"
-          aria-hidden="true"
-        />
-        <div className="space-y-1">
-          <p className="text-body font-medium text-foreground">
-            Users couldn't load
-          </p>
-          <p className="text-body text-muted-foreground">
-            Only accounts with the admin role can list users. If you are an
-            admin, refresh the page to try again.
-          </p>
+      <ListFrame>
+        <div role="alert" className={cn(TILE, "flex items-start gap-3 p-5")}>
+          <TriangleAlert
+            className="mt-0.5 size-5 shrink-0 text-destructive"
+            aria-hidden="true"
+          />
+          <div className="space-y-1">
+            <p className="text-body font-medium text-foreground">
+              Users couldn't load
+            </p>
+            <p className="text-body text-muted-foreground">
+              Only accounts with the admin role can list users. If you are an
+              admin, refresh the page to try again.
+            </p>
+          </div>
         </div>
-      </div>
+      </ListFrame>
     );
   }
 
@@ -157,8 +163,8 @@ export function UsersResults({
   const filtered = Boolean(query.query || query.role);
 
   if (rows.length === 0) {
-    if (total > 0) {
-      return (
+    const empty =
+      total > 0 ? (
         <EmptyNote
           icon={<SearchX />}
           title="This page is empty"
@@ -169,30 +175,38 @@ export function UsersResults({
             </ButtonLink>
           }
         />
+      ) : filtered ? (
+        <EmptyNote
+          icon={<SearchX />}
+          title="No users match"
+          description={
+            query.query
+              ? `Nothing matches "${query.query}" by ${query.field}. Check the spelling, or search by ${query.field === "name" ? "email" : "name"} instead.`
+              : "No accounts have this role."
+          }
+          action={
+            <ButtonLink href="?" variant="outline">
+              Clear search and filters
+            </ButtonLink>
+          }
+        />
+      ) : (
+        <EmptyNote
+          icon={<Users />}
+          title="No users yet"
+          description="Accounts appear here once people sign up or you add them."
+          action={
+            <ButtonLink href={`${basePath}/new`} variant="default">
+              <UserPlus aria-hidden="true" />
+              Add user
+            </ButtonLink>
+          }
+        />
       );
-    }
-    return filtered ? (
-      <EmptyNote
-        icon={<SearchX />}
-        title="No users match"
-        description="Check the spelling, or search by the other field from Filters."
-        action={
-          <ButtonLink href="?" variant="outline">
-            Clear search and filters
-          </ButtonLink>
-        }
-      />
-    ) : (
-      <EmptyNote
-        icon={<Users />}
-        title="No users yet"
-        description="Accounts appear here once people sign up or you add them."
-        action={
-          <ButtonLink href={`${basePath}/new`} variant="default">
-            Add user
-          </ButtonLink>
-        }
-      />
+    return (
+      <ListFrame>
+        <div className={TILE}>{empty}</div>
+      </ListFrame>
     );
   }
 
@@ -202,101 +216,110 @@ export function UsersResults({
   const summary = `Showing ${from.toLocaleString("en-IN")} to ${to.toLocaleString("en-IN")} of ${total.toLocaleString("en-IN")} users`;
 
   return (
-    <section aria-label="Users" className="flex flex-col gap-3">
-      <p className="text-body text-muted-foreground" aria-live="polite">
-        {summary}
-        {query.query && (
-          <>
-            {" "}
-            for <span className="text-foreground">"{query.query}"</span>
-          </>
-        )}
-        {query.role && <> with the {roleLabel(query.role)} role</>}
-      </p>
+    <div className="flex flex-col gap-3">
+      <ListFrame
+        meta={
+          <p className="text-body text-muted-foreground" aria-live="polite">
+            {summary}
+            {query.query && (
+              <>
+                {" "}
+                for <span className="text-foreground">"{query.query}"</span>
+              </>
+            )}
+            {query.role && <> with the {roleLabel(query.role)} role</>}
+          </p>
+        }
+      >
+        <UserRows rows={rows} basePath={basePath} />
 
-      <UserCards rows={rows} basePath={basePath} />
-
-      <div className="hidden overflow-clip rounded-2xl bg-card @2xl:block">
-        <table className="w-full border-separate border-spacing-0 text-body">
-          <caption className="sr-only">{summary}</caption>
-          <thead>
-            <tr>
-              <SortHeader label="User" field="name" query={query} />
-              <Th>Role</Th>
-              <SortHeader
-                label="Department"
-                field="department"
-                query={query}
-                className="hidden @5xl:table-cell"
-              />
-              <Th className="hidden @3xl:table-cell">Email</Th>
-              <SortHeader label="Joined" field="createdAt" query={query} />
-              <Th className="w-14">
-                <span className="sr-only">Actions</span>
-              </Th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => {
-              const href = `${basePath}/${row.id}`;
-              return (
-                <tr
-                  key={row.id}
-                  className="transition-colors duration-150 hover:bg-muted [&:last-child>td]:border-b-0"
-                >
-                  <Td>
-                    <div className="flex min-w-0 items-center gap-3">
-                      <UserAvatar row={row} />
-                      <div className="min-w-0">
-                        <Link
-                          href={href}
-                          className="block truncate rounded-sm font-medium text-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                          {row.name}
-                        </Link>
-                        <p className="truncate text-caption text-muted-foreground">
-                          {row.email}
-                        </p>
+        <div className={cn(TILE, "hidden overflow-x-auto @2xl:block")}>
+          <table className="w-full border-separate border-spacing-0 text-body">
+            <caption className="sr-only">{summary}</caption>
+            <thead>
+              <tr>
+                <SortHeader label="User" field="name" query={query} />
+                <Th>Role</Th>
+                <SortHeader
+                  label="Department"
+                  field="department"
+                  query={query}
+                  className="hidden @5xl:table-cell"
+                />
+                <Th className="hidden @3xl:table-cell">Email</Th>
+                <SortHeader label="Joined" field="createdAt" query={query} />
+                <Th className="w-14">
+                  <span className="sr-only">Actions</span>
+                </Th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => {
+                const href = `${basePath}/${row.id}`;
+                return (
+                  <tr
+                    key={row.id}
+                    className="group/row transition-colors duration-150 hover:bg-card"
+                  >
+                    <Td>
+                      <div className="flex min-w-0 items-center gap-3">
+                        <UserAvatar name={row.name} image={row.image} />
+                        <div className="min-w-0">
+                          <Link
+                            href={href}
+                            className="block truncate rounded-sm font-medium text-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            {row.name}
+                          </Link>
+                          <p className="truncate text-caption text-muted-foreground">
+                            {row.email}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  </Td>
-                  <Td>
-                    <Roles row={row} />
-                  </Td>
-                  <Td className="hidden @5xl:table-cell">
-                    <span
-                      className="text-muted-foreground"
-                      title={row.department}
-                    >
-                      {departmentShort(row.department)}
-                    </span>
-                  </Td>
-                  <Td className="hidden @3xl:table-cell">
-                    <Verification verified={row.emailVerified} />
-                  </Td>
-                  <Td className="whitespace-nowrap tabular-nums text-muted-foreground">
-                    {formatDate(row.createdAt)}
-                  </Td>
-                  <Td className="text-right">
-                    <UserRowActions
-                      id={row.id}
-                      name={row.name}
-                      email={row.email}
-                      href={href}
-                    />
-                  </Td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+                    </Td>
+                    <Td>
+                      <div className="flex flex-wrap items-center gap-1">
+                        <RolePills
+                          role={row.role}
+                          otherRoles={row.otherRoles}
+                        />
+                      </div>
+                    </Td>
+                    <Td className="hidden @5xl:table-cell">
+                      <span
+                        className="text-muted-foreground"
+                        title={row.department}
+                      >
+                        {departmentShort(row.department)}
+                      </span>
+                    </Td>
+                    <Td className="hidden @3xl:table-cell">
+                      <VerifiedPill verified={row.emailVerified} />
+                    </Td>
+                    <Td className="whitespace-nowrap tabular-nums text-muted-foreground">
+                      {formatDate(row.createdAt)}
+                    </Td>
+                    <Td className="text-right">
+                      <UserRowActions
+                        id={row.id}
+                        name={row.name}
+                        email={row.email}
+                        href={href}
+                      />
+                    </Td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </ListFrame>
 
       <nav
         aria-label="Pagination"
         className="flex flex-wrap items-center justify-between gap-3"
       >
-        <PageSizeSelect value={query.size} sizes={PAGE_SIZES} />
+        <PageSizeSelect query={query} sizes={PAGE_SIZES} />
         <div className="flex items-center gap-2">
           <span className="text-body tabular-nums text-muted-foreground">
             Page {query.page} of {pageCount}
@@ -317,7 +340,7 @@ export function UsersResults({
           </PageLink>
         </div>
       </nav>
-    </section>
+    </div>
   );
 }
 
@@ -330,7 +353,7 @@ function Th({
     <th
       scope="col"
       className={cn(
-        "sticky top-0 z-10 h-11 border-b border-border bg-card px-4 text-left text-caption font-medium text-muted-foreground",
+        "h-11 whitespace-nowrap border-b border-border px-4 text-left text-caption font-medium text-muted-foreground",
         className
       )}
       {...props}
@@ -350,7 +373,7 @@ function Td({
   return (
     <td
       className={cn(
-        "max-w-72 border-b border-border px-4 py-3 align-middle",
+        "max-w-72 border-b border-border px-4 py-3 align-middle group-last/row:border-b-0",
         className
       )}
     >
@@ -435,82 +458,25 @@ function PageLink({
   );
 }
 
-function UserAvatar({ row }: { row: Row }) {
+function UserRows({ rows, basePath }: { rows: Row[]; basePath: string }) {
   return (
-    <Avatar className="size-9 shrink-0">
-      {row.image && <AvatarImage src={row.image} alt="" />}
-      <AvatarFallback className="bg-muted text-caption font-medium text-muted-foreground">
-        {initials(row.name)}
-      </AvatarFallback>
-    </Avatar>
-  );
-}
-
-function Roles({ row }: { row: Row }) {
-  const extra = row.otherRoles.filter((role) => role !== row.role);
-  return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <span
-        className={cn(
-          "inline-flex h-6 items-center rounded-full px-2 text-caption font-medium",
-          row.role === ROLES_ENUMS.ADMIN
-            ? "bg-primary/10 text-primary"
-            : "bg-muted text-foreground"
-        )}
-      >
-        {roleLabel(row.role)}
-      </span>
-      {extra.slice(0, 2).map((role) => (
-        <span
-          key={role}
-          className="inline-flex h-6 items-center rounded-full bg-muted px-2 text-caption text-muted-foreground"
-        >
-          {roleLabel(role)}
-        </span>
-      ))}
-      {extra.length > 2 && (
-        <span
-          className="text-caption text-muted-foreground"
-          title={extra.slice(2).map(roleLabel).join(", ")}
-        >
-          +{extra.length - 2} more
-        </span>
-      )}
-    </div>
-  );
-}
-
-function Verification({ verified }: { verified: boolean }) {
-  const Glyph = verified ? CircleCheck : CircleAlert;
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 whitespace-nowrap",
-        verified ? "text-success" : "text-warning"
-      )}
-    >
-      <Glyph className="size-4" aria-hidden="true" />
-      {verified ? "Verified" : "Not verified"}
-    </span>
-  );
-}
-
-function UserCards({ rows, basePath }: { rows: Row[]; basePath: string }) {
-  return (
-    <ul className="flex flex-col gap-2 @2xl:hidden">
+    <ul className="flex flex-col gap-1 @2xl:hidden">
       {rows.map((row) => {
         const href = `${basePath}/${row.id}`;
         return (
           <li
             key={row.id}
-            className="relative flex items-start gap-3 rounded-2xl bg-card p-4 transition-colors duration-150 has-[a:hover]:bg-muted"
+            className={cn(
+              TILE,
+              "relative flex items-start gap-3 p-3 transition-colors duration-150 has-[a:hover]:bg-muted dark:has-[a:hover]:bg-muted"
+            )}
           >
-            <UserAvatar row={row} />
-            <div className="min-w-0 flex-1 space-y-2">
+            <UserAvatar name={row.name} image={row.image} />
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
               <div className="min-w-0">
                 <Link
                   href={href}
-                  className="block truncate rounded-sm font-medium text-foreground outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                  className="block truncate rounded-sm font-medium text-foreground outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
                 >
                   {row.name}
                 </Link>
@@ -518,13 +484,16 @@ function UserCards({ rows, basePath }: { rows: Row[]; basePath: string }) {
                   {row.email}
                 </p>
               </div>
-              <Roles row={row} />
-              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-muted-foreground">
-                <Verification verified={row.emailVerified} />
-                <span>Joined {formatDate(row.createdAt)}</span>
+              <div className="flex flex-wrap items-center gap-1">
+                <RolePills role={row.role} otherRoles={row.otherRoles} />
+                <VerifiedPill verified={row.emailVerified} />
+              </div>
+              <p className="text-caption text-muted-foreground">
+                {row.department && <>{departmentShort(row.department)} · </>}
+                Joined {formatDate(row.createdAt)}
               </p>
             </div>
-            <div className="relative z-10 -mr-1 -mt-1">
+            <div className="relative z-10 -mt-1 -mr-1">
               <UserRowActions
                 id={row.id}
                 name={row.name}
@@ -544,33 +513,50 @@ export function UsersResultsSkeleton({ rows }: { rows: number }) {
   return (
     <div className="flex flex-col gap-3" aria-busy="true">
       <span className="sr-only">Loading users</span>
-      <Skeleton className="h-5 w-56 bg-muted" />
-      <div className="flex flex-col gap-2 @2xl:hidden">
-        {Array.from({ length: Math.min(count, 5) }, (_, i) => (
-          <Skeleton
-            // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder list
-            key={i}
-            className="h-28 w-full rounded-2xl"
-          />
-        ))}
-      </div>
-      <div className="hidden rounded-2xl bg-card @2xl:block">
-        <div className="h-11 border-b border-border" />
-        {Array.from({ length: count }, (_, i) => (
-          <div
-            // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder list
-            key={i}
-            className="flex items-center gap-3 border-b border-border px-4 py-3 last:border-b-0"
-          >
-            <Skeleton className="size-9 rounded-full bg-muted" />
-            <div className="flex-1 space-y-1.5">
-              <Skeleton className="h-4 w-40 bg-muted" />
-              <Skeleton className="h-3 w-56 bg-muted" />
+      <div className={cn(FRAME, "flex flex-col gap-1")}>
+        <div className="flex min-h-11 items-center justify-between gap-4 px-4 py-2">
+          <Skeleton className="h-5 w-24" />
+          <Skeleton className="h-4 w-48" />
+        </div>
+        <div className="flex flex-col gap-1 @2xl:hidden">
+          {Array.from({ length: Math.min(count, 5) }, (_, i) => (
+            <div
+              // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder list
+              key={i}
+              className={cn(TILE, "flex items-start gap-3 p-3")}
+            >
+              <Skeleton className="size-10 rounded-full" />
+              <div className="flex flex-1 flex-col gap-2">
+                <Skeleton className="h-4 w-40" />
+                <Skeleton className="h-3 w-52" />
+                <Skeleton className="h-6 w-28 rounded-full" />
+              </div>
             </div>
-            <Skeleton className="h-6 w-16 rounded-full bg-muted" />
-            <Skeleton className="hidden h-4 w-24 bg-muted @3xl:block" />
-          </div>
-        ))}
+          ))}
+        </div>
+        <div className={cn(TILE, "hidden @2xl:block")}>
+          <div className="h-11 border-b border-border" />
+          {Array.from({ length: count }, (_, i) => (
+            <div
+              // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder list
+              key={i}
+              className="flex items-center gap-3 border-b border-border px-4 py-3 last:border-b-0"
+            >
+              <Skeleton className="size-10 rounded-full" />
+              <div className="flex-1 space-y-1.5">
+                <Skeleton className="h-4 w-40" />
+                <Skeleton className="h-3 w-56" />
+              </div>
+              <Skeleton className="h-6 w-16 rounded-full" />
+              <Skeleton className="hidden h-6 w-20 rounded-full @3xl:block" />
+              <Skeleton className="h-4 w-24" />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <Skeleton className="h-9 w-40" />
+        <Skeleton className="h-8 w-40" />
       </div>
     </div>
   );

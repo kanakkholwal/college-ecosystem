@@ -14,7 +14,7 @@ import {
 import { useParams, useRouter } from "~/lib/router";
 import type React from "react";
 import { useRef } from "react";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import {
   createTimeTable,
   deleteTimeTable,

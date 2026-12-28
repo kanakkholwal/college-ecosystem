@@ -2,10 +2,10 @@
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ControlledResponsiveDialog } from "@/components/ui/responsive-dialog";
+import { ControlledResponsiveDialog } from "@/components/common/responsive-dialog";
 import { Plus } from "lucide-react";
 import { useId, useState, useTransition } from "react";
-import toast from "@/lib/toast";
+import { toast } from "@/components/ui/toast";
 import { createAttendance } from "~/actions/student.record_personal";
 import {
   type AttendanceSubjectInput,

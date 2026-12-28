@@ -11,12 +11,14 @@ import {
 } from "lucide-react";
 import { parseAsString, useQueryState } from "nuqs";
 import { useCallback, useRef, useState } from "react";
-import toast from "@/lib/toast";
-import { EmptyNote } from "@/components/application/dashboard/primitives";
+import { toast } from "@/components/ui/toast";
 import {
+  FRAME,
+  FrameState,
   OutpassStatusTag,
   REASON_LABEL,
   shortDateTime,
+  TILE,
 } from "@/components/application/hostel/ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -142,57 +144,64 @@ export default function OutpassVerifier() {
           e.preventDefault();
           if (term) search(term);
         }}
-        className="flex h-16 items-center gap-2 rounded-2xl bg-card px-2 focus-within:ring-2 focus-within:ring-ring"
+        className={cn(FRAME, "flex")}
       >
-        <ScanBarcode
-          className="ml-2 size-5 shrink-0 text-muted-foreground"
-          aria-hidden="true"
-        />
-        <label htmlFor="gate-search" className="sr-only">
-          Roll number or outpass barcode
-        </label>
-        <Input
-          ref={inputRef}
-          id="gate-search"
-          autoFocus
-          autoComplete="off"
-          autoCapitalize="characters"
-          inputMode="text"
-          value={term ?? ""}
-          onChange={(e) => {
-            setTerm(e.target.value || null);
-            // The card belongs to the last lookup, not to what is being typed now.
-            setCurrent(null);
-            setHistory([]);
-            setSearched(false);
-          }}
-          placeholder="Roll number, or scan the pass"
-          className="h-12 flex-1 border-none bg-transparent px-2 font-mono text-body-lg shadow-none focus-visible:ring-0 dark:bg-transparent"
-        />
-        {term && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={clear}
-            aria-label="Clear"
-          >
-            <X aria-hidden="true" />
-          </Button>
-        )}
-        <Button
-          type="submit"
-          variant="default"
-          size="lg"
-          disabled={loading || !term}
-        >
-          {loading ? (
-            <LoaderCircle className="animate-spin" aria-hidden="true" />
-          ) : (
-            <Search aria-hidden="true" />
+        <div
+          className={cn(
+            TILE,
+            "flex h-16 flex-1 items-center gap-2 px-2 focus-within:ring-2 focus-within:ring-ring"
           )}
-          <span className="hidden @sm:inline">Look up</span>
-        </Button>
+        >
+          <ScanBarcode
+            className="ml-2 size-5 shrink-0 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <label htmlFor="gate-search" className="sr-only">
+            Roll number or outpass barcode
+          </label>
+          <Input
+            ref={inputRef}
+            id="gate-search"
+            autoFocus
+            autoComplete="off"
+            autoCapitalize="characters"
+            inputMode="text"
+            value={term ?? ""}
+            onChange={(e) => {
+              setTerm(e.target.value || null);
+              // The card belongs to the last lookup, not to what is being typed now.
+              setCurrent(null);
+              setHistory([]);
+              setSearched(false);
+            }}
+            placeholder="Roll number, or scan the pass"
+            className="h-12 flex-1 border-none bg-transparent px-2 font-mono text-body-lg shadow-none focus-visible:ring-0 dark:bg-transparent"
+          />
+          {term && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={clear}
+              aria-label="Clear"
+            >
+              <X aria-hidden="true" />
+            </Button>
+          )}
+          <Button
+            type="submit"
+            variant="default"
+            size="lg"
+            disabled={loading || !term}
+          >
+            {loading ? (
+              <LoaderCircle className="animate-spin" aria-hidden="true" />
+            ) : (
+              <Search aria-hidden="true" />
+            )}
+            <span className="hidden @sm:inline">Look up</span>
+          </Button>
+        </div>
       </form>
 
       {error && (
@@ -209,99 +218,106 @@ export default function OutpassVerifier() {
       )}
 
       {loading && !current && (
-        <div className="flex flex-col gap-3" aria-busy="true">
+        <div className={cn(FRAME, "flex flex-col gap-1")} aria-busy="true">
           <span className="sr-only">Looking up</span>
-          <Skeleton className="h-40 rounded-2xl bg-muted" />
-          <Skeleton className="h-16 rounded-2xl bg-muted" />
+          <div className={cn(TILE, "flex flex-col gap-4 p-5")}>
+            <Skeleton className="h-7 w-56" />
+            <Skeleton className="h-5 w-32" />
+            <Skeleton className="h-16 w-full rounded-xl" />
+          </div>
         </div>
       )}
 
       {!loading && !error && !current && (
-        <EmptyNote
-          icon={<ScanBarcode />}
-          title={searched ? "No outpass found" : "Ready to scan"}
-          description={
-            searched
-              ? "This student has no outpasses. Check the roll number."
-              : "Scan the barcode on the student's pass or type their roll number."
-          }
-        />
+        <div className={FRAME}>
+          <FrameState
+            icon={<ScanBarcode />}
+            title={searched ? "No outpass found" : "Ready to scan"}
+            description={
+              searched
+                ? "This student has no outpasses. Check the roll number."
+                : "Scan the barcode on the student's pass or type their roll number."
+            }
+          />
+        </div>
       )}
 
       {current && action && (
         <section
           aria-live="polite"
           aria-label="Outpass at the gate"
-          className="flex flex-col gap-5 rounded-2xl bg-card p-5"
+          className={FRAME}
         >
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h2 className="truncate text-heading-sm font-medium text-foreground">
-                {current.student?.name ?? "Unknown student"}
-              </h2>
-              <p className="font-mono text-body-lg text-muted-foreground">
-                {current.student?.rollNumber}
-              </p>
-              <p className="text-body text-muted-foreground">
-                {current.hostel?.name}, room {current.roomNumber}
-              </p>
+          <div className={cn(TILE, "flex flex-col gap-5 p-5")}>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="truncate text-heading-sm font-medium text-foreground">
+                  {current.student?.name ?? "Unknown student"}
+                </h2>
+                <p className="font-mono text-body-lg text-muted-foreground">
+                  {current.student?.rollNumber}
+                </p>
+                <p className="text-body text-muted-foreground">
+                  {current.hostel?.name}, room {current.roomNumber}
+                </p>
+              </div>
+              <OutpassStatusTag
+                status={current.status}
+                className="h-8 px-3 text-body"
+              />
             </div>
-            <OutpassStatusTag
-              status={current.status}
-              className="h-8 px-3 text-body"
-            />
+
+            <dl className="grid grid-cols-2 gap-1 rounded-xl bg-card p-1 text-body @xl:grid-cols-4">
+              <Fact
+                label="Reason"
+                value={REASON_LABEL[current.reason] ?? current.reason}
+              />
+              <Fact label="Going to" value={current.address} />
+              <Fact
+                label={current.actualOutTime ? "Exited" : "Planned exit"}
+                value={shortDateTime(
+                  current.actualOutTime ?? current.expectedOutTime
+                )}
+              />
+              <Fact
+                label={current.actualInTime ? "Returned" : "Back by"}
+                value={shortDateTime(
+                  current.actualInTime ?? current.expectedInTime
+                )}
+              />
+            </dl>
+
+            {!("reason" in action) ? (
+              <Button
+                variant="default"
+                onClick={() => log(action.kind)}
+                disabled={updating}
+                className="h-16 w-full text-body-lg [&>svg]:size-6"
+              >
+                {updating ? (
+                  <LoaderCircle className="animate-spin" aria-hidden="true" />
+                ) : action.kind === "exit" ? (
+                  <LogOut aria-hidden="true" />
+                ) : (
+                  <LogIn aria-hidden="true" />
+                )}
+                {action.kind === "exit" ? "Log exit" : "Log return"}
+              </Button>
+            ) : (
+              <p
+                role="status"
+                className={cn(
+                  "flex min-h-16 items-center gap-3 rounded-xl px-4 text-body-lg font-medium",
+                  action.kind === "blocked"
+                    ? "bg-destructive/5 text-destructive dark:bg-destructive/10"
+                    : "bg-muted text-foreground"
+                )}
+              >
+                <CircleAlert className="size-6 shrink-0" aria-hidden="true" />
+                {action.reason}
+              </p>
+            )}
           </div>
-
-          <dl className="grid grid-cols-2 gap-3 text-body @xl:grid-cols-4">
-            <Fact
-              label="Reason"
-              value={REASON_LABEL[current.reason] ?? current.reason}
-            />
-            <Fact label="Going to" value={current.address} />
-            <Fact
-              label={current.actualOutTime ? "Exited" : "Planned exit"}
-              value={shortDateTime(
-                current.actualOutTime ?? current.expectedOutTime
-              )}
-            />
-            <Fact
-              label={current.actualInTime ? "Returned" : "Back by"}
-              value={shortDateTime(
-                current.actualInTime ?? current.expectedInTime
-              )}
-            />
-          </dl>
-
-          {!("reason" in action) ? (
-            <Button
-              variant="default"
-              onClick={() => log(action.kind)}
-              disabled={updating}
-              className="h-16 w-full text-body-lg [&>svg]:size-6"
-            >
-              {updating ? (
-                <LoaderCircle className="animate-spin" aria-hidden="true" />
-              ) : action.kind === "exit" ? (
-                <LogOut aria-hidden="true" />
-              ) : (
-                <LogIn aria-hidden="true" />
-              )}
-              {action.kind === "exit" ? "Log exit" : "Log return"}
-            </Button>
-          ) : (
-            <p
-              role="status"
-              className={cn(
-                "flex min-h-16 items-center gap-3 rounded-xl px-4 text-body-lg font-medium",
-                action.kind === "blocked"
-                  ? "bg-destructive/5 text-destructive dark:bg-destructive/10"
-                  : "bg-background text-foreground shadow-(--surface-shadow) dark:bg-popover"
-              )}
-            >
-              <CircleAlert className="size-6 shrink-0" aria-hidden="true" />
-              {action.reason}
-            </p>
-          )}
         </section>
       )}
 
@@ -313,13 +329,16 @@ export default function OutpassVerifier() {
           >
             Earlier passes
           </h2>
-          <ul className="divide-y divide-border rounded-2xl bg-card">
+          <ul className={cn(FRAME, "flex flex-col gap-1")}>
             {history.slice(1).map((pass) => (
               <li key={pass._id}>
                 <button
                   type="button"
                   onClick={() => setCurrent(pass)}
-                  className="flex w-full flex-wrap items-center justify-between gap-2 px-4 py-3 text-left outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                  className={cn(
+                    TILE,
+                    "flex w-full flex-wrap items-center justify-between gap-2 px-4 py-3 text-left outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-muted"
+                  )}
                 >
                   <span className="text-body text-foreground">
                     {REASON_LABEL[pass.reason] ?? pass.reason}
@@ -340,7 +359,7 @@ export default function OutpassVerifier() {
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div className="min-w-0">
+    <div className={cn(TILE, "min-w-0 px-3 py-2")}>
       <dt className="text-caption text-muted-foreground">{label}</dt>
       <dd className="truncate font-medium text-foreground" title={value}>
         {value}

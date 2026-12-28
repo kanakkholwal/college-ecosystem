@@ -1,3 +1,4 @@
+/** First and last always shown; the window follows the current page. */
 export function paginationRange(page: number, total: number, siblings = 1) {
   const out: (number | "gap")[] = [];
   const from = Math.max(2, page - siblings);

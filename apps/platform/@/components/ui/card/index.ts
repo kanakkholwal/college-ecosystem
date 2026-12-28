@@ -1,10 +1,10 @@
 export {
   Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
   CardAction,
   CardContent,
+  CardDescription,
   CardFooter,
+  CardHeader,
+  CardTitle,
 } from "./card";
-export { cardFrame, type CardVariant } from "./variants";
+export { type CardVariant, cardFrame } from "./variants";

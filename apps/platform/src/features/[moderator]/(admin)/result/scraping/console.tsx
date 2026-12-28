@@ -6,37 +6,39 @@ import {
   CheckCircle2,
   CircleSlash,
   Clock,
+  Ellipsis,
   History,
   Loader2,
-  MoreHorizontal,
   Play,
   RefreshCw,
   Trash2,
   XCircle,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
-import {
-  EmptyNote,
-  Panel,
-} from "@/components/application/dashboard/primitives";
+import { toast } from "@/components/ui/toast";
+import { EmptyNote } from "@/components/application/dashboard/primitives";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ControlledResponsiveDialog } from "@/components/ui/responsive-dialog";
+import { ControlledResponsiveDialog } from "@/components/common/responsive-dialog";
 import { cn } from "@/lib/utils";
 import { callAction } from "../_components/call-action";
 import { ConfirmDialog } from "../_components/confirm-dialog";
 import {
+  AlertTile,
   CountTile,
   ErrorTable,
-  InlineError,
+  FRAME,
   JobProgress,
-  StepIndicator,
+  StatStrip,
+  StatusPill,
+  Stepper,
+  TILE,
 } from "../_components/job-ui";
 import { clearScrapeTasks, deleteScrapeTask, listScrapeTasks } from "./actions";
 import {
@@ -53,9 +55,13 @@ const SSE_PATH = "/api/admin/results/scrape-sse";
 // The server emits task_status once per batch of 5 scrapes; keep-alive comments aren't visible to EventSource.
 const SILENCE_LIMIT_MS = 90_000;
 const MAX_RECONNECTS = 3;
-const STEPS = ["Choose list", "Review", "Run", "Summary"];
+const STEPS = [
+  { label: "Configure", hint: "Pick who to scrape" },
+  { label: "Run", hint: "Live progress" },
+  { label: "Review", hint: "Results and failures" },
+];
 
-type Phase = "choose" | "review" | "running" | "summary";
+type Phase = "configure" | "running" | "summary";
 type RunMode = "start" | "resume" | "retry";
 type Outcome =
   | { kind: "completed" }
@@ -64,6 +70,7 @@ type Outcome =
   | { kind: "failed"; message: string };
 
 type Baseline = { processed: number; total: number | null };
+type RunStart = { at: number; processed: number };
 
 function failuresOf(task: TaskData) {
   const reasons = new Map(
@@ -82,14 +89,24 @@ function listLabel(value: string) {
   return LIST_LABELS[value] ?? value.replaceAll("_", " ");
 }
 
+function isListType(value: string | undefined): value is ListType {
+  return LIST_OPTIONS.some((option) => option.value === value);
+}
+
+const started = (task: TaskData) =>
+  formatDistanceToNow(new Date(task.startTime), { addSuffix: true });
+
 export function ScrapeConsole({
   initialTasks,
   historyError,
   estimates,
+  initialList,
 }: {
   initialTasks: TaskData[];
   historyError: string | null;
   estimates: Record<string, number | null>;
+  /** From `?list=`, so a link can open the console on a list. */
+  initialList?: string;
 }) {
   const esRef = useRef<EventSource | null>(null);
   const watchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -97,8 +114,10 @@ export function ScrapeConsole({
   const attemptsRef = useRef(0);
   const taskRef = useRef<TaskData | null>(null);
 
-  const [phase, setPhase] = useState<Phase>("choose");
-  const [listType, setListType] = useState<ListType>(LIST_TYPE.BACKLOG);
+  const [phase, setPhase] = useState<Phase>("configure");
+  const [listType, setListType] = useState<ListType>(
+    isListType(initialList) ? initialList : LIST_TYPE.BACKLOG
+  );
   const [mode, setMode] = useState<RunMode>("start");
   const [task, setTask] = useState<TaskData | null>(null);
   const [baseline, setBaseline] = useState<Baseline>({
@@ -116,6 +135,7 @@ export function ScrapeConsole({
     | null
   >(null);
   const [failuresFor, setFailuresFor] = useState<TaskData | null>(null);
+  const [runStart, setRunStart] = useState<RunStart | null>(null);
 
   const running = phase === "running";
 
@@ -277,6 +297,10 @@ export function ScrapeConsole({
         ? { processed: source.processed, total: source.failedRollNos.length }
         : { processed: 0, total: null }
     );
+    setRunStart({
+      at: Date.now(),
+      processed: runMode === "resume" ? (source?.processed ?? 0) : 0,
+    });
     setPhase("running");
     toast.info(
       runMode === "start" ? "Building the queue" : "Reconnecting to the task"
@@ -298,7 +322,7 @@ export function ScrapeConsole({
     finish({ kind: "stopped" });
   };
 
-  const stepIndex = { choose: 0, review: 1, running: 2, summary: 3 }[phase];
+  const stepIndex = { configure: 0, running: 1, summary: 2 }[phase];
   const selected = LIST_OPTIONS.find((o) => o.value === listType);
   const estimate = estimates[listType];
   const resumable = history.find(
@@ -310,44 +334,37 @@ export function ScrapeConsole({
 
   return (
     <div className="flex flex-col gap-10">
-      <Panel as="section" className="flex flex-col gap-6">
-        <StepIndicator steps={STEPS} current={stepIndex} label="Scrape steps" />
+      <section aria-label="Scrape task" className="flex flex-col gap-6">
+        <Stepper steps={STEPS} current={stepIndex} label="Scrape steps" />
 
-        {phase === "choose" && (
-          <form
-            className="flex flex-col gap-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              setPhase("review");
-            }}
-          >
-            <fieldset className="flex flex-col gap-3">
-              <legend className="mb-3 text-body-lg font-medium text-foreground">
+        {phase === "configure" && selected && (
+          <div className="grid grid-cols-1 items-start gap-6 @5xl:grid-cols-[minmax(0,1fr)_20rem]">
+            <fieldset className="flex min-w-0 flex-col gap-3">
+              <legend className="mb-3 text-subheading font-medium text-foreground">
                 Which students should be scraped?
               </legend>
-              <div className="grid grid-cols-1 gap-2 @3xl:grid-cols-2">
+              <div className={cn(FRAME, "flex flex-col gap-1")}>
                 {LIST_OPTIONS.map((option) => {
                   const count = estimates[option.value];
+                  const active = listType === option.value;
                   return (
                     <label
                       key={option.value}
                       className={cn(
-                        "flex cursor-pointer items-start gap-3 rounded-xl p-4 transition-colors duration-150 has-focus-visible:ring-2 has-focus-visible:ring-ring",
-                        listType === option.value
-                          ? "bg-primary/10"
-                          : "bg-background shadow-(--surface-shadow) hover:bg-foreground/[0.04] dark:bg-popover"
+                        "flex cursor-pointer items-start gap-3 rounded-xl px-4 py-3 transition-colors duration-150 has-focus-visible:ring-2 has-focus-visible:ring-ring",
+                        active ? TILE : "hover:bg-muted"
                       )}
                     >
                       <input
                         type="radio"
                         name="list_type"
                         value={option.value}
-                        checked={listType === option.value}
+                        checked={active}
                         onChange={() => setListType(option.value)}
                         className="mt-1 size-4 accent-(--primary)"
                       />
-                      <span className="flex min-w-0 flex-1 flex-col gap-1">
-                        <span className="flex flex-wrap items-baseline justify-between gap-2">
+                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                           <span className="text-body font-medium text-foreground">
                             {option.label}
                           </span>
@@ -366,80 +383,86 @@ export function ScrapeConsole({
                 })}
               </div>
             </fieldset>
-            <div className="flex justify-end">
-              <Button type="submit" variant="default">
-                Review
-              </Button>
-            </div>
-          </form>
-        )}
 
-        {phase === "review" && selected && (
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
-              <h2 className="text-body-lg font-medium text-foreground">
-                {selected.label}
-              </h2>
-              <p className="text-body text-muted-foreground">
-                {selected.description}
-              </p>
-            </div>
-            <dl className="grid grid-cols-1 gap-2 @xl:grid-cols-3">
-              <CountTile
-                label="Roll numbers to scrape"
-                value={
-                  typeof estimate === "number" ? estimate : "Known after start"
-                }
-              />
-              <CountTile label="Scraped in parallel" value={5} />
-              <CountTile label="Writes to" value="Stored results" />
-            </dl>
-            <ul className="flex flex-col gap-2 rounded-xl bg-background p-4 text-body text-foreground shadow-(--surface-shadow) dark:bg-popover">
-              <li>
-                Each record found on the college site has its semesters
-                replaced; new roll numbers are created.
-              </li>
-              <li>
-                Keep this page open. Closing it or pressing Stop pauses the
-                task; you can resume it from the history below.
-              </li>
-              <li>Ranks are not recalculated automatically afterwards.</li>
-            </ul>
-            {estimate === 0 && (
-              <InlineError>
-                No records match this list right now, so the server will refuse
-                to start.
-              </InlineError>
-            )}
-            {resumable && (
-              <p className="text-body text-muted-foreground">
-                A stopped task for this list still has{" "}
-                {resumable.queue.length.toLocaleString("en-IN")} roll numbers
-                queued.{" "}
-                <button
-                  type="button"
-                  className="font-medium text-primary underline-offset-4 hover:underline"
-                  onClick={() =>
-                    begin("resume", resumable, resumable.list_type)
+            <aside
+              aria-labelledby="scrape-ready-heading"
+              className="flex flex-col gap-4 @5xl:sticky @5xl:top-4"
+            >
+              <div className={cn(FRAME, "flex flex-col gap-1")}>
+                <h2
+                  id="scrape-ready-heading"
+                  className="px-4 pt-3 pb-2 text-body-lg font-medium text-foreground"
+                >
+                  {selected.label}
+                </h2>
+                <dl
+                  className={cn(
+                    TILE,
+                    "flex flex-col divide-y divide-border px-4 py-1 text-body"
+                  )}
+                >
+                  <FactRow
+                    label="Roll numbers"
+                    value={
+                      typeof estimate === "number"
+                        ? estimate.toLocaleString("en-IN")
+                        : "Known after start"
+                    }
+                  />
+                  <FactRow label="In parallel" value="5" />
+                  <FactRow label="Writes to" value="Stored results" />
+                </dl>
+                <ul className="flex list-disc flex-col gap-1.5 px-4 pt-2 pb-3 pl-8 text-caption text-muted-foreground">
+                  <li>
+                    Each record found on the college site has its semesters
+                    replaced; new roll numbers are created.
+                  </li>
+                  <li>
+                    Keep this page open. Closing it or pressing Stop pauses the
+                    task; you can resume it from the history.
+                  </li>
+                  <li>Ranks are not recalculated automatically afterwards.</li>
+                </ul>
+              </div>
+              {estimate === 0 && (
+                <AlertTile title="Nothing to scrape">
+                  No records match this list right now, so the server will
+                  refuse to start.
+                </AlertTile>
+              )}
+              {resumable && (
+                <AlertTile
+                  tone="info"
+                  icon={History}
+                  title="A stopped task can pick up instead"
+                  action={
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        begin("resume", resumable, resumable.list_type)
+                      }
+                    >
+                      <Play aria-hidden="true" />
+                      Resume it
+                    </Button>
                   }
                 >
-                  Resume it instead
-                </button>
-              </p>
-            )}
-            <div className="flex flex-wrap justify-end gap-2">
-              <Button variant="outline" onClick={() => setPhase("choose")}>
-                Back
-              </Button>
+                  {resumable.queue.length.toLocaleString("en-IN")} roll numbers
+                  are still queued for this list.
+                </AlertTile>
+              )}
               <Button
                 variant="default"
+                size="lg"
+                className="w-full"
                 disabled={estimate === 0}
                 onClick={() => begin("start", null, listType)}
               >
                 <Play aria-hidden="true" />
                 Start scraping
               </Button>
-            </div>
+            </aside>
           </div>
         )}
 
@@ -448,6 +471,7 @@ export function ScrapeConsole({
             task={task}
             mode={mode}
             baseline={baseline}
+            runStart={runStart}
             reconnecting={reconnecting}
             onStop={stop}
           />
@@ -463,25 +487,30 @@ export function ScrapeConsole({
               taskRef.current = null;
               setTask(null);
               setOutcome(null);
-              setPhase("choose");
+              setPhase("configure");
             }}
           />
         )}
-      </Panel>
+      </section>
 
       <section
         aria-labelledby="history-heading"
-        className="flex flex-col gap-4"
+        className={cn(FRAME, "flex flex-col gap-1")}
       >
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="space-y-1">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-3 pb-2">
+          <div className="min-w-0">
             <h2
               id="history-heading"
-              className="text-subheading font-medium text-foreground"
+              className="flex items-center gap-2 text-body-lg font-medium text-foreground"
             >
               History
+              {history.length > 0 && (
+                <span className="inline-flex h-6 items-center rounded-full bg-muted px-2 text-caption font-medium tabular-nums">
+                  {history.length}
+                </span>
+              )}
             </h2>
-            <p className="text-body text-muted-foreground">
+            <p className="text-caption text-muted-foreground">
               The 20 most recent tasks. Stopped tasks can be resumed.
             </p>
           </div>
@@ -495,23 +524,30 @@ export function ScrapeConsole({
             Clear history
           </Button>
         </div>
-        {historyNote && <InlineError>{historyNote}</InlineError>}
-        {history.length === 0 ? (
-          <EmptyNote
-            icon={<History aria-hidden="true" />}
-            title="No scrape tasks yet"
-            description="Tasks you start above are logged here with their failures."
-          />
-        ) : (
-          <HistoryTable
-            tasks={history}
-            disabled={running}
-            onResume={(t) => setConfirm({ kind: "resume", task: t })}
-            onRetry={(t) => setConfirm({ kind: "retry", task: t })}
-            onDelete={(t) => setConfirm({ kind: "delete", task: t })}
-            onShowFailures={setFailuresFor}
-          />
+        {historyNote && (
+          <AlertTile title="History may be out of date">
+            {historyNote}
+          </AlertTile>
         )}
+        <div className={TILE}>
+          {history.length === 0 ? (
+            <EmptyNote
+              className="bg-transparent"
+              icon={<History aria-hidden="true" />}
+              title="No scrape tasks yet"
+              description="Tasks you start above are logged here with their failures."
+            />
+          ) : (
+            <HistoryTable
+              tasks={history}
+              disabled={running}
+              onResume={(t) => setConfirm({ kind: "resume", task: t })}
+              onRetry={(t) => setConfirm({ kind: "retry", task: t })}
+              onDelete={(t) => setConfirm({ kind: "delete", task: t })}
+              onShowFailures={setFailuresFor}
+            />
+          )}
+        </div>
       </section>
 
       <ControlledResponsiveDialog
@@ -520,12 +556,14 @@ export function ScrapeConsole({
         title="Failed roll numbers"
         description={
           failuresFor
-            ? `${listLabel(failuresFor.list_type)}, started ${formatDistanceToNow(new Date(failuresFor.startTime), { addSuffix: true })}`
+            ? `${listLabel(failuresFor.list_type)}, started ${started(failuresFor)}`
             : undefined
         }
         className="sm:max-w-2xl"
       >
-        {failuresFor && <ErrorTable errors={failuresOf(failuresFor)} />}
+        {failuresFor && (
+          <ErrorTable errors={failuresOf(failuresFor)} noun="roll number" />
+        )}
       </ControlledResponsiveDialog>
 
       <ConfirmDialog
@@ -538,7 +576,7 @@ export function ScrapeConsole({
         }
         description={
           confirm && "task" in confirm
-            ? `${listLabel(confirm.task.list_type)}, started ${formatDistanceToNow(new Date(confirm.task.startTime), { addSuffix: true })}.`
+            ? `${listLabel(confirm.task.list_type)}, started ${started(confirm.task)}.`
             : ""
         }
         consequences={
@@ -606,23 +644,49 @@ export function ScrapeConsole({
   );
 }
 
+function FactRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 py-2.5">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="text-right font-medium tabular-nums text-foreground">
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+function useNow(running: boolean) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!running) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [running]);
+  return now;
+}
+
 function RunView({
   task,
   mode,
   baseline,
+  runStart,
   reconnecting,
   onStop,
 }: {
   task: TaskData | null;
   mode: RunMode;
   baseline: Baseline;
+  runStart: RunStart | null;
   reconnecting: number | null;
   onStop: () => void;
 }) {
+  const now = useNow(true);
   const total = mode === "retry" ? baseline.total : task?.processable || null;
   const done = task
     ? Math.max(0, task.processed - (mode === "retry" ? baseline.processed : 0))
     : 0;
+  const remaining =
+    total !== null ? Math.max(0, total - done) : (task?.queue?.length ?? 0);
   const label = reconnecting
     ? `Reconnecting, attempt ${reconnecting} of ${MAX_RECONNECTS}`
     : !task
@@ -631,11 +695,31 @@ function RunView({
         ? "Retrying failed roll numbers"
         : `Scraping ${listLabel(task.list_type)}`;
 
+  // A resume counts from where the task stood, so the rate reflects this run only.
+  const minutes = runStart ? (now - runStart.at) / 60_000 : 0;
+  const doneThisRun = runStart
+    ? Math.max(0, (task?.processed ?? 0) - runStart.processed)
+    : 0;
+  const perMinute =
+    mode !== "retry" && minutes > 0.1 && doneThisRun > 0
+      ? doneThisRun / minutes
+      : mode === "retry" && minutes > 0.1 && done > 0
+        ? done / minutes
+        : null;
+  const eta =
+    perMinute && remaining > 0 ? Math.ceil(remaining / perMinute) : null;
+
   return (
     <div className="flex flex-col gap-4" aria-live="polite">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-body-lg font-medium text-foreground">{label}</h2>
+          <h2 className="flex items-center gap-2 text-subheading font-medium text-foreground">
+            <Loader2
+              className="size-5 animate-spin text-primary motion-reduce:animate-none"
+              aria-hidden="true"
+            />
+            {label}
+          </h2>
           <p className="font-mono text-caption text-muted-foreground">
             {task?._id ? `Task ${task._id}` : "Waiting for the server"}
           </p>
@@ -644,24 +728,45 @@ function RunView({
           Stop
         </Button>
       </div>
-      <JobProgress done={done} total={total} label="Roll numbers processed" />
-      <dl className="grid grid-cols-2 gap-2 @xl:grid-cols-4">
-        <CountTile label="In queue" value={task?.queue?.length ?? 0} />
-        <CountTile label="Processed" value={done} />
-        <CountTile
-          label="Succeeded"
-          value={task?.success ?? 0}
-          tone="success"
-        />
-        <CountTile
-          label="Failed"
-          value={task?.failed ?? 0}
-          tone={(task?.failed ?? 0) > 0 ? "destructive" : "neutral"}
-        />
-      </dl>
+      {reconnecting !== null && (
+        <AlertTile tone="warning" title="The stream dropped">
+          Reconnecting to the same task, attempt {reconnecting} of{" "}
+          {MAX_RECONNECTS}. Nothing is scraped twice.
+        </AlertTile>
+      )}
+      <div className={cn(FRAME, "flex flex-col gap-1")}>
+        <div className="rounded-xl bg-background p-4 dark:bg-popover">
+          <JobProgress
+            done={done}
+            total={total}
+            label="Roll numbers processed"
+          />
+        </div>
+        <dl
+          aria-label="Live counts"
+          className="grid grid-cols-2 gap-1 @xl:grid-cols-4"
+        >
+          <CountTile
+            label="Done"
+            value={done}
+            hint={`${(task?.success ?? 0).toLocaleString("en-IN")} succeeded`}
+          />
+          <CountTile
+            label="Failed"
+            value={task?.failed ?? 0}
+            tone={(task?.failed ?? 0) > 0 ? "destructive" : "neutral"}
+            hint="Reasons in the review"
+          />
+          <CountTile label="Remaining" value={remaining} hint="In the queue" />
+          <CountTile
+            label="Rate"
+            value={perMinute ? `${perMinute.toFixed(1)}/min` : "Measuring"}
+            hint={eta ? `About ${eta} min left` : "Roll numbers per minute"}
+          />
+        </dl>
+      </div>
       <p className="text-caption text-muted-foreground">
-        Counts update after every 5 roll numbers. Failure reasons appear in the
-        summary.
+        Counts update after every 5 roll numbers.
       </p>
     </div>
   );
@@ -688,40 +793,38 @@ function SummaryView({
     lost: "Connection lost",
     failed: "The server stopped the task",
   }[outcome.kind];
-  const Glyph =
+  const tone =
     outcome.kind === "completed"
-      ? CheckCircle2
+      ? "success"
       : outcome.kind === "stopped"
-        ? CircleSlash
-        : XCircle;
+        ? "neutral"
+        : "destructive";
 
   return (
     <div className="flex flex-col gap-4" aria-live="polite">
-      <div className="flex items-start gap-3">
-        <Glyph
-          className={cn(
-            "mt-0.5 size-5 shrink-0",
-            outcome.kind === "completed" && "text-success",
-            outcome.kind === "stopped" && "text-muted-foreground",
-            (outcome.kind === "lost" || outcome.kind === "failed") &&
-              "text-destructive"
-          )}
-          aria-hidden="true"
-        />
-        <div className="min-w-0">
-          <h2 className="text-body-lg font-medium text-foreground">{title}</h2>
-          {"message" in outcome && (
-            <p className="text-body text-muted-foreground">{outcome.message}</p>
-          )}
-          {outcome.kind === "stopped" && queued > 0 && (
-            <p className="text-body text-muted-foreground">
-              {queued.toLocaleString("en-IN")} roll numbers are still queued.
-            </p>
-          )}
-        </div>
-      </div>
+      <AlertTile
+        tone={tone}
+        icon={
+          outcome.kind === "completed"
+            ? CheckCircle2
+            : outcome.kind === "stopped"
+              ? CircleSlash
+              : XCircle
+        }
+        title={title}
+      >
+        {"message" in outcome && <p>{outcome.message}</p>}
+        {outcome.kind !== "completed" && queued > 0 && (
+          <p>{queued.toLocaleString("en-IN")} roll numbers are still queued.</p>
+        )}
+        {outcome.kind === "completed" && (
+          <p>
+            Recalculate ranks on the results page when you are done scraping.
+          </p>
+        )}
+      </AlertTile>
       {task && (
-        <dl className="grid grid-cols-2 gap-2 @xl:grid-cols-4">
+        <StatStrip label="Task totals">
           <CountTile label="Planned" value={task.processable} />
           <CountTile label="Processed" value={task.processed} />
           <CountTile label="Succeeded" value={task.success} tone="success" />
@@ -730,19 +833,15 @@ function SummaryView({
             value={task.failed}
             tone={task.failed > 0 ? "destructive" : "neutral"}
           />
-        </dl>
+        </StatStrip>
       )}
-      {failures.length > 0 && <ErrorTable errors={failures} />}
+      {failures.length > 0 && (
+        <ErrorTable errors={failures} noun="roll number" />
+      )}
       <div className="flex flex-wrap justify-end gap-2">
         <Button variant="outline" onClick={onNew}>
           Start another task
         </Button>
-        {task?._id && outcome.kind !== "completed" && queued > 0 && (
-          <Button variant="default" onClick={() => onResume(task)}>
-            <Play aria-hidden="true" />
-            Resume
-          </Button>
-        )}
         {task?._id && failures.length > 0 && (
           <Button
             variant={outcome.kind === "completed" ? "default" : "outline"}
@@ -752,174 +851,223 @@ function SummaryView({
             Retry {failures.length} failed
           </Button>
         )}
+        {task?._id && outcome.kind !== "completed" && queued > 0 && (
+          <Button variant="default" onClick={() => onResume(task)}>
+            <Play aria-hidden="true" />
+            Resume
+          </Button>
+        )}
       </div>
     </div>
   );
 }
 
-function StatusLabel({ status }: { status: string }) {
-  const map: Record<
-    string,
-    { label: string; Icon: typeof Clock; tone: string }
-  > = {
-    [TASK_STATUS.COMPLETED]: {
-      label: "Completed",
-      Icon: CheckCircle2,
-      tone: "text-success",
-    },
-    [TASK_STATUS.SCRAPING]: {
-      label: "Running",
-      Icon: Loader2,
-      tone: "text-primary",
-    },
-    [TASK_STATUS.CANCELLED]: {
-      label: "Stopped",
-      Icon: CircleSlash,
-      tone: "text-muted-foreground",
-    },
-    [TASK_STATUS.FAILED]: {
-      label: "Failed",
-      Icon: XCircle,
-      tone: "text-destructive",
-    },
-  };
-  const entry = map[status] ?? {
+const STATUS_META: Record<
+  string,
+  { label: string; Icon: typeof Clock; tone: string; spin?: boolean }
+> = {
+  [TASK_STATUS.COMPLETED]: {
+    label: "Completed",
+    Icon: CheckCircle2,
+    tone: "text-success",
+  },
+  [TASK_STATUS.SCRAPING]: {
+    label: "Running",
+    Icon: Loader2,
+    tone: "text-primary",
+    spin: true,
+  },
+  [TASK_STATUS.CANCELLED]: {
+    label: "Stopped",
+    Icon: CircleSlash,
+    tone: "text-muted-foreground",
+  },
+  [TASK_STATUS.FAILED]: {
+    label: "Failed",
+    Icon: XCircle,
+    tone: "text-destructive",
+  },
+};
+
+function TaskStatus({ status }: { status: string }) {
+  const meta = STATUS_META[status] ?? {
     label: status.replaceAll("_", " "),
     Icon: Clock,
     tone: "text-muted-foreground",
   };
   return (
-    <span className="inline-flex items-center gap-1.5 text-body text-foreground">
-      <entry.Icon className={cn("size-4", entry.tone)} aria-hidden="true" />
-      {entry.label}
-    </span>
+    <StatusPill
+      label={meta.label}
+      Icon={meta.Icon}
+      tone={meta.tone}
+      spin={meta.spin}
+    />
   );
 }
 
-function HistoryTable({
-  tasks,
-  disabled,
-  onResume,
-  onRetry,
-  onDelete,
-  onShowFailures,
-}: {
+type HistoryProps = {
   tasks: TaskData[];
   disabled: boolean;
   onResume: (task: TaskData) => void;
   onRetry: (task: TaskData) => void;
   onDelete: (task: TaskData) => void;
   onShowFailures: (task: TaskData) => void;
-}) {
+};
+
+function TaskMenu({
+  task,
+  disabled,
+  onResume,
+  onRetry,
+  onDelete,
+}: Omit<HistoryProps, "tasks" | "onShowFailures"> & { task: TaskData }) {
+  const queued = task.queue?.length ?? 0;
+  const canResume = task.status !== TASK_STATUS.COMPLETED && queued > 0;
+  const canRetry = (task.failedRollNos?.length ?? 0) > 0;
   return (
-    <div className="overflow-x-auto rounded-2xl bg-card">
-      <table className="w-full min-w-2xl text-left text-body">
-        <thead className="border-b border-border text-caption text-muted-foreground">
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            disabled={disabled}
+            aria-label="Task actions"
+          />
+        }
+      >
+        <Ellipsis aria-hidden="true" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-52">
+        {canResume && (
+          <DropdownMenuItem onClick={() => onResume(task)}>
+            <Play aria-hidden="true" />
+            Resume ({queued.toLocaleString("en-IN")} queued)
+          </DropdownMenuItem>
+        )}
+        {canRetry && (
+          <DropdownMenuItem onClick={() => onRetry(task)}>
+            <RefreshCw aria-hidden="true" />
+            Retry failed
+          </DropdownMenuItem>
+        )}
+        {(canResume || canRetry) && <DropdownMenuSeparator />}
+        <DropdownMenuItem destructive onClick={() => onDelete(task)}>
+          <Trash2 aria-hidden="true" />
+          Delete log
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function FailedCount({
+  task,
+  onShowFailures,
+}: {
+  task: TaskData;
+  onShowFailures: (task: TaskData) => void;
+}) {
+  if (task.failed === 0)
+    return <span className="text-muted-foreground">0</span>;
+  return (
+    <button
+      type="button"
+      className="rounded-sm font-medium text-destructive underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+      onClick={() => onShowFailures(task)}
+    >
+      {task.failed.toLocaleString("en-IN")}
+      <span className="sr-only">, show failed roll numbers</span>
+    </button>
+  );
+}
+
+const TH = "h-10 px-4 text-left text-caption font-medium text-muted-foreground";
+
+function HistoryTable({ tasks, onShowFailures, ...menu }: HistoryProps) {
+  return (
+    <>
+      <table className="hidden w-full text-body @2xl:table">
+        <caption className="sr-only">Scrape task history</caption>
+        <thead>
           <tr>
-            <th scope="col" className="px-4 py-3 font-medium">
+            <th scope="col" className={TH}>
               Started
             </th>
-            <th scope="col" className="px-4 py-3 font-medium">
+            <th scope="col" className={TH}>
               List
             </th>
-            <th scope="col" className="px-4 py-3 font-medium">
+            <th scope="col" className={TH}>
               Status
             </th>
-            <th scope="col" className="px-4 py-3 text-right font-medium">
+            <th scope="col" className={cn(TH, "text-right")}>
               Processed
             </th>
-            <th scope="col" className="px-4 py-3 text-right font-medium">
+            <th scope="col" className={cn(TH, "text-right")}>
               Failed
             </th>
-            <th scope="col" className="px-4 py-3">
+            <th scope="col" className={TH}>
               <span className="sr-only">Actions</span>
             </th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
-          {tasks.map((task) => {
-            const queued = task.queue?.length ?? 0;
-            const canResume =
-              task.status !== TASK_STATUS.COMPLETED && queued > 0;
-            const canRetry = (task.failedRollNos?.length ?? 0) > 0;
-            return (
-              <tr key={task._id}>
-                <td className="px-4 py-3 text-foreground">
-                  {formatDistanceToNow(new Date(task.startTime), {
-                    addSuffix: true,
-                  })}
-                </td>
-                <td className="px-4 py-3 text-foreground">
-                  {listLabel(task.list_type)}
-                </td>
-                <td className="px-4 py-3">
-                  <StatusLabel status={task.status} />
-                </td>
-                <td className="px-4 py-3 text-right tabular-nums text-foreground">
-                  {task.processed.toLocaleString("en-IN")}
-                  <span className="text-muted-foreground">
-                    {" "}
-                    / {task.processable.toLocaleString("en-IN")}
-                  </span>
-                </td>
-                <td className="px-4 py-3 text-right tabular-nums">
-                  {task.failed > 0 ? (
-                    <button
-                      type="button"
-                      className="font-medium text-destructive underline-offset-4 hover:underline"
-                      onClick={() => onShowFailures(task)}
-                    >
-                      {task.failed.toLocaleString("en-IN")}
-                      <span className="sr-only">
-                        , show failed roll numbers
-                      </span>
-                    </button>
-                  ) : (
-                    <span className="text-muted-foreground">0</span>
-                  )}
-                </td>
-                <td className="px-4 py-3 text-right">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger
-                      render={
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          disabled={disabled}
-                          aria-label="Task actions"
-                        />
-                      }
-                    >
-                      <MoreHorizontal aria-hidden="true" />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      {canResume && (
-                        <DropdownMenuItem onClick={() => onResume(task)}>
-                          <Play aria-hidden="true" />
-                          Resume ({queued.toLocaleString("en-IN")} queued)
-                        </DropdownMenuItem>
-                      )}
-                      {canRetry && (
-                        <DropdownMenuItem onClick={() => onRetry(task)}>
-                          <RefreshCw aria-hidden="true" />
-                          Retry failed
-                        </DropdownMenuItem>
-                      )}
-                      <DropdownMenuItem
-                        className="text-destructive focus:text-destructive"
-                        onClick={() => onDelete(task)}
-                      >
-                        <Trash2 aria-hidden="true" />
-                        Delete log
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </td>
-              </tr>
-            );
-          })}
+          {tasks.map((task) => (
+            <tr key={task._id}>
+              <td className="px-4 py-3 text-foreground">{started(task)}</td>
+              <td className="px-4 py-3 text-foreground">
+                {listLabel(task.list_type)}
+              </td>
+              <td className="px-4 py-3">
+                <TaskStatus status={task.status} />
+              </td>
+              <td className="px-4 py-3 text-right tabular-nums text-foreground">
+                {task.processed.toLocaleString("en-IN")}
+                <span className="text-muted-foreground">
+                  {" "}
+                  / {task.processable.toLocaleString("en-IN")}
+                </span>
+              </td>
+              <td className="px-4 py-3 text-right tabular-nums">
+                <FailedCount task={task} onShowFailures={onShowFailures} />
+              </td>
+              <td className="w-12 px-2 py-3 text-right">
+                <TaskMenu task={task} {...menu} />
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
-    </div>
+
+      <ul
+        aria-label="Scrape task history"
+        className="divide-y divide-border @2xl:hidden"
+      >
+        {tasks.map((task) => (
+          <li key={task._id} className="flex items-start gap-3 px-4 py-3">
+            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-body font-medium text-foreground">
+                  {listLabel(task.list_type)}
+                </span>
+                <TaskStatus status={task.status} />
+              </div>
+              <p className="flex flex-wrap gap-x-3 text-caption tabular-nums text-muted-foreground">
+                <span>{started(task)}</span>
+                <span>
+                  {task.processed.toLocaleString("en-IN")} /{" "}
+                  {task.processable.toLocaleString("en-IN")} processed
+                </span>
+                <span>
+                  <FailedCount task={task} onShowFailures={onShowFailures} />{" "}
+                  failed
+                </span>
+              </p>
+            </div>
+            <TaskMenu task={task} {...menu} />
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
