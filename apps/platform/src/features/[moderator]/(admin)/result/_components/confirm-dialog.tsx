@@ -88,6 +88,7 @@ export function ConfirmDialog({
             <Input
               id={inputId}
               value={typed}
+              placeholder={requireText}
               autoComplete="off"
               spellCheck={false}
               onChange={(e) => setTyped(e.target.value)}

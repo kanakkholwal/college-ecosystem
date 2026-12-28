@@ -25,7 +25,7 @@ export default function TimeTableViewer({ timetableData }: TimetableProps) {
 
   return (
     <div className="flex w-full flex-col gap-8">
-      <header className="flex flex-col justify-between gap-4 border-b border-border pb-6 md:flex-row md:items-end">
+      <header className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div className="min-w-0">
           <h1 className="text-balance text-heading-lg font-medium text-foreground">
             {timetableData.sectionName || "Untitled section"}
@@ -80,7 +80,7 @@ export default function TimeTableViewer({ timetableData }: TimetableProps) {
           Weekly schedule
         </h2>
         {blocks.length === 0 ? (
-          <div className="mx-auto flex w-full max-w-md flex-col items-center rounded-2xl border border-dashed border-border px-6 py-10 text-center">
+          <div className="mx-auto flex w-full max-w-md flex-col items-center rounded-2xl bg-card px-6 py-10 text-center">
             <StackedSlabs className="max-w-32" />
             <p className="mt-6 text-body-lg font-medium text-foreground">
               No classes added yet

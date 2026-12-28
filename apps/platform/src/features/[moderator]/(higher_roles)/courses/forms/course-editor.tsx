@@ -2,6 +2,7 @@
 
 import { shellNavItemClass } from "@/components/site/workspace-shell";
 import { Button } from "@/components/ui/button";
+import { FieldSeparator } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -357,19 +358,23 @@ export function CourseEditor(props: CourseEditorProps) {
           <form
             noValidate
             onSubmit={form.handleSubmit(onValid, onInvalid)}
-            className="flex min-w-0 flex-col gap-6"
+            className="flex min-w-0 flex-col gap-8"
           >
             <fieldset
               disabled={readOnly || isPending}
-              className="flex min-w-0 flex-col gap-6 border-0 p-0"
+              className="flex min-w-0 flex-col gap-8 border-0 p-0"
             >
               <BasicsSection
                 mode={mode}
                 initialCode={mode === "edit" ? props.initialCode : undefined}
               />
+              <FieldSeparator />
               <CreditsSection />
+              <FieldSeparator />
               <OutcomesSection />
+              <FieldSeparator />
               <UnitsSection />
+              <FieldSeparator />
               <ReferencesSection />
             </fieldset>
 

@@ -2,8 +2,8 @@
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   ChevronDown,
   CircleCheck,
@@ -164,8 +164,8 @@ export default function ImportCourses({
   };
 
   return (
-    <details className="group rounded-2xl bg-card">
-      <summary className="flex h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-5 outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+    <details className="group">
+      <summary className="flex h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl bg-card px-5 outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <span className="flex items-center gap-3">
           <FileUp className="size-4 text-muted-foreground" aria-hidden="true" />
           <span className="text-body font-medium text-foreground">
@@ -181,47 +181,48 @@ export default function ImportCourses({
         />
       </summary>
 
-      <div className="flex flex-col gap-5 px-5 pt-1 pb-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <Label htmlFor={inputId} className="mb-0 text-body text-foreground">
-              Document
-            </Label>
+      <div className="flex flex-col gap-6 pt-6 pb-2">
+        <Field>
+          <FieldLabel htmlFor={inputId}>Document</FieldLabel>
+          <div className="flex flex-col gap-3 sm:flex-row">
             <Input
               id={inputId}
               type="file"
               accept="image/*,application/pdf"
+              placeholder="syllabus-ece-2024.pdf"
               onChange={onFile}
+              className="min-w-0 flex-1"
             />
+            <Button
+              type="button"
+              variant="default"
+              onClick={extract}
+              disabled={!file || extracting}
+            >
+              {extracting && (
+                <Loader2 className="animate-spin" aria-hidden="true" />
+              )}
+              {extracting ? "Reading document..." : "Find courses"}
+            </Button>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={extract}
-            disabled={!file || extracting}
-          >
-            {extracting && (
-              <Loader2 className="animate-spin" aria-hidden="true" />
-            )}
-            {extracting ? "Reading document..." : "Find courses"}
-          </Button>
-        </div>
-        <p className="text-caption text-muted-foreground">
-          Extraction can take up to a minute. Nothing is saved until you choose.
-        </p>
+          <FieldDescription>
+            PDF or image under 8 MB. Extraction can take up to a minute. Nothing
+            is saved until you choose.
+          </FieldDescription>
+        </Field>
 
         {candidates && candidates.length > 0 && (
           <div className="flex flex-col gap-3">
             <h2 className="text-body font-medium text-foreground">
               {candidates.length} found, {selected.size} selected
             </h2>
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col gap-1 rounded-2xl bg-card p-1">
               {candidates.map((candidate, index) => {
                 const ready = candidate.problem === null;
                 return (
                   <li
                     key={candidate.uid}
-                    className="flex flex-col gap-3 rounded-xl bg-background p-3 shadow-(--surface-shadow) sm:flex-row dark:bg-popover sm:items-center"
+                    className="flex flex-col gap-3 rounded-xl bg-background p-3 shadow-(--surface-shadow) sm:flex-row sm:items-center dark:bg-popover"
                   >
                     <label className="flex min-w-0 flex-1 items-center gap-3">
                       <Checkbox

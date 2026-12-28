@@ -1,21 +1,33 @@
 "use client";
 
-import { Panel } from "@/components/application/dashboard/primitives";
 import { Button } from "@/components/ui/button";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLegend,
+  FieldSeparator,
+  FieldSet,
+  FieldTitle,
+} from "@/components/ui/field";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
+  FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { PasswordInput, passwordRules } from "@/components/ui/password-input";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ButtonLink } from "@/components/utils/link";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, Eye, EyeOff, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 import { useRouter } from "~/lib/router";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import toast from "@/lib/toast";
 import * as z from "zod";
@@ -43,33 +55,8 @@ const profileSchema = z.object({
 
 const passwordFormSchema = z.object({ password: passwordSchema });
 
-function SettingRow({
-  label,
-  description,
-  htmlFor,
-  children,
-}: {
-  label: string;
-  description: React.ReactNode;
-  htmlFor?: string;
-  children: React.ReactNode;
-}) {
-  const Label = htmlFor ? "label" : "p";
-  return (
-    <div className="grid grid-cols-1 gap-3 border-t border-border py-5 first:border-t-0 first:pt-0 last:pb-0 @xl:grid-cols-[14rem_minmax(0,1fr)] @xl:gap-6">
-      <div className="space-y-1">
-        <Label
-          htmlFor={htmlFor}
-          className="block text-body font-medium text-foreground"
-        >
-          {label}
-        </Label>
-        <p className="text-caption text-muted-foreground">{description}</p>
-      </div>
-      <div className="min-w-0">{children}</div>
-    </div>
-  );
-}
+// Length, mixed case and a number: the same checks passwordSchema enforces.
+const PASSWORD_RULES = passwordRules(8).filter((rule) => rule.id !== "symbol");
 
 function useUnsavedWarning(dirty: boolean) {
   useEffect(() => {
@@ -82,8 +69,9 @@ function useUnsavedWarning(dirty: boolean) {
 
 export function AccountForm({ currentUser }: { currentUser: AccountUser }) {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <ProfileSection currentUser={currentUser} />
+      <FieldSeparator />
       <SecuritySection currentUser={currentUser} />
     </div>
   );
@@ -91,8 +79,6 @@ export function AccountForm({ currentUser }: { currentUser: AccountUser }) {
 
 function ProfileSection({ currentUser }: { currentUser: AccountUser }) {
   const router = useRouter();
-  const emailsId = useId();
-  const genderLabelId = useId();
   const [genderLocked, setGenderLocked] = useState(
     currentUser.gender !== "not_specified"
   );
@@ -123,78 +109,67 @@ function ProfileSection({ currentUser }: { currentUser: AccountUser }) {
   };
 
   return (
-    <Panel as="section" className="@container">
-      <div className="mb-5 space-y-1">
-        <h2 className="text-subheading font-medium text-foreground">Profile</h2>
-        <p className="text-body text-muted-foreground">
-          Signed in as{" "}
-          <span className="text-foreground">{currentUser.email}</span>
-        </p>
-      </div>
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
-          <SettingRow
-            label="Gender"
-            description={
-              genderLocked
-                ? "Already set, so it can't be changed here. Ask an admin if it's wrong."
-                : "Used for hostel features. Once saved, only an admin can change it."
-            }
-          >
+    <Form {...form}>
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        noValidate
+        className="flex flex-col gap-6"
+      >
+        <FieldSet>
+          <FieldLegend>Profile</FieldLegend>
+          <FieldDescription>
+            Signed in as{" "}
+            <span className="text-foreground">{currentUser.email}</span>
+          </FieldDescription>
+          <FieldGroup className="gap-5">
             <FormField
               control={form.control}
               name="gender"
               render={({ field }) => (
                 <FormItem>
-                  <span id={genderLabelId} className="sr-only">
-                    Gender
-                  </span>
+                  <FormLabel>Gender</FormLabel>
                   <FormControl>
                     <ToggleGroup
                       type="single"
-                      variant="outline"
-                      aria-labelledby={genderLabelId}
+                      variant="segmented"
+                      label="Gender"
                       value={field.value}
                       onValueChange={(value) => value && field.onChange(value)}
                       disabled={genderLocked}
-                      className="flex-wrap justify-start"
+                      className="w-full *:flex-1 @md:w-auto"
                     >
                       {GENDERS.map((option) => (
                         <ToggleGroupItem
                           key={option.value}
                           value={option.value}
                         >
-                          {field.value === option.value && (
-                            <Check aria-hidden="true" />
-                          )}
                           {option.label}
                         </ToggleGroupItem>
                       ))}
                     </ToggleGroup>
                   </FormControl>
+                  <FormDescription>
+                    {genderLocked
+                      ? "Already set, so it can't be changed here. Ask an admin if it's wrong."
+                      : "Used for hostel features. Once saved, only an admin can change it."}
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
-          </SettingRow>
 
-          <SettingRow
-            label="Other emails"
-            htmlFor={emailsId}
-            description="Other addresses linked to your account. Separate them with commas."
-          >
             <FormField
               control={form.control}
               name="other_emails"
               render={({ field }) => (
                 <FormItem>
+                  <FormLabel>Other emails</FormLabel>
                   <FormControl>
                     <Input
-                      id={emailsId}
                       type="text"
                       inputMode="email"
                       autoComplete="off"
-                      placeholder="None"
+                      placeholder="you@gmail.com, 23bec001@nith.ac.in"
                       defaultValue={field.value.join(", ")}
                       onBlur={field.onBlur}
                       onChange={(e) =>
@@ -207,38 +182,40 @@ function ProfileSection({ currentUser }: { currentUser: AccountUser }) {
                       }
                     />
                   </FormControl>
+                  <FormDescription>
+                    Other addresses linked to your account. Separate them with
+                    commas.
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
-          </SettingRow>
+          </FieldGroup>
+        </FieldSet>
 
-          <div className="mt-5 flex flex-wrap items-center justify-end gap-3 border-t border-border pt-5">
-            <p
-              className="mr-auto text-body text-muted-foreground"
-              aria-live="polite"
-            >
-              {isDirty ? "You have unsaved changes." : "All changes saved."}
-            </p>
-            <Button
-              type="submit"
-              variant="default"
-              disabled={!isDirty || isSubmitting}
-            >
-              {isSubmitting ? "Saving..." : "Save profile"}
-            </Button>
-          </div>
-        </form>
-      </Form>
-    </Panel>
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          <p
+            className="mr-auto text-body text-muted-foreground"
+            aria-live="polite"
+          >
+            {isDirty ? "You have unsaved changes." : "All changes saved."}
+          </p>
+          <Button
+            type="submit"
+            variant="default"
+            disabled={!isDirty || isSubmitting}
+          >
+            {isSubmitting ? "Saving..." : "Save profile"}
+          </Button>
+        </div>
+      </form>
+    </Form>
   );
 }
 
 function SecuritySection({ currentUser }: { currentUser: AccountUser }) {
   // changeUserPassword only accepts admins changing their own password.
   const canChangeHere = currentUser.role === ROLES_ENUMS.ADMIN;
-  const passwordId = useId();
-  const [showPassword, setShowPassword] = useState(false);
 
   const form = useForm<z.infer<typeof passwordFormSchema>>({
     resolver: zodResolver(passwordFormSchema),
@@ -253,89 +230,81 @@ function SecuritySection({ currentUser }: { currentUser: AccountUser }) {
       return;
     }
     form.reset();
-    setShowPassword(false);
     toast.success("Password changed");
   };
 
-  return (
-    <Panel as="section" className="@container">
-      <div className="mb-5 space-y-1">
-        <h2 className="text-subheading font-medium text-foreground">
-          Password
-        </h2>
-        <p className="text-body text-muted-foreground">
-          Other devices stay signed in after a change.
-        </p>
-      </div>
+  const legend = (
+    <>
+      <FieldLegend>Password</FieldLegend>
+      <FieldDescription>
+        Other devices stay signed in after a change.
+      </FieldDescription>
+    </>
+  );
 
-      {canChangeHere ? (
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
-            <SettingRow
-              label="New password"
-              htmlFor={passwordId}
-              description="At least 8 characters, with an uppercase letter, a lowercase letter and a number. Symbols are allowed."
-            >
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <div className="relative">
-                      <FormControl>
-                        <Input
-                          {...field}
-                          id={passwordId}
-                          type={showPassword ? "text" : "password"}
-                          autoComplete="new-password"
-                          className="pr-11"
-                        />
-                      </FormControl>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-sm"
-                        className="absolute top-0.5 right-0.5"
-                        aria-label={
-                          showPassword ? "Hide password" : "Show password"
-                        }
-                        aria-pressed={showPassword}
-                        onClick={() => setShowPassword((prev) => !prev)}
-                      >
-                        {showPassword ? (
-                          <EyeOff aria-hidden="true" />
-                        ) : (
-                          <Eye aria-hidden="true" />
-                        )}
-                      </Button>
-                    </div>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </SettingRow>
-            <div className="mt-5 flex justify-end border-t border-border pt-5">
-              <Button
-                type="submit"
-                variant="dark"
-                disabled={!isDirty || isSubmitting}
-              >
-                {isSubmitting ? "Changing..." : "Change password"}
-              </Button>
-            </div>
-          </form>
-        </Form>
-      ) : (
-        <SettingRow
-          label="Change password"
-          description="We email you a link to set a new one."
-        >
+  if (!canChangeHere) {
+    return (
+      <FieldSet>
+        {legend}
+        <Field orientation="horizontal" className="flex-wrap">
+          <FieldContent>
+            <FieldTitle>Change password</FieldTitle>
+            <FieldDescription>
+              We email you a link to set a new one.
+            </FieldDescription>
+          </FieldContent>
           <ButtonLink href="/auth/forgot-password" variant="outline">
             <Lock aria-hidden="true" />
             Send reset link
           </ButtonLink>
-        </SettingRow>
-      )}
-    </Panel>
+        </Field>
+      </FieldSet>
+    );
+  }
+
+  return (
+    <Form {...form}>
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        noValidate
+        className="flex flex-col gap-6"
+      >
+        <FieldSet>
+          {legend}
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>New password</FormLabel>
+                <FormControl>
+                  <PasswordInput
+                    label="New password"
+                    placeholder="At least 8 characters"
+                    autoComplete="new-password"
+                    rules={PASSWORD_RULES}
+                    name={field.name}
+                    value={field.value}
+                    onValueChange={(value) => field.onChange(value)}
+                    onBlur={field.onBlur}
+                    disabled={field.disabled}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </FieldSet>
+        <div className="flex justify-end">
+          <Button
+            type="submit"
+            variant="default"
+            disabled={!isDirty || isSubmitting}
+          >
+            {isSubmitting ? "Changing..." : "Change password"}
+          </Button>
+        </div>
+      </form>
+    </Form>
   );
 }

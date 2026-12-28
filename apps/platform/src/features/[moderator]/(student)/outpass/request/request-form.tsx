@@ -1,6 +1,17 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSeparator,
+  FieldSet,
+  FieldTitle,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useRouter } from "~/lib/router";
@@ -22,10 +33,10 @@ type Values = {
   in: string;
   roomNumber: string;
 };
-type Field = keyof Values;
-type Errors = Partial<Record<Field | "form", string>>;
+type FieldKey = keyof Values;
+type Errors = Partial<Record<FieldKey | "form", string>>;
 
-const FIELD_OF: Record<string, Field> = {
+const FIELD_OF: Record<string, FieldKey> = {
   reason: "reason",
   address: "address",
   expectedOutTime: "out",
@@ -94,23 +105,26 @@ export function RequestOutpassForm({
     in: toIstInput(roundedFromNow(135)),
     roomNumber: "",
   }));
-  const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
+  const [touched, setTouched] = useState<Partial<Record<FieldKey, boolean>>>(
+    {}
+  );
   const [errors, setErrors] = useState<Errors>({});
   const needsRoom = roomNumber === "UNKNOWN";
   const local = (LOCAL_TRIP_REASONS as readonly string[]).includes(
     values.reason
   );
 
-  const set = (field: Field, value: string) => {
+  const set = (field: FieldKey, value: string) => {
     const next = { ...values, [field]: value };
     setValues(next);
     if (Object.keys(touched).length > 0) setErrors(validate(next, roomNumber));
   };
-  const touch = (field: Field) => {
+  const touch = (field: FieldKey) => {
     setTouched((t) => ({ ...t, [field]: true }));
     setErrors(validate(values, roomNumber));
   };
-  const shown = (field: Field) => (touched[field] ? errors[field] : undefined);
+  const shown = (field: FieldKey) =>
+    touched[field] ? errors[field] : undefined;
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -125,7 +139,7 @@ export function RequestOutpassForm({
     setErrors(found);
     if (Object.keys(found).length > 0) {
       const first = (
-        ["reason", "address", "out", "in", "roomNumber"] as Field[]
+        ["reason", "address", "out", "in", "roomNumber"] as FieldKey[]
       ).find((f) => found[f]);
       if (first) document.getElementById(`${id}-${first}`)?.focus();
       return;
@@ -150,19 +164,13 @@ export function RequestOutpassForm({
     });
   };
 
-  const message = (field: Field, hint?: string) => {
+  const message = (field: FieldKey, hint?: string) => {
     const error = shown(field);
-    if (!error && !hint) return null;
+    if (error)
+      return <FieldError id={`${id}-${field}-msg`}>{error}</FieldError>;
+    if (!hint) return null;
     return (
-      <p
-        id={`${id}-${field}-msg`}
-        className={cn(
-          "text-caption",
-          error ? "text-destructive" : "text-muted-foreground"
-        )}
-      >
-        {error ?? hint}
-      </p>
+      <FieldDescription id={`${id}-${field}-msg`}>{hint}</FieldDescription>
     );
   };
 
@@ -172,161 +180,173 @@ export function RequestOutpassForm({
   };
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-6">
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-body font-medium text-foreground">
-          Reason
-        </legend>
-        <div
-          id={`${id}-reason`}
-          tabIndex={-1}
-          className="grid grid-cols-2 gap-2 outline-none @md:grid-cols-5"
-        >
-          {REASONS.map((reason) => (
-            <label
-              key={reason}
-              className={cn(
-                "flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-3 text-body font-medium transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
-                values.reason === reason
-                  ? "bg-primary/10 text-primary"
-                  : "bg-background text-foreground shadow-(--surface-shadow) hover:bg-foreground/[0.04] dark:bg-popover dark:hover:bg-foreground/[0.04]"
-              )}
+    <form onSubmit={submit} noValidate className="flex flex-col gap-8">
+      <FieldSet>
+        <FieldLegend>Trip</FieldLegend>
+        <FieldDescription>Why you're going out and where to.</FieldDescription>
+        <FieldGroup>
+          <Field data-invalid={Boolean(shown("reason")) || undefined}>
+            <FieldTitle id={`${id}-reason-label`}>Reason</FieldTitle>
+            <div
+              id={`${id}-reason`}
+              role="radiogroup"
+              aria-labelledby={`${id}-reason-label`}
+              aria-describedby={`${id}-reason-msg`}
+              tabIndex={-1}
+              className="grid grid-cols-2 gap-2 outline-none @md:grid-cols-5"
             >
-              <input
-                type="radio"
-                name="reason"
-                value={reason}
-                checked={values.reason === reason}
-                onChange={() => {
-                  set("reason", reason);
-                  setTouched((t) => ({ ...t, reason: true }));
-                }}
-                disabled={pending}
-                className="sr-only"
-              />
-              {REASON_LABEL[reason]}
-            </label>
-          ))}
-        </div>
-        {message("reason")}
-      </fieldset>
+              {REASONS.map((reason) => (
+                <label
+                  key={reason}
+                  className={cn(
+                    "flex h-9 cursor-pointer items-center justify-center rounded-lg px-3 text-body font-medium transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+                    values.reason === reason
+                      ? "bg-primary/10 text-primary"
+                      : "bg-card text-foreground hover:bg-muted"
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="reason"
+                    value={reason}
+                    checked={values.reason === reason}
+                    onChange={() => {
+                      set("reason", reason);
+                      setTouched((t) => ({ ...t, reason: true }));
+                    }}
+                    disabled={pending}
+                    className="sr-only"
+                  />
+                  {REASON_LABEL[reason]}
+                </label>
+              ))}
+            </div>
+            {message("reason")}
+          </Field>
 
-      <div className="flex flex-col gap-1.5">
-        <label
-          htmlFor={`${id}-address`}
-          className="text-body font-medium text-foreground"
-        >
-          Destination
-        </label>
-        <Input
-          id={`${id}-address`}
-          value={values.address}
-          onChange={(e) => set("address", e.target.value)}
-          onBlur={() => touch("address")}
-          placeholder="Place and town, e.g. Main market, Hamirpur"
-          autoComplete="off"
-          maxLength={200}
-          disabled={pending}
-          aria-invalid={Boolean(shown("address"))}
-          aria-describedby={`${id}-address-msg`}
-        />
-        {message("address", "Where the warden can expect you to be.")}
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 @xl:grid-cols-2">
-        {(
-          [
-            ["out", "Leaving at (IST)"],
-            ["in", "Back by (IST)"],
-          ] as const
-        ).map(([field, label]) => (
-          <div key={field} className="flex flex-col gap-1.5">
-            <label
-              htmlFor={`${id}-${field}`}
-              className="text-body font-medium text-foreground"
-            >
-              {label}
-            </label>
+          <Field data-invalid={Boolean(shown("address")) || undefined}>
+            <FieldLabel htmlFor={`${id}-address`}>Destination</FieldLabel>
             <Input
-              id={`${id}-${field}`}
-              type="datetime-local"
-              value={values[field]}
-              min={toIstInput(new Date())}
-              step={300}
-              onChange={(e) => set(field, e.target.value)}
-              onBlur={() => touch(field)}
+              id={`${id}-address`}
+              value={values.address}
+              onChange={(e) => set("address", e.target.value)}
+              onBlur={() => touch("address")}
+              placeholder="Main market, Hamirpur"
+              autoComplete="off"
+              maxLength={200}
               disabled={pending}
-              aria-invalid={Boolean(shown(field))}
-              aria-describedby={`${id}-${field}-msg`}
-              className="h-11 tabular-nums"
+              aria-invalid={Boolean(shown("address"))}
+              aria-describedby={`${id}-address-msg`}
             />
-            {message(field, preview(values[field]))}
-          </div>
-        ))}
-      </div>
+            {message("address", "Where the warden can expect you to be.")}
+          </Field>
+        </FieldGroup>
+      </FieldSet>
 
-      {needsRoom && (
-        <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor={`${id}-roomNumber`}
-            className="text-body font-medium text-foreground"
-          >
-            Room number
-          </label>
-          <Input
-            id={`${id}-roomNumber`}
-            value={values.roomNumber}
-            onChange={(e) => set("roomNumber", e.target.value)}
-            onBlur={() => touch("roomNumber")}
-            autoComplete="off"
-            disabled={pending}
-            aria-invalid={Boolean(shown("roomNumber"))}
-            aria-describedby={`${id}-roomNumber-msg`}
-            className="font-mono"
-          />
-          {message(
-            "roomNumber",
-            "Your hostel record has no room yet. This also saves it to your record."
+      <FieldSeparator />
+
+      <FieldSet>
+        <FieldLegend>Timing</FieldLegend>
+        <FieldDescription>Times are in IST.</FieldDescription>
+        <FieldGroup>
+          <div className="grid gap-x-6 gap-y-5 @2xl:grid-cols-2">
+            {(
+              [
+                ["out", "Leaving at"],
+                ["in", "Back by"],
+              ] as const
+            ).map(([field, label]) => (
+              <Field
+                key={field}
+                data-invalid={Boolean(shown(field)) || undefined}
+              >
+                <FieldLabel htmlFor={`${id}-${field}`}>{label}</FieldLabel>
+                <Input
+                  id={`${id}-${field}`}
+                  type="datetime-local"
+                  value={values[field]}
+                  min={toIstInput(new Date())}
+                  step={300}
+                  placeholder="2027-01-15T09:00"
+                  onChange={(e) => set(field, e.target.value)}
+                  onBlur={() => touch(field)}
+                  disabled={pending}
+                  aria-invalid={Boolean(shown(field))}
+                  aria-describedby={`${id}-${field}-msg`}
+                  className="tabular-nums"
+                />
+                {message(field, preview(values[field]))}
+              </Field>
+            ))}
+          </div>
+
+          {needsRoom && (
+            <Field data-invalid={Boolean(shown("roomNumber")) || undefined}>
+              <FieldLabel htmlFor={`${id}-roomNumber`}>Room number</FieldLabel>
+              <Input
+                id={`${id}-roomNumber`}
+                value={values.roomNumber}
+                onChange={(e) => set("roomNumber", e.target.value)}
+                onBlur={() => touch("roomNumber")}
+                placeholder="B-204"
+                autoComplete="off"
+                disabled={pending}
+                aria-invalid={Boolean(shown("roomNumber"))}
+                aria-describedby={`${id}-roomNumber-msg`}
+                className="font-mono"
+              />
+              {message(
+                "roomNumber",
+                "Your hostel record has no room yet. This also saves it to your record."
+              )}
+            </Field>
+          )}
+        </FieldGroup>
+      </FieldSet>
+
+      <FieldSeparator />
+
+      <div className="grid gap-2 @xl:grid-cols-2">
+        <div className="rounded-2xl bg-card p-4">
+          <p className="text-caption text-muted-foreground">Contact on file</p>
+          <p className="text-body text-foreground">
+            {phoneNumber ?? "No phone number on your hostel record."}
+          </p>
+          {!phoneNumber && (
+            <p className="text-caption text-muted-foreground">
+              Ask your hostel office to add one so the warden can reach you.
+            </p>
           )}
         </div>
-      )}
 
-      <div className="rounded-xl bg-background p-4 shadow-(--surface-shadow) dark:bg-popover">
-        <p className="text-caption text-muted-foreground">Contact on file</p>
-        <p className="text-body text-foreground">
-          {phoneNumber ?? "No phone number on your hostel record."}
-        </p>
-        {!phoneNumber && (
-          <p className="text-caption text-muted-foreground">
-            Ask your hostel office to add one so the warden can reach you.
+        <div className="rounded-2xl bg-card p-4" aria-live="polite">
+          <p className="text-body font-medium text-foreground">
+            {values.reason
+              ? `Rules for ${REASON_LABEL[values.reason].toLowerCase()}`
+              : "Rules"}
           </p>
-        )}
-      </div>
-
-      <div className="rounded-xl bg-muted p-4" aria-live="polite">
-        <p className="text-body font-medium text-foreground">
-          {values.reason
-            ? `Rules for ${REASON_LABEL[values.reason].toLowerCase()}`
-            : "Rules"}
-        </p>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-body text-muted-foreground">
-          {local ? (
-            <>
-              <li>Leave by 6:00 PM and be back by 8:00 PM IST.</li>
-              <li>Come back the same day.</li>
-            </>
-          ) : (
-            <li>No fixed hours for this reason.</li>
-          )}
-          <li>
-            You can't request another pass while one is waiting or in use.
-          </li>
-          <li>The gate only lets you out before your return time.</li>
-        </ul>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-body text-muted-foreground">
+            {local ? (
+              <>
+                <li>Leave by 6:00 PM and be back by 8:00 PM IST.</li>
+                <li>Come back the same day.</li>
+              </>
+            ) : (
+              <li>No fixed hours for this reason.</li>
+            )}
+            <li>
+              You can't request another pass while one is waiting or in use.
+            </li>
+            <li>The gate only lets you out before your return time.</li>
+          </ul>
+        </div>
       </div>
 
       {errors.form && (
-        <p role="alert" className="text-body text-destructive">
+        <p
+          role="alert"
+          className="rounded-xl bg-destructive/5 px-4 py-3 text-body text-destructive dark:bg-destructive/10"
+        >
           {errors.form}
         </p>
       )}
@@ -334,14 +354,13 @@ export function RequestOutpassForm({
       <div className="flex flex-col-reverse gap-2 @md:flex-row @md:justify-end">
         <Button
           type="button"
-          variant="outline"
-          size="lg"
+          variant="ghost"
           disabled={pending}
           onClick={() => router.push(successHref)}
         >
           Cancel
         </Button>
-        <Button type="submit" variant="default" size="lg" disabled={pending}>
+        <Button type="submit" variant="default" disabled={pending}>
           {pending ? "Sending request" : "Send request"}
         </Button>
       </div>

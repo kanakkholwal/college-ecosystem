@@ -22,6 +22,7 @@ import {
 } from "./week";
 
 const ROW_REM = 5;
+const HEADER_REM = 3;
 
 function useCampusClock(initial: CampusTime) {
   const [now, setNow] = useState(initial);
@@ -122,7 +123,7 @@ function NowNext({
   return (
     <p
       aria-live="polite"
-      className="flex min-h-11 items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-body text-muted-foreground dark:bg-background"
+      className="flex min-h-11 items-center gap-2 rounded-2xl bg-card px-4 py-2.5 text-body text-muted-foreground"
     >
       <span
         aria-hidden="true"
@@ -145,7 +146,7 @@ function DaySwitcher({
   onSelect: (index: number) => void;
 }) {
   return (
-    <fieldset className="grid grid-cols-5 gap-1 rounded-2xl border border-border bg-card p-1 dark:bg-background">
+    <fieldset className="grid grid-cols-5 gap-1 rounded-2xl bg-card p-1">
       <legend className="sr-only">Choose a day</legend>
       {days.map((day) => {
         const active = day.index === selected;
@@ -159,10 +160,10 @@ function DaySwitcher({
             aria-label={`${day.label}${isToday ? ", today" : ""}, ${count} ${count === 1 ? "class" : "classes"}`}
             onClick={() => onSelect(day.index)}
             className={cn(
-              "flex h-14 flex-col items-center justify-center gap-0.5 rounded-xl outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98]",
+              "flex h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-foreground outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98]",
               active
-                ? "bg-primary text-primary-foreground"
-                : "text-foreground hover:bg-muted"
+                ? "bg-background shadow-(--surface-shadow) dark:bg-popover"
+                : "hover:bg-muted"
             )}
           >
             <span className="text-body font-medium">
@@ -171,11 +172,7 @@ function DaySwitcher({
             <span
               className={cn(
                 "text-caption tabular-nums",
-                active
-                  ? "text-primary-foreground"
-                  : isToday
-                    ? "font-medium text-primary"
-                    : "text-muted-foreground"
+                isToday ? "font-medium text-primary" : "text-muted-foreground"
               )}
             >
               {isToday ? "Today" : count === 0 ? "Free" : count}
@@ -196,7 +193,7 @@ function DayAgenda({
 }) {
   if (day.blocks.length === 0) {
     return (
-      <div className="flex flex-col items-center rounded-2xl border border-dashed border-border px-6 py-10 text-center">
+      <div className="flex flex-col items-center rounded-2xl bg-card px-6 py-10 text-center">
         <Coffee className="size-5 text-muted-foreground" aria-hidden="true" />
         <p className="mt-2 text-body-lg font-medium text-foreground">
           No classes on {day.label}
@@ -213,17 +210,17 @@ function DayAgenda({
         return (
           <li key={block.start} className="flex flex-col gap-2">
             {gap > 0 && (
-              <p className="ml-20 flex h-9 items-center gap-2 rounded-lg border border-dashed border-border px-3 text-caption text-muted-foreground">
+              <p className="ml-20 flex h-9 items-center gap-2 px-1 text-caption text-muted-foreground">
                 <Coffee className="size-3.5" aria-hidden="true" />
                 Free for {formatDuration(gap)}
               </p>
             )}
             <div className="grid grid-cols-[4.25rem_minmax(0,1fr)] gap-3">
               <p className="flex flex-col items-end pt-4 text-right">
-                <span className="text-body font-medium tabular-nums text-foreground">
+                <span className="whitespace-nowrap text-body font-medium tabular-nums text-foreground">
                   {formatHour(block.start)}
                 </span>
-                <span className="text-caption tabular-nums text-muted-foreground">
+                <span className="whitespace-nowrap text-caption tabular-nums text-muted-foreground">
                   <span className="sr-only">to </span>
                   {formatHour(block.end)}
                 </span>
@@ -239,14 +236,17 @@ function DayAgenda({
 
 function AgendaCard({ block, isNow }: { block: ClassBlock; isNow: boolean }) {
   return (
-    <div
-      className={cn(
-        "flex flex-col divide-y divide-border rounded-2xl border bg-card dark:bg-background",
-        isNow ? "border-primary" : "border-border"
-      )}
-    >
+    <div className="flex flex-col gap-1 rounded-2xl bg-card p-1">
       {block.events.map((event, i) => (
-        <div key={`${event.title}-${i.toString()}`} className="p-4">
+        <div
+          key={`${event.title}-${i.toString()}`}
+          className={cn(
+            "rounded-xl p-4",
+            isNow
+              ? "bg-primary/10"
+              : "bg-background shadow-(--surface-shadow) dark:bg-popover"
+          )}
+        >
           <div className="flex items-start justify-between gap-3">
             <h3 className="min-w-0 text-body-lg font-medium text-foreground">
               {event.title}
@@ -266,7 +266,7 @@ function EventMeta({ event, clamp }: { event: ClassEvent; clamp?: boolean }) {
   if (!event.description && !event.heldBy) return null;
 
   return (
-    <div className="mt-3 flex flex-col gap-1.5 border-t border-border pt-3">
+    <div className="mt-2 flex flex-col gap-1.5">
       {event.description && (
         <p
           className={cn(
@@ -303,13 +303,14 @@ function EventMeta({ event, clamp }: { event: ClassEvent; clamp?: boolean }) {
 
 function NowTag() {
   return (
-    <span className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2 text-caption font-medium text-primary">
+    <span className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-primary/10 px-2 text-caption font-medium text-primary">
       <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
       Now
     </span>
   );
 }
 
+/** Header, time labels and blocks are placed on one grid, so the header can never drift off its column. */
 function WeekGrid({
   days,
   todayIndex,
@@ -326,98 +327,101 @@ function WeekGrid({
   const first = Math.min(...blocks.map((b) => b.start));
   const last = Math.max(...blocks.map((b) => b.end));
   const rows = Array.from({ length: last - first }, (_, i) => first + i);
-  const columns = `4.5rem repeat(${days.length}, minmax(0, 1fr))`;
+  const columns = `5rem repeat(${days.length}, minmax(8rem, 1fr))`;
   const lineOffset = (minutes / 60 - FIRST_HOUR - first) * ROW_REM;
   const showLine =
     todayIndex !== -1 && lineOffset >= 0 && lineOffset <= rows.length * ROW_REM;
 
   return (
-    <div className="hidden overflow-hidden rounded-2xl border border-border bg-card md:block dark:bg-background">
-      <div
-        className="grid border-b border-border"
-        style={{ gridTemplateColumns: columns }}
-      >
-        <span className="sr-only">Time</span>
-        {days.map((day) => {
-          const isToday = day.index === todayIndex;
-          return (
-            <div
-              key={day.index}
-              className={cn(
-                "flex h-12 items-center justify-center gap-2 border-l border-border px-2 text-body font-medium",
-                isToday ? "text-primary" : "text-foreground"
-              )}
-            >
-              <span className="lg:hidden">{day.label.slice(0, 3)}</span>
-              <span className="hidden lg:inline">{day.label}</span>
-              {isToday && (
-                <span className="rounded-full border border-primary/30 bg-primary/10 px-2 text-caption">
-                  Today
-                </span>
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      <div
-        className="relative grid"
-        style={{
-          gridTemplateColumns: columns,
-          gridTemplateRows: `repeat(${rows.length}, ${ROW_REM}rem)`,
-        }}
-      >
-        {rows.map((slot, r) => (
-          <span
-            key={`time-${slot}`}
-            className="px-3 pt-2 text-right text-caption tabular-nums text-muted-foreground"
-            style={{ gridColumn: 1, gridRow: r + 1 }}
-          >
-            {formatHour(slot)}
-          </span>
-        ))}
-        {days.map((day) =>
-          rows.map((slot, r) => (
-            <div
-              key={`cell-${day.index}-${slot}`}
-              aria-hidden="true"
-              className={cn(
-                "border-l border-border",
-                r > 0 && "border-t",
-                day.index === todayIndex && "bg-primary/5"
-              )}
-              style={{ gridColumn: day.index + 2, gridRow: r + 1 }}
-            />
-          ))
-        )}
-        {days.map((day) =>
-          day.blocks.map((block) => (
-            <GridBlock
-              key={`block-${day.index}-${block.start}`}
-              day={day}
-              block={block}
-              isNow={day.index === todayIndex && contains(block, currentSlot)}
-              style={{
-                gridColumn: day.index + 2,
-                gridRow: `${block.start - first + 1} / span ${block.end - block.start}`,
-              }}
-            />
-          ))
-        )}
-        {showLine && (
+    <div className="hidden rounded-2xl bg-card p-1 md:block">
+      <div className="overflow-x-auto rounded-xl bg-background shadow-(--surface-shadow) dark:bg-popover">
+        <div
+          className="relative grid min-w-[45rem]"
+          style={{
+            gridTemplateColumns: columns,
+            gridTemplateRows: `${HEADER_REM}rem repeat(${rows.length}, ${ROW_REM}rem)`,
+          }}
+        >
           <div
-            aria-hidden="true"
-            className="pointer-events-none relative z-20"
-            style={{ gridColumn: todayIndex + 2, gridRow: "1 / -1" }}
+            className="sticky left-0 z-30 border-b border-border bg-background dark:bg-popover"
+            style={{ gridColumn: 1, gridRow: 1 }}
           >
-            <div
-              className="absolute inset-x-0 h-0.5 bg-primary"
-              style={{ top: `${lineOffset}rem` }}
-            >
-              <span className="absolute -top-1 -left-1 size-2.5 rounded-full bg-primary" />
-            </div>
+            <span className="sr-only">Time</span>
           </div>
-        )}
+          {days.map((day) => {
+            const isToday = day.index === todayIndex;
+            return (
+              <div
+                key={day.index}
+                className={cn(
+                  "flex items-center justify-center gap-2 border-b border-l border-border px-2 text-body font-medium",
+                  isToday ? "text-primary" : "text-foreground"
+                )}
+                style={{ gridColumn: day.index + 2, gridRow: 1 }}
+              >
+                <span className="lg:hidden">{day.label.slice(0, 3)}</span>
+                <span className="hidden lg:inline">{day.label}</span>
+                {isToday && (
+                  <span className="rounded-full bg-primary/10 px-2 text-caption">
+                    Today
+                  </span>
+                )}
+              </div>
+            );
+          })}
+
+          {rows.map((slot, r) => (
+            <span
+              key={`time-${slot}`}
+              className="sticky left-0 z-20 whitespace-nowrap bg-background px-2 pt-2 text-right text-caption tabular-nums text-muted-foreground dark:bg-popover"
+              style={{ gridColumn: 1, gridRow: r + 2 }}
+            >
+              {formatHour(slot)}
+            </span>
+          ))}
+          {days.map((day) =>
+            rows.map((slot, r) => (
+              <div
+                key={`cell-${day.index}-${slot}`}
+                aria-hidden="true"
+                className={cn(
+                  "border-l border-border",
+                  r > 0 && "border-t",
+                  day.index === todayIndex && "bg-primary/5"
+                )}
+                style={{ gridColumn: day.index + 2, gridRow: r + 2 }}
+              />
+            ))
+          )}
+          {days.map((day) =>
+            day.blocks.map((block) => (
+              <GridBlock
+                key={`block-${day.index}-${block.start}`}
+                day={day}
+                block={block}
+                isNow={day.index === todayIndex && contains(block, currentSlot)}
+                style={{
+                  gridColumn: day.index + 2,
+                  gridRow: `${block.start - first + 2} / span ${block.end - block.start}`,
+                }}
+              />
+            ))
+          )}
+          {showLine && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none relative z-[15]"
+              style={{ gridColumn: todayIndex + 2, gridRow: "2 / -1" }}
+            >
+              <div
+                className="absolute inset-x-0 h-0.5 bg-primary"
+                style={{ top: `${lineOffset}rem` }}
+              >
+                <span className="absolute -top-1 -left-1 size-2.5 rounded-full bg-primary" />
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -446,8 +450,10 @@ function GridBlock({
             type="button"
             aria-label={`${day.label}, ${time}: ${block.events.map((e) => e.title).join(", ")}${isNow ? ", now" : ""}`}
             className={cn(
-              "relative z-10 m-1 flex min-w-0 flex-col items-start overflow-hidden rounded-lg border bg-card p-2 text-left outline-none transition-[border-color,box-shadow] duration-150 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:border-border-strong dark:bg-background",
-              isNow ? "border-primary" : "border-border"
+              "relative z-10 m-1 flex min-w-0 flex-col items-start overflow-hidden rounded-lg p-2 text-left outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring",
+              isNow
+                ? "bg-primary/20 hover:bg-primary/25 data-[popup-open]:bg-primary/25"
+                : "bg-primary/10 hover:bg-primary/15 data-[popup-open]:bg-primary/15"
             )}
             style={style}
           />
@@ -459,11 +465,11 @@ function GridBlock({
         <span className="line-clamp-1 text-caption text-muted-foreground">
           {rest.length > 0
             ? `+${rest.length} more`
-            : (primary.description ?? primary.heldBy ?? time)}
+            : (primary.heldBy ?? primary.description ?? time)}
         </span>
         {span > 1 && primary.heldBy && primary.description && (
           <span className="mt-1 line-clamp-1 text-caption text-muted-foreground">
-            {primary.heldBy}
+            {primary.description}
           </span>
         )}
         {isNow && (
@@ -472,11 +478,8 @@ function GridBlock({
           </span>
         )}
       </PopoverTrigger>
-      <PopoverContent
-        align="start"
-        className="w-80 rounded-2xl border-border bg-card p-0 shadow-lg dark:bg-background"
-      >
-        <p className="border-b border-border px-4 py-3 text-caption tabular-nums text-muted-foreground">
+      <PopoverContent align="start" className="w-80 p-0">
+        <p className="px-4 pt-3 pb-1 text-caption tabular-nums text-muted-foreground">
           {day.label} · {time} · {formatDuration(span)}
         </p>
         <div className="flex max-h-80 flex-col divide-y divide-border overflow-y-auto">

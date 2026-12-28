@@ -3,7 +3,6 @@ import {
   DashboardRoot,
   DashboardSection,
   EmptyNote,
-  PanelSkeleton,
   SectionError,
 } from "@/components/application/dashboard/primitives";
 import { greeting, useViewer } from "@/components/application/dashboard/viewer";
@@ -20,6 +19,7 @@ import { getHostelsStats } from "~/actions/hostel.core";
 import type { HostelType } from "~/models/hostel_n_outpass";
 import { CreateHostelForm, ImportFromSiteButton } from "../hostels/client";
 import { useServerData } from "~/lib/query";
+import { CardSkeleton } from "./skeletons";
 
 const GENDER_LABEL: Record<HostelType["gender"], string> = {
   male: "Boys",
@@ -57,7 +57,7 @@ export default function ChiefWardenDashboard({ role }: { role: string }) {
         loadingFallback={
           <div className="flex flex-col gap-10">
             <KpiGridSkeleton count={3} />
-            <PanelSkeleton rows={4} />
+            <CardSkeleton rows={4} />
           </div>
         }
         fallback={<SectionError what="Hostel directory" />}

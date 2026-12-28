@@ -1,19 +1,19 @@
 export {
   Command,
-  CommandDialog,
   CommandBar,
-  CommandInput,
-  CommandFilters,
-  CommandFilter,
-  CommandList,
+  CommandDialog,
   CommandEmpty,
-  CommandGroup,
-  CommandItem,
-  CommandShortcut,
-  CommandSeparator,
+  CommandFilter,
+  CommandFilters,
   CommandFooter,
-  CommandHint,
+  CommandGroup,
   CommandHeader,
+  CommandHint,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+  CommandShortcut,
 } from "./command";
 export { rankCommandMatch } from "./score";
-export { commandFrame, type CommandVariant } from "./variants";
+export { type CommandVariant, commandFrame } from "./variants";

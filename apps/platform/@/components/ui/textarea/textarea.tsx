@@ -2,14 +2,16 @@
 
 import type { ComponentProps, TextareaHTMLAttributes } from "react";
 import { useLayoutEffect, useRef } from "react";
-import { cn } from "@/lib/cn";
 import { RollingDigits } from "@/components/text/rolling-digits/rolling-digits";
+import { cn } from "@/lib/cn";
 import { type TextareaSize, type TextareaVariant, textarea } from "./variants";
 
 export type { TextareaSize, TextareaVariant };
 
 export interface TextareaProps
   extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "size"> {
+  /** Decision (product): required so no field ships blank. */
+  placeholder: string;
   size?: TextareaSize;
   variant?: TextareaVariant;
   autoGrow?: boolean;
@@ -22,7 +24,7 @@ export function Textarea({
   className,
   rows = 3,
   size = "default",
-  variant = "outline",
+  variant = "ring",
   autoGrow = false,
   maxRows = 10,
   invalid = false,

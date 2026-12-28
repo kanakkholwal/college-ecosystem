@@ -1,8 +1,15 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -12,14 +19,16 @@ import {
 } from "@/components/ui/select";
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetDescription,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { CalendarClock, Check, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { nanoid } from "nanoid";
 import type React from "react";
 import { useCallback, useEffect, useState } from "react";
@@ -35,6 +44,8 @@ const blankEvent = (): RawEvent => ({
   description: "",
   heldBy: "",
 });
+
+const SLOT_FORM_ID = "timetable-slot-form";
 
 export const EditTimetableDialog: React.FC = () => {
   const {
@@ -66,153 +77,181 @@ export const EditTimetableDialog: React.FC = () => {
       editingEvent.timeSlotIndex
     ]?.events || [];
   const isCreatingNew = editingEvent.eventIndex >= currentEvents.length;
-  const slotLabel = `${daysMap.get(editingEvent.dayIndex) ?? ""}, ${formatHour(
-    editingEvent.timeSlotIndex
-  )} to ${formatHour(editingEvent.timeSlotIndex + 1)}`;
+  const day = daysMap.get(editingEvent.dayIndex) ?? "";
+  const time = `${formatHour(editingEvent.timeSlotIndex)} to ${formatHour(
+    editingEvent.timeSlotIndex + 1
+  )}`;
+
+  // deleteEvent acts on editingEvent; zustand sets synchronously, so point it at the row first.
+  const removeAt = (idx: number) => {
+    setEditingEvent({ ...editingEvent, eventIndex: idx });
+    deleteEvent();
+    setEditingEvent({ ...editingEvent, eventIndex: currentEvents.length - 1 });
+  };
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!newEvent.title.trim()) return;
+    updateEvent(newEvent);
+    setIsEditing(false);
+  };
 
   return (
     <Sheet open={isEditing} onOpenChange={setIsEditing}>
-      <SheetContent className="flex h-full w-full flex-col sm:max-w-md">
-        <SheetHeader className="border-b border-border pb-5">
-          <div className="flex items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-border text-muted-foreground">
-              <CalendarClock className="size-5" aria-hidden="true" />
-            </span>
-            <div>
-              <SheetTitle>
-                {isCreatingNew ? "Add a class" : "Edit class"}
-              </SheetTitle>
-              <SheetDescription className="text-caption">
-                {slotLabel}
-              </SheetDescription>
-            </div>
+      <SheetContent className="w-full gap-0 overflow-hidden p-0 sm:max-w-md">
+        <SheetHeader className="items-start px-6 pt-6 pb-4">
+          <div className="min-w-0">
+            <SheetTitle className="text-subheading font-medium">
+              {day}
+            </SheetTitle>
+            <SheetDescription className="text-body tabular-nums">
+              {time}
+            </SheetDescription>
           </div>
+          <SheetClose className="-mt-1 -mr-2" />
         </SheetHeader>
 
-        <div className="flex-1 space-y-6 overflow-y-auto py-6">
+        <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pb-6">
           {currentEvents.length > 0 && (
-            <div className="space-y-2">
-              <p className="text-caption font-medium text-muted-foreground">
-                In this slot
-              </p>
-              <div className="flex flex-col gap-2">
+            <section
+              aria-labelledby="slot-classes"
+              className="flex flex-col gap-2"
+            >
+              <h3
+                id="slot-classes"
+                className="text-caption font-medium text-muted-foreground"
+              >
+                Classes in this slot
+              </h3>
+              <ul className="flex flex-col gap-1 rounded-2xl bg-card p-1">
                 {currentEvents.map((event, idx) => {
                   const active = editingEvent.eventIndex === idx;
+                  const meta = [event.heldBy, event.description]
+                    .filter(Boolean)
+                    .join(" · ");
                   return (
-                    <button
-                      type="button"
+                    <li
                       key={event?._id || idx}
-                      aria-pressed={active}
-                      onClick={() =>
-                        setEditingEvent({ ...editingEvent, eventIndex: idx })
-                      }
                       className={cn(
-                        "flex items-start gap-3 rounded-lg border p-3 text-left outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
-                        active ? "border-primary" : "border-border"
+                        "flex items-center gap-2 rounded-xl py-2 pr-2 pl-3",
+                        active
+                          ? "bg-primary/10"
+                          : "bg-background shadow-(--surface-shadow) dark:bg-popover"
                       )}
                     >
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-body font-medium text-foreground">
-                          {event.title}
+                          {event.title || "Untitled class"}
                         </p>
                         <p className="truncate text-caption text-muted-foreground">
-                          {[event.description, (event as RawEvent).heldBy]
-                            .filter(Boolean)
-                            .join(" · ") || "No details"}
+                          {meta || "No faculty or room yet"}
                         </p>
                       </div>
-                      {active && (
-                        <Check
-                          className="size-4 text-primary"
-                          aria-label="Editing"
-                        />
-                      )}
-                    </button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-pressed={active}
+                        aria-label={`Edit ${event.title || "class"}`}
+                        onClick={() =>
+                          setEditingEvent({ ...editingEvent, eventIndex: idx })
+                        }
+                      >
+                        <Pencil />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className="text-destructive-strong hover:bg-destructive/10 hover:text-destructive-strong"
+                        aria-label={`Remove ${event.title || "class"}`}
+                        onClick={() => removeAt(idx)}
+                      >
+                        <Trash2 />
+                      </Button>
+                    </li>
                   );
                 })}
-                <button
-                  type="button"
-                  aria-pressed={isCreatingNew}
-                  onClick={() =>
-                    setEditingEvent({
-                      ...editingEvent,
-                      eventIndex: currentEvents.length,
-                    })
-                  }
-                  className={cn(
-                    "flex h-10 items-center justify-center gap-2 rounded-lg border border-dashed text-body font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-                    isCreatingNew
-                      ? "border-primary text-primary"
-                      : "border-border text-muted-foreground hover:bg-muted"
-                  )}
-                >
-                  <Plus className="size-4" aria-hidden="true" /> Add another
-                  class
-                </button>
-              </div>
-            </div>
+                <li>
+                  <button
+                    type="button"
+                    aria-pressed={isCreatingNew}
+                    onClick={() =>
+                      setEditingEvent({
+                        ...editingEvent,
+                        eventIndex: currentEvents.length,
+                      })
+                    }
+                    className={cn(
+                      "flex h-10 w-full items-center justify-center gap-2 rounded-xl text-body font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring",
+                      isCreatingNew
+                        ? "bg-primary/10 text-primary"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    )}
+                  >
+                    <Plus className="size-4" aria-hidden="true" />
+                    Add another class
+                  </button>
+                </li>
+              </ul>
+            </section>
           )}
 
-          <div className="grid gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="event-title">Course</Label>
-              <Input
-                id="event-title"
-                value={newEvent.title}
-                onChange={(e) => handleEventChange("title", e.target.value)}
-                placeholder="e.g. CS-201 Data Structures"
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="event-faculty">Faculty</Label>
-              <Input
-                id="event-faculty"
-                value={newEvent.heldBy ?? ""}
-                onChange={(e) => handleEventChange("heldBy", e.target.value)}
-                placeholder="e.g. Dr. Sharma"
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="event-desc">Room and notes</Label>
-              <Textarea
-                id="event-desc"
-                value={newEvent.description ?? ""}
-                onChange={(e) =>
-                  handleEventChange("description", e.target.value)
-                }
-                placeholder="e.g. LH-3, lab group A"
-                className="min-h-20 resize-none"
-              />
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Button
-              variant="default"
-              className="flex-1"
-              disabled={!newEvent.title.trim()}
-              onClick={() => {
-                updateEvent(newEvent);
-                setIsEditing(false);
-              }}
-            >
-              {isCreatingNew ? "Add to timetable" : "Save class"}
-            </Button>
-            {!isCreatingNew && (
-              <Button
-                variant="destructive_soft"
-                size="icon"
-                aria-label="Delete class"
-                onClick={() => {
-                  deleteEvent();
-                  setIsEditing(false);
-                }}
-              >
-                <Trash2 />
-              </Button>
-            )}
-          </div>
+          <form id={SLOT_FORM_ID} onSubmit={handleSubmit}>
+            <FieldSet>
+              <FieldLegend>
+                {isCreatingNew ? "New class" : "Edit class"}
+              </FieldLegend>
+              <FieldGroup className="gap-5">
+                <Field>
+                  <FieldLabel htmlFor="event-title">Course</FieldLabel>
+                  <Input
+                    id="event-title"
+                    required
+                    value={newEvent.title}
+                    onChange={(e) => handleEventChange("title", e.target.value)}
+                    placeholder="CS-201 Data Structures"
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="event-faculty">Faculty</FieldLabel>
+                  <Input
+                    id="event-faculty"
+                    value={newEvent.heldBy ?? ""}
+                    onChange={(e) =>
+                      handleEventChange("heldBy", e.target.value)
+                    }
+                    placeholder="Dr. Sharma"
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="event-desc">Room and notes</FieldLabel>
+                  <Textarea
+                    id="event-desc"
+                    value={newEvent.description ?? ""}
+                    onChange={(e) =>
+                      handleEventChange("description", e.target.value)
+                    }
+                    placeholder="LH-3, lab group A"
+                    className="min-h-20 resize-none"
+                  />
+                </Field>
+              </FieldGroup>
+            </FieldSet>
+          </form>
         </div>
+
+        <SheetFooter className="px-6 pt-2 pb-6">
+          <Button variant="ghost" onClick={() => setIsEditing(false)}>
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            form={SLOT_FORM_ID}
+            variant="default"
+            disabled={!newEvent.title.trim()}
+          >
+            {isCreatingNew ? "Add to timetable" : "Save class"}
+          </Button>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   );
@@ -234,63 +273,81 @@ export const TimeTableMetaData = ({
   );
 
   return (
-    <div className={cn("grid grid-cols-1 gap-5 md:grid-cols-3", className)}>
-      <div className="grid gap-2">
-        <Label htmlFor="tt-section">Section name</Label>
-        <Input
-          id="tt-section"
-          placeholder="e.g. CSE-A"
-          value={timetableData.sectionName}
-          onChange={(e) => handleChange("sectionName", e.target.value)}
-        />
-      </div>
+    <div className={cn("@container", className)}>
+      <FieldSet>
+        <FieldLegend>Section details</FieldLegend>
+        <FieldDescription>
+          Students find the timetable by department, year and semester.
+        </FieldDescription>
+        <FieldGroup className="grid gap-x-6 gap-y-5 @2xl:grid-cols-2">
+          <Field>
+            <FieldLabel htmlFor="tt-section">Section name</FieldLabel>
+            <Input
+              id="tt-section"
+              placeholder="CSE-A"
+              value={timetableData.sectionName}
+              onChange={(e) => handleChange("sectionName", e.target.value)}
+            />
+          </Field>
 
-      <div className="grid grid-cols-2 gap-4">
-        <div className="grid gap-2">
-          <Label htmlFor="tt-year">Year</Label>
-          <Input
-            id="tt-year"
-            type="number"
-            min={1}
-            max={5}
-            value={timetableData.year}
-            onChange={(e) => handleChange("year", Number(e.target.value))}
-          />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="tt-semester">Semester</Label>
-          <Input
-            id="tt-semester"
-            type="number"
-            min={1}
-            max={10}
-            value={timetableData.semester}
-            onChange={(e) => handleChange("semester", Number(e.target.value))}
-          />
-        </div>
-      </div>
+          <Field>
+            <FieldLabel htmlFor="tt-department">Department</FieldLabel>
+            <Select
+              value={timetableData.department_code}
+              onValueChange={(val) => handleChange("department_code", val)}
+              items={DEPARTMENTS_LIST.map((dept) => ({
+                value: dept.code,
+                label: dept.name,
+              }))}
+            >
+              <SelectTrigger id="tt-department">
+                <SelectValue
+                  placeholder="Computer Science and Engineering"
+                  className="truncate text-left"
+                />
+              </SelectTrigger>
+              <SelectContent>
+                {DEPARTMENTS_LIST.map((dept) => (
+                  <SelectItem key={dept.code} value={dept.code}>
+                    <span className="font-medium">{dept.short}</span>
+                    <span className="truncate text-caption text-muted-foreground">
+                      {dept.name}
+                    </span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
 
-      <div className="grid gap-2">
-        <Label htmlFor="tt-department">Department</Label>
-        <Select
-          value={timetableData.department_code}
-          onValueChange={(val) => handleChange("department_code", val)}
-        >
-          <SelectTrigger id="tt-department">
-            <SelectValue placeholder="Select department" />
-          </SelectTrigger>
-          <SelectContent>
-            {DEPARTMENTS_LIST.map((dept) => (
-              <SelectItem key={dept.code} value={dept.code}>
-                <span className="mr-2 font-medium">{dept.short}</span>
-                <span className="text-caption text-muted-foreground">
-                  {dept.name}
-                </span>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+          <Field>
+            <FieldLabel htmlFor="tt-year">Year</FieldLabel>
+            <Input
+              id="tt-year"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={5}
+              placeholder="2"
+              value={timetableData.year}
+              onChange={(e) => handleChange("year", Number(e.target.value))}
+            />
+          </Field>
+
+          <Field>
+            <FieldLabel htmlFor="tt-semester">Semester</FieldLabel>
+            <Input
+              id="tt-semester"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={10}
+              placeholder="3"
+              value={timetableData.semester}
+              onChange={(e) => handleChange("semester", Number(e.target.value))}
+            />
+          </Field>
+        </FieldGroup>
+      </FieldSet>
     </div>
   );
 };

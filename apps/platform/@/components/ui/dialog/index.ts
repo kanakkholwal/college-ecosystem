@@ -1,17 +1,17 @@
 export {
   Dialog,
-  DialogTrigger,
-  DialogContent,
-  DialogHeader,
-  DialogFooter,
-  DialogTitle,
-  DialogDescription,
   DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
 } from "./dialog";
 export {
-  dialogFrame,
-  type DialogVariant,
   type DialogMotion,
-  dialogWidth,
   type DialogSize,
+  type DialogVariant,
+  dialogFrame,
+  dialogWidth,
 } from "./variants";

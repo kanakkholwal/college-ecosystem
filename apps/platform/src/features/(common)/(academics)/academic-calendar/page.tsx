@@ -190,7 +190,11 @@ function CalendarSection({ searchParams }: Props) {
                   <ul className="flex flex-col gap-2">
                     {day.events.map((event) => (
                       <li key={event.id}>
-                        <EventCard event={event} headingLevel={4} />
+                        <EventCard
+                          event={event}
+                          headingLevel={4}
+                          className="bg-background shadow-(--surface-shadow) dark:bg-popover"
+                        />
                       </li>
                     ))}
                   </ul>

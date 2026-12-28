@@ -85,25 +85,27 @@ export function EventCalendar({
             {monthLabel.format(new Date(Date.UTC(view.year, view.month, 1)))}
           </h2>
           <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => shiftMonth(-1)}
-              aria-label="Previous month"
-            >
-              <ChevronLeft />
-            </Button>
-            <Button variant="ghost" size="sm" onClick={goToday}>
-              Today
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => shiftMonth(1)}
-              aria-label="Next month"
-            >
-              <ChevronRight />
-            </Button>
+            <div className="flex items-center gap-0.5 rounded-lg bg-background p-0.5 shadow-(--surface-shadow) dark:bg-popover">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => shiftMonth(-1)}
+                aria-label="Previous month"
+              >
+                <ChevronLeft />
+              </Button>
+              <Button variant="ghost" size="sm" onClick={goToday}>
+                Today
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => shiftMonth(1)}
+                aria-label="Next month"
+              >
+                <ChevronRight />
+              </Button>
+            </div>
             {newEventHref && (
               <ButtonLink
                 href={`${newEventHref}?time=${selected}T00:00:00`}
@@ -146,8 +148,8 @@ export function EventCalendar({
                     events.length === 1 ? "1 event" : `${events.length} events`
                   }`}
                   className={cn(
-                    "flex h-14 w-full flex-col items-start gap-1 p-1.5 text-left outline-none transition-colors duration-(--duration-fast) hover:bg-foreground/[0.03] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:h-24 md:p-2",
-                    isSelected && "bg-primary/[0.06] hover:bg-primary/[0.06]"
+                    "flex h-14 w-full flex-col items-start gap-1 p-1.5 text-left outline-none transition-colors duration-(--duration-fast) hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:h-24 md:p-2",
+                    isSelected && "bg-primary/5 hover:bg-primary/5"
                   )}
                 >
                   <span
@@ -167,14 +169,19 @@ export function EventCalendar({
                   </span>
                   {events.length > 0 && (
                     <>
-                      <span className="text-caption font-medium text-primary tabular-nums md:hidden">
-                        {events.length}
+                      <span className="flex gap-0.5 pl-1.5 md:hidden">
+                        {events.slice(0, 3).map((event) => (
+                          <span
+                            key={event.id}
+                            className="size-1.5 rounded-full bg-primary"
+                          />
+                        ))}
                       </span>
                       <span className="hidden w-full min-w-0 flex-col gap-0.5 md:flex">
                         {events.slice(0, 2).map((event) => (
                           <span
                             key={event.id}
-                            className="truncate rounded-sm bg-primary/10 px-1.5 text-caption text-foreground"
+                            className="truncate rounded-md bg-primary/10 px-1.5 text-caption text-foreground"
                           >
                             {event.title}
                           </span>
@@ -208,7 +215,11 @@ export function EventCalendar({
           <ul className="flex flex-col gap-2">
             {selectedEvents.map((event) => (
               <li key={event.id}>
-                <EventCard event={event} headingLevel={4} />
+                <EventCard
+                  event={event}
+                  headingLevel={4}
+                  className="bg-background shadow-(--surface-shadow) dark:bg-popover"
+                />
               </li>
             ))}
           </ul>

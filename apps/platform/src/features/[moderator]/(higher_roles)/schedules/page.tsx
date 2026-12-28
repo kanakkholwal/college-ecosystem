@@ -219,7 +219,7 @@ function TimetableGroups({
             >
               {dept.name}
             </h2>
-            <span className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-caption text-foreground">
+            <span className="rounded-full bg-muted px-2 py-0.5 font-mono text-caption text-foreground">
               {dept.short}
             </span>
             <span className="ml-auto text-caption tabular-nums text-muted-foreground">
@@ -259,7 +259,7 @@ function ManageCard({
       className="group flex h-full flex-col gap-4 rounded-2xl bg-card p-5 outline-none transition-colors duration-200 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="flex items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-lg text-muted-foreground bg-background shadow-(--surface-shadow) dark:bg-popover transition-colors group-hover:text-primary">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-background text-muted-foreground shadow-(--surface-shadow) transition-colors group-hover:text-primary dark:bg-popover">
           <CalendarRange className="size-5" aria-hidden="true" />
         </span>
         <div className="min-w-0">

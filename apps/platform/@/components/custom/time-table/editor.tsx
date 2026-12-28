@@ -48,7 +48,6 @@ export const TimeTableEditor: React.FC<TimeTableEditorProps> = (
 ) => {
   const isInitialized = useRef<boolean>(false);
   const initialize = useTimeTableStore((state) => state.initialize);
-  const setEditingEvent = useTimeTableStore((state) => state.setEditingEvent);
   const setIsEditing = useTimeTableStore((state) => state.setIsEditing);
   const setDisabled = useTimeTableStore((state) => state.setDisabled);
   const disabled = useTimeTableStore((state) => state.disabled);
@@ -111,16 +110,13 @@ export const TimeTableEditor: React.FC<TimeTableEditorProps> = (
     router.replace(`/${moderator}/schedules`);
   };
 
-  const { dayIndex } = campusNow();
-  const todayIndex = dayIndex < DAY_COUNT ? dayIndex : -1;
   const department = getDepartmentName(timetableData?.department_code);
-  const columns = `4.5rem repeat(${daysMap.size}, minmax(0, 1fr))`;
 
   return (
     <div className="mx-auto flex w-full max-w-(--max-app-width) flex-col gap-6 pb-20">
-      <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-center dark:bg-background">
+      <div className="flex flex-col items-start justify-between gap-4 rounded-2xl bg-card p-5 sm:flex-row sm:items-center">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-border text-muted-foreground">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-background text-muted-foreground shadow-(--surface-shadow) dark:bg-popover">
             <CalendarRange className="size-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
@@ -139,7 +135,6 @@ export const TimeTableEditor: React.FC<TimeTableEditorProps> = (
           {editorProps.mode === "edit" && (
             <Button
               variant="destructive_soft"
-              size="sm"
               disabled={disabled}
               onClick={handleDeleteTimetable}
             >
@@ -149,7 +144,6 @@ export const TimeTableEditor: React.FC<TimeTableEditorProps> = (
           )}
           <Button
             variant="default"
-            size="sm"
             onClick={handleSaveTimetable}
             disabled={disabled}
           >
@@ -161,8 +155,13 @@ export const TimeTableEditor: React.FC<TimeTableEditorProps> = (
         </div>
       </div>
 
-      <Tabs defaultValue="timetable" className="w-full">
-        <TabsList className="mb-4">
+      <Tabs
+        defaultValue="timetable"
+        variant="segment"
+        size="sm"
+        className="flex w-full flex-col gap-4"
+      >
+        <TabsList className="self-start">
           <TabsTrigger value="timetable" className="gap-1.5">
             <Layers className="size-4" aria-hidden="true" /> Week
           </TabsTrigger>
@@ -172,114 +171,145 @@ export const TimeTableEditor: React.FC<TimeTableEditorProps> = (
         </TabsList>
 
         <TabsContent value="metadata" className="mt-0">
-          <div className="rounded-2xl border border-border bg-card p-5 dark:bg-background">
-            <h3 className="text-body-lg font-medium text-foreground">
-              Section details
-            </h3>
-            <p className="mt-1 text-body text-muted-foreground">
-              Students find the timetable by department, year and semester.
-            </p>
-            <TimeTableMetaData className="mt-5" />
-          </div>
+          <TimeTableMetaData className="max-w-3xl" />
         </TabsContent>
 
-        <TabsContent value="timetable" className="mt-0">
+        <TabsContent value="timetable" className="mt-0 flex flex-col gap-3">
           <EditTimetableDialog />
-          <p className="mb-3 text-body text-muted-foreground">
+          <p className="text-body text-muted-foreground">
             Select a slot to add or edit its classes.
           </p>
-
-          <div className="overflow-x-auto rounded-2xl border border-border bg-card dark:bg-background">
-            <div className="min-w-180">
-              <div
-                className="grid border-b border-border"
-                style={{ gridTemplateColumns: columns }}
-              >
-                <span className="sr-only">Time</span>
-                {Array.from(daysMap.entries()).map(([index, day]) => (
-                  <div
-                    key={index}
-                    className={cn(
-                      "flex h-11 items-center justify-center gap-2 border-l border-border text-body font-medium",
-                      todayIndex === index ? "text-primary" : "text-foreground"
-                    )}
-                  >
-                    {day}
-                    {todayIndex === index && (
-                      <span className="rounded-full border border-primary/30 bg-primary/10 px-2 text-caption">
-                        Today
-                      </span>
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              {Array.from(timeMap.keys()).map((timeIndex) => (
-                <div
-                  key={timeIndex}
-                  className="grid border-b border-border last:border-b-0"
-                  style={{ gridTemplateColumns: columns }}
-                >
-                  <span className="px-3 pt-2 text-right text-caption tabular-nums text-muted-foreground">
-                    {formatHour(timeIndex)}
-                  </span>
-                  {Array.from(daysMap.entries()).map(([dayIndex, day]) => {
-                    const events =
-                      timetableData.schedule[dayIndex]?.timeSlots[timeIndex]
-                        ?.events || [];
-                    return (
-                      <button
-                        key={`${dayIndex}-${timeIndex}`}
-                        type="button"
-                        aria-label={`${day} ${formatHour(timeIndex)}: ${
-                          events.length
-                            ? events.map((e) => e.title).join(", ")
-                            : "empty, add a class"
-                        }`}
-                        onClick={() => {
-                          setIsEditing(true);
-                          setEditingEvent({
-                            dayIndex,
-                            timeSlotIndex: timeIndex,
-                            eventIndex: 0,
-                          });
-                        }}
-                        className={cn(
-                          "group flex min-h-20 min-w-0 flex-col gap-1 border-l border-border p-1 text-left outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-                          todayIndex === dayIndex && "bg-primary/5"
-                        )}
-                      >
-                        {events.length > 0 ? (
-                          events.map((event, idx) => (
-                            <span
-                              key={event._id || idx}
-                              className="flex min-w-0 flex-col rounded-md border border-border bg-card px-2 py-1.5 dark:bg-background"
-                            >
-                              <span className="line-clamp-2 text-caption font-medium text-foreground">
-                                {event.title}
-                              </span>
-                              {event.description && (
-                                <span className="line-clamp-1 text-caption text-muted-foreground">
-                                  {event.description}
-                                </span>
-                              )}
-                            </span>
-                          ))
-                        ) : (
-                          <span className="m-auto flex items-center gap-1 text-caption text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                            <Plus className="size-3.5" aria-hidden="true" />
-                            Add
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-          </div>
+          <WeekEditorGrid />
         </TabsContent>
       </Tabs>
     </div>
   );
 };
+
+const STICKY_CELL = "bg-background dark:bg-popover";
+
+/**
+ * Header, time column and slots share one grid inside one scroll box, so they cannot drift apart.
+ * The box scrolls on both axes so the header row (top) and the time column (left) can stick.
+ */
+function WeekEditorGrid() {
+  const timetableData = useTimeTableStore((state) => state.timetableData);
+  const setEditingEvent = useTimeTableStore((state) => state.setEditingEvent);
+  const setIsEditing = useTimeTableStore((state) => state.setIsEditing);
+
+  const { dayIndex: nowDay } = campusNow();
+  const todayIndex = nowDay < DAY_COUNT ? nowDay : -1;
+  const days = Array.from(daysMap.entries());
+  const columns = `5rem repeat(${days.length}, minmax(8.5rem, 1fr))`;
+
+  return (
+    <div className="rounded-2xl bg-card p-1">
+      <div className="max-h-[min(52rem,calc(100dvh-10rem))] overflow-auto overscroll-x-contain rounded-xl bg-background shadow-(--surface-shadow) dark:bg-popover">
+        <div
+          className="grid min-w-[47.5rem]"
+          style={{ gridTemplateColumns: columns }}
+        >
+          <div
+            className={cn(
+              "sticky top-0 left-0 z-30 border-b border-border",
+              STICKY_CELL
+            )}
+          >
+            <span className="sr-only">Time</span>
+          </div>
+          {days.map(([index, day]) => {
+            const isToday = todayIndex === index;
+            return (
+              <div
+                key={index}
+                className={cn(
+                  "sticky top-0 z-20 flex h-11 items-center justify-center gap-2 border-b border-l border-border px-2 text-body font-medium",
+                  STICKY_CELL,
+                  isToday ? "text-primary" : "text-foreground"
+                )}
+              >
+                {day}
+                {isToday && (
+                  <span className="rounded-full bg-primary/10 px-2 text-caption font-medium">
+                    Today
+                  </span>
+                )}
+              </div>
+            );
+          })}
+
+          {Array.from(timeMap.keys()).map((timeIndex, row) => {
+            const lastRow = row === timeMap.size - 1;
+            return [
+              <div
+                key={`time-${timeIndex}`}
+                className={cn(
+                  "sticky left-0 z-10 whitespace-nowrap px-2 pt-2 text-right text-caption tabular-nums text-muted-foreground",
+                  STICKY_CELL,
+                  !lastRow && "border-b border-border"
+                )}
+              >
+                {formatHour(timeIndex)}
+              </div>,
+              ...days.map(([dayIndex, day]) => {
+                const events =
+                  timetableData.schedule[dayIndex]?.timeSlots[timeIndex]
+                    ?.events || [];
+                const isToday = todayIndex === dayIndex;
+                return (
+                  <button
+                    key={`${dayIndex}-${timeIndex}`}
+                    type="button"
+                    aria-label={`${day} ${formatHour(timeIndex)}: ${
+                      events.length
+                        ? events.map((e) => e.title).join(", ")
+                        : "empty, add a class"
+                    }`}
+                    onClick={() => {
+                      setIsEditing(true);
+                      setEditingEvent({
+                        dayIndex,
+                        timeSlotIndex: timeIndex,
+                        eventIndex: 0,
+                      });
+                    }}
+                    className={cn(
+                      "group flex min-h-20 min-w-0 flex-col gap-1 border-l border-border p-1.5 text-left outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                      !lastRow && "border-b",
+                      isToday
+                        ? "bg-primary/5 hover:bg-primary/10"
+                        : "hover:bg-muted"
+                    )}
+                  >
+                    {events.length > 0 ? (
+                      events.map((event, idx) => (
+                        <span
+                          key={event._id || idx}
+                          className="flex min-w-0 flex-col rounded-lg bg-primary/10 px-2 py-1.5 transition-colors duration-150 group-hover:bg-primary/15"
+                        >
+                          <span className="line-clamp-2 text-body font-medium text-foreground">
+                            {event.title}
+                          </span>
+                          {(event.heldBy || event.description) && (
+                            <span className="line-clamp-1 text-caption text-muted-foreground">
+                              {event.heldBy || event.description}
+                            </span>
+                          )}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="m-auto flex items-center gap-1 rounded-full bg-background px-2 py-0.5 text-caption font-medium text-foreground opacity-0 shadow-(--surface-shadow) dark:bg-popover transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
+                        <Plus className="size-3.5" aria-hidden="true" />
+                        Add class
+                      </span>
+                    )}
+                  </button>
+                );
+              }),
+            ];
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

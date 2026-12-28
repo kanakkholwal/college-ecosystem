@@ -80,6 +80,22 @@
     .pop-in {
       animation: none;
     }
+    .rolling-digits-in,
+    .rolling-digits-cell-in {
+      animation: fade-in 160ms var(--ease-ui-out) both;
+    }
+    .rolling-digits-out,
+    .rolling-digits-cell-out {
+      animation: text-fade-out var(--duration-exit) var(--ease-ui-out) both;
+    }
+    .menu-check path,
+    .menu-dot {
+      transition: none;
+    }
+    .pixel-cell,
+    .pop-in {
+      animation: none;
+    }
   }
   .skeleton-shimmer {
     background-image: linear-gradient(
@@ -292,7 +308,25 @@
   .pop-in {
     animation: pop-in 200ms var(--ease-ui-out) both;
   }
+  .group\/slider:has(
+      [data-slot="slider-thumb"]:is([data-active], [data-dragging])
+    )
+    .slider-glide {
+    --slider-glide: var(--duration-instant);
+  }
+  .menu-check[data-on="true"] path,
+  [data-checked]:not([data-checked="false"]) .menu-check path,
+  [data-slot="select-item"][data-selected] .menu-check path {
+    stroke-dashoffset: 0;
+  }
+  .menu-dot[data-on="true"],
+  [data-checked]:not([data-checked="false"]) .menu-dot {
+    scale: 1;
+    opacity: 1;
+  }
 }
+
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-destructive-strong: var(--destructive-strong);
@@ -368,6 +402,31 @@
   --warning-strong: var(--warning-strong);
   --success-strong: var(--success-strong);
   --destructive-strong: var(--destructive-strong);
+  --button-info-active: var(--button-info-active);
+  --button-info-hover: var(--button-info-hover);
+  --button-info: var(--button-info);
+  --button-warning-active: var(--button-warning-active);
+  --button-warning-hover: var(--button-warning-hover);
+  --button-warning: var(--button-warning);
+  --button-success-active: var(--button-success-active);
+  --button-success-hover: var(--button-success-hover);
+  --button-success: var(--button-success);
+  --button-destructive-active: var(--button-destructive-active);
+  --button-destructive-hover: var(--button-destructive-hover);
+  --button-destructive: var(--button-destructive);
+  --button-primary-active: var(--button-primary-active);
+  --button-primary-hover: var(--button-primary-hover);
+  --button-primary: var(--button-primary);
+  --secondary-active: var(--secondary-active);
+  --secondary-hover: var(--secondary-hover);
+  --menu-radius: var(--menu-radius);
+  --field-invalid-focus: var(--field-invalid-focus);
+  --field-invalid: var(--field-invalid);
+  --field-focus-edge: var(--field-focus-edge);
+  --field-focus: var(--field-focus);
+  --field-shadow-hover: var(--field-shadow-hover);
+  --field-lift: var(--field-lift);
+  --button-shadow: var(--button-shadow);
   @keyframes spinner {
     to {
       rotate: 360deg;
@@ -669,17 +728,16 @@
   --warning: oklch(78.19% 0.1585 72.33);
   --warning-strong: color-mix(in oklab, var(--warning) 53%, var(--foreground));
   --warning-foreground: oklch(21.03% 0.0059 285.89);
-  --info: oklch(56% 0.195 253.83);
+  --info: oklch(54% 0.12 240);
   --info-strong: color-mix(in oklab, var(--info) 70%, var(--foreground));
   --info-foreground: oklch(99.11% 0 0);
   --surface-shadow:
     0 2px 4px 0 rgb(0 0 0 / 0.04), 0 1px 2px 0 rgb(0 0 0 / 0.06);
   --overlay-shadow:
-    0 2px 8px 0 rgb(0 0 0 / 0.06), 0 -6px 12px 0 rgb(0 0 0 / 0.03),
-    0 14px 28px 0 rgb(0 0 0 / 0.08);
-  --field-edge: oklch(16% 0.002 265 / 0.18);
-  --field-edge-hover: oklch(16% 0.002 265 / 0.32);
-  --field-shadow: none;
+    0 12px 28px -10px rgb(0 0 0 / 0.16), 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --field-edge: oklch(16% 0.002 265 / 0.06);
+  --field-edge-hover: oklch(16% 0.002 265 / 0.12);
+  --field-shadow: 0 0 0 0.5px var(--field-edge), var(--field-lift);
   --thumb-shadow:
     0 0 5px 0 rgb(0 0 0 / 0.02), 0 2px 10px 0 rgb(0 0 0 / 0.06),
     0 0 1px 0 rgb(0 0 0 / 0.3);
@@ -774,6 +832,103 @@
   --popover-enter-scale: 0.97;
   --popover-exit-scale: 0.98;
   --modal-enter-scale: 1.02;
+  --button-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --field-lift: 0 1px 1px -1px rgb(0 0 0 / 0.1), 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --field-shadow-hover: 0 0 0 0.5px var(--field-edge-hover), var(--field-lift);
+  --field-focus:
+    0 0 0 0.5px color-mix(in oklab, var(--ring) 76%, transparent),
+    0 0 0 2px color-mix(in oklab, var(--ring) 35%, transparent);
+  --field-focus-edge: 0 0 0 1px var(--ring), var(--field-lift);
+  --field-invalid: 0 0 0 0.5px var(--destructive), var(--field-lift);
+  --field-invalid-focus:
+    0 0 0 0.5px var(--destructive),
+    0 0 0 2px color-mix(in oklab, var(--destructive) 35%, transparent);
+  --menu-radius: calc(var(--radius) + 2px);
+  --secondary-hover: color-mix(
+    in oklab,
+    var(--secondary) 92%,
+    var(--foreground)
+  );
+  --secondary-active: color-mix(
+    in oklab,
+    var(--secondary) 86%,
+    var(--foreground)
+  );
+  --button-primary: linear-gradient(
+    180deg,
+    color-mix(in srgb-linear, var(--primary) 95%, white),
+    color-mix(in srgb-linear, var(--primary) 86%, black)
+  );
+  --button-primary-hover: linear-gradient(
+    180deg,
+    var(--primary),
+    color-mix(in srgb-linear, var(--primary) 74%, black)
+  );
+  --button-primary-active: linear-gradient(
+    180deg,
+    color-mix(in srgb-linear, var(--primary) 86%, black),
+    color-mix(in srgb-linear, var(--primary) 70%, black)
+  );
+  --button-destructive: linear-gradient(
+    180deg,
+    var(--destructive),
+    color-mix(in srgb-linear, var(--destructive) 84%, black)
+  );
+  --button-destructive-hover: linear-gradient(
+    180deg,
+    color-mix(in srgb-linear, var(--destructive) 90%, black),
+    color-mix(in srgb-linear, var(--destructive) 70%, black)
+  );
+  --button-destructive-active: linear-gradient(
+    180deg,
+    color-mix(in srgb-linear, var(--destructive) 80%, black),
+    color-mix(in srgb-linear, var(--destructive) 64%, black)
+  );
+  --button-success: linear-gradient(
+    180deg,
+    color-mix(in srgb-linear, var(--success) 90%, white),
+    color-mix(in srgb-linear, var(--success) 94%, black)
+  );
+  --button-success-hover: linear-gradient(
+    180deg,
+    var(--success),
+    color-mix(in srgb-linear, var(--success) 90%, black)
+  );
+  --button-success-active: linear-gradient(
+    180deg,
+    color-mix(in srgb-linear, var(--success) 92%, black),
+    color-mix(in srgb-linear, var(--success) 84%, black)
+  );
+  --button-warning: linear-gradient(
+    180deg,
+    color-mix(in srgb-linear, var(--warning) 90%, white),
+    color-mix(in srgb-linear, var(--warning) 94%, black)
+  );
+  --button-warning-hover: linear-gradient(
+    180deg,
+    var(--warning),
+    color-mix(in srgb-linear, var(--warning) 90%, black)
+  );
+  --button-warning-active: linear-gradient(
+    180deg,
+    color-mix(in srgb-linear, var(--warning) 92%, black),
+    color-mix(in srgb-linear, var(--warning) 84%, black)
+  );
+  --button-info: linear-gradient(
+    180deg,
+    var(--info),
+    color-mix(in srgb-linear, var(--info) 86%, black)
+  );
+  --button-info-hover: linear-gradient(
+    180deg,
+    color-mix(in srgb-linear, var(--info) 90%, black),
+    color-mix(in srgb-linear, var(--info) 70%, black)
+  );
+  --button-info-active: linear-gradient(
+    180deg,
+    color-mix(in srgb-linear, var(--info) 80%, black),
+    color-mix(in srgb-linear, var(--info) 64%, black)
+  );
 }
 
 .dark {
@@ -790,19 +945,115 @@
   --warning: oklch(82.03% 0.1388 76.34);
   --warning-strong: color-mix(in oklab, var(--warning) 73%, var(--foreground));
   --warning-foreground: oklch(21.03% 0.0059 285.89);
-  --info: oklch(56% 0.195 253.83);
+  --info: oklch(54% 0.12 240);
   --info-strong: color-mix(in oklab, var(--info) 73%, var(--foreground));
   --info-foreground: oklch(99.11% 0 0);
   --surface-shadow: none;
   --overlay-shadow:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.05), 0 2px 6px 0 rgb(0 0 0 / 0.3),
-    0 16px 32px -4px rgb(0 0 0 / 0.5);
+    inset 0 1px 0 0 rgb(255 255 255 / 0.05), 0 1px 2px 0 rgb(0 0 0 / 0.4);
   --thumb-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.4);
   --field: oklch(21% 0.003 265);
-  --field-edge: oklch(100% 0 0 / 0.18);
-  --field-edge-hover: oklch(100% 0 0 / 0.32);
+  --field-edge: oklch(100% 0 0 / 0.1);
+  --field-edge-hover: oklch(100% 0 0 / 0.16);
   --track: oklch(100% 0 0 / 0.145);
   --primary-hover: color-mix(in oklab, var(--primary) 90%, var(--foreground));
+  --button-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.18);
+  --field-lift: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+  --field-shadow: 0 0 0 0.5px var(--field-edge), var(--field-lift);
+  --field-shadow-hover: 0 0 0 0.5px var(--field-edge-hover), var(--field-lift);
+  --field-focus:
+    0 0 0 0.5px var(--ring),
+    0 0 0 2px color-mix(in oklab, var(--ring) 50%, transparent);
+  --field-focus-edge: 0 0 0 1px var(--ring), var(--field-lift);
+  --field-invalid: 0 0 0 0.5px var(--destructive), var(--field-lift);
+  --field-invalid-focus:
+    0 0 0 0.5px var(--destructive),
+    0 0 0 2px color-mix(in oklab, var(--destructive) 50%, transparent);
+  --secondary-hover: color-mix(
+    in oklab,
+    var(--secondary) 92%,
+    var(--foreground)
+  );
+  --secondary-active: color-mix(
+    in oklab,
+    var(--secondary) 86%,
+    var(--foreground)
+  );
+  --button-primary: linear-gradient(
+    180deg,
+    color-mix(in srgb-linear, var(--primary) 95%, white),
+    color-mix(in srgb-linear, var(--primary) 86%, black)
+  );
+  --button-primary-hover: linear-gradient(
+    180deg,
+    var(--primary),
+    color-mix(in srgb-linear, var(--primary) 74%, black)
+  );
+  --button-primary-active: linear-gradient(
+    180deg,
+    color-mix(in srgb-linear, var(--primary) 86%, black),
+    color-mix(in srgb-linear, var(--primary) 70%, black)
+  );
+  --button-destructive: linear-gradient(
+    180deg,
+    var(--destructive),
+    color-mix(in srgb-linear, var(--destructive) 84%, black)
+  );
+  --button-destructive-hover: linear-gradient(
+    180deg,
+    color-mix(in srgb-linear, var(--destructive) 90%, black),
+    color-mix(in srgb-linear, var(--destructive) 70%, black)
+  );
+  --button-destructive-active: linear-gradient(
+    180deg,
+    color-mix(in srgb-linear, var(--destructive) 80%, black),
+    color-mix(in srgb-linear, var(--destructive) 64%, black)
+  );
+  --button-success: linear-gradient(
+    180deg,
+    color-mix(in srgb-linear, var(--success) 90%, white),
+    color-mix(in srgb-linear, var(--success) 94%, black)
+  );
+  --button-success-hover: linear-gradient(
+    180deg,
+    var(--success),
+    color-mix(in srgb-linear, var(--success) 90%, black)
+  );
+  --button-success-active: linear-gradient(
+    180deg,
+    color-mix(in srgb-linear, var(--success) 92%, black),
+    color-mix(in srgb-linear, var(--success) 84%, black)
+  );
+  --button-warning: linear-gradient(
+    180deg,
+    color-mix(in srgb-linear, var(--warning) 90%, white),
+    color-mix(in srgb-linear, var(--warning) 94%, black)
+  );
+  --button-warning-hover: linear-gradient(
+    180deg,
+    var(--warning),
+    color-mix(in srgb-linear, var(--warning) 90%, black)
+  );
+  --button-warning-active: linear-gradient(
+    180deg,
+    color-mix(in srgb-linear, var(--warning) 92%, black),
+    color-mix(in srgb-linear, var(--warning) 84%, black)
+  );
+  --button-info: linear-gradient(
+    180deg,
+    var(--info),
+    color-mix(in srgb-linear, var(--info) 86%, black)
+  );
+  --button-info-hover: linear-gradient(
+    180deg,
+    color-mix(in srgb-linear, var(--info) 90%, black),
+    color-mix(in srgb-linear, var(--info) 70%, black)
+  );
+  --button-info-active: linear-gradient(
+    180deg,
+    color-mix(in srgb-linear, var(--info) 80%, black),
+    color-mix(in srgb-linear, var(--info) 64%, black)
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {

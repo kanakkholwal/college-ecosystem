@@ -87,8 +87,8 @@ export function PageSizeSelect({
           startTransition(() => router.replace(`${pathname}?${params}`));
         }}
       >
-        <SelectTrigger id="users-page-size" className="h-9 w-20">
-          <SelectValue />
+        <SelectTrigger id="users-page-size" className="w-20">
+          <SelectValue placeholder="25" />
         </SelectTrigger>
         <SelectContent>
           {sizes.map((size) => (

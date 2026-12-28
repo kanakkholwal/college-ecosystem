@@ -1,10 +1,10 @@
-export { type MultiSelectProps, MultiSelect } from "./multi-select";
+export { MultiSelect, type MultiSelectProps } from "./multi-select";
 export {
-  multiSelect,
-  type MultiSelectSize,
-  type MultiSelectOption,
-  type MultiSelectLabels,
-  MULTI_SELECT_LABELS,
-  toggleValue,
   MULTI_SELECT_CHIP,
+  MULTI_SELECT_LABELS,
+  type MultiSelectLabels,
+  type MultiSelectOption,
+  type MultiSelectSize,
+  multiSelect,
+  toggleValue,
 } from "./variants";

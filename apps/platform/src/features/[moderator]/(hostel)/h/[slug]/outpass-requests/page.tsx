@@ -1,15 +1,13 @@
 import { Tickets } from "lucide-react";
 import { Link } from "~/lib/router";
 import { Suspense } from "react";
-import {
-  PanelSkeleton,
-  SectionError,
-} from "@/components/application/dashboard/primitives";
+import { SectionError } from "@/components/application/dashboard/primitives";
 import { OUTPASS_STATUS_META } from "@/components/application/hostel/ui";
 import { HeaderBar } from "@/components/common/header-bar";
 import { ButtonLink } from "@/components/utils/link";
 import { getOutpassQueue } from "~/actions/hostel.outpass";
 import { OUTPASS_STATUS } from "~/constants/hostel.outpass";
+import { QueueSkeleton } from "./loading";
 import { OutpassQueue } from "./queue";
 import { useServerData } from "~/lib/query";
 
@@ -100,22 +98,5 @@ function QueueSection({ slug, base }: { slug: string; base: string }) {
         <OutpassQueue items={pending} />
       </section>
     </>
-  );
-}
-
-function QueueSkeleton() {
-  return (
-    <div className="flex flex-col gap-6" aria-busy="true">
-      <span className="sr-only">Loading requests</span>
-      <div className="flex flex-wrap gap-2">
-        {OUTPASS_STATUS.map((s) => (
-          <div
-            key={s}
-            className="h-10 w-28 rounded-lg bg-card"
-          />
-        ))}
-      </div>
-      <PanelSkeleton rows={4} />
-    </div>
   );
 }

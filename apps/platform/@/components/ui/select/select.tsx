@@ -3,9 +3,9 @@
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import type { ComponentProps, ReactNode } from "react";
 import { createContext, useContext } from "react";
+import { ANCHORED } from "@/lib/anchor";
 import { cn } from "@/lib/cn";
 import { menu } from "@/lib/menu";
-import { ANCHORED } from "@/lib/anchor";
 import {
   type SelectContentSize,
   type SelectTriggerSize,
@@ -47,10 +47,11 @@ export function Select({
   );
 }
 
+/** Decision (product): `placeholder` is required so an empty select never renders blank. */
 export function SelectValue({
   className,
   ...props
-}: ComponentProps<typeof SelectPrimitive.Value>) {
+}: ComponentProps<typeof SelectPrimitive.Value> & { placeholder: ReactNode }) {
   return (
     <SelectPrimitive.Value
       data-slot="select-value"
@@ -149,6 +150,7 @@ export function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           data-size={size}
+          data-align-trigger={alignItemWithTrigger || undefined}
           className={cn(
             ANCHORED,
             menu({ size }).surface(),
@@ -223,7 +225,7 @@ export function SelectLabel({
     <SelectPrimitive.GroupLabel
       data-slot="select-label"
       className={cn(
-        "px-2.5 py-1.5 font-medium text-muted-foreground text-xs",
+        "px-2 py-1.5 font-medium text-muted-foreground text-xs",
         className
       )}
       {...props}
@@ -238,7 +240,10 @@ export function SelectSeparator({
   return (
     <SelectPrimitive.Separator
       data-slot="select-separator"
-      className={cn("-mx-1 my-1 h-px bg-border", className)}
+      className={cn(
+        "-mx-1 my-1 h-[0.5px] bg-foreground/[0.06] dark:bg-foreground/[0.08]",
+        className
+      )}
       {...props}
     />
   );

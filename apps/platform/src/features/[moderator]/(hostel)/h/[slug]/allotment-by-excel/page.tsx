@@ -14,8 +14,16 @@ import toast from "@/lib/toast";
 import { readSheet as readXlsxFile } from "read-excel-file/browser";
 import { HeaderBar } from "@/components/common/header-bar";
 import { Button } from "@/components/ui/button";
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSeparator,
+  FieldSet,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -184,9 +192,6 @@ export default function AllotmentByExcelPage() {
     }
   };
 
-  const panel =
-    "flex flex-col gap-4 rounded-2xl bg-card p-5";
-
   return (
     <div className="@container flex flex-col gap-6">
       <HeaderBar
@@ -195,21 +200,19 @@ export default function AllotmentByExcelPage() {
         descriptionNode="Upload a fresher list, describe the rooms, and download a room-wise allotment grouped by state."
       />
 
-      <div className="grid grid-cols-1 gap-6 @4xl:grid-cols-3">
-        <div className="flex flex-col gap-6 @4xl:col-span-2">
-          <section className={panel} aria-labelledby="source-heading">
-            <h2
-              id="source-heading"
-              className="text-subheading font-medium text-foreground"
-            >
-              1. Student list
-            </h2>
+      <div className="grid grid-cols-1 items-start gap-10 @4xl:grid-cols-3">
+        <div className="flex flex-col gap-8 @4xl:col-span-2">
+          <FieldSet>
+            <FieldLegend>1. Student list</FieldLegend>
+            <FieldDescription>
+              An .xlsx sheet with one row per student and a header row.
+            </FieldDescription>
             {!file ? (
               <label
                 htmlFor={fileId}
-                className="flex cursor-pointer flex-col items-center gap-2 rounded-xl bg-background px-4 py-10 text-center shadow-(--surface-shadow) transition-colors duration-150 hover:bg-foreground/[0.04] has-focus-visible:ring-2 has-focus-visible:ring-ring dark:bg-popover"
+                className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl bg-card px-4 py-10 text-center transition-colors duration-150 hover:bg-muted has-focus-visible:ring-2 has-focus-visible:ring-ring"
               >
-                <span className="flex size-10 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                <span className="flex size-10 items-center justify-center rounded-lg bg-background text-muted-foreground shadow-(--surface-shadow) dark:bg-popover">
                   <FileSpreadsheet className="size-5" aria-hidden="true" />
                 </span>
                 <span className="text-body font-medium text-foreground">
@@ -224,7 +227,7 @@ export default function AllotmentByExcelPage() {
                 />
               </label>
             ) : (
-              <div className="flex items-center justify-between gap-3 rounded-xl bg-background p-3 shadow-(--surface-shadow) dark:bg-popover">
+              <div className="flex items-center justify-between gap-3 rounded-2xl bg-card p-3 pl-4">
                 <div className="min-w-0">
                   <p className="truncate text-body font-medium text-foreground">
                     {file.name}
@@ -238,227 +241,245 @@ export default function AllotmentByExcelPage() {
                 </Button>
               </div>
             )}
-          </section>
+          </FieldSet>
 
           {file && (
-            <section className={panel} aria-labelledby="mapping-heading">
-              <h2
-                id="mapping-heading"
-                className="text-subheading font-medium text-foreground"
-              >
-                2. Match columns
-              </h2>
-              <div className="grid grid-cols-1 gap-4 @2xl:grid-cols-2">
-                {[...REQUIRED_FIELDS, ...OPTIONAL_FIELDS].map((field) => {
-                  const required = REQUIRED_FIELDS.some(
-                    (f) => f.key === field.key
-                  );
-                  return (
-                    <div key={field.key} className="flex flex-col gap-1.5">
-                      <Label htmlFor={`field-${field.key}`}>
-                        {field.label}{" "}
-                        <span className="font-normal text-muted-foreground">
-                          {required ? "(required)" : "(optional)"}
-                        </span>
-                      </Label>
-                      <Select
-                        value={fieldMapping[field.key] || ""}
-                        onValueChange={(val) =>
-                          setFieldMapping((prev) => ({
-                            ...prev,
-                            [field.key]: val,
-                          }))
-                        }
-                      >
-                        <SelectTrigger id={`field-${field.key}`}>
-                          <SelectValue placeholder="Pick a column" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {headerKeys.map((h) => (
-                            <SelectItem key={h} value={h}>
-                              {h}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
+            <>
+              <FieldSeparator />
+              <FieldSet>
+                <FieldLegend>2. Match columns</FieldLegend>
+                <FieldDescription>
+                  Pick the sheet column that holds each detail.
+                </FieldDescription>
+                <div className="grid gap-x-6 gap-y-5 @2xl:grid-cols-2">
+                  {[...REQUIRED_FIELDS, ...OPTIONAL_FIELDS].map((field) => {
+                    const required = REQUIRED_FIELDS.some(
+                      (f) => f.key === field.key
+                    );
+                    return (
+                      <Field key={field.key}>
+                        <FieldLabel htmlFor={`field-${field.key}`}>
+                          {field.label}
+                          <span className="font-normal text-muted-foreground">
+                            {required ? "(required)" : "(optional)"}
+                          </span>
+                        </FieldLabel>
+                        <Select
+                          value={fieldMapping[field.key] || ""}
+                          onValueChange={(val) =>
+                            setFieldMapping((prev) => ({
+                              ...prev,
+                              [field.key]: val,
+                            }))
+                          }
+                        >
+                          <SelectTrigger id={`field-${field.key}`}>
+                            <SelectValue
+                              placeholder="Pick a column"
+                              className="truncate text-left"
+                            />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {headerKeys.map((h) => (
+                              <SelectItem key={h} value={h}>
+                                {h}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </Field>
+                    );
+                  })}
+                </div>
+              </FieldSet>
+            </>
           )}
 
-          <section className={panel} aria-labelledby="rooms-heading">
-            <div className="space-y-1">
-              <h2
-                id="rooms-heading"
-                className="text-subheading font-medium text-foreground"
+          <FieldSeparator />
+
+          <FieldSet>
+            <FieldLegend>3. Rooms available</FieldLegend>
+            <FieldDescription>
+              How many rooms of each size this batch can fill.
+            </FieldDescription>
+            <FieldGroup className="gap-4">
+              {roomTypes.map((room) => (
+                <div key={room.id} className="flex items-end gap-3">
+                  <Field className="flex-1">
+                    <FieldLabel htmlFor={`cap-${room.id}`}>
+                      Beds per room
+                    </FieldLabel>
+                    <Input
+                      id={`cap-${room.id}`}
+                      type="number"
+                      min={1}
+                      max={7}
+                      placeholder="2"
+                      value={room.capacity}
+                      onChange={(e) =>
+                        updateRoom(room.id, "capacity", e.target.value)
+                      }
+                    />
+                  </Field>
+                  <Field className="flex-1">
+                    <FieldLabel htmlFor={`count-${room.id}`}>
+                      Number of rooms
+                    </FieldLabel>
+                    <Input
+                      id={`count-${room.id}`}
+                      type="number"
+                      min={0}
+                      placeholder="40"
+                      value={room.count}
+                      onChange={(e) =>
+                        updateRoom(room.id, "count", e.target.value)
+                      }
+                    />
+                  </Field>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Remove this room size"
+                    disabled={roomTypes.length === 1}
+                    onClick={() =>
+                      setRoomTypes((types) =>
+                        types.filter((t) => t.id !== room.id)
+                      )
+                    }
+                  >
+                    <Trash2 aria-hidden="true" />
+                  </Button>
+                </div>
+              ))}
+              <Button
+                variant="secondary"
+                className="w-fit"
+                onClick={() =>
+                  setRoomTypes((types) => [
+                    ...types,
+                    { id: Date.now(), capacity: 2, count: 0 },
+                  ])
+                }
               >
-                3. Rooms available
-              </h2>
-              <p className="text-body text-muted-foreground">
-                How many rooms of each size this batch can fill.
-              </p>
-            </div>
-            {roomTypes.map((room) => (
-              <div key={room.id} className="flex items-end gap-3">
-                <div className="flex flex-1 flex-col gap-1.5">
-                  <Label htmlFor={`cap-${room.id}`}>Beds per room</Label>
-                  <Input
-                    id={`cap-${room.id}`}
-                    type="number"
-                    min={1}
-                    max={7}
-                    value={room.capacity}
-                    onChange={(e) =>
-                      updateRoom(room.id, "capacity", e.target.value)
-                    }
-                  />
-                </div>
-                <div className="flex flex-1 flex-col gap-1.5">
-                  <Label htmlFor={`count-${room.id}`}>Number of rooms</Label>
-                  <Input
-                    id={`count-${room.id}`}
-                    type="number"
-                    min={0}
-                    value={room.count}
-                    onChange={(e) =>
-                      updateRoom(room.id, "count", e.target.value)
-                    }
-                  />
-                </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Remove this room size"
-                  disabled={roomTypes.length === 1}
-                  onClick={() =>
-                    setRoomTypes((types) =>
-                      types.filter((t) => t.id !== room.id)
-                    )
-                  }
+                <Plus aria-hidden="true" /> Add a room size
+              </Button>
+            </FieldGroup>
+          </FieldSet>
+
+          <FieldSeparator />
+
+          <FieldSet>
+            <FieldLegend>4. Batch settings</FieldLegend>
+            <div className="grid gap-x-6 gap-y-5 @2xl:grid-cols-2">
+              <Field>
+                <FieldLabel htmlFor="target-gender">Hostel gender</FieldLabel>
+                <Select
+                  value={targetGender}
+                  onValueChange={setTargetGender}
+                  items={GENDER_VALUES}
                 >
-                  <Trash2 aria-hidden="true" />
-                </Button>
-              </div>
-            ))}
-            <Button
-              variant="outline"
-              className="w-fit"
-              onClick={() =>
-                setRoomTypes((types) => [
-                  ...types,
-                  { id: Date.now(), capacity: 2, count: 0 },
-                ])
-              }
-            >
-              <Plus aria-hidden="true" /> Add a room size
-            </Button>
-          </section>
+                  <SelectTrigger id="target-gender">
+                    <SelectValue
+                      placeholder="Boys or girls"
+                      className="truncate text-left"
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {GENDER_VALUES.map((g) => (
+                      <SelectItem key={g.value} value={g.value}>
+                        {g.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FieldDescription>
+                  Only rows with this gender are allotted.
+                </FieldDescription>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="soe-priority">
+                  Home state to group first
+                </FieldLabel>
+                <Select
+                  value={soePriority}
+                  onValueChange={setSoePriority}
+                  disabled={!fieldMapping.soe}
+                >
+                  <SelectTrigger id="soe-priority">
+                    <SelectValue
+                      placeholder={
+                        fieldMapping.soe
+                          ? "Himachal Pradesh"
+                          : "Match the state column first"
+                      }
+                      className="truncate text-left"
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {uniqueSoeValues.map((v) => (
+                      <SelectItem key={v} value={v}>
+                        {v}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FieldDescription>Optional.</FieldDescription>
+              </Field>
+            </div>
+          </FieldSet>
         </div>
 
-        <aside className="flex flex-col gap-6">
-          <section className={panel} aria-labelledby="config-heading">
-            <h2
-              id="config-heading"
-              className="text-subheading font-medium text-foreground"
-            >
-              4. Batch settings
-            </h2>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="target-gender">Hostel gender</Label>
-              <Select value={targetGender} onValueChange={setTargetGender}>
-                <SelectTrigger id="target-gender">
-                  <SelectValue placeholder="Choose" />
-                </SelectTrigger>
-                <SelectContent>
-                  {GENDER_VALUES.map((g) => (
-                    <SelectItem key={g.value} value={g.value}>
-                      {g.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <p className="text-caption text-muted-foreground">
-                Only rows with this gender are allotted.
-              </p>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="soe-priority">Home state to group first</Label>
-              <Select
-                value={soePriority}
-                onValueChange={setSoePriority}
-                disabled={!fieldMapping.soe}
+        <aside
+          aria-labelledby="ready-heading"
+          className="flex flex-col gap-4 rounded-2xl bg-card p-5 @4xl:sticky @4xl:top-4"
+        >
+          <h2
+            id="ready-heading"
+            className="text-body-lg font-medium text-foreground"
+          >
+            Before you run
+          </h2>
+          <ul className="flex flex-col gap-2 text-body">
+            {checks.map((c) => (
+              <li
+                key={c.label}
+                className={cn(
+                  "flex items-center gap-2",
+                  c.done ? "text-foreground" : "text-muted-foreground"
+                )}
               >
-                <SelectTrigger id="soe-priority">
-                  <SelectValue
-                    placeholder={
-                      fieldMapping.soe
-                        ? "Optional"
-                        : "Match the state column first"
-                    }
+                {c.done ? (
+                  <CircleCheck
+                    className="size-4 text-success"
+                    aria-hidden="true"
                   />
-                </SelectTrigger>
-                <SelectContent>
-                  {uniqueSoeValues.map((v) => (
-                    <SelectItem key={v} value={v}>
-                      {v}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </section>
-
-          <section className={panel} aria-labelledby="ready-heading">
-            <h2
-              id="ready-heading"
-              className="text-body-lg font-medium text-foreground"
-            >
-              Before you run
-            </h2>
-            <ul className="flex flex-col gap-2 text-body">
-              {checks.map((c) => (
-                <li
-                  key={c.label}
-                  className={cn(
-                    "flex items-center gap-2",
-                    c.done ? "text-foreground" : "text-muted-foreground"
-                  )}
-                >
-                  {c.done ? (
-                    <CircleCheck
-                      className="size-4 text-success"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <Circle className="size-4" aria-hidden="true" />
-                  )}
-                  <span>
-                    {c.label}
-                    <span className="sr-only">
-                      {c.done ? ", done" : ", to do"}
-                    </span>
+                ) : (
+                  <Circle className="size-4" aria-hidden="true" />
+                )}
+                <span>
+                  {c.label}
+                  <span className="sr-only">
+                    {c.done ? ", done" : ", to do"}
                   </span>
-                </li>
-              ))}
-            </ul>
-            {file && missing.length > 0 && (
-              <p className="text-caption text-muted-foreground">
-                Still to match: {missing.map((m) => m.label).join(", ")}
-              </p>
+                </span>
+              </li>
+            ))}
+          </ul>
+          {file && missing.length > 0 && (
+            <p className="text-caption text-muted-foreground">
+              Still to match: {missing.map((m) => m.label).join(", ")}
+            </p>
+          )}
+          <Button
+            variant="default"
+            onClick={handleSubmit}
+            disabled={loading || !ready}
+          >
+            {loading && (
+              <LoaderCircle className="animate-spin" aria-hidden="true" />
             )}
-            <Button
-              variant="default"
-              onClick={handleSubmit}
-              disabled={loading || !ready}
-            >
-              {loading && (
-                <LoaderCircle className="animate-spin" aria-hidden="true" />
-              )}
-              {loading ? "Allotting" : "Run allotment"}
-            </Button>
-          </section>
+            {loading ? "Allotting" : "Run allotment"}
+          </Button>
         </aside>
       </div>
     </div>

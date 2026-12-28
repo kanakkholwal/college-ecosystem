@@ -209,10 +209,10 @@ export function PanelSkeleton({
     <div
       className={cn("flex flex-col gap-3 rounded-2xl bg-card p-5", className)}
     >
-      <Skeleton className="h-5 w-40" />
+      <Skeleton className="h-5 w-40 bg-muted" />
       {Array.from({ length: rows }, (_, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder list
-        <Skeleton key={i} className="h-10 w-full rounded-xl" />
+        <Skeleton key={i} className="h-10 w-full rounded-xl bg-muted" />
       ))}
     </div>
   );

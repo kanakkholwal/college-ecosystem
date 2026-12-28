@@ -1,1 +1,1 @@
-export { type LabelProps, Label } from "./label";
+export { Label, type LabelProps } from "./label";

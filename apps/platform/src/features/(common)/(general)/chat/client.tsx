@@ -57,6 +57,7 @@ export default function ChatArea({ chatId, chatData }: ChatAreaProps) {
           <div className="flex items-center gap-2">
             <Input
               value={chat.title}
+              placeholder="Untitled chat"
               onChange={(e) => setChat({ ...chat, title: e.target.value })}
               custom-size="sm"
               className="bg-transparent border-muted text-muted-foreground focus:border-primary focus:ring-0 focus:outline-none p-1"

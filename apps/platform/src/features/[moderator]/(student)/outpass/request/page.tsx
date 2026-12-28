@@ -75,13 +75,11 @@ export default function RequestOutpassPage({ params }: Props) {
             }
           />
         ) : (
-          <div className="rounded-2xl bg-card p-5 @md:p-6">
-            <RequestOutpassForm
-              roomNumber={resident.roomNumber}
-              phoneNumber={resident.phoneNumber}
-              successHref={base}
-            />
-          </div>
+          <RequestOutpassForm
+            roomNumber={resident.roomNumber}
+            phoneNumber={resident.phoneNumber}
+            successHref={base}
+          />
         )}
       </div>
     </div>

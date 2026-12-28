@@ -1,16 +1,16 @@
 export {
   Select,
-  SelectValue,
-  SelectTrigger,
   SelectContent,
-  SelectItem,
   SelectGroup,
+  SelectItem,
   SelectLabel,
   SelectSeparator,
+  SelectTrigger,
+  SelectValue,
 } from "./select";
 export {
-  selectTrigger,
-  type SelectTriggerVariant,
-  type SelectTriggerSize,
   type SelectContentSize,
+  type SelectTriggerSize,
+  type SelectTriggerVariant,
+  selectTrigger,
 } from "./variants";

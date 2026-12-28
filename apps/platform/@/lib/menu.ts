@@ -6,19 +6,20 @@ export const menu = tv({
   slots: {
     surface: "min-w-44",
     item: [
-      "relative flex w-full cursor-default select-none items-center justify-start gap-2 rounded-lg px-2.5 py-1.5",
+      "relative flex w-full cursor-default select-none items-center justify-start gap-2.5 rounded-md px-2 py-1.5",
       "[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
       // rounded-lg is concentric with the rounded-xl p-1 surface. The fill follows the pointer
       // at once; a press squishes to 0.98 and eases back over 250ms.
-      "text-left text-sm outline-none transition-[color,background-color,scale] [transition-duration:var(--duration-instant),var(--duration-instant),var(--duration-slow)] ease-[var(--ease-out-quart)]",
+      "text-left text-md outline-none transition-[color,background-color,scale] [transition-duration:var(--duration-instant),var(--duration-instant),var(--duration-slow)] ease-[var(--ease-out-quart)]",
       "active:scale-[var(--press-scale-row)] motion-reduce:transition-none",
-      "data-[highlighted]:bg-foreground/[0.06] data-[open]:bg-foreground/[0.06] data-[state=open]:bg-foreground/[0.06]",
+      "data-[highlighted]:bg-foreground/[0.06] data-[open]:bg-foreground/[0.06] data-[state=open]:bg-foreground/[0.06] active:bg-foreground/[0.08]",
+      "dark:data-[highlighted]:bg-foreground/[0.08] dark:data-[open]:bg-foreground/[0.08] dark:data-[state=open]:bg-foreground/[0.08]",
       "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       "data-[inset]:pl-8",
     ],
     shortcut: "ml-auto shrink-0 text-muted-foreground text-xs",
     indicator:
-      "pointer-events-none absolute left-2.5 flex size-3.5 items-center justify-center",
+      "pointer-events-none absolute left-2 flex size-3.5 items-center justify-center",
     // Draw and pop live in motion.css: they key off the row's checked state in both ports.
     check: "menu-check size-3.5 shrink-0",
     dot: "menu-dot block size-1.5 rounded-full bg-current",
@@ -38,13 +39,16 @@ export const menu = tv({
         ],
       },
       default: {
-        // 16px surface minus 6px padding leaves the 10px row radius.
-        surface: [anchoredSurface().surface(), "min-w-44 rounded-2xl p-1.5"],
+        // 10px surface minus 4px padding leaves the 6px row radius around 32px rows at 13px.
+        surface: [
+          anchoredSurface().surface(),
+          "min-w-40 rounded-(--menu-radius) p-1",
+        ],
       },
       lg: {
         surface: [
           anchoredSurface({ size: "lg" }).surface(),
-          "min-w-48 p-1.5 [&_[role=menuitem]]:rounded-md [&_[role=option]]:rounded-md [&_[role=menuitem]]:px-3 [&_[role=menuitem]]:py-2 [&_[role=option]]:px-3 [&_[role=option]]:py-2 [&_[role=menuitem]_svg:not([class*='size-'])]:size-4 [&_[role=option]_svg:not([class*='size-'])]:size-4",
+          "min-w-48 p-1.5 [&_[role=menuitem]]:rounded-md [&_[role=option]]:rounded-md [&_[role=menuitem]]:px-3 [&_[role=menuitem]]:py-2 [&_[role=menuitem]]:text-sm [&_[role=option]]:px-3 [&_[role=option]]:py-2 [&_[role=option]]:text-sm [&_[role=menuitem]_svg:not([class*='size-'])]:size-4 [&_[role=option]_svg:not([class*='size-'])]:size-4",
         ],
       },
       xl: {

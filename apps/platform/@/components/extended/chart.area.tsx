@@ -1,5 +1,7 @@
 "use client";
 
+import * as React from "react";
+import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
   type ChartConfig,
   ChartContainer,
@@ -17,8 +19,6 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { usePathname, useRouter, useSearchParams } from "~/lib/router";
-import * as React from "react";
-import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { TIME_INTERVALS } from "~/utils/process";
 
 export interface DataPoint {
@@ -164,7 +164,7 @@ export function GenericAreaChart({
   return (
     <figure
       className={cn(
-        "flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 dark:bg-background",
+        "flex flex-col gap-4 rounded-2xl bg-card p-5",
         className
       )}
     >
@@ -185,7 +185,7 @@ export function GenericAreaChart({
           {showTimeRangeFilter && (
             <Select value={timeRange} onValueChange={handleTimeRangeChange}>
               <SelectTrigger className="h-9 w-40" aria-label="Time range">
-                <SelectValue />
+                <SelectValue placeholder="Pick a range" />
               </SelectTrigger>
               <SelectContent>
                 {timeRangeOptions.map((option) => (

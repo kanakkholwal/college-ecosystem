@@ -13,6 +13,7 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Panel } from "@/components/application/dashboard/primitives";
 import { Button } from "@/components/ui/button";
+import { FieldLegend, FieldSet } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -316,6 +317,11 @@ export function FreshersImporter({ scrapeHref }: { scrapeHref: string }) {
     phase
   ];
   const preview = phase === "map" ? mappedRows().slice(0, 5) : [];
+  // Without items the trigger would show the raw NOT_MAPPED sentinel.
+  const columnItems = [
+    { value: NOT_MAPPED, label: "Not mapped" },
+    ...(sheet?.headers ?? []).map((h) => ({ value: h, label: h })),
+  ];
   const unknownGender =
     plan?.ready.filter((r) => r.gender === "not_specified").length ?? 0;
 
@@ -384,10 +390,8 @@ export function FreshersImporter({ scrapeHref }: { scrapeHref: string }) {
             </ul>
           </div>
 
-          <fieldset className="flex flex-col gap-3">
-            <legend className="mb-3 text-body-lg font-medium text-foreground">
-              Match columns to fields
-            </legend>
+          <FieldSet className="gap-4 rounded-xl bg-background p-4 shadow-(--surface-shadow) dark:bg-popover">
+            <FieldLegend>Match columns to fields</FieldLegend>
             {FIELDS.map((field) => (
               <div
                 key={field.key}
@@ -414,6 +418,7 @@ export function FreshersImporter({ scrapeHref }: { scrapeHref: string }) {
                 </Label>
                 <Select
                   value={mapping[field.key] || NOT_MAPPED}
+                  items={columnItems}
                   onValueChange={(value) =>
                     setMapping((prev) => ({
                       ...prev,
@@ -421,21 +426,23 @@ export function FreshersImporter({ scrapeHref }: { scrapeHref: string }) {
                     }))
                   }
                 >
-                  <SelectTrigger id={`map-${field.key}`} className="w-full">
-                    <SelectValue />
+                  <SelectTrigger id={`map-${field.key}`}>
+                    <SelectValue
+                      placeholder="Not mapped"
+                      className="truncate text-left"
+                    />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={NOT_MAPPED}>Not mapped</SelectItem>
-                    {sheet.headers.map((h) => (
-                      <SelectItem key={h} value={h}>
-                        {h}
+                    {columnItems.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
             ))}
-          </fieldset>
+          </FieldSet>
           {mappingClash && (
             <InlineError>Each column can map to one field only.</InlineError>
           )}

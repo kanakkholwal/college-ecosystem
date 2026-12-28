@@ -4,7 +4,6 @@ import {
   DashboardSection,
   EmptyNote,
   Panel,
-  PanelSkeleton,
   SectionError,
 } from "@/components/application/dashboard/primitives";
 import { greeting, useViewer } from "@/components/application/dashboard/viewer";
@@ -27,6 +26,7 @@ import {
 import { changeCase } from "~/utils/string";
 import { HostelCookieSetter } from "./dashboard-client";
 import { useServerData } from "~/lib/query";
+import { CardSkeleton } from "./skeletons";
 
 const PENDING_PREVIEW = 5;
 
@@ -91,7 +91,7 @@ export default function WardenDashboard({ role }: { role: string }) {
         viewAll={{ href: `${base}/outpass-requests`, label: "All requests" }}
       >
         <ErrorBoundaryWithSuspense
-          loadingFallback={<PanelSkeleton rows={PENDING_PREVIEW} />}
+          loadingFallback={<CardSkeleton rows={PENDING_PREVIEW} />}
           fallback={<SectionError what="Pending outpasses" />}
         >
           <PendingList slug={hostel.slug} base={base} />

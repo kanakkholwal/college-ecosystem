@@ -1,9 +1,6 @@
 import { BedDouble, Circle, CircleCheck, DoorOpen } from "lucide-react";
 import { Suspense } from "react";
-import {
-  EmptyNote,
-  PanelSkeleton,
-} from "@/components/application/dashboard/primitives";
+import { EmptyNote } from "@/components/application/dashboard/primitives";
 import { campusFormat } from "@/components/application/hostel/ui";
 import { HeaderBar } from "@/components/common/header-bar";
 import {
@@ -15,6 +12,7 @@ import { ALLOTMENT_STATUS_COPY } from "~/constants/hostel.allotment-process";
 import { ok } from "~/lib/action-result";
 import type { HostelRoomJson } from "~/models/allotment";
 import { MyRoomPanel, RoomPicker } from "./client";
+import { AllotmentSkeleton } from "./loading";
 import { useServerData } from "~/lib/query";
 
 const when = (iso: string) =>
@@ -34,7 +32,7 @@ export default function HostelRoomAllotmentPage() {
         titleNode="Room selection"
         descriptionNode="Pick a room when your slot opens. Residents with a higher CGPI choose first."
       />
-      <Suspense fallback={<PanelSkeleton rows={4} />}>
+      <Suspense fallback={<AllotmentSkeleton />}>
         <AllotmentBody />
       </Suspense>
     </div>

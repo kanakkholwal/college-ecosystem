@@ -13,7 +13,6 @@ import {
   DashboardSection,
   EmptyNote,
   Panel,
-  PanelSkeleton,
   PanelTitle,
   SectionError,
   ViewAllLink,
@@ -46,6 +45,7 @@ import {
 import { useServerData } from "~/lib/query";
 import { Link } from "~/lib/router";
 import { changeCase } from "~/utils/string";
+import { CardSkeleton } from "./skeletons";
 
 const ATTENDANCE_TARGET = 75;
 
@@ -84,7 +84,7 @@ export default function StudentDashboard({ role }: { role: string }) {
         <div className="grid grid-cols-1 gap-3 @3xl:grid-cols-5">
           <ErrorBoundaryWithSuspense
             loadingFallback={
-              <PanelSkeleton className="@3xl:col-span-3" rows={4} />
+              <CardSkeleton className="@3xl:col-span-3" rows={4} />
             }
             fallback={<SectionError what="Today's classes" />}
           >
@@ -92,7 +92,7 @@ export default function StudentDashboard({ role }: { role: string }) {
           </ErrorBoundaryWithSuspense>
           <ErrorBoundaryWithSuspense
             loadingFallback={
-              <PanelSkeleton className="@3xl:col-span-2" rows={3} />
+              <CardSkeleton className="@3xl:col-span-2" rows={3} />
             }
             fallback={<SectionError what="Attendance" />}
           >
@@ -104,13 +104,13 @@ export default function StudentDashboard({ role }: { role: string }) {
       <DashboardSection id="records" title="Results and hostel">
         <div className="grid grid-cols-1 gap-3 @3xl:grid-cols-2">
           <ErrorBoundaryWithSuspense
-            loadingFallback={<PanelSkeleton rows={3} />}
+            loadingFallback={<CardSkeleton rows={3} />}
             fallback={<SectionError what="Latest result" />}
           >
             <LatestResultPanel />
           </ErrorBoundaryWithSuspense>
           <ErrorBoundaryWithSuspense
-            loadingFallback={<PanelSkeleton rows={3} />}
+            loadingFallback={<CardSkeleton rows={3} />}
             fallback={<SectionError what="Hostel" />}
           >
             <HostelPanel role={role} />
@@ -124,7 +124,7 @@ export default function StudentDashboard({ role }: { role: string }) {
         description="Everything you have posted on the platform, all time."
       >
         <ErrorBoundaryWithSuspense
-          loadingFallback={<PanelSkeleton rows={1} />}
+          loadingFallback={<CardSkeleton rows={1} />}
           fallback={<SectionError what="Community activity" />}
         >
           <ActivityRow />

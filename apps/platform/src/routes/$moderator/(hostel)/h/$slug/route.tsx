@@ -1,8 +1,10 @@
 import type { ComponentProps } from "react";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import Layout from "~/features/[moderator]/(hostel)/h/[slug]/layout";
+import Pending from "~/features/[moderator]/(hostel)/h/[slug]/layout-loading";
 
 export const Route = createFileRoute("/$moderator/(hostel)/h/$slug")({
+  pendingComponent: Pending,
   component: RouteComponent,
 });
 

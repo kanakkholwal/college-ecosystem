@@ -9,6 +9,13 @@ import {
 } from "@/components/application/event/format";
 import { Button } from "@/components/ui/button";
 import {
+  FieldDescription,
+  FieldGroup,
+  FieldLegend,
+  FieldSeparator,
+  FieldSet,
+} from "@/components/ui/field";
+import {
   Form,
   FormControl,
   FormDescription,
@@ -31,7 +38,7 @@ import { ButtonLink } from "@/components/utils/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Plus, Save, TriangleAlert, X } from "lucide-react";
 import { useRouter } from "~/lib/router";
-import { useEffect, useId, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import {
   type Control,
   useFieldArray,
@@ -52,6 +59,11 @@ import {
 } from "./event-form-schema";
 
 const LINK_LIMIT = 5;
+const TWO_COLUMNS = "grid grid-cols-1 gap-x-6 gap-y-5 @2xl:grid-cols-2";
+const TYPE_ITEMS = eventTypes.map((type) => ({
+  value: type,
+  label: eventTypeLabel(type),
+}));
 const LEAVE_MESSAGE =
   "You have unsaved changes. Leave this page and lose them?";
 
@@ -149,7 +161,7 @@ export function EventForm({
         noValidate
         className="grid grid-cols-1 items-start gap-6 @4xl:grid-cols-[minmax(0,1fr)_22rem]"
       >
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-8">
           <FormSection
             title="Details"
             description="What people see first on the calendar."
@@ -178,16 +190,23 @@ export function EventForm({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Type</FormLabel>
-                  <Select value={field.value} onValueChange={field.onChange}>
+                  <Select
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    items={TYPE_ITEMS}
+                  >
                     <FormControl>
                       <SelectTrigger onBlur={field.onBlur}>
-                        <SelectValue />
+                        <SelectValue
+                          placeholder="Exam"
+                          className="truncate text-left"
+                        />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {eventTypes.map((type) => (
-                        <SelectItem key={type} value={type}>
-                          {eventTypeLabel(type)}
+                      {TYPE_ITEMS.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -208,7 +227,12 @@ export function EventForm({
                     </span>
                   </FormLabel>
                   <FormControl>
-                    <Textarea rows={4} className="resize-y" {...field} />
+                    <Textarea
+                      rows={4}
+                      className="resize-y"
+                      placeholder="Exams run in two shifts; seating plans go up a day before."
+                      {...field}
+                    />
                   </FormControl>
                   <FormDescription>
                     The calendar card shows the first three lines.
@@ -218,6 +242,8 @@ export function EventForm({
               )}
             />
           </FormSection>
+
+          <FieldSeparator />
 
           <FormSection
             title="Date and time"
@@ -234,7 +260,7 @@ export function EventForm({
               label="All day"
               onToggle={() => form.clearErrors(["startTime", "endTime"])}
             />
-            <div className="grid grid-cols-1 gap-4 @xl:grid-cols-2">
+            <div className={TWO_COLUMNS}>
               <FormField
                 control={form.control}
                 name="startDate"
@@ -275,7 +301,7 @@ export function EventForm({
               onToggle={() => form.clearErrors(["endDate", "endTime"])}
             />
             {hasEnd && (
-              <div className="grid grid-cols-1 gap-4 @xl:grid-cols-2">
+              <div className={TWO_COLUMNS}>
                 <FormField
                   control={form.control}
                   name="endDate"
@@ -312,6 +338,8 @@ export function EventForm({
             )}
           </FormSection>
 
+          <FieldSeparator />
+
           <FormSection title="Location">
             <FormField
               control={form.control}
@@ -339,6 +367,8 @@ export function EventForm({
               )}
             />
           </FormSection>
+
+          <FieldSeparator />
 
           <FormSection
             title="Visibility and links"
@@ -409,8 +439,8 @@ export function EventForm({
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-end gap-2 pt-4">
-            <ButtonLink href={backHref} variant="outline">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <ButtonLink href={backHref} variant="ghost">
               Cancel
             </ButtonLink>
             <Button type="submit" variant="default" disabled={pending}>
@@ -445,22 +475,12 @@ function FormSection({
   description?: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const id = useId();
   return (
-    <section
-      aria-labelledby={id}
-      className="flex flex-col gap-4 rounded-2xl bg-card p-5"
-    >
-      <div className="space-y-1">
-        <h2 id={id} className="text-body-lg font-medium text-foreground">
-          {title}
-        </h2>
-        {description && (
-          <p className="text-body text-muted-foreground">{description}</p>
-        )}
-      </div>
-      {children}
-    </section>
+    <FieldSet>
+      <FieldLegend>{title}</FieldLegend>
+      {description && <FieldDescription>{description}</FieldDescription>}
+      <FieldGroup className="gap-5">{children}</FieldGroup>
+    </FieldSet>
   );
 }
 
@@ -482,7 +502,7 @@ function SwitchField({
       control={control}
       name={name}
       render={({ field }) => (
-        <FormItem className="flex items-center justify-between gap-4 space-y-0 rounded-xl bg-background px-3 py-2.5 shadow-(--surface-shadow) dark:bg-popover">
+        <FormItem className="flex items-center justify-between gap-4 space-y-0">
           <div className="space-y-0.5">
             <FormLabel>{label}</FormLabel>
             {description && <FormDescription>{description}</FormDescription>}

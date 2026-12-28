@@ -1,7 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { RollingDigits } from "@/components/text/rolling-digits/rolling-digits";
 import { Badge } from "@/components/ui/badge/badge";
+import { Checkbox, type CheckboxSize } from "@/components/ui/checkbox/checkbox";
 import {
   Command,
   CommandEmpty,
@@ -11,14 +13,13 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command/command";
-import { cn } from "@/lib/cn";
-import { useControllable } from "@/lib/use-controllable";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover/popover";
-import { RollingDigits } from "@/components/text/rolling-digits/rolling-digits";
+import { cn } from "@/lib/cn";
+import { useControllable } from "@/lib/use-controllable";
 import {
   MULTI_SELECT_CHIP,
   MULTI_SELECT_LABELS,
@@ -30,6 +31,14 @@ import {
 } from "./variants";
 
 export type { MultiSelectLabels, MultiSelectOption, MultiSelectSize };
+
+/** Each row draws a Checkbox, one step per field size; the row owns focus and the click. */
+const BOX_SIZE: Record<MultiSelectSize, CheckboxSize> = {
+  sm: "sm",
+  default: "default",
+  lg: "default",
+  xl: "lg",
+};
 
 export interface MultiSelectProps {
   options: MultiSelectOption[];
@@ -155,7 +164,7 @@ export function MultiSelect({
           <Badge
             size={MULTI_SELECT_CHIP[size]}
             variant="outline"
-            className="pop-in"
+            className={s.more()}
           >
             {labels.more.split("{count}")[0]}
             <RollingDigits value={hidden} startOnView={false} />
@@ -201,6 +210,7 @@ export function MultiSelect({
         {clearable && value.length > 0 && !disabled ? (
           <button
             type="button"
+            data-slot="multi-select-clear"
             aria-label={labels.clear}
             className={s.clear()}
             onClick={() => setValue([])}
@@ -252,14 +262,14 @@ export function MultiSelect({
                     className={s.item()}
                     onSelect={() => toggle(option.value)}
                   >
-                    <span className="flex min-w-0 items-center gap-2">
-                      <span
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <Checkbox
+                        checked={checked}
+                        size={BOX_SIZE[size]}
                         aria-hidden
-                        data-checked={checked}
+                        tabIndex={-1}
                         className={s.box()}
-                      >
-                        <CheckIcon on={checked} className={s.check()} />
-                      </span>
+                      />
                       <span className="truncate">{option.label}</span>
                       {checked ? (
                         <span className="sr-only">, {labels.selected}</span>
@@ -320,27 +330,5 @@ export function MultiSelect({
         </Command>
       </PopoverContent>
     </Popover>
-  );
-}
-
-// Always mounted: the tick draws in when the row is chosen and back out when it is not.
-function CheckIcon({ on, className }: { on: boolean; className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 14 14"
-      fill="none"
-      aria-hidden
-      data-on={on}
-      className={className}
-    >
-      <path
-        d="M3 7.4 5.6 10 11 4.2"
-        pathLength={1}
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   );
 }

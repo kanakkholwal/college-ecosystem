@@ -11,6 +11,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { FieldGroup, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -55,8 +56,10 @@ const STATUS_OPTIONS = [
   { value: "occupied", label: "Occupied", Icon: Lock },
 ] as const;
 
-const typeLabel = (type: string) =>
-  type.charAt(0).toUpperCase() + type.slice(1);
+const TYPE_ITEMS = roomTypes.map((type) => ({
+  value: type,
+  label: type.charAt(0).toUpperCase() + type.slice(1),
+}));
 
 export default function CreateRoomForm() {
   const form = useForm<RoomFormValues>({
@@ -87,150 +90,153 @@ export default function CreateRoomForm() {
         noValidate
         className="grid grid-cols-1 items-start gap-6 @4xl:grid-cols-[minmax(0,1fr)_22rem]"
       >
-        <section
-          aria-labelledby="room-details"
-          className="flex flex-col gap-4 rounded-2xl bg-card p-5"
-        >
-          <h2
-            id="room-details"
-            className="text-body-lg font-medium text-foreground"
-          >
-            Room details
-          </h2>
-          <FormField
-            control={form.control}
-            name="roomNumber"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Room number</FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder="LH-101"
-                    className="font-mono"
-                    autoCapitalize="characters"
-                    autoComplete="off"
-                    {...field}
-                  />
-                </FormControl>
-                <FormDescription>
-                  Students search by this, so match the sign on the door.
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <div className="grid grid-cols-1 gap-4 @xl:grid-cols-2">
+        <FieldSet className="min-w-0">
+          <FieldLegend>Room details</FieldLegend>
+          <FieldGroup className="gap-5">
             <FormField
               control={form.control}
-              name="roomType"
+              name="roomNumber"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Type</FormLabel>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <FormControl>
-                      <SelectTrigger onBlur={field.onBlur}>
-                        <SelectValue />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {roomTypes.map((type) => (
-                        <SelectItem key={type} value={type}>
-                          {typeLabel(type)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="capacity"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Seats</FormLabel>
+                  <FormLabel>Room number</FormLabel>
                   <FormControl>
                     <Input
-                      type="number"
-                      inputMode="numeric"
-                      min={1}
-                      step={1}
-                      placeholder="60"
-                      name={field.name}
-                      ref={field.ref}
-                      onBlur={field.onBlur}
-                      value={Number.isNaN(field.value) ? "" : field.value}
-                      onChange={(event) =>
-                        field.onChange(event.target.valueAsNumber)
-                      }
+                      placeholder="LH-101"
+                      className="font-mono"
+                      autoCapitalize="characters"
+                      autoComplete="off"
+                      {...field}
                     />
                   </FormControl>
+                  <FormDescription>
+                    Students search by this, so match the sign on the door.
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
-          </div>
-          <FormField
-            control={form.control}
-            name="currentStatus"
-            render={({ field }) => (
-              <FormItem>
-                <fieldset className="flex flex-col gap-2">
-                  <legend className="mb-2 text-body font-medium text-foreground">
-                    Status right now
-                  </legend>
-                  <div className="grid grid-cols-2 gap-2">
-                    {STATUS_OPTIONS.map(({ value, label, Icon }) => (
-                      <label
-                        key={value}
-                        className="flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-background px-3 text-body text-foreground shadow-(--surface-shadow) transition-colors duration-150 hover:bg-foreground/[0.04] has-checked:bg-primary/10 has-checked:font-medium has-checked:text-primary has-checked:shadow-none dark:bg-popover has-focus-visible:ring-2 has-focus-visible:ring-ring"
-                      >
-                        <input
-                          type="radio"
-                          name={field.name}
-                          value={value}
-                          checked={field.value === value}
-                          onChange={() => field.onChange(value)}
-                          className="sr-only"
-                        />
-                        <Icon className="size-4" aria-hidden="true" />
-                        {label}
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-                <FormDescription>
-                  CRs and faculty update this later from the rooms page.
-                </FormDescription>
-              </FormItem>
-            )}
-          />
-
-          {errors.root?.message && (
-            <div
-              role="alert"
-              className="flex items-start gap-3 rounded-xl bg-destructive/5 p-3 dark:bg-destructive/10"
-            >
-              <TriangleAlert
-                className="mt-0.5 size-5 shrink-0 text-destructive"
-                aria-hidden="true"
+            <div className="grid grid-cols-1 gap-x-6 gap-y-5 @2xl:grid-cols-2">
+              <FormField
+                control={form.control}
+                name="roomType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Type</FormLabel>
+                    <Select
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      items={TYPE_ITEMS}
+                    >
+                      <FormControl>
+                        <SelectTrigger onBlur={field.onBlur}>
+                          <SelectValue
+                            placeholder="Classroom"
+                            className="truncate text-left"
+                          />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {TYPE_ITEMS.map((item) => (
+                          <SelectItem key={item.value} value={item.value}>
+                            {item.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-              <p className="text-body text-foreground">{errors.root.message}</p>
+              <FormField
+                control={form.control}
+                name="capacity"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Seats</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        inputMode="numeric"
+                        min={1}
+                        step={1}
+                        placeholder="60"
+                        name={field.name}
+                        ref={field.ref}
+                        onBlur={field.onBlur}
+                        value={Number.isNaN(field.value) ? "" : field.value}
+                        onChange={(event) =>
+                          field.onChange(event.target.valueAsNumber)
+                        }
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
-          )}
-
-          <div className="flex justify-end pt-2">
-            <Button type="submit" variant="default" disabled={isSubmitting}>
-              {isSubmitting ? (
-                <Loader2 className="animate-spin" aria-hidden="true" />
-              ) : (
-                <Plus aria-hidden="true" />
+            <FormField
+              control={form.control}
+              name="currentStatus"
+              render={({ field }) => (
+                <FormItem>
+                  <fieldset className="flex flex-col gap-2">
+                    <legend className="mb-2 text-sm font-medium text-foreground">
+                      Status right now
+                    </legend>
+                    <div className="grid grid-cols-2 gap-2">
+                      {STATUS_OPTIONS.map(({ value, label, Icon }) => (
+                        <label
+                          key={value}
+                          className="flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-card px-3 text-body text-foreground transition-colors duration-150 hover:bg-muted has-checked:bg-primary/10 has-checked:font-medium has-checked:text-primary has-focus-visible:ring-2 has-focus-visible:ring-ring"
+                        >
+                          <input
+                            type="radio"
+                            name={field.name}
+                            value={value}
+                            checked={field.value === value}
+                            onChange={() => field.onChange(value)}
+                            className="sr-only"
+                          />
+                          <Icon className="size-4" aria-hidden="true" />
+                          {label}
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                  <FormDescription>
+                    CRs and faculty update this later from the rooms page.
+                  </FormDescription>
+                </FormItem>
               )}
-              {isSubmitting ? "Adding room" : "Add room"}
-            </Button>
-          </div>
-        </section>
+            />
+
+            {errors.root?.message && (
+              <div
+                role="alert"
+                className="flex items-start gap-3 rounded-2xl bg-destructive/5 p-4 dark:bg-destructive/10"
+              >
+                <TriangleAlert
+                  className="mt-0.5 size-5 shrink-0 text-destructive"
+                  aria-hidden="true"
+                />
+                <p className="text-body text-foreground">
+                  {errors.root.message}
+                </p>
+              </div>
+            )}
+
+            <div className="flex justify-end">
+              <Button type="submit" variant="default" disabled={isSubmitting}>
+                {isSubmitting ? (
+                  <Loader2 className="animate-spin" aria-hidden="true" />
+                ) : (
+                  <Plus aria-hidden="true" />
+                )}
+                {isSubmitting ? "Adding room" : "Add room"}
+              </Button>
+            </div>
+          </FieldGroup>
+        </FieldSet>
 
         <aside
           aria-labelledby="room-preview"

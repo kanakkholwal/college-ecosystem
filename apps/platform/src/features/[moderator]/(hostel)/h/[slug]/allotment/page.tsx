@@ -5,7 +5,6 @@ import {
   DashboardSection,
   EmptyNote,
   Panel,
-  PanelSkeleton,
   SectionError,
 } from "@/components/application/dashboard/primitives";
 import {
@@ -25,6 +24,7 @@ import {
 import { ALLOTMENT_STATUS_COPY as STATUS_COPY } from "~/constants/hostel.allotment-process";
 import { checkHostelManagerFn } from "~/lib/hostel-access.fn";
 import { ProcessControl, SlotActions } from "./client";
+import { AllotmentBodySkeleton } from "./loading";
 import { useServerData } from "~/lib/query";
 
 const slotTime = (iso: string) =>
@@ -59,7 +59,7 @@ export default function AllotmentPage({
           </ButtonLink>
         }
       />
-      <Suspense fallback={<PanelSkeleton rows={4} />}>
+      <Suspense fallback={<AllotmentBodySkeleton />}>
         <AllotmentBody hostelId={hostelId} />
       </Suspense>
     </div>

@@ -18,12 +18,12 @@ import {
   Th,
 } from "@/components/application/hostel/ui";
 import { HeaderBar } from "@/components/common/header-bar";
-import { Skeleton } from "@/components/ui/skeleton";
 import { ButtonLink } from "@/components/utils/link";
 import { getHostelRooms } from "~/actions/hostel.allotment-process";
 import { checkHostelManagerFn } from "~/lib/hostel-access.fn";
 import { ImportRooms, RoomLockButton, RoomSearch } from "./client";
 import { useServerData } from "~/lib/query";
+import { RoomsSkeleton } from "./loading";
 
 type RawParams = Record<string, string | string[] | undefined>;
 const one = (value: string | string[] | undefined) =>
@@ -226,21 +226,5 @@ function RoomsTable({
         </section>
       )}
     </>
-  );
-}
-
-function RoomsSkeleton() {
-  return (
-    <div className="flex flex-col gap-6" aria-busy="true">
-      <span className="sr-only">Loading rooms</span>
-      <div className="grid grid-cols-2 gap-3 @3xl:grid-cols-4">
-        {Array.from({ length: 4 }, (_, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder list
-          <Skeleton key={i} className="h-24 rounded-2xl bg-muted" />
-        ))}
-      </div>
-      <Skeleton className="h-14 rounded-2xl bg-muted" />
-      <Skeleton className="h-80 rounded-2xl bg-muted" />
-    </div>
   );
 }

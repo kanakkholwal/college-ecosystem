@@ -7,6 +7,10 @@ import { changeCase } from "~/utils/string";
 export const roleLabel = (role: string) =>
   changeCase(role.replaceAll("_", " "), "title");
 
+// MultiSelect wraps chips by default; this keeps it one control tall and lets chips truncate.
+export const MULTI_SELECT_ONE_ROW =
+  "flex-nowrap overflow-hidden *:data-[slot=badge]:min-w-0 *:data-[slot=badge]:shrink";
+
 export const initials = (name: string) =>
   name
     .split(/\s+/)

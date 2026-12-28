@@ -1,9 +1,9 @@
 import { tv, type VariantProps } from "tailwind-variants";
-import { fieldFrame, fieldHalo, fieldText } from "@/lib/control";
+import { fieldFocus, fieldFrame, fieldText } from "@/lib/control";
 
 export const textarea = tv({
   base: [
-    fieldFrame(),
+    fieldFrame({ focus: "none" }),
     "w-full leading-relaxed placeholder:text-muted-foreground",
   ],
   variants: {
@@ -18,17 +18,20 @@ export const textarea = tv({
       xl: [fieldText({ size: "xl" }), "min-h-24 rounded-xl px-4 py-3"],
     },
     variant: {
-      outline: "",
-      soft: "border-transparent bg-card hover:border-transparent",
+      outline: fieldFocus({ focus: "edge" }),
+      soft: [
+        "bg-card shadow-none hover:shadow-none",
+        fieldFocus({ focus: "edge" }),
+      ],
       // The outline look plus a soft focus halo.
-      ring: fieldHalo(),
+      ring: fieldFocus({ focus: "halo" }),
     },
     autoGrow: {
       true: "resize-none overflow-y-hidden",
       false: "resize-y",
     },
   },
-  defaultVariants: { size: "default", variant: "outline", autoGrow: false },
+  defaultVariants: { size: "default", variant: "ring", autoGrow: false },
 });
 
 export type TextareaSize = NonNullable<VariantProps<typeof textarea>["size"]>;

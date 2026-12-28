@@ -15,6 +15,12 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import {
+  FieldGroup,
+  FieldLegend,
+  FieldSeparator,
+  FieldSet,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { MultiSelect } from "@/components/ui/multi-select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -24,6 +30,12 @@ import {
   IN_CHARGES_EMAILS,
 } from "~/constants/hostel_n_outpass";
 import { callAction } from "~/lib/call-action";
+
+const GENDERS = [
+  { value: "male", label: "Boys" },
+  { value: "female", label: "Girls" },
+  { value: "guest_hostel", label: "Guests" },
+] as const;
 
 const ADMIN_ROLES = ["warden", "mmca", "assistant_warden"] as const;
 type AdminRole = (typeof ADMIN_ROLES)[number];
@@ -64,170 +76,179 @@ export function CreateHostelForm() {
     }
   };
 
+  const pending = form.formState.isSubmitting;
+
   return (
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(handleSubmit)}
-        className="space-y-6 my-5 p-2"
+        className="flex flex-col gap-8 py-2"
+        noValidate
       >
-        <div className="grid grid-cols-1 gap-3">
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Hostel Name</FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder="Hostel Name"
-                    type="text"
-                    autoCapitalize="none"
-                    autoComplete="name"
-                    autoCorrect="off"
-                    {...field}
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      form.setValue(
-                        "slug",
-                        value
-                          .trim()
-                          .toLowerCase()
-                          .replace(/[^a-z0-9]+/g, "-")
-                          .replace(/^-|-$/g, "")
-                      );
-                      field.onChange(e);
-                    }}
-                    disabled={form.formState.isSubmitting}
-                  />
-                </FormControl>
-                <FormDescription />
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+        <FieldSet>
+          <FieldLegend>Building</FieldLegend>
+          <FieldGroup className="gap-5">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Hostel name</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="Kailash Boys Hostel"
+                      type="text"
+                      autoCapitalize="words"
+                      autoComplete="off"
+                      autoCorrect="off"
+                      {...field}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        form.setValue(
+                          "slug",
+                          value
+                            .trim()
+                            .toLowerCase()
+                            .replace(/[^a-z0-9]+/g, "-")
+                            .replace(/^-|-$/g, "")
+                        );
+                        field.onChange(e);
+                      }}
+                      disabled={pending}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="gender"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Residents</FormLabel>
+                  <FormControl>
+                    <ToggleGroup
+                      type="single"
+                      variant="segmented"
+                      label="Residents"
+                      value={field.value}
+                      onValueChange={(value) => value && field.onChange(value)}
+                      disabled={pending}
+                      className="w-full *:flex-1"
+                    >
+                      {GENDERS.map((item) => (
+                        <ToggleGroupItem value={item.value} key={item.value}>
+                          {item.label}
+                        </ToggleGroupItem>
+                      ))}
+                    </ToggleGroup>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </FieldGroup>
+        </FieldSet>
 
-          <FormField
-            control={form.control}
-            name="gender"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Gender</FormLabel>
-                <FormControl>
-                  <ToggleGroup
-                    value={field.value}
-                    size="sm"
-                    onValueChange={(value) => field.onChange(value)}
-                    className="justify-start"
-                    type="single"
-                  >
-                    {["male", "female", "guest_hostel"].map((item) => (
-                      <ToggleGroupItem
-                        value={item}
-                        key={item}
-                        className="capitalize"
-                      >
-                        {item.replace("_", " ")}
-                      </ToggleGroupItem>
-                    ))}
-                  </ToggleGroup>
-                </FormControl>
+        <FieldSeparator />
 
-                <FormDescription />
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="warden.name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Warden Name</FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder="Warden Name"
-                    type="text"
-                    autoCapitalize="none"
-                    autoComplete="name"
-                    autoCorrect="off"
-                    {...field}
-                    disabled={form.formState.isSubmitting}
-                  />
-                </FormControl>
-                <FormDescription />
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="warden.email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Warden Email</FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder="Warden Email"
-                    type="text"
-                    autoCapitalize="none"
-                    autoComplete="email"
-                    autoCorrect="off"
-                    {...field}
-                    disabled={form.formState.isSubmitting}
-                  />
-                </FormControl>
-                <FormDescription />
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="administrators"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Administrators</FormLabel>
-                <FormControl>
-                  <MultiSelect
-                    className="max-w-xs"
-                    options={ADMIN_OPTIONS.filter(
-                      (inCharge) =>
-                        inCharge.gender === "not_specified" ||
-                        inCharge.gender === gender
-                    ).map((inCharge) => ({
-                      value: inCharge.email,
-                      label: inCharge.email,
-                    }))}
-                    value={field.value.map((role) => role.email)}
-                    onValueChange={(values) => {
-                      field.onChange(
-                        values.map((email) => ({
-                          email,
-                          role: ADMIN_OPTIONS.find(
-                            (inCharge) => inCharge.email === email
-                          )?.role,
-                          userId: null,
-                        }))
-                      );
-                    }}
-                    labels={{ placeholder: "Select admins" }}
-                  />
-                </FormControl>
+        <FieldSet>
+          <FieldLegend>Staff</FieldLegend>
+          <FieldGroup className="gap-5">
+            <div className="grid gap-x-6 gap-y-5 @2xl:grid-cols-2">
+              <FormField
+                control={form.control}
+                name="warden.name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Warden name</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="Dr. Rakesh Sharma"
+                        type="text"
+                        autoCapitalize="words"
+                        autoComplete="off"
+                        autoCorrect="off"
+                        {...field}
+                        disabled={pending}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="warden.email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Warden email</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="warden.kbh@nith.ac.in"
+                        type="email"
+                        inputMode="email"
+                        autoCapitalize="none"
+                        autoComplete="off"
+                        autoCorrect="off"
+                        {...field}
+                        disabled={pending}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <FormField
+              control={form.control}
+              name="administrators"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Administrators</FormLabel>
+                  <FormControl>
+                    <MultiSelect
+                      className="w-full"
+                      maxChips={2}
+                      options={ADMIN_OPTIONS.filter(
+                        (inCharge) =>
+                          inCharge.gender === "not_specified" ||
+                          inCharge.gender === gender
+                      ).map((inCharge) => ({
+                        value: inCharge.email,
+                        label: inCharge.email,
+                      }))}
+                      value={field.value.map((role) => role.email)}
+                      onValueChange={(values) => {
+                        field.onChange(
+                          values.map((email) => ({
+                            email,
+                            role: ADMIN_OPTIONS.find(
+                              (inCharge) => inCharge.email === email
+                            )?.role,
+                            userId: null,
+                          }))
+                        );
+                      }}
+                      labels={{ placeholder: "Assistant wardens and MMCA" }}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    Only in-charges for this kind of hostel are listed.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </FieldGroup>
+        </FieldSet>
 
-                <FormDescription />
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+        <div className="flex justify-end">
+          <Button type="submit" variant="default" disabled={pending}>
+            {pending ? "Adding hostel" : "Add hostel"}
+          </Button>
         </div>
-
-        <Button
-          type="submit"
-          variant="default"
-          disabled={form.formState.isSubmitting}
-        >
-          {form.formState.isSubmitting ? "Adding hostel" : "Add hostel"}
-        </Button>
       </form>
     </Form>
   );

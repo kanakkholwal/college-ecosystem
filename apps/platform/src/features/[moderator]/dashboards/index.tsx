@@ -1,4 +1,3 @@
-import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorBoundaryWithSuspense } from "@/components/utils/error-boundary";
 import { cn } from "@/lib/utils";
 import { LayoutDashboard, TriangleAlert } from "lucide-react";
@@ -8,6 +7,7 @@ import ChiefWardenDashboard from "./chief_warden.dashboard";
 import CRDashboard from "./cr.dashboard";
 import FacultyDashboard from "./faculty.dashboard";
 import GuardDashboard from "./guard.dashboard";
+import { DashboardSkeleton } from "./skeletons";
 import StudentDashboard from "./student.dashboard";
 import WardenDashboard from "./warden.dashboard";
 
@@ -63,7 +63,7 @@ export function DashboardTemplate({
           description="Reload the page to try again. Other sections in the sidebar still work."
         />
       }
-      loadingFallback={<DashboardSkeleton />}
+      loadingFallback={<DashboardSkeleton role={user_role} />}
     >
       <DashboardComponent role={user_role} searchParams={searchParams} />
     </ErrorBoundaryWithSuspense>
@@ -95,29 +95,5 @@ function DashboardNotice({
         {description}
       </p>
     </section>
-  );
-}
-
-function DashboardSkeleton() {
-  return (
-    <div
-      className="flex flex-col gap-6"
-      role="status"
-      aria-label="Loading dashboard"
-    >
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-8 w-56 max-w-full bg-muted" />
-        <Skeleton className="h-4 w-80 max-w-full bg-muted" />
-      </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {["a", "b", "c", "d"].map((key) => (
-          <Skeleton key={key} className="h-28 rounded-2xl bg-muted" />
-        ))}
-      </div>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Skeleton className="h-72 rounded-2xl bg-muted lg:col-span-2" />
-        <Skeleton className="h-72 rounded-2xl bg-muted" />
-      </div>
-    </div>
   );
 }

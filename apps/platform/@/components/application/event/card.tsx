@@ -42,7 +42,7 @@ function EventCard({
           {event.title}
         </Heading>
         {type && (
-          <span className="shrink-0 rounded-full px-2 py-0.5 text-caption text-muted-foreground bg-card">
+          <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-caption text-muted-foreground">
             {type}
           </span>
         )}

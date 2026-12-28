@@ -1,20 +1,45 @@
-import type { InputHTMLAttributes, Ref } from "react";
+import type { HTMLInputTypeAttribute, InputHTMLAttributes, Ref } from "react";
 import { cn } from "@/lib/cn";
 import { type InputSize, type InputVariant, input } from "./variants";
 
-export interface InputProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, "size"> {
-  size?: InputSize;
-  /** `outline` (default) shows focus as the border; `ring` adds a soft halo. */
-  variant?: InputVariant;
-  invalid?: boolean;
-  ref?: Ref<HTMLInputElement>;
-}
+// Pickers and file fields never show a placeholder, so only text-like types must pass one.
+type NoPlaceholderType =
+  | "file"
+  | "hidden"
+  | "checkbox"
+  | "radio"
+  | "color"
+  | "range"
+  | "date"
+  | "datetime-local"
+  | "time"
+  | "month"
+  | "week";
+
+/** Decision (product): text-like inputs require `placeholder` so no field ships blank. */
+type PlaceholderRule =
+  | { type: NoPlaceholderType; placeholder?: string }
+  | {
+      type?: Exclude<HTMLInputTypeAttribute, NoPlaceholderType>;
+      placeholder: string;
+    };
+
+export type InputProps = Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  "size" | "type" | "placeholder"
+> &
+  PlaceholderRule & {
+    size?: InputSize;
+    /** `ring` (default) adds a soft focus halo; `outline` shows focus as a crisp edge. */
+    variant?: InputVariant;
+    invalid?: boolean;
+    ref?: Ref<HTMLInputElement>;
+  };
 
 export function Input({
   className,
   size = "default",
-  variant = "outline",
+  variant = "ring",
   invalid = false,
   ...rest
 }: InputProps) {

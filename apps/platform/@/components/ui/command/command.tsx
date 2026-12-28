@@ -16,8 +16,6 @@ import {
   useState,
 } from "react";
 import { dialogFrame } from "@/components/ui/dialog/variants";
-import { cn } from "@/lib/cn";
-import { offsetBox, type PillBox, pillStyle, pressedBox } from "@/lib/pill";
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -28,6 +26,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip/tooltip";
+import { cn } from "@/lib/cn";
+import { offsetBox, type PillBox, pillStyle, pressedBox } from "@/lib/pill";
 import { rankCommandMatch } from "./score";
 import { type CommandVariant, commandFrame } from "./variants";
 

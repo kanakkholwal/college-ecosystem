@@ -219,6 +219,7 @@ export default function SignUpForm() {
                     {...field}
                     autoComplete="name"
                     autoCapitalize="words"
+                    placeholder="Aarav Sharma"
                     className={authInputClass}
                   />
                 </FormControl>

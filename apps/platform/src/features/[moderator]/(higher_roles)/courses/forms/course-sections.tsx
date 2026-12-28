@@ -10,6 +10,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { FieldDescription, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -64,21 +65,10 @@ export function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-title`}
-      className="scroll-mt-6 rounded-2xl bg-card p-5 md:p-6"
-    >
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <h2
-            id={`${id}-title`}
-            className="text-body-lg font-medium text-foreground"
-          >
-            {title}
-          </h2>
-          <p className="text-body text-muted-foreground">{description}</p>
-        </div>
+    <FieldSet id={id} className="min-w-0 scroll-mt-6">
+      <FieldLegend>{title}</FieldLegend>
+      <div className="-mt-1.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <FieldDescription>{description}</FieldDescription>
         {meta && (
           <p className="shrink-0 text-caption tabular-nums text-muted-foreground">
             {meta}
@@ -86,7 +76,7 @@ export function Section({
         )}
       </div>
       {children}
-    </section>
+    </FieldSet>
   );
 }
 
@@ -225,7 +215,7 @@ function TextField({
   name: FieldPath<CourseFormValues>;
   label: string;
   description?: React.ReactNode;
-  placeholder?: string;
+  placeholder: string;
   className?: string;
   inputClassName?: string;
 }) {
@@ -258,12 +248,14 @@ function NumberField({
   label,
   min,
   max,
+  placeholder,
   className,
 }: {
   name: FieldPath<CourseFormValues>;
   label: string;
   min: number;
   max: number;
+  placeholder: string;
   className?: string;
 }) {
   const { control } = useFormContext<CourseFormValues>();
@@ -281,6 +273,7 @@ function NumberField({
               min={min}
               max={max}
               step={1}
+              placeholder={placeholder}
               name={field.name}
               ref={field.ref}
               onBlur={field.onBlur}
@@ -322,13 +315,13 @@ export function BasicsSection({
         <TextField
           name="name"
           label="Course name"
-          placeholder="e.g. Data Structures and Algorithms"
+          placeholder="Data Structures and Algorithms"
           className="md:col-span-2"
         />
         <TextField
           name="code"
           label="Course code"
-          placeholder="e.g. CS-201"
+          placeholder="CS-201"
           inputClassName="font-mono"
           description={
             codeChanged ? (
@@ -357,7 +350,10 @@ export function BasicsSection({
                     onBlur={field.onBlur}
                     className="aria-invalid:border-destructive"
                   >
-                    <SelectValue placeholder="Pick a department" />
+                    <SelectValue
+                      placeholder="Electronics and Communication Engineering"
+                      className="truncate text-left"
+                    />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -396,7 +392,9 @@ export function CreditsSection() {
           render={({ field }) => (
             <FormItem>
               <fieldset className="flex flex-col gap-2 border-0 p-0">
-                <legend className={cn(labelClass, "mb-2")}>Course type</legend>
+                <FieldLegend variant="label" className="mb-2">
+                  Course type
+                </FieldLegend>
                 <div className="flex flex-wrap gap-2">
                   {types.map((option) => {
                     const checked = field.value === option;
@@ -407,7 +405,7 @@ export function CreditsSection() {
                           "flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-body transition-colors duration-150 has-focus-visible:ring-2 has-focus-visible:ring-ring",
                           checked
                             ? "bg-primary/10 font-medium text-primary"
-                            : "bg-background text-foreground shadow-(--surface-shadow) hover:bg-foreground/[0.04] dark:bg-popover"
+                            : "bg-card text-foreground hover:bg-muted"
                         )}
                       >
                         <input
@@ -432,7 +430,13 @@ export function CreditsSection() {
             </FormItem>
           )}
         />
-        <NumberField name="credits" label="Credits" min={0} max={10} />
+        <NumberField
+          name="credits"
+          label="Credits"
+          min={0}
+          max={10}
+          placeholder="4"
+        />
       </div>
     </Section>
   );
@@ -478,7 +482,7 @@ export function OutcomesSection() {
                         <Textarea
                           {...field}
                           rows={1}
-                          placeholder="e.g. Analyse the running time of recursive algorithms"
+                          placeholder="Analyse the running time of recursive algorithms"
                           className="min-h-10 resize-y aria-invalid:border-destructive"
                         />
                       </FormControl>
@@ -548,12 +552,9 @@ export function UnitsSection() {
             description="Add each unit with its topics and planned lectures."
           />
         ) : (
-          <ol className="flex flex-col gap-3">
+          <ol className="flex flex-col divide-y divide-border">
             {fields.map((item, index) => (
-              <li
-                key={item.id}
-                className="flex flex-col gap-4 rounded-xl bg-background p-4 shadow-(--surface-shadow) dark:bg-popover"
-              >
+              <li key={item.id} className="flex flex-col gap-4 py-5 first:pt-0">
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="text-body font-medium text-foreground">
                     Unit {index + 1}
@@ -582,13 +583,14 @@ export function UnitsSection() {
                   <TextField
                     name={`chapters.${index}.title`}
                     label="Title"
-                    placeholder="e.g. Trees and graphs"
+                    placeholder="Trees and graphs"
                   />
                   <NumberField
                     name={`chapters.${index}.lectures`}
                     label="Lectures"
                     min={0}
                     max={100}
+                    placeholder="8"
                   />
                 </div>
                 <FormField
@@ -659,17 +661,17 @@ export function ReferencesSection() {
               description="Textbooks, reference sites, Drive folders or playlists."
             />
           ) : (
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col divide-y divide-border">
               {books.fields.map((item, index) => (
                 <li
                   key={item.key}
-                  className="flex flex-col gap-4 rounded-xl bg-background p-4 shadow-(--surface-shadow) dark:bg-popover"
+                  className="flex flex-col gap-4 py-5 first:pt-0"
                 >
                   <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[minmax(0,1fr)_10rem_auto]">
                     <TextField
                       name={`books.${index}.name`}
                       label="Title"
-                      placeholder="e.g. Introduction to Algorithms"
+                      placeholder="Introduction to Algorithms"
                     />
                     <FormField
                       control={control}
@@ -680,10 +682,14 @@ export function ReferencesSection() {
                           <Select
                             value={field.value}
                             onValueChange={field.onChange}
+                            items={REFERENCE_TYPES}
                           >
                             <FormControl>
                               <SelectTrigger ref={field.ref}>
-                                <SelectValue placeholder="Pick a type" />
+                                <SelectValue
+                                  placeholder="Book"
+                                  className="truncate text-left"
+                                />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
@@ -716,7 +722,7 @@ export function ReferencesSection() {
                   <TextField
                     name={`books.${index}.link`}
                     label="Link"
-                    placeholder="https://"
+                    placeholder="https://example.com/notes"
                   />
                 </li>
               ))}
@@ -748,11 +754,11 @@ export function ReferencesSection() {
               description="Link a public copy of each paper, for example a Drive file."
             />
           ) : (
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col divide-y divide-border">
               {papers.fields.map((item, index) => (
                 <li
                   key={item.key}
-                  className="grid grid-cols-1 items-start gap-4 rounded-xl bg-background p-4 shadow-(--surface-shadow) dark:bg-popover sm:grid-cols-[7rem_10rem_minmax(0,1fr)_auto]"
+                  className="grid grid-cols-1 items-start gap-4 py-5 first:pt-0 sm:grid-cols-[7rem_10rem_minmax(0,1fr)_auto]"
                 >
                   <FormField
                     control={control}
@@ -770,7 +776,7 @@ export function ReferencesSection() {
                         >
                           <FormControl>
                             <SelectTrigger ref={field.ref}>
-                              <SelectValue placeholder="Year" />
+                              <SelectValue placeholder="2025" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -794,10 +800,14 @@ export function ReferencesSection() {
                         <Select
                           value={field.value}
                           onValueChange={field.onChange}
+                          items={EXAM_TYPES}
                         >
                           <FormControl>
                             <SelectTrigger ref={field.ref}>
-                              <SelectValue placeholder="Exam" />
+                              <SelectValue
+                                placeholder="End semester"
+                                className="truncate text-left"
+                              />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -815,7 +825,7 @@ export function ReferencesSection() {
                   <TextField
                     name={`papers.${index}.link`}
                     label="Link"
-                    placeholder="https://drive.google.com/..."
+                    placeholder="https://drive.google.com/file/d/..."
                   />
                   <div className="sm:mt-7">
                     <ItemToolbar

@@ -18,6 +18,9 @@ export interface CheckboxProps {
   description?: string;
   /** Accessible name when there is no visible `label`. */
   "aria-label"?: string;
+  /** With `tabIndex={-1}`, a box drawn inside another control (a list option) that owns focus. */
+  "aria-hidden"?: boolean;
+  tabIndex?: number;
   className?: string;
   name?: string;
   onCheckedChange?: (checked: boolean) => void;
@@ -32,6 +35,8 @@ export function Checkbox({
   label,
   description,
   "aria-label": ariaLabel,
+  "aria-hidden": ariaHidden,
+  tabIndex,
   className,
   name,
   onCheckedChange,
@@ -48,6 +53,8 @@ export function Checkbox({
       name={name}
       onCheckedChange={onCheckedChange}
       aria-label={label ? undefined : ariaLabel}
+      aria-hidden={ariaHidden}
+      tabIndex={tabIndex}
       data-slot="checkbox"
       data-variant={variant}
       className={cn(frame.box(), !label && !description && className)}

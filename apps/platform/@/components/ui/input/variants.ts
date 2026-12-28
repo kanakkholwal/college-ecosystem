@@ -1,8 +1,11 @@
 import { tv, type VariantProps } from "tailwind-variants";
-import { controlSize, fieldFrame, fieldHalo, fieldText } from "@/lib/control";
+import { controlSize, fieldFocus, fieldFrame, fieldText } from "@/lib/control";
 
 export const input = tv({
-  base: [fieldFrame(), "w-full min-w-0 placeholder:text-muted-foreground"],
+  base: [
+    fieldFrame({ focus: "none" }),
+    "w-full min-w-0 placeholder:text-muted-foreground",
+  ],
   variants: {
     size: {
       sm: [controlSize({ size: "sm" }), fieldText({ size: "sm" }), "px-2.5"],
@@ -14,10 +17,13 @@ export const input = tv({
       lg: [controlSize({ size: "lg" }), fieldText({ size: "lg" }), "px-3.5"],
       xl: [controlSize({ size: "xl" }), fieldText({ size: "xl" }), "px-4"],
     },
-    /** `outline`: focus shows as a crisp 2px edge; `ring`: a 1px edge plus a soft halo. */
-    variant: { outline: "", ring: fieldHalo() },
+    /** `ring` (default): focus is the accent edge plus a soft halo; `outline`: a crisp 2px edge. */
+    variant: {
+      outline: fieldFocus({ focus: "edge" }),
+      ring: fieldFocus({ focus: "halo" }),
+    },
   },
-  defaultVariants: { size: "default", variant: "outline" },
+  defaultVariants: { size: "default", variant: "ring" },
 });
 
 export type InputSize = NonNullable<VariantProps<typeof input>["size"]>;

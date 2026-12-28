@@ -4,8 +4,14 @@ import { EventCard } from "@/components/application/event/card";
 import { dayKey, parseDayKey } from "@/components/application/event/format";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Field,
+  FieldDescription,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { FileText, Loader2, Save, Sparkles, TriangleAlert } from "lucide-react";
 import { useRouter } from "~/lib/router";
 import { useId, useState, useTransition } from "react";
@@ -116,54 +122,45 @@ export function ImportEvents() {
     });
 
   return (
-    <div className="flex flex-col gap-4">
-      <section
-        aria-labelledby={`${inputId}-heading`}
-        className="flex flex-col gap-4 rounded-2xl bg-card p-5"
-      >
-        <div className="space-y-1">
-          <h2
-            id={`${inputId}-heading`}
-            className="text-body-lg font-medium text-foreground"
-          >
-            Read events from a document
-          </h2>
-          <p className="text-body text-muted-foreground">
-            Upload a photo or PDF of the official academic calendar. Nothing is
-            saved until you review the list and confirm.
-          </p>
-        </div>
-        <div className="flex flex-col gap-3 @xl:flex-row @xl:items-end">
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <Label htmlFor={inputId}>Document (image or PDF)</Label>
+    <div className="flex flex-col gap-6">
+      <FieldSet>
+        <FieldLegend>Read events from a document</FieldLegend>
+        <FieldDescription>
+          Upload a photo or PDF of the official academic calendar. Nothing is
+          saved until you review the list and confirm.
+        </FieldDescription>
+        <Field>
+          <FieldLabel htmlFor={inputId}>Document (image or PDF)</FieldLabel>
+          <div className="flex flex-col gap-3 @xl:flex-row">
             <Input
               id={inputId}
               type="file"
               accept="image/*,application/pdf"
               onChange={onFile}
               disabled={reading || saving}
+              className="min-w-0 flex-1"
             />
+            <Button
+              variant="dark"
+              onClick={extract}
+              disabled={!file || reading || saving}
+            >
+              {reading ? (
+                <Loader2 className="animate-spin" aria-hidden="true" />
+              ) : (
+                <Sparkles aria-hidden="true" />
+              )}
+              {reading ? "Reading document" : "Find events"}
+            </Button>
           </div>
-          <Button
-            variant="dark"
-            onClick={extract}
-            disabled={!file || reading || saving}
-          >
-            {reading ? (
-              <Loader2 className="animate-spin" aria-hidden="true" />
-            ) : (
-              <Sparkles aria-hidden="true" />
-            )}
-            {reading ? "Reading document" : "Find events"}
-          </Button>
-        </div>
-        {file && !events && !reading && (
-          <p className="flex items-center gap-1.5 text-caption text-muted-foreground">
-            <FileText className="size-3.5" aria-hidden="true" />
-            {file.name} is ready.
-          </p>
-        )}
-      </section>
+          {file && !events && !reading && (
+            <FieldDescription className="flex items-center gap-1.5">
+              <FileText className="size-3.5" aria-hidden="true" />
+              {file.name} is ready.
+            </FieldDescription>
+          )}
+        </Field>
+      </FieldSet>
 
       {error && (
         <div

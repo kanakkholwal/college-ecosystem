@@ -1,8 +1,8 @@
-export { type SwitchProps, Switch } from "./switch";
+export { Switch, type SwitchProps } from "./switch";
 export {
-  switchTrack,
-  switchThumb,
-  switchRow,
-  type SwitchVariant,
   type SwitchSize,
+  type SwitchVariant,
+  switchRow,
+  switchThumb,
+  switchTrack,
 } from "./variants";

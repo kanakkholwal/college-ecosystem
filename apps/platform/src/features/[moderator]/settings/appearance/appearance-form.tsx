@@ -1,10 +1,15 @@
 "use client";
 
-import { Panel } from "@/components/application/dashboard/primitives";
 import {
   type BrandThemeType,
   brand_themes,
 } from "@/components/common/theme-switcher";
+import {
+  FieldDescription,
+  FieldLegend,
+  FieldSeparator,
+  FieldSet,
+} from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/skeleton";
 import useStorage from "@/hooks/use-storage";
 import { cn } from "@/lib/utils";
@@ -32,27 +37,31 @@ export default function AppearanceForm() {
   useEffect(() => setMounted(true), []);
 
   return (
-    <Panel as="section" className="@container">
-      <div className="mb-5 space-y-1">
-        <h2 className="text-subheading font-medium text-foreground">
-          Appearance
-        </h2>
-        <p className="text-body text-muted-foreground">
-          Saved on this device and applied straight away.
-        </p>
-      </div>
+    <section aria-label="Appearance" className="flex flex-col gap-8">
+      <p className="text-body text-muted-foreground">
+        Saved on this device and applied straight away.
+      </p>
       {mounted ? (
-        <div className="flex flex-col">
+        <>
           <ModeSetting />
+          <FieldSeparator />
           <AccentSetting />
-        </div>
+        </>
       ) : (
-        <div className="flex flex-col gap-5" aria-busy="true">
-          <Skeleton className="h-28 w-full rounded-xl bg-muted" />
-          <Skeleton className="h-40 w-full rounded-xl bg-muted" />
+        <div className="flex flex-col gap-8" aria-busy="true">
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-5 w-24" />
+            <Skeleton className="h-4 w-72 max-w-full" />
+            <Skeleton className="h-9 w-full rounded-lg" />
+          </div>
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-5 w-32" />
+            <Skeleton className="h-4 w-80 max-w-full" />
+            <Skeleton className="h-28 w-full rounded-lg" />
+          </div>
         </div>
       )}
-    </Panel>
+    </section>
   );
 }
 
@@ -66,26 +75,18 @@ function SettingGroup({
   children: React.ReactNode;
 }) {
   return (
-    <fieldset className="grid min-w-0 grid-cols-1 gap-3 border-t border-border py-5 first:border-t-0 first:pt-0 last:pb-0 @xl:grid-cols-[14rem_minmax(0,1fr)] @xl:gap-6">
-      <div className="space-y-1">
-        <legend className="float-left text-body font-medium text-foreground">
-          {label}
-        </legend>
-        <p className="clear-left text-caption text-muted-foreground">
-          {description}
-        </p>
-      </div>
+    <FieldSet className="min-w-0">
+      <FieldLegend>{label}</FieldLegend>
+      <FieldDescription>{description}</FieldDescription>
       {children}
-    </fieldset>
+    </FieldSet>
   );
 }
 
 const optionClass = (checked: boolean) =>
   cn(
-    "flex cursor-pointer items-center gap-2.5 rounded-xl px-3 text-body text-foreground transition-colors duration-150 has-focus-visible:ring-2 has-focus-visible:ring-ring",
-    checked
-      ? "bg-primary/10 font-medium"
-      : "bg-background shadow-(--surface-shadow) hover:bg-foreground/[0.04] dark:bg-popover"
+    "flex h-9 cursor-pointer items-center gap-2.5 rounded-lg px-3 text-body text-foreground transition-colors duration-150 has-focus-visible:ring-2 has-focus-visible:ring-ring",
+    checked ? "bg-primary/10 font-medium" : "bg-card hover:bg-muted"
   );
 
 function ModeSetting() {
@@ -99,7 +100,7 @@ function ModeSetting() {
         {MODES.map(({ id, label, Icon }) => {
           const checked = theme === id;
           return (
-            <label key={id} className={cn(optionClass(checked), "h-11")}>
+            <label key={id} className={optionClass(checked)}>
               <input
                 type="radio"
                 name="theme-mode"
@@ -146,7 +147,7 @@ function AccentSetting() {
         {brand_themes.map((brand) => {
           const checked = currentId === brand.id;
           return (
-            <label key={brand.id} className={cn(optionClass(checked), "h-10")}>
+            <label key={brand.id} className={optionClass(checked)}>
               <input
                 type="radio"
                 name="theme-brand"

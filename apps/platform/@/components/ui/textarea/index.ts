@@ -1,7 +1,7 @@
 export {
-  type TextareaProps,
   Textarea,
-  type TextareaCountProps,
   TextareaCount,
+  type TextareaCountProps,
+  type TextareaProps,
 } from "./textarea";
-export { textarea, type TextareaSize, type TextareaVariant } from "./variants";
+export { type TextareaSize, type TextareaVariant, textarea } from "./variants";

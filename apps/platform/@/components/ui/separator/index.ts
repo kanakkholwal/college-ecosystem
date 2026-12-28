@@ -1,2 +1,2 @@
-export { type SeparatorProps, Separator } from "./separator";
-export { separator, type SeparatorVariant } from "./variants";
+export { Separator, type SeparatorProps } from "./separator";
+export { type SeparatorVariant, separator } from "./variants";

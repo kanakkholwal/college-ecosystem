@@ -550,7 +550,7 @@ export function UsersResultsSkeleton({ rows }: { rows: number }) {
           <Skeleton
             // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder list
             key={i}
-            className="h-28 w-full rounded-2xl bg-muted"
+            className="h-28 w-full rounded-2xl"
           />
         ))}
       </div>

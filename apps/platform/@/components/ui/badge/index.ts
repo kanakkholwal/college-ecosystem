@@ -1,10 +1,10 @@
-export { type BadgeProps, Badge, BadgeAnchor } from "./badge";
+export { Badge, BadgeAnchor, type BadgeProps } from "./badge";
 export {
-  badge,
-  badgeAnchor,
-  type BadgeVariant,
-  type BadgeSize,
   type BadgeFill,
   type BadgePlacement,
+  type BadgeSize,
+  type BadgeVariant,
+  badge,
+  badge as badgeVariants,
+  badgeAnchor,
 } from "./variants";
-export { badge as badgeVariants } from "./variants";

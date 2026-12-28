@@ -10,8 +10,8 @@ import {
 } from "react-hook-form";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import type { ActionButtonProps } from "@/components/utils/link";
 import { Input, type InputProps } from "@/components/ui/input";
+import type { ActionButtonProps } from "@/components/utils/link";
 import { cn } from "@/lib/utils";
 import { authClient } from "~/auth/client";
 import { type AuthErrorInfo, getAuthError } from "~/auth/errors";
@@ -22,37 +22,42 @@ export const authInputClass = "text-base md:text-sm";
 
 export const authLabelClass = "mb-0 text-sm font-medium text-foreground";
 
-export const PasswordInput = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, ...props }, ref) => {
-    const [visible, setVisible] = React.useState(false);
-    return (
-      <div className="relative">
-        <Input
-          ref={ref}
-          {...props}
-          type={visible ? "text" : "password"}
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          className={cn(authInputClass, "pr-11", className)}
-        />
-        <button
-          type="button"
-          onClick={() => setVisible((v) => !v)}
-          aria-label={visible ? "Hide password" : "Show password"}
-          aria-pressed={visible}
-          className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-md text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {visible ? (
-            <EyeOff className="size-4" aria-hidden="true" />
-          ) : (
-            <Eye className="size-4" aria-hidden="true" />
-          )}
-        </button>
-      </div>
-    );
-  }
-);
+type PasswordFieldProps = Omit<InputProps, "type" | "placeholder"> & {
+  placeholder: string;
+};
+
+export const PasswordInput = React.forwardRef<
+  HTMLInputElement,
+  PasswordFieldProps
+>(({ className, ...props }, ref) => {
+  const [visible, setVisible] = React.useState(false);
+  return (
+    <div className="relative">
+      <Input
+        ref={ref}
+        {...props}
+        type={visible ? "text" : "password"}
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        className={cn(authInputClass, "pr-11", className)}
+      />
+      <button
+        type="button"
+        onClick={() => setVisible((v) => !v)}
+        aria-label={visible ? "Hide password" : "Show password"}
+        aria-pressed={visible}
+        className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-md text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {visible ? (
+          <EyeOff className="size-4" aria-hidden="true" />
+        ) : (
+          <Eye className="size-4" aria-hidden="true" />
+        )}
+      </button>
+    </div>
+  );
+});
 PasswordInput.displayName = "PasswordInput";
 
 /** Lists client validation errors after a failed submit; each entry focuses its field. */

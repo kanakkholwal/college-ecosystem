@@ -137,7 +137,7 @@ function TimetableList({ filters }: { filters: Filters }) {
 
   return (
     <div className="flex flex-col gap-10">
-      <div className="flex items-baseline justify-between gap-4 border-b border-border pb-3">
+      <div className="flex items-baseline justify-between gap-4">
         <p className="text-body-lg font-medium text-foreground tabular-nums">
           {matches.length} {matches.length === 1 ? "timetable" : "timetables"}
         </p>
@@ -161,7 +161,7 @@ function TimetableList({ filters }: { filters: Filters }) {
             >
               {dept.name}
             </h2>
-            <span className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-caption text-foreground">
+            <span className="rounded-full bg-muted px-2 py-0.5 font-mono text-caption text-foreground">
               {dept.short}
             </span>
           </div>

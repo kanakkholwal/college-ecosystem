@@ -1,13 +1,13 @@
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import type { CourseSelect } from "src/db/schema/course";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ButtonLink } from "@/components/utils/link";
 import { cn } from "@/lib/utils";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { Link } from "~/lib/router";
-import type { CourseSelect } from "src/db/schema/course";
 import {
   getDepartmentCode,
   getDepartmentShort,
 } from "~/constants/core.departments";
+import { Link } from "~/lib/router";
 
 type Props = {
   course: CourseSelect;
@@ -93,14 +93,14 @@ export default function CourseCard({
 export function CourseCardSkeleton() {
   return (
     <div className="flex flex-col gap-5 rounded-2xl bg-card p-5">
-      <Skeleton className="h-5 w-32" />
+      <Skeleton className="bg-muted h-5 w-32" />
       <div className="space-y-2">
-        <Skeleton className="h-5 w-full" />
-        <Skeleton className="h-5 w-2/3" />
+        <Skeleton className="bg-muted h-5 w-full" />
+        <Skeleton className="bg-muted h-5 w-2/3" />
       </div>
       <div className="flex justify-between border-t border-border pt-4">
-        <Skeleton className="h-3 w-28" />
-        <Skeleton className="h-3 w-20" />
+        <Skeleton className="bg-muted h-3 w-28" />
+        <Skeleton className="bg-muted h-3 w-20" />
       </div>
     </div>
   );

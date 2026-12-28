@@ -1,3 +1,4 @@
+/** Offset box of the pressed option, for an indicator that slides between options. */
 export type PillBox = { x: number; y: number; w: number; h: number };
 
 const PRESSED = '[data-pressed], [data-state="on"], [aria-pressed="true"]';

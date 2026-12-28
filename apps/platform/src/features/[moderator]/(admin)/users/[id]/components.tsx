@@ -16,6 +16,12 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
+  FieldGroup,
+  FieldLegend,
+  FieldSeparator,
+  FieldSet,
+} from "@/components/ui/field";
+import {
   Form,
   FormControl,
   FormDescription,
@@ -62,7 +68,7 @@ import { genderSchema, ROLES, ROLES_ENUMS } from "~/constants";
 import { DEPARTMENTS_LIST } from "~/constants/core.departments";
 import { IN_CHARGES_EMAILS, toHostelId } from "~/constants/hostel_n_outpass";
 import { callAction } from "~/lib/call-action";
-import { roleLabel } from "../shared";
+import { MULTI_SELECT_ONE_ROW, roleLabel } from "../shared";
 
 const GENDERS = [
   { value: "male", label: "Male" },
@@ -187,16 +193,29 @@ export function UserAccessForm({
 
   const changes = pendingValues ? accessChanges(pendingValues) : [];
 
+  // Select shows the raw value (a Mongo id, a lowercase role) unless items map it to a label.
+  const hostelItems = [
+    { value: NO_HOSTEL, label: "Not a resident" },
+    ...hostels.map((hostel) => ({ value: hostel.id, label: hostel.name })),
+  ];
+  if (!hostelItems.some((item) => item.value === saved.hostelId)) {
+    hostelItems.push({ value: saved.hostelId, label: "Current hostel" });
+  }
+  const roleItems = withCurrent(PRIMARY_ROLES, saved.role).map((role) => ({
+    value: role,
+    label: roleLabel(role),
+  }));
+
   return (
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className="flex flex-col gap-6"
+        className="flex flex-col gap-8"
         aria-label={`Edit ${user.name}`}
       >
-        <Panel as="section">
-          <PanelTitle>Profile</PanelTitle>
-          <div className="grid grid-cols-1 gap-5 @2xl:grid-cols-2">
+        <FieldSet>
+          <FieldLegend>Profile</FieldLegend>
+          <FieldGroup className="grid gap-x-6 gap-y-5 @2xl:grid-cols-2">
             <FormField
               control={form.control}
               name="displayUsername"
@@ -204,7 +223,7 @@ export function UserAccessForm({
                 <FormItem>
                   <FormLabel>Display name</FormLabel>
                   <FormControl>
-                    <Input placeholder="Not set" {...field} />
+                    <Input placeholder="Aarav S." {...field} />
                   </FormControl>
                   <FormDescription>
                     Shown on their public profile.
@@ -221,8 +240,11 @@ export function UserAccessForm({
                   <FormLabel>Department</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Choose a department" />
+                      <SelectTrigger onBlur={field.onBlur}>
+                        <SelectValue
+                          placeholder="Electronics and Communication Engineering"
+                          className="truncate text-left"
+                        />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -246,17 +268,23 @@ export function UserAccessForm({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Hostel</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value}
+                    items={hostelItems}
+                  >
                     <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Choose a hostel" />
+                      <SelectTrigger onBlur={field.onBlur}>
+                        <SelectValue
+                          placeholder="Himgiri Boys Hostel"
+                          className="truncate text-left"
+                        />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value={NO_HOSTEL}>Not a resident</SelectItem>
-                      {hostels.map((hostel) => (
-                        <SelectItem key={hostel.id} value={hostel.id}>
-                          {hostel.name}
+                      {hostelItems.map((hostel) => (
+                        <SelectItem key={hostel.value} value={hostel.value}>
+                          {hostel.label}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -279,16 +307,15 @@ export function UserAccessForm({
                   <FormControl>
                     <ToggleGroup
                       type="single"
+                      label="Gender"
                       value={field.value}
                       onValueChange={(value) => value && field.onChange(value)}
-                      className="justify-start"
-                      variant="outline"
+                      className="flex w-fit"
                     >
                       {GENDERS.map((gender) => (
                         <ToggleGroupItem
                           key={gender.value}
                           value={gender.value}
-                          className="h-10 px-3"
                         >
                           {field.value === gender.value && (
                             <Check aria-hidden="true" />
@@ -302,28 +329,37 @@ export function UserAccessForm({
                 </FormItem>
               )}
             />
-          </div>
-        </Panel>
+          </FieldGroup>
+        </FieldSet>
 
-        <Panel as="section">
-          <PanelTitle>Access</PanelTitle>
-          <div className="grid grid-cols-1 gap-5 @2xl:grid-cols-2">
+        <FieldSeparator />
+
+        <FieldSet>
+          <FieldLegend>Access</FieldLegend>
+          <FieldGroup className="grid gap-x-6 gap-y-5 @2xl:grid-cols-2">
             <FormField
               control={form.control}
               name="role"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Primary role</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value}
+                    items={roleItems}
+                  >
                     <FormControl>
-                      <SelectTrigger>
-                        <SelectValue />
+                      <SelectTrigger onBlur={field.onBlur}>
+                        <SelectValue
+                          placeholder="User"
+                          className="truncate text-left"
+                        />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {withCurrent(PRIMARY_ROLES, saved.role).map((role) => (
-                        <SelectItem key={role} value={role}>
-                          {roleLabel(role)}
+                      {roleItems.map((role) => (
+                        <SelectItem key={role.value} value={role.value}>
+                          {role.label}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -349,7 +385,9 @@ export function UserAccessForm({
                       }))}
                       value={field.value}
                       onValueChange={field.onChange}
-                      labels={{ placeholder: "Add a role" }}
+                      labels={{ placeholder: "Student, Faculty" }}
+                      maxChips={2}
+                      className={MULTI_SELECT_ONE_ROW}
                     />
                   </FormControl>
                   <FormDescription>
@@ -373,7 +411,9 @@ export function UserAccessForm({
                       }))}
                       value={field.value}
                       onValueChange={field.onChange}
-                      labels={{ placeholder: "Link an email" }}
+                      labels={{ placeholder: "wardenhimgiri@nith.ac.in" }}
+                      maxChips={2}
+                      className={MULTI_SELECT_ONE_ROW}
                     />
                   </FormControl>
                   <FormDescription>
@@ -384,8 +424,8 @@ export function UserAccessForm({
                 </FormItem>
               )}
             />
-          </div>
-        </Panel>
+          </FieldGroup>
+        </FieldSet>
 
         <div className="flex flex-wrap items-center justify-end gap-3">
           <p
@@ -642,6 +682,9 @@ export function UserSessions({
   );
 }
 
+const ACTION_TILE =
+  "flex flex-col gap-2 rounded-xl bg-background p-4 shadow-(--surface-shadow) dark:bg-popover";
+
 export function UserAccountActions({
   target,
   isSelf,
@@ -689,45 +732,51 @@ export function UserAccountActions({
       : null;
 
   return (
-    <Panel as="section">
-      <PanelTitle>Account actions</PanelTitle>
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <p className="text-body text-muted-foreground">
-            See the platform as {target.name} does, for up to an hour.
+    <section
+      aria-labelledby="account-actions-heading"
+      className="flex flex-col gap-1 rounded-2xl bg-card p-1"
+    >
+      <h3
+        id="account-actions-heading"
+        className="px-4 pt-3 pb-2 text-body-lg font-medium text-foreground"
+      >
+        Account actions
+      </h3>
+      <div className={ACTION_TILE}>
+        <p className="text-body text-muted-foreground">
+          See the platform as {target.name} does, for up to an hour.
+        </p>
+        <Button
+          variant="outline"
+          disabled={Boolean(impersonateNote) || pending}
+          onClick={() => setDialog("impersonate")}
+        >
+          <UserCog aria-hidden="true" />
+          Impersonate
+        </Button>
+        {impersonateNote && (
+          <p className="text-caption text-muted-foreground">
+            {impersonateNote}
           </p>
-          <Button
-            variant="outline"
-            disabled={Boolean(impersonateNote) || pending}
-            onClick={() => setDialog("impersonate")}
-          >
-            <UserCog aria-hidden="true" />
-            Impersonate
-          </Button>
-          {impersonateNote && (
-            <p className="text-caption text-muted-foreground">
-              {impersonateNote}
-            </p>
-          )}
-        </div>
-        <div className="flex flex-col gap-2 border-t border-border pt-4">
-          <p className="text-body text-muted-foreground">
-            Permanently remove this account and everything it created.
+        )}
+      </div>
+      <div className={ACTION_TILE}>
+        <p className="text-body text-muted-foreground">
+          Permanently remove this account and everything it created.
+        </p>
+        <Button
+          variant="destructive_soft"
+          disabled={isSelf || pending}
+          onClick={() => setDialog("delete")}
+        >
+          <Trash2 aria-hidden="true" />
+          Delete account
+        </Button>
+        {isSelf && (
+          <p className="text-caption text-muted-foreground">
+            You can't delete your own account.
           </p>
-          <Button
-            variant="destructive"
-            disabled={isSelf || pending}
-            onClick={() => setDialog("delete")}
-          >
-            <Trash2 aria-hidden="true" />
-            Delete account
-          </Button>
-          {isSelf && (
-            <p className="text-caption text-muted-foreground">
-              You can't delete your own account.
-            </p>
-          )}
-        </div>
+        )}
       </div>
 
       <AlertDialog
@@ -805,7 +854,7 @@ export function UserAccountActions({
           )}
         </AlertDialogContent>
       </AlertDialog>
-    </Panel>
+    </section>
   );
 }
 

@@ -42,7 +42,7 @@ export const commandFrame = tv({
     // cmdk writes data-selected="true"/"false"; bits-ui writes a bare attribute.
     item: [
       "relative flex w-full cursor-default select-none items-center gap-2 text-left text-sm outline-none",
-      "[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-muted-foreground",
+      "[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&>svg]:text-muted-foreground",
       'data-[disabled=""]:pointer-events-none data-[disabled=""]:opacity-50 data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50',
     ],
     // One marker for the active row. It snaps: arrow keys repeat too fast for motion to help.
@@ -62,19 +62,18 @@ export const commandFrame = tv({
      */
     variant: {
       default: {
-        panel: "rounded-xl bg-popover shadow-(--overlay-shadow)",
-        body: "rounded-xl bg-popover p-1",
+        panel: "rounded-(--menu-radius) bg-popover shadow-(--overlay-shadow)",
+        body: "rounded-(--menu-radius) bg-popover p-1",
         inputWrap: "mx-1 mt-1 h-9 rounded-lg bg-foreground/[0.04] px-2.5",
         inputIcon: "opacity-50",
         input: "h-9 text-sm",
         // The primitive measures its rows into a height var, so filtering eases instead of snapping.
         list: "h-[var(--cmdk-list-height,var(--bits-command-list-height,auto))] max-h-72 flex-none scroll-py-1 transition-[height] duration-(--duration-base) ease-(--ease-ui-out) motion-reduce:transition-none",
-        group:
-          "p-1 [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1.5",
-        groupHeading: "px-2.5 py-1.5",
+        group: "[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5",
+        groupHeading: "px-2 py-1.5",
         item: [
-          "rounded-lg px-2.5 py-2",
-          'data-[selected=""]:bg-foreground/[0.06] data-[selected=""]:[&_svg]:text-foreground data-[selected=true]:bg-foreground/[0.06] data-[selected=true]:[&_svg]:text-foreground',
+          "rounded-md px-2 py-1.5 text-md",
+          'data-[selected=""]:bg-foreground/[0.06] data-[selected=""]:[&>svg]:text-foreground data-[selected=true]:bg-foreground/[0.06] data-[selected=true]:[&>svg]:text-foreground',
         ],
         marker: "hidden",
         empty: "py-6",
@@ -95,7 +94,7 @@ export const commandFrame = tv({
           "pb-1 [&:not([hidden])~&:not([hidden])]:mt-1 [&_[cmdk-group-heading]]:px-4 [&_[cmdk-group-heading]]:pt-2.5 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-items]]:px-2",
         groupItems: "px-2",
         item: [
-          "justify-between gap-3 rounded-lg px-2.5 py-2.5 text-muted-foreground",
+          "justify-between gap-2.5 rounded-lg px-2.5 py-2 text-md text-muted-foreground",
           "transition-[color,scale] [transition-duration:var(--duration-instant),var(--duration-slow)] ease-[var(--ease-out-quart)] active:scale-[var(--press-scale-row)] motion-reduce:transition-none",
           'data-[selected=""]:text-foreground data-[selected=true]:text-foreground',
         ],
@@ -123,7 +122,7 @@ export const commandFrame = tv({
           "[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1.5",
         groupHeading: "px-2.5 pt-2 pb-1.5",
         item: [
-          "gap-3 rounded-lg px-2.5 py-2.5 text-muted-foreground text-sm",
+          "gap-2.5 rounded-lg px-2.5 py-2 text-md text-muted-foreground",
           "transition-[color,scale] [transition-duration:var(--duration-instant),var(--duration-fast)] ease-[var(--ease-ui-out)] active:scale-[0.99] motion-reduce:transition-none",
           'data-[selected=""]:text-foreground data-[selected=true]:text-foreground',
         ],

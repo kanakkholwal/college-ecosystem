@@ -1,15 +1,6 @@
 "use client";
 
-import AdUnit from "@/components/common/adsense";
-import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { cn } from "@/lib/utils";
+import { Image } from "@unpic/react";
 import {
   ArrowUpRight,
   Award,
@@ -25,9 +16,18 @@ import {
   Sparkles,
   Wrench,
 } from "lucide-react";
-import { Image } from "@unpic/react";
 import { useQueryState } from "nuqs";
 import { useMemo } from "react";
+import AdUnit from "@/components/common/adsense";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 
 export type Perk = {
   key: string;
@@ -171,7 +171,7 @@ export default function BenefitsExplorer({
               aria-label="Region"
               className="w-auto max-w-40 shrink-0"
             >
-              <SelectValue />
+              <SelectValue placeholder="All regions" />
             </SelectTrigger>
             <SelectContent align="end">
               {regions.map((r) => (

@@ -1,7 +1,3 @@
-import {
-  Panel,
-  PanelTitle,
-} from "@/components/application/dashboard/primitives";
 import { HeaderBar } from "@/components/common/header-bar";
 import { ButtonLink } from "@/components/utils/link";
 import { ChevronLeft, CircleAlert, CircleCheck } from "lucide-react";
@@ -21,11 +17,21 @@ import {
   UserSessions,
 } from "./components";
 import { useServerData } from "~/lib/query";
+import { Suspense } from "react";
+import UserDetailLoading from "./loading";
 
 interface PageProps {
   params: { moderator: string; id: string };
 }
-export default function UserDetailPage({ params }: PageProps) {
+export default function UserDetailPage(props: PageProps) {
+  return (
+    <Suspense fallback={<UserDetailLoading />}>
+      <UserDetail {...props} />
+    </Suspense>
+  );
+}
+
+function UserDetail({ params }: PageProps) {
   const { moderator, id } = params;
   const [user, hostelRes, sessions, viewer] = useServerData(
     ["[id]/page/UserDetailPage", params],
@@ -112,9 +118,17 @@ export default function UserDetailPage({ params }: PageProps) {
         </div>
 
         <aside className="flex flex-col gap-6 @4xl:sticky @4xl:top-0">
-          <Panel as="section">
-            <PanelTitle>Details</PanelTitle>
-            <dl className="flex flex-col gap-3 text-body">
+          <section
+            aria-labelledby="user-details-heading"
+            className="flex flex-col gap-1 rounded-2xl bg-card p-1"
+          >
+            <h3
+              id="user-details-heading"
+              className="px-4 pt-3 pb-2 text-body-lg font-medium text-foreground"
+            >
+              Details
+            </h3>
+            <dl className="flex flex-col gap-3 rounded-xl bg-background p-4 text-body shadow-(--surface-shadow) dark:bg-popover">
               <div className="flex flex-col gap-1">
                 <dt className="text-caption text-muted-foreground">User ID</dt>
                 <dd className="flex items-center justify-between gap-2">
@@ -131,7 +145,7 @@ export default function UserDetailPage({ params }: PageProps) {
                 value={formatDate(user.updatedAt)}
               />
             </dl>
-          </Panel>
+          </section>
           <UserAccountActions
             target={target}
             isSelf={isSelf}

@@ -3,7 +3,6 @@ import {
   DashboardRoot,
   DashboardSection,
   EmptyNote,
-  PanelSkeleton,
   SectionError,
 } from "@/components/application/dashboard/primitives";
 import { greeting, useViewer } from "@/components/application/dashboard/viewer";
@@ -22,6 +21,7 @@ import { type CrTimetableSummary, getInfo } from "~/actions/dashboard.cr";
 import { getDepartmentShort } from "~/constants/core.departments";
 import { timetableEditHref } from "../(higher_roles)/schedules/paths";
 import { useServerData } from "~/lib/query";
+import { CardSkeleton } from "./skeletons";
 
 const PREVIEW = 6;
 
@@ -45,7 +45,7 @@ export default function CRDashboard({ role }: { role: string }) {
         loadingFallback={
           <div className="flex flex-col gap-10">
             <KpiGridSkeleton count={2} />
-            <PanelSkeleton rows={3} />
+            <CardSkeleton rows={3} />
           </div>
         }
         fallback={<SectionError what="Your class timetables" />}

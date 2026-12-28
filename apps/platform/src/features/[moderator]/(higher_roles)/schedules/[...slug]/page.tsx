@@ -4,15 +4,24 @@ import TimeTableViewer from "@/components/custom/time-table/viewer";
 import { ButtonLink } from "@/components/utils/link";
 import { ArrowLeft, ArrowUpRight, CalendarDays } from "lucide-react";
 import { notFound } from "@tanstack/react-router";
+import { Suspense } from "react";
 import { getAllTimeTables, getTimeTable } from "~/actions/common.time-table";
 import { getSessionFn } from "~/lib/session";
-import {
-  getDepartmentName,
-} from "~/constants/core.departments";
+import { getDepartmentName } from "~/constants/core.departments";
 import { canManageTimetables } from "../../access";
 import { useServerData } from "~/lib/query";
+import LoadingTimetableEditor from "./loading";
 import { type Props, parseSlug } from "./page.meta";
+
 export default function EditTimetablePage({ params }: Props) {
+  return (
+    <Suspense fallback={<LoadingTimetableEditor />}>
+      <EditTimetable params={params} />
+    </Suspense>
+  );
+}
+
+function EditTimetable({ params }: Props) {
   const { moderator, slug } = params;
   const parsed = parseSlug(slug);
   if (!parsed) throw notFound();

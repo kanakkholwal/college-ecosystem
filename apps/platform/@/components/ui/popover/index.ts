@@ -1,2 +1,2 @@
-export { Popover, PopoverTrigger, PopoverContent } from "./popover";
-export { popover, type PopoverSize } from "./variants";
+export { Popover, PopoverContent, PopoverTrigger } from "./popover";
+export { type PopoverSize, popover } from "./variants";

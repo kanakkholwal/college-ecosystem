@@ -2,9 +2,11 @@ import type { ComponentProps } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import Page from "~/features/[moderator]/hostels/page";
 import NotFound from "~/features/[moderator]/not-found";
+import Pending from "~/features/[moderator]/hostels/loading";
 
 export const Route = createFileRoute("/$moderator/hostels/")({
   notFoundComponent: NotFound,
+  pendingComponent: Pending,
   component: RouteComponent,
 });
 

@@ -30,12 +30,12 @@ export function TimetableCard({
       href={`/schedules/${department_code}/${year}/${semester}`}
       prefetch={false}
       className={cn(
-        "group flex h-full flex-col gap-4 rounded-2xl bg-card p-5 outline-none transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring",
+        "group flex h-full flex-col gap-4 rounded-2xl bg-card p-5 outline-none transition-colors duration-200 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
         className
       )}
     >
       <div className="flex items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors group-hover:text-primary bg-background shadow-(--surface-shadow) dark:bg-popover">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-background text-muted-foreground shadow-(--surface-shadow) transition-colors group-hover:text-primary dark:bg-popover">
           <CalendarRange className="size-5" aria-hidden="true" />
         </span>
         <div className="min-w-0">
@@ -48,7 +48,7 @@ export function TimetableCard({
         </div>
       </div>
 
-      <div className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-4 text-caption">
+      <div className="mt-auto flex items-center justify-between gap-3 text-caption">
         <span className="truncate text-muted-foreground">
           {updatedAt
             ? `Updated ${updatedFormat.format(new Date(updatedAt))}`
@@ -70,13 +70,13 @@ export function TimetableCardSkeleton() {
   return (
     <div className="flex flex-col gap-4 rounded-2xl bg-card p-5">
       <div className="flex items-start gap-3">
-        <Skeleton className="size-10 rounded-lg" />
+        <Skeleton className="size-10 rounded-xl" />
         <div className="flex-1 space-y-2">
           <Skeleton className="h-5 w-32" />
           <Skeleton className="h-4 w-28" />
         </div>
       </div>
-      <div className="flex justify-between border-t border-border pt-4">
+      <div className="flex justify-between">
         <Skeleton className="h-3 w-28" />
         <Skeleton className="h-3 w-16" />
       </div>

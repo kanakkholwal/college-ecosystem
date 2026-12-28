@@ -1,6 +1,4 @@
-import CourseCard, {
-  CourseCardSkeleton,
-} from "@/components/application/course/card";
+import CourseCard from "@/components/application/course/card";
 import Pagination from "@/components/application/course/pagination";
 import CourseSearchBox from "@/components/application/course/search";
 import { EmptyNote } from "@/components/application/dashboard/primitives";
@@ -19,6 +17,7 @@ import { cache, Suspense } from "react";
 import { getCourses } from "~/actions/common.course";
 import { useSession } from "~/lib/session";
 import { canEditCourses } from "../access";
+import { CourseListSkeleton } from "./loading";
 import { useServerData } from "~/lib/query";
 type Props = {
   params: { moderator: string };
@@ -91,7 +90,7 @@ export default function CoursesPage(props: Props) {
             description="The course service didn't respond. Refresh the page to try again."
           />
         }
-        loadingFallback={<ListSkeleton />}
+        loadingFallback={<CourseListSkeleton />}
       >
         <CourseList
           moderator={moderator}
@@ -208,21 +207,5 @@ function CourseList({
         </Suspense>
       )}
     </section>
-  );
-}
-
-function ListSkeleton() {
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-baseline justify-between">
-        <Skeleton className="h-6 w-28" />
-        <Skeleton className="h-4 w-20" />
-      </div>
-      <div className="grid grid-cols-1 gap-3 @md:grid-cols-2 @4xl:grid-cols-3">
-        {Array.from({ length: 6 }, (_, i) => (
-          <CourseCardSkeleton key={`course-skeleton-${i.toString()}`} />
-        ))}
-      </div>
-    </div>
   );
 }

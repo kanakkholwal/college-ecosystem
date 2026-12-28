@@ -273,7 +273,7 @@ export function ResultLookup() {
             placeholder="Roll number, e.g. 21bcs001"
             value={rollNo}
             onChange={(e) => setRollNo(e.target.value)}
-            className="h-10 pl-9 font-mono"
+            className="pl-9 font-mono"
             autoComplete="off"
             spellCheck={false}
           />
