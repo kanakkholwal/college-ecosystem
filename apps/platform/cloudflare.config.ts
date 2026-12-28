@@ -10,7 +10,7 @@ export default defineConfig({
     compatibilityDate: "2026-12-01",
     entrypoint: "@tanstack/react-start/server-entry",
     observability: { enabled: true },
-    // Also kept on as a fallback URL: platform.college-ecosystem.workers.dev.
+
     workersDev: true,
     domains: ["app.nith.eu.org", "nith.eu.org", "platform.nith.eu.org"],
     // Plain values only. A deploy replaces settings with these, so anything else (mail, AI, GA key,
