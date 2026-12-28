@@ -1,0 +1,32 @@
+name: Daily purge
+
+# Calls the platform's purge route: expired announcements, polls closed over 7 days ago, expired
+# app_state rows and stale feedback rate-limit rows. Replaces the TTL indexes MongoDB used to run.
+# Needs repo secret CRON_SECRET (same value as the platform's CRON_SECRET env). Optional repo variable
+# PLATFORM_URL overrides the default origin. Scheduled runs only fire from the default branch.
+
+on:
+  schedule:
+    - cron: "30 21 * * *" # 03:00 IST
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call purge route
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          PLATFORM_URL: ${{ vars.PLATFORM_URL || 'https://app.nith.eu.org' }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::error::CRON_SECRET repo secret is not set"
+            exit 1
+          fi
+          curl -fsS --retry 3 --retry-delay 20 --max-time 60 -X POST \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "$PLATFORM_URL/api/cron/purge"
