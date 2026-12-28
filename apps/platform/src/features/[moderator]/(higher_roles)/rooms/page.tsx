@@ -11,19 +11,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorBoundaryWithSuspense } from "@/components/utils/error-boundary";
 import { ButtonLink } from "@/components/utils/link";
 import { DoorOpen, Plus, SearchX, TriangleAlert } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { Suspense } from "react";
 import { getRoomsInfo, listAllRoomsWithHistory } from "~/actions/common.room";
 import { useSession } from "~/lib/session";
 import { roomTypes } from "~/constants/common.room";
 import { canToggleRooms, isAdmin } from "../access";
 import { useServerData } from "~/lib/query";
-
-export const metadata: Metadata = {
-  title: "Rooms",
-  description: "Mark rooms free or occupied and manage the room list.",
-};
-
 type Props = {
   params: { moderator: string };
   searchParams: Record<string, string | string[] | undefined>;
@@ -199,7 +192,7 @@ function RoomList({
 
   return (
     <section aria-labelledby="rooms-count" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2
           id="rooms-count"
           className="text-body-lg font-medium tabular-nums text-foreground"
@@ -224,7 +217,7 @@ function RoomList({
 function RoomsSkeleton() {
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-baseline justify-between border-b border-border pb-3">
+      <div className="flex items-baseline justify-between">
         <Skeleton className="h-6 w-24" />
         <Skeleton className="h-4 w-36" />
       </div>

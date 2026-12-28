@@ -12,8 +12,6 @@ import {
   parseSort,
 } from "@/components/application/community/utils";
 import AdUnit from "@/components/common/adsense";
-import { SignalTower } from "@/components/illustrations/signal-tower";
-import { TiltedChip } from "@/components/site/sections";
 import { ErrorBoundaryWithSuspense } from "@/components/utils/error-boundary";
 import { ButtonLink } from "@/components/utils/link";
 import {
@@ -23,22 +21,12 @@ import {
   PenLine,
   TriangleAlert,
 } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { getPostsByCategory } from "~/actions/common.community";
 import { getSessionFn } from "~/lib/session";
 import { orgConfig } from "~/project.config";
 import { getCommentCounts } from "./data";
 import CommunityPostList from "./list";
 import { useServerData } from "~/lib/query";
-
-export const metadata: Metadata = {
-  title: "Community Feed",
-  description: "Questions, notes and discussions from students on campus.",
-  alternates: {
-    canonical: "/community",
-  },
-};
-
 const PAGE_SIZE = 10;
 
 type SearchParams = { c?: string; page?: string; sort?: string };

@@ -1,8 +1,7 @@
 import type { ComponentProps } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import Page, {
-  generateMetadata,
-} from "~/features/(common)/(community)/community/posts/[postId]/page";
+import Page from "~/features/(common)/(community)/community/posts/[postId]/page";
+import { generateMetadata } from "~/features/(common)/(community)/community/posts/[postId]/page.meta";
 import { metadataHead } from "~/lib/seo";
 import Pending from "~/features/(common)/(community)/community/posts/[postId]/loading";
 import NotFound from "~/features/(common)/(community)/community/posts/[postId]/not-found";

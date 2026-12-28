@@ -1,8 +1,8 @@
 "use client";
 
+import { shellNavItemClass } from "@/components/site/workspace-shell";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
-import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CircleCheck,
@@ -252,7 +252,7 @@ export function CourseEditor(props: CourseEditorProps) {
       {pendingDraft && (
         <div
           role="status"
-          className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between dark:bg-background"
+          className="flex flex-col gap-3 rounded-2xl bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <p className="flex items-start gap-3 text-body text-foreground">
             <History
@@ -322,12 +322,7 @@ export function CourseEditor(props: CourseEditorProps) {
                   <a
                     href={`#${section.id}`}
                     aria-current={current ? "location" : undefined}
-                    className={cn(
-                      "flex h-10 items-center gap-2 rounded-lg px-3 text-body outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring",
-                      current
-                        ? "bg-muted font-medium text-foreground"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                    )}
+                    className={shellNavItemClass(current)}
                   >
                     <span className="w-4 shrink-0 text-caption tabular-nums text-muted-foreground">
                       {i + 1}
@@ -379,7 +374,7 @@ export function CourseEditor(props: CourseEditorProps) {
             </fieldset>
 
             {!readOnly && (
-              <div className="sticky bottom-4 z-10 flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-lg sm:flex-row sm:items-center sm:justify-between dark:bg-background">
+              <div className="sticky bottom-4 z-10 flex flex-col gap-3 rounded-2xl bg-popover p-3 shadow-(--overlay-shadow) sm:flex-row sm:items-center sm:justify-between">
                 <p
                   aria-live="polite"
                   className="flex min-w-0 items-center gap-2 px-1 text-body text-muted-foreground"

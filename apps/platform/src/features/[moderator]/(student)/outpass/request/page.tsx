@@ -2,18 +2,11 @@ import { EmptyNote } from "@/components/application/dashboard/primitives";
 import { HeaderBar } from "@/components/common/header-bar";
 import { ButtonLink } from "@/components/utils/link";
 import { ArrowLeft, BedDouble, CircleAlert, Ticket } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { getOutPassForHosteler } from "~/actions/hostel.outpass";
 import { getResidentContext } from "../data";
 import { formatIst, passRef } from "../status";
 import { RequestOutpassForm } from "./request-form";
 import { useServerData } from "~/lib/query";
-
-export const metadata: Metadata = {
-  title: "Request outpass",
-  description: "Ask your warden for permission to leave the hostel.",
-};
-
 type Props = { params: { moderator: string } };
 
 export default function RequestOutpassPage({ params }: Props) {
@@ -82,7 +75,7 @@ export default function RequestOutpassPage({ params }: Props) {
             }
           />
         ) : (
-          <div className="rounded-2xl border border-border bg-card p-5 dark:bg-background @md:p-6">
+          <div className="rounded-2xl bg-card p-5 @md:p-6">
             <RequestOutpassForm
               roomNumber={resident.roomNumber}
               phoneNumber={resident.phoneNumber}

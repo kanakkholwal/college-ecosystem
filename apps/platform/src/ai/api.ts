@@ -1,9 +1,7 @@
 import { google } from "@ai-sdk/google";
-import { mistral } from "@ai-sdk/mistral";
-import { generateObject, ModelMessage, NoObjectGeneratedError } from "ai";
-import { PromptMaps, PromptMapsType } from "./prompts";
-
-const docScannerModel = mistral("mistral-small-latest");
+import { generateObject, type ModelMessage, NoObjectGeneratedError } from "ai";
+import { pdfTablesAsJson } from "./pdf-tables";
+import { PromptMaps, type PromptMapsType, tableMessages } from "./prompts";
 
 export const safetySettings = [
   { category: "HARM_CATEGORY_UNSPECIFIED", threshold: "BLOCK_LOW_AND_ABOVE" },
@@ -18,8 +16,14 @@ export async function generateJsonFromDocument(
   files: (string | ArrayBuffer)[],
   schemaName: keyof PromptMapsType["documentToJson"]
 ) {
-  const prompt: Array<ModelMessage> =
-    PromptMaps.documentToJson[schemaName].mapPromptToMessage(files);
+  // Decision (architecture): academic calendars are tables, so text PDFs go through
+  // tablextract and only the table JSON reaches the model. Syllabi stay on vision: their
+  // unit topics are prose that a table pass would drop.
+  const tablesJson =
+    schemaName === "events" ? await pdfTablesAsJson(files) : null;
+  const prompt: Array<ModelMessage> = tablesJson
+    ? tableMessages(schemaName, tablesJson)
+    : PromptMaps.documentToJson[schemaName].mapPromptToMessage(files);
   const {
     system,
     schemaName: sName,
@@ -34,12 +38,6 @@ export async function generateJsonFromDocument(
       schemaDescription,
       system,
       messages: prompt,
-      providerOptions: {
-        mistral: {
-          documentImageLimit: 0,
-          // documentPageLimit: 64,
-        },
-      },
     });
     return Promise.resolve({
       error: null,

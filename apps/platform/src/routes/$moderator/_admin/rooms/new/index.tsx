@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import Page, { metadata } from "~/features/[moderator]/(admin)/rooms/new/page";
+import Page from "~/features/[moderator]/(admin)/rooms/new/page";
+import { metadata } from "~/features/[moderator]/(admin)/rooms/new/page.meta";
 import { metadataHead } from "~/lib/seo";
 import NotFound from "~/features/[moderator]/not-found";
 

@@ -11,31 +11,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ErrorBoundaryWithSuspense } from "@/components/utils/error-boundary";
 import { CalendarDays, CalendarX, List, TriangleAlert } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { getEvents } from "~/actions/common.events";
 import { getSessionFn } from "~/lib/session";
 import { useServerData } from "~/lib/query";
-
-export const metadata: Metadata = {
-  title: "Academic Calendar",
-  description:
-    "Semester dates, exams, holidays and campus events in one calendar.",
-  alternates: {
-    canonical: "/academic-calendar",
-  },
-  keywords: [
-    "NITH",
-    "Academic Calendar",
-    "NITH Academic Calendar",
-    "NITH Events",
-    "NITH Important Dates",
-    "NITH Calendar",
-    "Academic Events",
-    "College Events",
-    "NITH College Events",
-  ],
-};
-
 type Props = {
   searchParams: { query?: string; from?: string; to?: string };
 };

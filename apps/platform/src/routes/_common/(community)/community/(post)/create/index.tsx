@@ -2,9 +2,8 @@ import type { ComponentProps } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { signInHref } from "@/components/application/community/utils";
 import { requireSession } from "~/lib/session";
-import Page, {
-  metadata,
-} from "~/features/(common)/(community)/community/(post)/create/page";
+import Page from "~/features/(common)/(community)/community/(post)/create/page";
+import { metadata } from "~/features/(common)/(community)/community/(post)/create/page.meta";
 import { metadataHead } from "~/lib/seo";
 import Pending from "~/features/(common)/(community)/community/(post)/loading";
 

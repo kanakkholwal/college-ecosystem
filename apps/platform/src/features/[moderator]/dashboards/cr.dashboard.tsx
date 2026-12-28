@@ -176,7 +176,7 @@ function TimetableCard({
 }) {
   const path = `${timetable.department_code}/${timetable.year}/${timetable.semester}`;
   return (
-    <article className="flex h-full flex-col gap-4 rounded-2xl border border-border bg-card p-5 dark:bg-background">
+    <article className="flex h-full flex-col gap-4 rounded-2xl bg-card p-5">
       <div className="min-w-0">
         <h3 className="truncate text-body-lg font-medium text-foreground">
           {timetable.sectionName || "Untitled section"}

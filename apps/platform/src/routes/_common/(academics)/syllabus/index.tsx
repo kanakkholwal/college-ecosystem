@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import Page, { metadata } from "~/features/(common)/(academics)/syllabus/page";
+import Page from "~/features/(common)/(academics)/syllabus/page";
+import { metadata } from "~/features/(common)/(academics)/syllabus/page.meta";
 import { metadataHead } from "~/lib/seo";
 
 export const Route = createFileRoute("/_common/(academics)/syllabus/")({

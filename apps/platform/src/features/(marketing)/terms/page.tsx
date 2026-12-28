@@ -1,14 +1,5 @@
 import AdUnit from "@/components/common/adsense";
 import { LegalPage, type LegalSection } from "@/components/site/legal-page";
-import type { Metadata } from "~/lib/seo";
-
-export const metadata: Metadata = {
-  title: "Terms of Service & Disclaimer",
-  description:
-    "Read the Terms of Service and Disclaimer for nith.eu.org. Learn about usage, disclaimers, limitations of liability, and user responsibilities.",
-  robots: { index: true, follow: true },
-};
-
 const sections: LegalSection[] = [
   {
     id: "acceptance",

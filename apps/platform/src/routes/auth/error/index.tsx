@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import Page, { metadata } from "~/features/auth/error/page";
+import Page from "~/features/auth/error/page";
+import { metadata } from "~/features/auth/error/page.meta";
 import { metadataHead } from "~/lib/seo";
 
 export const Route = createFileRoute("/auth/error/")({

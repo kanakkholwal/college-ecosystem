@@ -1,11 +1,5 @@
-import type { Metadata } from "~/lib/seo";
+
 import { SettingsList } from "./settings-nav";
-
-export const metadata: Metadata = {
-  title: "Settings",
-  description: "Your account details and how the platform looks.",
-};
-
 export default function SettingsPage({
   params,
 }: {

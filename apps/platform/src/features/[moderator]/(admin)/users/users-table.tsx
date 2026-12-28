@@ -134,7 +134,7 @@ export function UsersResults({
     return (
       <div
         role="alert"
-        className="flex items-start gap-3 rounded-2xl border border-border bg-card p-5 dark:bg-background"
+        className="flex items-start gap-3 rounded-2xl bg-card p-5"
       >
         <TriangleAlert
           className="mt-0.5 size-5 shrink-0 text-destructive"
@@ -216,7 +216,7 @@ export function UsersResults({
 
       <UserCards rows={rows} basePath={basePath} />
 
-      <div className="hidden overflow-clip rounded-2xl border border-border bg-card @2xl:block dark:bg-background">
+      <div className="hidden overflow-clip rounded-2xl bg-card @2xl:block">
         <table className="w-full border-separate border-spacing-0 text-body">
           <caption className="sr-only">{summary}</caption>
           <thead>
@@ -330,7 +330,7 @@ function Th({
     <th
       scope="col"
       className={cn(
-        "sticky top-0 z-10 h-11 border-b border-border bg-card px-4 text-left text-caption font-medium text-muted-foreground dark:bg-background",
+        "sticky top-0 z-10 h-11 border-b border-border bg-card px-4 text-left text-caption font-medium text-muted-foreground",
         className
       )}
       {...props}
@@ -437,7 +437,7 @@ function PageLink({
 
 function UserAvatar({ row }: { row: Row }) {
   return (
-    <Avatar className="size-9 shrink-0 border border-border">
+    <Avatar className="size-9 shrink-0">
       {row.image && <AvatarImage src={row.image} alt="" />}
       <AvatarFallback className="bg-muted text-caption font-medium text-muted-foreground">
         {initials(row.name)}
@@ -452,10 +452,10 @@ function Roles({ row }: { row: Row }) {
     <div className="flex flex-wrap items-center gap-1.5">
       <span
         className={cn(
-          "inline-flex h-6 items-center rounded-full border px-2 text-caption font-medium",
+          "inline-flex h-6 items-center rounded-full px-2 text-caption font-medium",
           row.role === ROLES_ENUMS.ADMIN
-            ? "border-primary bg-primary/10 text-primary"
-            : "border-border text-foreground"
+            ? "bg-primary/10 text-primary"
+            : "bg-muted text-foreground"
         )}
       >
         {roleLabel(row.role)}
@@ -463,7 +463,7 @@ function Roles({ row }: { row: Row }) {
       {extra.slice(0, 2).map((role) => (
         <span
           key={role}
-          className="inline-flex h-6 items-center rounded-full border border-border px-2 text-caption text-muted-foreground"
+          className="inline-flex h-6 items-center rounded-full bg-muted px-2 text-caption text-muted-foreground"
         >
           {roleLabel(role)}
         </span>
@@ -503,7 +503,7 @@ function UserCards({ rows, basePath }: { rows: Row[]; basePath: string }) {
         return (
           <li
             key={row.id}
-            className="relative flex items-start gap-3 rounded-2xl border border-border bg-card p-4 transition-[border-color,box-shadow] duration-200 has-[a:hover]:border-border-strong has-[a:hover]:shadow-md dark:bg-background"
+            className="relative flex items-start gap-3 rounded-2xl bg-card p-4 transition-colors duration-150 has-[a:hover]:bg-muted"
           >
             <UserAvatar row={row} />
             <div className="min-w-0 flex-1 space-y-2">
@@ -554,7 +554,7 @@ export function UsersResultsSkeleton({ rows }: { rows: number }) {
           />
         ))}
       </div>
-      <div className="hidden rounded-2xl border border-border bg-card @2xl:block dark:bg-background">
+      <div className="hidden rounded-2xl bg-card @2xl:block">
         <div className="h-11 border-b border-border" />
         {Array.from({ length: count }, (_, i) => (
           <div

@@ -52,7 +52,7 @@ export function GatePassCode({
   return (
     <div className="flex w-full flex-col gap-3">
       {/* Scanners need pure black on white in both themes. */}
-      <div className="rounded-xl border border-border bg-fixed-light p-3">
+      <div className="rounded-xl bg-fixed-light p-3 shadow-(--surface-shadow)">
         <Barcode
           value={value}
           height={80}

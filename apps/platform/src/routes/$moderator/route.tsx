@@ -4,17 +4,17 @@ import {
   Outlet,
   rootRouteId,
 } from "@tanstack/react-router";
-import DashboardLayout from "~/features/[moderator]/layout";
-import ErrorView from "~/features/[moderator]/error";
-import NotFound from "~/features/[moderator]/not-found";
 import { ALLOWED_ROLES } from "~/constants";
+import ErrorView from "~/features/[moderator]/error";
+import DashboardLayout from "~/features/[moderator]/layout";
+import NotFound from "~/features/[moderator]/not-found";
+import { getModeratorShellFn } from "~/lib/moderator-shell";
+import { redirectTo } from "~/lib/router";
 import {
   checkAuthorization,
   type DashboardRoute,
   SIGN_IN_PATH,
 } from "~/middleware.setting";
-import { getModeratorShellFn } from "~/lib/moderator-shell";
-import { redirectTo } from "~/lib/router";
 import { changeCase } from "~/utils/string";
 
 export const Route = createFileRoute("/$moderator")({
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/$moderator")({
       throw notFound({ routeId: rootRouteId });
     }
     // Throws on lookup failure so an outage shows the error boundary, not a sign-in redirect.
-    const { session, sidebarOpen } = await context.queryClient.fetchQuery({
+    const session = await context.queryClient.fetchQuery({
       queryKey: ["moderator-shell"],
       queryFn: () => getModeratorShellFn(),
       staleTime: 60_000,
@@ -47,7 +47,7 @@ export const Route = createFileRoute("/$moderator")({
           : `/unauthorized?target=${encodeURIComponent(`/${moderator}`)}`
       );
     }
-    return { session, sidebarOpen };
+    return { session };
   },
   head: ({ params }) => ({
     meta: [
@@ -62,13 +62,9 @@ export const Route = createFileRoute("/$moderator")({
 
 function RouteComponent() {
   const { moderator } = Route.useParams();
-  const { session, sidebarOpen } = Route.useRouteContext();
+  const { session } = Route.useRouteContext();
   return (
-    <DashboardLayout
-      moderator={moderator}
-      session={session}
-      sidebarOpen={sidebarOpen}
-    >
+    <DashboardLayout moderator={moderator} session={session}>
       <Outlet />
     </DashboardLayout>
   );

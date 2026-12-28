@@ -53,7 +53,7 @@ export function ConfirmDialog({
         onOpenChange(next);
       }}
     >
-      <AlertDialogContent className="rounded-2xl border-border bg-card dark:bg-background">
+      <AlertDialogContent>
         <AlertDialogHeader className="gap-2 space-y-0 text-left">
           <AlertDialogTitle className="text-body-lg font-medium text-foreground">
             {title}
@@ -63,7 +63,7 @@ export function ConfirmDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <ul className="flex flex-col gap-2 rounded-xl border border-border p-4 text-body text-foreground">
+        <ul className="flex flex-col gap-2 rounded-xl bg-muted p-4 text-body text-foreground">
           {consequences.map((line) => (
             <li key={line} className="flex items-start gap-2">
               <TriangleAlert

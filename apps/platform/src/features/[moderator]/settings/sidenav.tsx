@@ -1,5 +1,6 @@
 "use client";
 
+import { shellNavItemClass } from "@/components/site/workspace-shell";
 import { cn } from "@/lib/utils";
 import { ChevronRight } from "lucide-react";
 import { Link } from "~/lib/router";
@@ -27,7 +28,7 @@ export function SidebarNav({
   if (variant === "list") {
     return (
       <nav aria-label="Settings sections" className={className} {...props}>
-        <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card dark:bg-background">
+        <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card">
           {items.map((item) => {
             const Icon = item.icon;
             return (
@@ -37,7 +38,7 @@ export function SidebarNav({
                   className="flex min-h-16 items-center gap-3 px-4 py-3 outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                 >
                   {Icon && (
-                    <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-border text-muted-foreground">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-lg text-muted-foreground bg-background shadow-(--surface-shadow) dark:bg-popover">
                       <Icon className="size-5" />
                     </span>
                   )}
@@ -74,15 +75,16 @@ export function SidebarNav({
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex h-10 items-center gap-2.5 rounded-lg px-3 text-body outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring",
-                  active
-                    ? "bg-muted font-medium text-foreground"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                )}
+                className={shellNavItemClass(active)}
               >
                 {Icon && (
-                  <Icon className={cn("size-4", active && "text-primary")} />
+                  <Icon
+                    className={cn(
+                      "size-4 shrink-0",
+                      active ? "text-primary" : "text-muted-foreground"
+                    )}
+                    aria-hidden="true"
+                  />
                 )}
                 {item.title}
               </Link>

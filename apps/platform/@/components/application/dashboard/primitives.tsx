@@ -1,6 +1,6 @@
+import { ArrowRight, TriangleAlert } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { ArrowRight, TriangleAlert } from "lucide-react";
 import { Link } from "~/lib/router";
 
 export function DashboardRoot({
@@ -121,14 +121,7 @@ export function Panel({
   as?: "div" | "section" | "article";
 }) {
   return (
-    <Tag
-      className={cn(
-        "rounded-2xl border border-border bg-card p-5 dark:bg-background",
-        className
-      )}
-    >
-      {children}
-    </Tag>
+    <Tag className={cn("rounded-2xl bg-card p-5", className)}>{children}</Tag>
   );
 }
 
@@ -163,12 +156,12 @@ export function EmptyNote({
   return (
     <div
       className={cn(
-        "flex flex-col items-center gap-2 rounded-xl border border-dashed border-border px-4 py-8 text-center",
+        "flex flex-col items-center gap-2 rounded-2xl bg-card px-4 py-10 text-center",
         className
       )}
     >
       {icon && (
-        <span className="flex size-10 items-center justify-center rounded-lg border border-border text-muted-foreground [&_svg]:size-5">
+        <span className="mb-2 flex size-11 items-center justify-center rounded-xl text-foreground bg-background shadow-(--surface-shadow) dark:bg-popover [&_svg]:size-5">
           {icon}
         </span>
       )}
@@ -187,7 +180,7 @@ export function SectionError({ what }: { what: string }) {
   return (
     <div
       role="alert"
-      className="flex items-start gap-3 rounded-2xl border border-border bg-card p-5 dark:bg-background"
+      className="flex items-start gap-3 rounded-2xl bg-card p-5"
     >
       <TriangleAlert
         className="mt-0.5 size-5 shrink-0 text-destructive"
@@ -214,15 +207,12 @@ export function PanelSkeleton({
 }) {
   return (
     <div
-      className={cn(
-        "flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 dark:bg-background",
-        className
-      )}
+      className={cn("flex flex-col gap-3 rounded-2xl bg-card p-5", className)}
     >
-      <Skeleton className="h-5 w-40 bg-muted" />
+      <Skeleton className="h-5 w-40" />
       {Array.from({ length: rows }, (_, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder list
-        <Skeleton key={i} className="h-10 w-full rounded-lg bg-muted" />
+        <Skeleton key={i} className="h-10 w-full rounded-xl" />
       ))}
     </div>
   );
@@ -265,7 +255,7 @@ export function RankedBars({
             {share}%
           </span>
         </div>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
           <div
             className="h-full rounded-full bg-primary"
             style={{ width: `${Math.max(2, (item.value / max) * 100)}%` }}

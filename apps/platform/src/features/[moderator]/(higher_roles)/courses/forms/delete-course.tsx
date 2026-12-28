@@ -50,7 +50,7 @@ export function DeleteCourse({
   return (
     <section
       aria-labelledby="delete-course-title"
-      className="flex flex-col gap-4 rounded-2xl border border-destructive/40 bg-card p-5 sm:flex-row sm:items-center sm:justify-between md:p-6 dark:bg-background"
+      className="flex flex-col gap-4 rounded-2xl bg-destructive/5 p-5 sm:flex-row sm:items-center sm:justify-between md:p-6 dark:bg-destructive/10"
     >
       <div className="min-w-0 space-y-1">
         <h2

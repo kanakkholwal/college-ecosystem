@@ -9,21 +9,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorBoundaryWithSuspense } from "@/components/utils/error-boundary";
 import { ButtonLink } from "@/components/utils/link";
 import { SearchX, TriangleAlert } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { cache, Suspense } from "react";
 import { getAllTimeTables } from "~/actions/common.time-table";
 import { DEPARTMENTS_LIST } from "~/constants/core.departments";
 import { useServerData } from "~/lib/query";
-
-export const metadata: Metadata = {
-  title: "Timetables",
-  description:
-    "Weekly class timetables for every department, year and semester.",
-  alternates: {
-    canonical: "/schedules",
-  },
-};
-
 type Filters = { query: string; branch: string; year: string };
 
 // Search box and list read the same rows; cache() dedupes the query per request.

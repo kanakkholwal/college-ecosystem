@@ -1,6 +1,7 @@
+import { ArrowRight, Minus, TrendingDown, TrendingUp } from "lucide-react";
+import { createContext, useContext } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { ArrowRight, Minus, TrendingDown, TrendingUp } from "lucide-react";
 import { Link } from "~/lib/router";
 
 export type StatsCardProps = {
@@ -16,7 +17,7 @@ export type StatsCardProps = {
 function CardIcon({ Icon }: { Icon: StatsCardProps["Icon"] }) {
   if (!Icon) return null;
   return (
-    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground [&_svg]:size-4">
+    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground bg-background shadow-(--surface-shadow) dark:bg-popover [&_svg]:size-4">
       {typeof Icon === "function" ? <Icon aria-hidden="true" /> : Icon}
     </span>
   );
@@ -34,8 +35,8 @@ export function StatsCard({
   return (
     <section
       className={cn(
-        "flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 dark:bg-background",
-        variant === "destructive" && "border-destructive/40",
+        "flex flex-col gap-4 rounded-2xl bg-card p-5",
+        variant === "destructive" && "bg-destructive/5 dark:bg-destructive/10",
         className
       )}
     >
@@ -64,12 +65,7 @@ export const StatCardSimple = ({
   action,
   className,
 }: StatsCardProps) => (
-  <div
-    className={cn(
-      "flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 dark:bg-background",
-      className
-    )}
-  >
+  <div className={cn("flex flex-col gap-3 rounded-2xl bg-card p-5", className)}>
     <div className="flex items-start justify-between gap-3">
       <p className="text-body font-medium text-muted-foreground">{title}</p>
       <CardIcon Icon={Icon} />
@@ -171,6 +167,12 @@ export function Sparkline({
   );
 }
 
+// Cards inside a KpiGrid render as raised tiles in its grey frame.
+const InFrame = createContext(false);
+const FRAME =
+  "grid grid-cols-1 gap-1 rounded-2xl bg-card p-1 @sm:grid-cols-2 @4xl:grid-cols-4";
+const TILE = "rounded-xl bg-background p-5 dark:bg-popover";
+
 export function KpiCard({
   label,
   value,
@@ -216,15 +218,18 @@ export function KpiCard({
       )}
     </>
   );
-  const base =
-    "flex h-full flex-col gap-3 rounded-2xl border border-border bg-card p-5 dark:bg-background";
+  const framed = useContext(InFrame);
+  const base = cn(
+    "flex h-full flex-col gap-3",
+    framed ? TILE : "rounded-2xl bg-card p-5"
+  );
   if (href) {
     return (
       <Link
         href={href}
         className={cn(
           base,
-          "group outline-none transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring",
+          "group outline-none transition-colors duration-200 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-muted",
           className
         )}
       >
@@ -246,13 +251,8 @@ export function KpiGrid({
 }) {
   return (
     <section aria-label={label}>
-      <div
-        className={cn(
-          "grid grid-cols-1 gap-3 @sm:grid-cols-2 @4xl:grid-cols-4",
-          className
-        )}
-      >
-        {children}
+      <div className={cn(FRAME, className)}>
+        <InFrame.Provider value>{children}</InFrame.Provider>
       </div>
     </section>
   );
@@ -260,16 +260,16 @@ export function KpiGrid({
 
 export function KpiGridSkeleton({ count = 4 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-1 gap-3 @sm:grid-cols-2 @4xl:grid-cols-4">
+    <div className={FRAME}>
       {Array.from({ length: count }, (_, i) => (
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder list
           key={i}
-          className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 dark:bg-background"
+          className={cn("flex flex-col gap-3", TILE)}
         >
-          <Skeleton className="h-4 w-24 bg-muted" />
-          <Skeleton className="h-9 w-20 bg-muted" />
-          <Skeleton className="h-3 w-32 bg-muted" />
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-9 w-20" />
+          <Skeleton className="h-3 w-32" />
         </div>
       ))}
     </div>

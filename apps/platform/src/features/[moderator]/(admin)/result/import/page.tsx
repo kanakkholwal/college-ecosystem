@@ -1,12 +1,8 @@
 import { ArrowLeft, FileSpreadsheet } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { DashboardRoot } from "@/components/application/dashboard/primitives";
 import { HeaderBar } from "@/components/common/header-bar";
 import { ButtonLink } from "@/components/utils/link";
 import { FreshersImporter } from "./importer";
-
-export const metadata: Metadata = { title: "Import freshers" };
-
 type PageProps = { params: { moderator: string } };
 
 export default function ImportFreshersPage({ params }: PageProps) {

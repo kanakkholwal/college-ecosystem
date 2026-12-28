@@ -564,7 +564,7 @@ export function UserSessions({
                 key={session.id}
                 className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-border text-muted-foreground">
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg text-muted-foreground bg-background shadow-(--surface-shadow) dark:bg-popover">
                   <Glyph className="size-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">

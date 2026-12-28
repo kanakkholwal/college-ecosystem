@@ -105,7 +105,7 @@ export function HostelOverview({
                       {person.email}
                     </span>
                   </span>
-                  <span className="w-fit rounded-full border border-border px-2 py-0.5 text-caption font-medium text-foreground">
+                  <span className="w-fit rounded-full bg-muted px-2 py-0.5 text-caption font-medium text-foreground">
                     {person.role}
                   </span>
                 </li>

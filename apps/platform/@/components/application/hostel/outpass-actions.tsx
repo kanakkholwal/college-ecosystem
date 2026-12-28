@@ -116,7 +116,7 @@ export function OutpassActionFooter({
                 key={text}
                 type="button"
                 onClick={() => setReason(text)}
-                className="h-8 rounded-lg border border-border px-2.5 text-caption text-foreground outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                className="h-8 rounded-full bg-muted px-3 text-caption text-foreground outline-none transition-colors duration-150 hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {text}
               </button>

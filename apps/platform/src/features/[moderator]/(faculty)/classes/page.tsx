@@ -2,13 +2,6 @@ import { EmptyNote } from "@/components/application/dashboard/primitives";
 import { HeaderBar } from "@/components/common/header-bar";
 import { RouterCard } from "@/components/common/router-card";
 import { BookOpen, CalendarDays, DoorOpen, Presentation } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
-
-export const metadata: Metadata = {
-  title: "My classes",
-  description: "Sections you teach.",
-};
-
 type Props = { params: { moderator: string } };
 
 // Role is enforced by the (faculty) layout: faculty or HOD only.

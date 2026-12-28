@@ -1,14 +1,5 @@
 import AdUnit from "@/components/common/adsense";
 import { LegalPage, type LegalSection } from "@/components/site/legal-page";
-import type { Metadata } from "~/lib/seo";
-
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description:
-    "How nith.eu.org and app.nith.eu.org collect, use, and protect your data, including cookies, analytics, ads, and user-submitted information.",
-  robots: { index: true, follow: true },
-};
-
 const sections: LegalSection[] = [
   {
     id: "intro",

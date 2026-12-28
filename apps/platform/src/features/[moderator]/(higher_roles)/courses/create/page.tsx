@@ -1,17 +1,10 @@
 import { HeaderBar } from "@/components/common/header-bar";
 import { ButtonLink } from "@/components/utils/link";
 import { ArrowLeft, BookPlus } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { getSessionFn } from "~/lib/session";
 import { canEditCourses, isAdmin } from "../../access";
 import { CourseEditor } from "../forms/course-editor";
 import { useServerData } from "~/lib/query";
-
-export const metadata: Metadata = {
-  title: "New course",
-  description: "Add a course with its units and references.",
-};
-
 export default function CreateCoursePage({
   params,
 }: {
@@ -45,7 +38,7 @@ export default function CreateCoursePage({
       ) : (
         <p
           role="alert"
-          className="rounded-2xl border border-border bg-card p-5 text-body text-muted-foreground dark:bg-background"
+          className="rounded-2xl bg-card p-5 text-body text-muted-foreground"
         >
           Only admins, faculty and CRs can add courses.
         </p>

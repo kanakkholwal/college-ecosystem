@@ -112,10 +112,7 @@ export function RoomPicker({
                 aria-checked={show === f.value}
                 variant={show === f.value ? "outline" : "ghost"}
                 onClick={() => setShow(f.value)}
-                className={cn(
-                  show === f.value &&
-                    "border-primary bg-primary/10 text-primary"
-                )}
+                className={cn(show === f.value && "bg-primary/10 text-primary")}
               >
                 {f.label}
               </Button>
@@ -145,7 +142,7 @@ export function RoomPicker({
                   type="button"
                   disabled={state === "locked"}
                   onClick={() => setChosen(room)}
-                  className="flex h-full w-full flex-col gap-2 rounded-2xl border border-border bg-card p-4 text-left outline-none transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:hover:border-border disabled:hover:shadow-none dark:bg-background"
+                  className="flex h-full w-full flex-col gap-2 rounded-2xl bg-card p-4 text-left outline-none transition-colors duration-200 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:hover:bg-card"
                 >
                   <span className="font-mono text-body-lg font-medium text-foreground">
                     {room.roomNumber}
@@ -252,7 +249,7 @@ export function MyRoomPanel({
   return (
     <section
       aria-labelledby="my-room-heading"
-      className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 dark:bg-background"
+      className="flex flex-col gap-5 rounded-2xl bg-card p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
@@ -270,13 +267,13 @@ export function MyRoomPanel({
             {room.isHost ? ". You are the host." : "."}
           </p>
         </div>
-        <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-border px-2.5 text-caption font-medium text-success">
+        <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-background px-2.5 text-caption font-medium text-success shadow-(--surface-shadow) dark:bg-popover">
           <CircleCheck className="size-3.5" aria-hidden="true" />
           Confirmed
         </span>
       </div>
 
-      <ul className="divide-y divide-border rounded-xl border border-border">
+      <ul className="divide-y divide-border rounded-xl bg-background shadow-(--surface-shadow) dark:bg-popover">
         {room.members.map((m) => (
           <li
             key={m.rollNumber}

@@ -1,4 +1,13 @@
 import {
+  BedDouble,
+  CalendarOff,
+  CircleAlert,
+  CircleCheck,
+  ClipboardCheck,
+  Clock,
+  GraduationCap,
+} from "lucide-react";
+import {
   DashboardHeader,
   DashboardRoot,
   DashboardSection,
@@ -29,26 +38,18 @@ import { ButtonLink } from "@/components/utils/link";
 import { getLinksByRole, quick_links } from "@/constants/links";
 import { cn } from "@/lib/utils";
 import {
-  BedDouble,
-  CalendarOff,
-  CircleAlert,
-  CircleCheck,
-  ClipboardCheck,
-  Clock,
-  GraduationCap,
-} from "lucide-react";
-import { Link } from "~/lib/router";
-import {
   getStudentAcademics,
   getStudentActivity,
   getStudentAttendance,
   getStudentHostel,
 } from "~/actions/dashboard.student";
-import { changeCase } from "~/utils/string";
 import { useServerData } from "~/lib/query";
+import { Link } from "~/lib/router";
+import { changeCase } from "~/utils/string";
 
 const ATTENDANCE_TARGET = 75;
 
+// Framed summary like the public results page: raised tiles in one grey frame.
 const percent = (present: number, total: number) =>
   total > 0 ? Math.round((present / total) * 100) : null;
 
@@ -315,7 +316,7 @@ function TodayClasses() {
                   ))}
                 </div>
                 {live ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-caption font-medium text-primary">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-caption font-medium text-primary">
                     <Clock className="size-3.5" aria-hidden="true" />
                     Now
                   </span>
@@ -527,7 +528,7 @@ function HostelPanel({ role }: { role: string }) {
               </p>
             </div>
             {hostel.banned && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-destructive/40 px-2 py-0.5 text-caption font-medium text-destructive">
+              <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-caption font-medium text-destructive">
                 <CircleAlert className="size-3.5" aria-hidden="true" />
                 Outpasses blocked
                 {hostel.bannedTill &&
@@ -538,7 +539,7 @@ function HostelPanel({ role }: { role: string }) {
           {hostel.latestOutpass ? (
             <Link
               href={`/${role}/outpass/${hostel.latestOutpass.id}`}
-              className="flex items-center justify-between gap-3 rounded-xl border border-border px-4 py-3 outline-none transition-colors duration-150 hover:border-border-strong focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex items-center justify-between gap-3 rounded-xl bg-background px-4 py-3 shadow-(--surface-shadow) outline-none transition-colors duration-150 hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-ring dark:bg-popover dark:hover:bg-foreground/[0.04]"
             >
               <span className="min-w-0">
                 <span className="block text-caption text-muted-foreground">
@@ -554,7 +555,7 @@ function HostelPanel({ role }: { role: string }) {
                   })}
                 </span>
               </span>
-              <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-caption font-medium text-foreground">
+              <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-caption font-medium text-foreground">
                 {changeCase(
                   hostel.latestOutpass.status.replaceAll("_", " "),
                   "title"
@@ -600,12 +601,12 @@ function ActivityRow() {
   ];
 
   return (
-    <ul className="grid grid-cols-2 gap-3 @3xl:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-1 rounded-2xl bg-card p-1 @3xl:grid-cols-4">
       {items.map((item) => (
         <li key={item.label}>
           <Link
             href={item.href}
-            className="flex h-full items-baseline justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 outline-none transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring dark:bg-background"
+            className="flex h-full items-baseline justify-between gap-3 rounded-xl bg-background p-4 outline-none transition-colors duration-200 hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-ring dark:bg-popover dark:hover:bg-foreground/[0.04]"
           >
             <span className="text-body text-muted-foreground">
               {item.label}

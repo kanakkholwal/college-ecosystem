@@ -6,7 +6,6 @@ import {
 } from "@/components/application/dashboard/primitives";
 import { campusFormat } from "@/components/application/hostel/ui";
 import { HeaderBar } from "@/components/common/header-bar";
-import { cn } from "@/lib/utils";
 import {
   getHostelRooms,
   getMyAllotment,
@@ -128,15 +127,12 @@ function Steps({ me }: { me: MyAllotment }) {
   return (
     <ol
       aria-label="Your progress"
-      className="grid grid-cols-1 gap-3 @2xl:grid-cols-3"
+      className="grid grid-cols-1 gap-1 rounded-2xl bg-card p-1 @2xl:grid-cols-3"
     >
       {steps.map((step, i) => (
         <li
           key={step.label}
-          className={cn(
-            "flex items-start gap-3 rounded-2xl border bg-card p-4 dark:bg-background",
-            step.done ? "border-border" : "border-dashed border-border-strong"
-          )}
+          className="flex items-start gap-3 rounded-xl bg-background p-4 dark:bg-popover"
         >
           {step.done ? (
             <CircleCheck

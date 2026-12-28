@@ -62,7 +62,7 @@ function QueueSection({ slug, base }: { slug: string; base: string }) {
                     isQueue ? "#queue" : `${base}/outpass-logs?status=${status}`
                   }
                   aria-current={isQueue ? "true" : undefined}
-                  className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-3 text-body outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-[current]:border-primary aria-[current]:bg-primary/10 dark:bg-background"
+                  className="inline-flex h-10 items-center gap-2 rounded-lg bg-card px-3 text-body outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-[current]:bg-primary/10"
                 >
                   <meta.Icon
                     className={`size-4 ${meta.tone}`}
@@ -111,7 +111,7 @@ function QueueSkeleton() {
         {OUTPASS_STATUS.map((s) => (
           <div
             key={s}
-            className="h-10 w-28 rounded-lg border border-border bg-muted"
+            className="h-10 w-28 rounded-lg bg-card"
           />
         ))}
       </div>

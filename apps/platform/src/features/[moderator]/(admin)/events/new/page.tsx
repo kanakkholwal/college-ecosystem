@@ -2,13 +2,9 @@ import { HeaderBar } from "@/components/common/header-bar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ButtonLink } from "@/components/utils/link";
 import { ArrowLeft, CalendarPlus, FileUp, PenLine } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { EventForm } from "../event-form";
 import { dayFromParam } from "../event-form-schema";
 import { ImportEvents } from "./import-events";
-
-export const metadata: Metadata = { title: "New event | Admin Dashboard" };
-
 export default function NewEventPage({
   searchParams,
 }: {
@@ -36,13 +32,18 @@ export default function NewEventPage({
         titleNode="New event"
         descriptionNode="Saved events appear on the public academic calendar straight away."
       />
-      <Tabs defaultValue="single" className="flex flex-col gap-6">
-        <TabsList className="h-10 self-start">
-          <TabsTrigger value="single" className="h-8 gap-1.5">
+      <Tabs
+        defaultValue="single"
+        variant="segment"
+        size="sm"
+        className="flex flex-col gap-6"
+      >
+        <TabsList className="self-start">
+          <TabsTrigger value="single" className="gap-1.5">
             <PenLine className="size-4" aria-hidden="true" />
             One event
           </TabsTrigger>
-          <TabsTrigger value="import" className="h-8 gap-1.5">
+          <TabsTrigger value="import" className="gap-1.5">
             <FileUp className="size-4" aria-hidden="true" />
             Import from a document
           </TabsTrigger>

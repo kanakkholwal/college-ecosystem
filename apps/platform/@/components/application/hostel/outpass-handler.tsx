@@ -142,7 +142,7 @@ export default function OutpassVerifier() {
           e.preventDefault();
           if (term) search(term);
         }}
-        className="flex h-16 items-center gap-2 rounded-2xl border border-border bg-card px-2 focus-within:border-ring dark:bg-background"
+        className="flex h-16 items-center gap-2 rounded-2xl bg-card px-2 focus-within:ring-2 focus-within:ring-ring"
       >
         <ScanBarcode
           className="ml-2 size-5 shrink-0 text-muted-foreground"
@@ -198,7 +198,7 @@ export default function OutpassVerifier() {
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4 dark:bg-background"
+          className="flex items-start gap-3 rounded-2xl bg-destructive/5 p-4 dark:bg-destructive/10"
         >
           <CircleAlert
             className="mt-0.5 size-5 shrink-0 text-destructive"
@@ -232,7 +232,7 @@ export default function OutpassVerifier() {
         <section
           aria-live="polite"
           aria-label="Outpass at the gate"
-          className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 dark:bg-background"
+          className="flex flex-col gap-5 rounded-2xl bg-card p-5"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
@@ -292,10 +292,10 @@ export default function OutpassVerifier() {
             <p
               role="status"
               className={cn(
-                "flex min-h-16 items-center gap-3 rounded-xl border px-4 text-body-lg font-medium",
+                "flex min-h-16 items-center gap-3 rounded-xl px-4 text-body-lg font-medium",
                 action.kind === "blocked"
-                  ? "border-destructive text-destructive"
-                  : "border-border text-foreground"
+                  ? "bg-destructive/5 text-destructive dark:bg-destructive/10"
+                  : "bg-background text-foreground shadow-(--surface-shadow) dark:bg-popover"
               )}
             >
               <CircleAlert className="size-6 shrink-0" aria-hidden="true" />
@@ -313,7 +313,7 @@ export default function OutpassVerifier() {
           >
             Earlier passes
           </h2>
-          <ul className="divide-y divide-border rounded-2xl border border-border bg-card dark:bg-background">
+          <ul className="divide-y divide-border rounded-2xl bg-card">
             {history.slice(1).map((pass) => (
               <li key={pass._id}>
                 <button

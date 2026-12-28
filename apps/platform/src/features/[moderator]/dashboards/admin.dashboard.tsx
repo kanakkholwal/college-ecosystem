@@ -382,14 +382,13 @@ function ContentTotals({ role }: { role: string }) {
             </span>
           </>
         );
-        const base =
-          "flex h-full flex-col gap-2 rounded-2xl border border-border bg-card p-4 dark:bg-background";
+        const base = "flex h-full flex-col gap-2 rounded-2xl bg-card p-4";
         return (
           <li key={tile.label}>
             {tile.href ? (
               <Link
                 href={tile.href}
-                className={`${base} outline-none transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring`}
+                className={`${base} outline-none transition-colors duration-200 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring`}
               >
                 {inner}
               </Link>

@@ -82,10 +82,10 @@ function SettingGroup({
 
 const optionClass = (checked: boolean) =>
   cn(
-    "flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 text-body transition-colors duration-150 has-focus-visible:ring-2 has-focus-visible:ring-ring",
+    "flex cursor-pointer items-center gap-2.5 rounded-xl px-3 text-body text-foreground transition-colors duration-150 has-focus-visible:ring-2 has-focus-visible:ring-ring",
     checked
-      ? "border-primary bg-primary/10 font-medium text-foreground"
-      : "border-border text-foreground hover:bg-muted"
+      ? "bg-primary/10 font-medium"
+      : "bg-background shadow-(--surface-shadow) hover:bg-foreground/[0.04] dark:bg-popover"
   );
 
 function ModeSetting() {
@@ -157,7 +157,7 @@ function AccentSetting() {
               />
               <span
                 aria-hidden="true"
-                className="grid size-5 shrink-0 place-items-center rounded-full border border-border"
+                className="grid size-5 shrink-0 place-items-center rounded-full"
                 style={{ backgroundColor: brand.color }}
               >
                 {checked && <Check className="size-3 text-fixed-light" />}

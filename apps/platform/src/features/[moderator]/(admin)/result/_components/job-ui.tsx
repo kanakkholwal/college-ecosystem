@@ -29,10 +29,10 @@ export function StepIndicator({
             >
               <span
                 className={cn(
-                  "grid size-6 shrink-0 place-items-center rounded-full border text-caption font-medium tabular-nums",
-                  done && "border-primary bg-primary text-primary-foreground",
-                  active && "border-primary text-primary",
-                  !done && !active && "border-border text-muted-foreground"
+                  "grid size-6 shrink-0 place-items-center rounded-full text-caption font-medium tabular-nums",
+                  done && "bg-primary text-primary-foreground",
+                  active && "bg-primary/10 text-primary",
+                  !done && !active && "bg-muted text-muted-foreground"
                 )}
               >
                 {done ? (
@@ -126,7 +126,7 @@ export function CountTile({
   tone?: "neutral" | "success" | "destructive" | "warning";
 }) {
   return (
-    <div className="flex flex-col gap-1 rounded-xl border border-border p-3">
+    <div className="flex flex-col gap-1 rounded-xl bg-background p-3 shadow-(--surface-shadow) dark:bg-popover">
       <dt className="text-caption text-muted-foreground">{label}</dt>
       <dd
         className={cn(
@@ -160,8 +160,7 @@ export function LoadError({
       role="alert"
       className={cn(
         "flex flex-wrap items-start justify-between gap-3",
-        !bare &&
-          "rounded-2xl border border-border bg-card p-5 dark:bg-background"
+        !bare && "rounded-2xl bg-card p-5"
       )}
     >
       <div className="flex min-w-0 items-start gap-3">
@@ -196,7 +195,7 @@ export function InlineError({ children }: { children: React.ReactNode }) {
   return (
     <p
       role="alert"
-      className="flex items-start gap-2 rounded-xl border border-border p-3 text-body text-foreground"
+      className="flex items-start gap-2 rounded-xl bg-destructive/5 p-3 text-body text-foreground dark:bg-destructive/10"
     >
       <CircleAlert
         className="mt-0.5 size-4 shrink-0 text-destructive"
@@ -213,14 +212,14 @@ export function ErrorTable({
   errors: { rollNo: string; error: string }[];
 }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-border">
+    <div className="overflow-hidden rounded-xl bg-background shadow-(--surface-shadow) dark:bg-popover">
       <p className="border-b border-border px-4 py-2 text-body font-medium text-foreground">
         {errors.length.toLocaleString("en-IN")}{" "}
         {errors.length === 1 ? "row" : "rows"} failed
       </p>
       <div className="max-h-72 overflow-auto">
         <table className="w-full text-left text-body">
-          <thead className="sticky top-0 bg-card text-caption text-muted-foreground dark:bg-background">
+          <thead className="sticky top-0 bg-background text-caption text-muted-foreground dark:bg-popover">
             <tr>
               <th scope="col" className="px-4 py-2 font-medium">
                 Roll number

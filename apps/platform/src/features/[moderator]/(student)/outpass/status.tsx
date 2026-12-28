@@ -37,32 +37,32 @@ export const PASS_META: Record<
   pending: {
     label: "Awaiting approval",
     Glyph: Clock,
-    tone: "border-border-strong text-foreground",
+    tone: "text-foreground",
   },
   approved: {
     label: "Approved",
     Glyph: CircleCheck,
-    tone: "border-success/40 text-success",
+    tone: "text-success",
   },
   expired: {
     label: "Expired",
     Glyph: CircleSlash,
-    tone: "border-border text-muted-foreground",
+    tone: "text-muted-foreground",
   },
   rejected: {
     label: "Rejected",
     Glyph: CircleX,
-    tone: "border-destructive/40 text-destructive",
+    tone: "text-destructive",
   },
   in_use: {
     label: "Checked out",
     Glyph: LogOut,
-    tone: "border-info/40 text-info",
+    tone: "text-info",
   },
   processed: {
     label: "Returned",
     Glyph: CheckCheck,
-    tone: "border-border text-muted-foreground",
+    tone: "text-muted-foreground",
   },
 };
 
@@ -77,7 +77,7 @@ export function PassStatus({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-caption font-medium",
+        "inline-flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-0.5 text-caption font-medium shadow-(--surface-shadow) dark:bg-popover",
         tone,
         className
       )}

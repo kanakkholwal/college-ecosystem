@@ -62,7 +62,7 @@ export function OutpassStatusTag({
   return (
     <span
       className={cn(
-        "inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full border border-border px-2 text-caption font-medium",
+        "inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full bg-muted px-2 text-caption font-medium",
         meta.tone,
         className
       )}
@@ -83,12 +83,7 @@ export function TableFrame({
   className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "overflow-x-auto rounded-2xl border border-border bg-card dark:bg-background",
-        className
-      )}
-    >
+    <div className={cn("overflow-x-auto rounded-2xl bg-card", className)}>
       <table className="w-full border-separate border-spacing-0 text-body">
         <caption className="sr-only">{caption}</caption>
         {children}
@@ -106,7 +101,7 @@ export function Th({
     <th
       scope="col"
       className={cn(
-        "h-11 whitespace-nowrap border-b border-border bg-card px-4 text-left text-caption font-medium text-muted-foreground dark:bg-background",
+        "h-10 whitespace-nowrap border-b border-border bg-card px-4 text-left text-caption font-medium text-muted-foreground",
         className
       )}
       {...props}
@@ -176,9 +171,9 @@ export function AccessNotice({
   return (
     <div
       role="alert"
-      className="flex items-start gap-3 rounded-2xl border border-border bg-card p-5 dark:bg-background"
+      className="flex items-start gap-3 rounded-2xl bg-card p-5"
     >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border text-destructive">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl text-destructive bg-background shadow-(--surface-shadow) dark:bg-popover">
         <ShieldAlert className="size-5" aria-hidden="true" />
       </span>
       <div className="space-y-1">
@@ -199,7 +194,7 @@ export function StatTile({
   hint?: string;
 }) {
   return (
-    <div className="flex flex-col gap-1 rounded-2xl border border-border bg-card p-4 dark:bg-background">
+    <div className="flex flex-col gap-1 rounded-2xl bg-card p-4">
       <p className="text-caption font-medium text-muted-foreground">{label}</p>
       <p className="font-heading text-heading-sm font-medium tabular-nums text-foreground">
         {typeof value === "number" ? value.toLocaleString("en-IN") : value}

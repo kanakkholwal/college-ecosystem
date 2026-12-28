@@ -186,10 +186,10 @@ export function RequestOutpassForm({
             <label
               key={reason}
               className={cn(
-                "flex min-h-11 cursor-pointer items-center justify-center rounded-lg border px-3 text-body font-medium transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+                "flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-3 text-body font-medium transition-colors duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
                 values.reason === reason
-                  ? "border-primary bg-primary/10 text-primary"
-                  : "border-border text-foreground hover:bg-muted"
+                  ? "bg-primary/10 text-primary"
+                  : "bg-background text-foreground shadow-(--surface-shadow) hover:bg-foreground/[0.04] dark:bg-popover dark:hover:bg-foreground/[0.04]"
               )}
             >
               <input
@@ -291,7 +291,7 @@ export function RequestOutpassForm({
         </div>
       )}
 
-      <div className="rounded-xl border border-border p-4">
+      <div className="rounded-xl bg-background p-4 shadow-(--surface-shadow) dark:bg-popover">
         <p className="text-caption text-muted-foreground">Contact on file</p>
         <p className="text-body text-foreground">
           {phoneNumber ?? "No phone number on your hostel record."}
@@ -303,10 +303,7 @@ export function RequestOutpassForm({
         )}
       </div>
 
-      <div
-        className="rounded-xl border border-border bg-muted p-4"
-        aria-live="polite"
-      >
+      <div className="rounded-xl bg-muted p-4" aria-live="polite">
         <p className="text-body font-medium text-foreground">
           {values.reason
             ? `Rules for ${REASON_LABEL[values.reason].toLowerCase()}`

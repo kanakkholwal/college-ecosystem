@@ -12,7 +12,6 @@ import {
   CircleX,
   Ticket,
 } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { notFound } from "@tanstack/react-router";
 import { getOutPassById } from "~/actions/hostel.outpass";
 import type { OutPassType } from "~/models/hostel_n_outpass";
@@ -28,12 +27,6 @@ import {
 } from "../status";
 import { GatePassCode } from "./gate-pass";
 import { useServerData } from "~/lib/query";
-
-export const metadata: Metadata = {
-  title: "Outpass",
-  description: "Your gate pass and its approval timeline.",
-};
-
 type Props = { params: { id: string; moderator: string } };
 
 type Pass = OutPassType & {
@@ -89,7 +82,7 @@ export default function OutpassDetailPage({ params }: Props) {
         <article
           id="gate-pass"
           aria-label="Gate pass"
-          className="flex flex-col items-center gap-5 rounded-2xl border border-border bg-card p-6 text-center dark:bg-background @3xl:col-span-3"
+          className="flex flex-col items-center gap-5 rounded-2xl bg-card p-6 text-center @3xl:col-span-3"
         >
           <PassStatus
             state={state}
@@ -107,13 +100,13 @@ export default function OutpassDetailPage({ params }: Props) {
             </p>
           </div>
           <dl className="grid w-full grid-cols-1 gap-3 text-left @md:grid-cols-2">
-            <div className="rounded-xl border border-border p-4">
+            <div className="rounded-xl bg-background p-4 shadow-(--surface-shadow) dark:bg-popover">
               <dt className="text-caption text-muted-foreground">Leaving</dt>
               <dd className="text-body-lg font-medium tabular-nums text-foreground">
                 {formatIst(pass.expectedOutTime)}
               </dd>
             </div>
-            <div className="rounded-xl border border-border p-4">
+            <div className="rounded-xl bg-background p-4 shadow-(--surface-shadow) dark:bg-popover">
               <dt className="text-caption text-muted-foreground">Back by</dt>
               <dd className="text-body-lg font-medium tabular-nums text-foreground">
                 {formatIst(pass.expectedInTime)}
@@ -127,7 +120,7 @@ export default function OutpassDetailPage({ params }: Props) {
               fileName={`outpass-${pass.student.rollNumber}-${passRef(pass._id)}.png`}
             />
           ) : (
-            <p className="w-full rounded-xl border border-dashed border-border px-4 py-6 text-body text-muted-foreground">
+            <p className="w-full rounded-xl bg-background px-4 py-6 text-body text-muted-foreground shadow-(--surface-shadow) dark:bg-popover">
               {GATE_NOTE[state]}
             </p>
           )}

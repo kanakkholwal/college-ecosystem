@@ -1,9 +1,9 @@
 import { fileURLToPath } from "node:url";
-import { defineConfig, loadEnv, type Plugin } from "vite";
 import { cloudflare } from "@cloudflare/vite-plugin";
+import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 
 const BSON_FILE = /[\\/]bson[\\/]lib[\\/]bson\.[\w.]*js$/;
 
@@ -37,6 +37,8 @@ function lazyBson(): Plugin {
     },
   };
 }
+
+const RUNTIME_FILE_DEPS = ["@context-dot-dev/tablextract", "pdfjs-dist"];
 
 export default defineConfig(({ mode, command }) => {
   // Server code reads `process.env`, so the env files have to be copied into
@@ -72,7 +74,15 @@ export default defineConfig(({ mode, command }) => {
         // Build only: bundle every dependency so packages keep their nested versions (better-auth
         // needs zod 4, the app zod 3) and the image needs no node_modules. Dev on Node would then
         // evaluate CJS packages as ESM ("module is not defined").
-        ...(command === "build" && { resolve: { noExternal: true } }),
+        // tablextract and pdfjs read their model and worker from node_modules at runtime, so the
+        // Node image ships them unbundled (see Dockerfile); on Workers the import fails and
+        // parsing falls back to the vision model.
+        ...(command === "build" && {
+          resolve: {
+            noExternal: true,
+            ...(!onCloudflare && { external: RUNTIME_FILE_DEPS }),
+          },
+        }),
         // Dev pre-bundles deps with rolldown, which skips the Vite plugin above.
         optimizeDeps: {
           rolldownOptions: {

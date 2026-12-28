@@ -2,16 +2,9 @@ import { HeaderBar } from "@/components/common/header-bar";
 import { TimeTableEditor } from "@/components/custom/time-table";
 import { ButtonLink } from "@/components/utils/link";
 import { ArrowLeft, CalendarPlus } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { getSessionFn } from "~/lib/session";
 import { canManageTimetables } from "../../access";
 import { useServerData } from "~/lib/query";
-
-export const metadata: Metadata = {
-  title: "New timetable",
-  description: "Create a class timetable for one section.",
-};
-
 const STEPS = [
   "Open Details and set the section name, year, semester and department.",
   "Back in Week, select a slot to add its class, faculty and room.",
@@ -53,7 +46,7 @@ export default function CreateTimeTablePage({
       ) : (
         <p
           role="alert"
-          className="rounded-2xl border border-border bg-card p-5 text-body text-muted-foreground dark:bg-background"
+          className="rounded-2xl bg-card p-5 text-body text-muted-foreground"
         >
           Only admins, faculty and CRs can create timetables.
         </p>

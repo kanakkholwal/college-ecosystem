@@ -1,8 +1,7 @@
 import type { ComponentProps } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import Page, {
-  generateMetadata,
-} from "~/features/(common)/(academics)/schedules/[...slug]/page";
+import Page from "~/features/(common)/(academics)/schedules/[...slug]/page";
+import { generateMetadata } from "~/features/(common)/(academics)/schedules/[...slug]/page.meta";
 import { metadataHead } from "~/lib/seo";
 import Pending from "~/features/(common)/(academics)/schedules/[...slug]/loading";
 import ErrorView from "~/features/(common)/(academics)/schedules/[...slug]/error";

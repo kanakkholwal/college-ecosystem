@@ -1,11 +1,7 @@
 import { HeaderBar } from "@/components/common/header-bar";
 import { ButtonLink } from "@/components/utils/link";
 import { ChevronLeft } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { NewUserForm } from "./new-user-form";
-
-export const metadata: Metadata = { title: "Add user" };
-
 export default function NewUserPage({
   params,
 }: {

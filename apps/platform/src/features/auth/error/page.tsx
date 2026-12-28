@@ -1,14 +1,7 @@
 import { ShieldAlert } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { ButtonLink } from "@/components/utils/link";
 import { getAuthError } from "~/auth/errors";
 import { AuthHeader } from "../auth-header";
-
-export const metadata: Metadata = {
-  title: "Sign in failed",
-  robots: { index: false, follow: false },
-};
-
 interface Props {
   searchParams: { error?: string; error_description?: string };
 }

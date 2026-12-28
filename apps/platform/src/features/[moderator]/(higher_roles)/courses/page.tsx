@@ -15,18 +15,11 @@ import {
   SearchX,
   TriangleAlert,
 } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { cache, Suspense } from "react";
 import { getCourses } from "~/actions/common.course";
 import { useSession } from "~/lib/session";
 import { canEditCourses } from "../access";
 import { useServerData } from "~/lib/query";
-
-export const metadata: Metadata = {
-  title: "Courses",
-  description: "Manage course details, syllabus units and references.",
-};
-
 type Props = {
   params: { moderator: string };
   searchParams: Record<string, string | string[] | undefined>;
@@ -186,7 +179,7 @@ function CourseList({
 
   return (
     <section aria-labelledby="course-count" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2
           id="course-count"
           className="text-body-lg font-medium tabular-nums text-foreground"
@@ -221,7 +214,7 @@ function CourseList({
 function ListSkeleton() {
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-baseline justify-between border-b border-border pb-3">
+      <div className="flex items-baseline justify-between">
         <Skeleton className="h-6 w-28" />
         <Skeleton className="h-4 w-20" />
       </div>

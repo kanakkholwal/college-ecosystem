@@ -164,7 +164,7 @@ export default function ImportCourses({
   };
 
   return (
-    <details className="group rounded-2xl border border-border bg-card dark:bg-background">
+    <details className="group rounded-2xl bg-card">
       <summary className="flex h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-5 outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <span className="flex items-center gap-3">
           <FileUp className="size-4 text-muted-foreground" aria-hidden="true" />
@@ -181,7 +181,7 @@ export default function ImportCourses({
         />
       </summary>
 
-      <div className="flex flex-col gap-5 border-t border-border p-5">
+      <div className="flex flex-col gap-5 px-5 pt-1 pb-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <Label htmlFor={inputId} className="mb-0 text-body text-foreground">
@@ -221,7 +221,7 @@ export default function ImportCourses({
                 return (
                   <li
                     key={candidate.uid}
-                    className="flex flex-col gap-3 rounded-xl border border-border p-3 sm:flex-row sm:items-center"
+                    className="flex flex-col gap-3 rounded-xl bg-background p-3 shadow-(--surface-shadow) sm:flex-row dark:bg-popover sm:items-center"
                   >
                     <label className="flex min-w-0 flex-1 items-center gap-3">
                       <Checkbox

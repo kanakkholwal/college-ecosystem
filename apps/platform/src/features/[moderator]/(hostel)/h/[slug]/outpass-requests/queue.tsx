@@ -31,7 +31,7 @@ export function OutpassQueue({ items }: { items: OutpassQueueItem[] }) {
       {open.map((item, index) => (
         <li
           key={item._id}
-          className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 dark:bg-background @3xl:flex-row @3xl:items-center @3xl:justify-between"
+          className="flex flex-col gap-4 rounded-2xl bg-card p-5 @3xl:flex-row @3xl:items-center @3xl:justify-between"
         >
           <div className="flex min-w-0 flex-col gap-2">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">

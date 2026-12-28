@@ -8,18 +8,11 @@ import {
 import { HeaderBar } from "@/components/common/header-bar";
 import { ButtonLink } from "@/components/utils/link";
 import { ArrowLeft, CalendarDays, Pencil } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { notFound } from "@tanstack/react-router";
-import { cache } from "react";
-import { getEventById } from "~/actions/common.events";
 import { DeleteEventButton } from "../event-actions";
 import { EventStatusTag } from "../event-status";
 import { useServerData } from "~/lib/query";
-
-type Props = { params: { id: string } };
-
-const loadEvent = cache(getEventById);
-
+import { type Props, loadEvent } from "./page.meta";
 const fullDate = new Intl.DateTimeFormat("en-IN", {
   timeZone: EVENT_TIME_ZONE,
   weekday: "long",
@@ -43,12 +36,6 @@ const moment = (value: Date | string) => {
   const date = new Date(value);
   return `${fullDate.format(date)}, ${clock.format(date).toUpperCase()} IST`;
 };
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const event = await loadEvent(params.id);
-  return { title: event ? `${event.title} | Events` : "Event not found" };
-}
-
 export default function EventPage({ params }: Props) {
   const event = useServerData(["[id]/page/EventPage", params], () =>
     loadEvent(params.id)
@@ -124,7 +111,7 @@ export default function EventPage({ params }: Props) {
               </div>
             ))}
           </dl>
-          <div className="flex flex-col gap-1 border-t border-border pt-4">
+          <div className="flex flex-col gap-1 pt-2">
             <h3 className="text-caption text-muted-foreground">Description</h3>
             <p className="whitespace-pre-wrap text-body leading-relaxed text-foreground">
               {event.description || "No description yet."}
@@ -141,7 +128,10 @@ export default function EventPage({ params }: Props) {
               As shown on the public academic calendar.
             </p>
           </div>
-          <EventCard event={event} />
+          <EventCard
+            event={event}
+            className="bg-background shadow-(--surface-shadow) dark:bg-popover"
+          />
           <ButtonLink
             href="/academic-calendar"
             target="_blank"

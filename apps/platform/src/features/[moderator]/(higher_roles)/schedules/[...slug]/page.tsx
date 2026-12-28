@@ -3,52 +3,15 @@ import { TimeTableEditor } from "@/components/custom/time-table";
 import TimeTableViewer from "@/components/custom/time-table/viewer";
 import { ButtonLink } from "@/components/utils/link";
 import { ArrowLeft, ArrowUpRight, CalendarDays } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { notFound } from "@tanstack/react-router";
 import { getAllTimeTables, getTimeTable } from "~/actions/common.time-table";
 import { getSessionFn } from "~/lib/session";
 import {
-  DEPARTMENT_CODES,
   getDepartmentName,
 } from "~/constants/core.departments";
 import { canManageTimetables } from "../../access";
 import { useServerData } from "~/lib/query";
-
-type Props = {
-  params: { moderator: string; slug: string[] };
-};
-
-/** `:department/:year/:semester[/:section]`; anything else is a 404. */
-function parseSlug(slug: string[]) {
-  if (slug.length !== 3 && slug.length !== 4) return null;
-  const [department_code, year, semester, section] = slug;
-  if (!DEPARTMENT_CODES.includes(department_code)) return null;
-  if (!/^\d{1,2}$/.test(year) || !/^\d{1,2}$/.test(semester)) return null;
-  return {
-    department_code,
-    year: Number(year),
-    semester: Number(semester),
-    sectionName: section ? safeDecode(section) : undefined,
-  };
-}
-
-function safeDecode(value: string) {
-  try {
-    return decodeURIComponent(value);
-  } catch {
-    return value;
-  }
-}
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const parsed = parseSlug(params.slug);
-  return {
-    title: parsed?.sectionName
-      ? `Edit ${parsed.sectionName} timetable`
-      : "Edit timetable",
-  };
-}
-
+import { type Props, parseSlug } from "./page.meta";
 export default function EditTimetablePage({ params }: Props) {
   const { moderator, slug } = params;
   const parsed = parseSlug(slug);

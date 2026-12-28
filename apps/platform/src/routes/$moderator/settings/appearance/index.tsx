@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import Page, {
-  metadata,
-} from "~/features/[moderator]/settings/appearance/page";
+import Page from "~/features/[moderator]/settings/appearance/page";
+import { metadata } from "~/features/[moderator]/settings/appearance/page.meta";
 import { metadataHead } from "~/lib/seo";
 import NotFound from "~/features/[moderator]/not-found";
 

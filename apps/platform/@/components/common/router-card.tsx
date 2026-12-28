@@ -1,5 +1,5 @@
-import { cn } from "@/lib/utils";
 import { ArrowRight, ArrowUpRight, Lock } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Link } from "~/lib/router";
 
 type RouterCardLink = {
@@ -46,7 +46,7 @@ function RouterCard({
         <h3 className="flex flex-wrap items-center gap-2 text-body-lg font-medium text-foreground">
           {title}
           {disabled && (
-            <span className="rounded-full px-2 text-caption font-medium text-muted-foreground bg-card">
+            <span className="rounded-full px-2 text-caption font-medium text-muted-foreground bg-background shadow-(--surface-shadow) dark:bg-popover">
               Coming soon
             </span>
           )}
@@ -87,7 +87,7 @@ function RouterCard({
       style={style}
       className={cn(
         base,
-        "outline-none transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring",
+        "outline-none transition-colors duration-200 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
         className
       )}
     >

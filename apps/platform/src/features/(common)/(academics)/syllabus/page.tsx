@@ -12,10 +12,8 @@ import {
 } from "@/components/utils/error-boundary";
 import { ButtonLink } from "@/components/utils/link";
 import { SearchX, TriangleAlert } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { Suspense } from "react";
 import { getCourses } from "~/actions/common.course";
-import { orgConfig } from "~/project.config";
 import { useServerData } from "~/lib/query";
 
 // Mirrors resultsPerPage in getCourses.
@@ -25,25 +23,6 @@ type Param = string | string[] | undefined;
 type CoursesData = Awaited<ReturnType<typeof getCourses>>;
 
 const first = (value: Param) => (Array.isArray(value) ? value[0] : value);
-
-export const metadata: Metadata = {
-  title: "Syllabus Search",
-  description: `Search the syllabus, books and previous papers of any course at ${orgConfig.shortName}.`,
-  keywords: [
-    "NITH",
-    "Syllabus",
-    "Courses",
-    "NITH Courses",
-    "NITH Syllabus",
-    "Syllabus Search",
-    "NITH Syllabus Search",
-    "NITH Courses Search",
-  ],
-  alternates: {
-    canonical: "/syllabus",
-  },
-};
-
 export default function CoursesPage(props: {
   searchParams?: Record<string, Param>;
 }) {

@@ -1,7 +1,6 @@
 import { HeaderBar } from "@/components/common/header-bar";
 import { ButtonLink } from "@/components/utils/link";
 import { ArrowUpRight, BookOpen } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { notFound } from "@tanstack/react-router";
 import { getCourseByCode } from "~/actions/common.course";
 import { getSessionFn } from "~/lib/session";
@@ -10,16 +9,7 @@ import { CourseEditor } from "../forms/course-editor";
 import { DeleteCourse } from "../forms/delete-course";
 import type { CourseFormValues } from "../forms/schema";
 import { useServerData } from "~/lib/query";
-
-type Props = {
-  params: { moderator: string; courseCode: string };
-};
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { courseCode } = params;
-  return { title: `Edit ${courseCode}` };
-}
-
+import { type Props } from "./page.meta";
 export default function EditCoursePage({ params }: Props) {
   const { moderator, courseCode } = params;
   const code = courseCode;

@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import Page, { metadata } from "~/features/(common)/(community)/community/page";
+import Page from "~/features/(common)/(community)/community/page";
+import { metadata } from "~/features/(common)/(community)/community/page.meta";
 import { metadataHead } from "~/lib/seo";
 import Pending from "~/features/(common)/(community)/community/loading";
 import ErrorView from "~/features/(common)/(community)/community/error";

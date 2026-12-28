@@ -89,7 +89,7 @@ export default function CreateRoomForm() {
       >
         <section
           aria-labelledby="room-details"
-          className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 dark:bg-background"
+          className="flex flex-col gap-4 rounded-2xl bg-card p-5"
         >
           <h2
             id="room-details"
@@ -184,7 +184,7 @@ export default function CreateRoomForm() {
                     {STATUS_OPTIONS.map(({ value, label, Icon }) => (
                       <label
                         key={value}
-                        className="flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-border px-3 text-body text-foreground transition-colors duration-150 hover:bg-muted has-checked:border-primary has-checked:bg-primary/10 has-focus-visible:ring-2 has-focus-visible:ring-ring"
+                        className="flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-background px-3 text-body text-foreground shadow-(--surface-shadow) transition-colors duration-150 hover:bg-foreground/[0.04] has-checked:bg-primary/10 has-checked:font-medium has-checked:text-primary has-checked:shadow-none dark:bg-popover has-focus-visible:ring-2 has-focus-visible:ring-ring"
                       >
                         <input
                           type="radio"
@@ -210,7 +210,7 @@ export default function CreateRoomForm() {
           {errors.root?.message && (
             <div
               role="alert"
-              className="flex items-start gap-3 rounded-xl border border-destructive/40 p-3"
+              className="flex items-start gap-3 rounded-xl bg-destructive/5 p-3 dark:bg-destructive/10"
             >
               <TriangleAlert
                 className="mt-0.5 size-5 shrink-0 text-destructive"
@@ -220,7 +220,7 @@ export default function CreateRoomForm() {
             </div>
           )}
 
-          <div className="flex justify-end border-t border-border pt-4">
+          <div className="flex justify-end pt-2">
             <Button type="submit" variant="default" disabled={isSubmitting}>
               {isSubmitting ? (
                 <Loader2 className="animate-spin" aria-hidden="true" />

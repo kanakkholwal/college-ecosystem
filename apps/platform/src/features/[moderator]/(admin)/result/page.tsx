@@ -8,7 +8,6 @@ import {
   RadioTower,
   Trophy,
 } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { Link } from "~/lib/router";
 import { cache } from "react";
 import {
@@ -38,9 +37,6 @@ import { useServerData } from "~/lib/query";
 
 // Two boundaries read the totals; dedupe them within one request.
 const loadOverview = cache(getResultOverview);
-
-export const metadata: Metadata = { title: "Results admin" };
-
 type PageProps = { params: { moderator: string } };
 
 export default function AdminResultPage({ params }: PageProps) {
@@ -114,9 +110,7 @@ export default function AdminResultPage({ params }: PageProps) {
       >
         <Panel>
           <ErrorBoundaryWithSuspense
-            loadingFallback={
-              <PanelSkeleton rows={4} className="border-0 p-0" />
-            }
+            loadingFallback={<PanelSkeleton rows={4} className="p-0" />}
             fallback={<SectionError what="Flagged records" />}
           >
             <FlaggedLoader />
@@ -211,7 +205,7 @@ function JobHeading({
 }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-border text-muted-foreground [&_svg]:size-5">
+      <span className="grid size-10 shrink-0 place-items-center rounded-lg text-muted-foreground bg-background shadow-(--surface-shadow) dark:bg-popover [&_svg]:size-5">
         {icon}
       </span>
       <div className="min-w-0">
@@ -236,7 +230,7 @@ function JobLink({
   return (
     <Link
       href={href}
-      className="group flex h-full flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-5 outline-none transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring dark:bg-background"
+      className="group flex h-full flex-col justify-between gap-4 rounded-2xl bg-card p-5 outline-none transition-colors duration-200 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
     >
       <JobHeading icon={icon} title={title} description={description} />
       <span className="flex items-center gap-1 text-body font-medium text-primary">

@@ -119,7 +119,7 @@ export function ImportEvents() {
     <div className="flex flex-col gap-4">
       <section
         aria-labelledby={`${inputId}-heading`}
-        className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 dark:bg-background"
+        className="flex flex-col gap-4 rounded-2xl bg-card p-5"
       >
         <div className="space-y-1">
           <h2
@@ -168,7 +168,7 @@ export function ImportEvents() {
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-2xl border border-destructive/40 bg-card p-4 dark:bg-background"
+          className="flex items-start gap-3 rounded-2xl bg-destructive/5 p-4 dark:bg-destructive/10"
         >
           <TriangleAlert
             className="mt-0.5 size-5 shrink-0 text-destructive"
@@ -181,7 +181,7 @@ export function ImportEvents() {
       {events && (
         <section
           aria-labelledby={`${inputId}-review`}
-          className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 dark:bg-background"
+          className="flex flex-col gap-4 rounded-2xl bg-card p-5"
         >
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="space-y-1">
@@ -212,11 +212,11 @@ export function ImportEvents() {
           </div>
 
           {events.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-body text-muted-foreground">
+            <p className="rounded-xl bg-background px-4 py-8 text-center text-body text-muted-foreground shadow-(--surface-shadow) dark:bg-popover">
               No events were found in this document. Try a clearer image.
             </p>
           ) : (
-            <ul className="flex flex-col divide-y divide-border rounded-xl border border-border">
+            <ul className="flex flex-col divide-y divide-border rounded-xl bg-background shadow-(--surface-shadow) dark:bg-popover">
               {events.map((event, index) => {
                 const { year, month, day } = parseDayKey(dayKey(event.time));
                 return (
@@ -260,7 +260,7 @@ export function ImportEvents() {
             </ul>
           )}
 
-          <div className="flex justify-end border-t border-border pt-4">
+          <div className="flex justify-end pt-2">
             <Button
               variant="default"
               onClick={save}

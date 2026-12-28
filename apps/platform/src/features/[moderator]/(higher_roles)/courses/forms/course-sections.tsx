@@ -67,9 +67,9 @@ export function Section({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="scroll-mt-6 rounded-2xl border border-border bg-card p-5 md:p-6 dark:bg-background"
+      className="scroll-mt-6 rounded-2xl bg-card p-5 md:p-6"
     >
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <h2
             id={`${id}-title`}
@@ -184,7 +184,7 @@ function AddButton({
         variant="outline"
         onClick={onClick}
         disabled={full}
-        className="w-full border-dashed"
+        className="w-full"
       >
         <Plus />
         {children}
@@ -404,10 +404,10 @@ export function CreditsSection() {
                       <label
                         key={option}
                         className={cn(
-                          "flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-body transition-colors duration-150 has-focus-visible:ring-2 has-focus-visible:ring-ring",
+                          "flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-body transition-colors duration-150 has-focus-visible:ring-2 has-focus-visible:ring-ring",
                           checked
-                            ? "border-primary bg-primary/10 font-medium text-primary"
-                            : "border-border bg-card text-foreground hover:bg-muted dark:bg-background"
+                            ? "bg-primary/10 font-medium text-primary"
+                            : "bg-background text-foreground shadow-(--surface-shadow) hover:bg-foreground/[0.04] dark:bg-popover"
                         )}
                       >
                         <input
@@ -552,7 +552,7 @@ export function UnitsSection() {
             {fields.map((item, index) => (
               <li
                 key={item.id}
-                className="flex flex-col gap-4 rounded-xl border border-border p-4"
+                className="flex flex-col gap-4 rounded-xl bg-background p-4 shadow-(--surface-shadow) dark:bg-popover"
               >
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="text-body font-medium text-foreground">
@@ -663,7 +663,7 @@ export function ReferencesSection() {
               {books.fields.map((item, index) => (
                 <li
                   key={item.key}
-                  className="flex flex-col gap-4 rounded-xl border border-border p-4"
+                  className="flex flex-col gap-4 rounded-xl bg-background p-4 shadow-(--surface-shadow) dark:bg-popover"
                 >
                   <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[minmax(0,1fr)_10rem_auto]">
                     <TextField
@@ -752,7 +752,7 @@ export function ReferencesSection() {
               {papers.fields.map((item, index) => (
                 <li
                   key={item.key}
-                  className="grid grid-cols-1 items-start gap-4 rounded-xl border border-border p-4 sm:grid-cols-[7rem_10rem_minmax(0,1fr)_auto]"
+                  className="grid grid-cols-1 items-start gap-4 rounded-xl bg-background p-4 shadow-(--surface-shadow) dark:bg-popover sm:grid-cols-[7rem_10rem_minmax(0,1fr)_auto]"
                 >
                   <FormField
                     control={control}

@@ -1,37 +1,16 @@
 import RoomCard, { RoomCardSkeleton } from "@/components/application/room/card";
 import { BaseHeroSection } from "@/components/application/base-hero";
 import SearchBox from "@/components/application/room/search";
-import { RoomFloor } from "@/components/illustrations/room-floor";
 import { TiltedChip } from "@/components/site/sections";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorBoundaryWithSuspense } from "@/components/utils/error-boundary";
 import { SearchX, TriangleAlert } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { Suspense } from "react";
 import { listAllRoomsWithHistory } from "~/actions/common.room";
 import { getSessionFn } from "~/lib/session";
 import { useServerData } from "~/lib/query";
 
 type SearchParams = { query?: string; currentStatus?: string };
-
-export const metadata: Metadata = {
-  title: "Classroom Finder",
-  description: "See which classrooms, labs and halls are free right now.",
-  alternates: {
-    canonical: "/classroom-availability",
-  },
-  keywords: [
-    "NITH",
-    "Rooms",
-    "Room Search",
-    "NITH Room Search",
-    "Classroom Availability",
-    "NITH Classroom Availability",
-    "Free Classrooms",
-    "NITH Free Rooms",
-  ],
-};
-
 const STATUSES = new Set(["available", "occupied"]);
 
 export default function RoomsPage(props: { searchParams: SearchParams }) {

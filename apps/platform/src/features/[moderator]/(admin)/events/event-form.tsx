@@ -399,7 +399,7 @@ export function EventForm({
           {errors.root?.message && (
             <div
               role="alert"
-              className="flex items-start gap-3 rounded-2xl border border-destructive/40 bg-card p-4 dark:bg-background"
+              className="flex items-start gap-3 rounded-2xl bg-destructive/5 p-4 dark:bg-destructive/10"
             >
               <TriangleAlert
                 className="mt-0.5 size-5 shrink-0 text-destructive"
@@ -409,7 +409,7 @@ export function EventForm({
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-4">
             <ButtonLink href={backHref} variant="outline">
               Cancel
             </ButtonLink>
@@ -449,7 +449,7 @@ function FormSection({
   return (
     <section
       aria-labelledby={id}
-      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 dark:bg-background"
+      className="flex flex-col gap-4 rounded-2xl bg-card p-5"
     >
       <div className="space-y-1">
         <h2 id={id} className="text-body-lg font-medium text-foreground">
@@ -482,7 +482,7 @@ function SwitchField({
       control={control}
       name={name}
       render={({ field }) => (
-        <FormItem className="flex items-center justify-between gap-4 space-y-0 rounded-lg border border-border px-3 py-2.5">
+        <FormItem className="flex items-center justify-between gap-4 space-y-0 rounded-xl bg-background px-3 py-2.5 shadow-(--surface-shadow) dark:bg-popover">
           <div className="space-y-0.5">
             <FormLabel>{label}</FormLabel>
             {description && <FormDescription>{description}</FormDescription>}
@@ -558,6 +558,7 @@ function EventPreview({ control }: { control: Control<EventFormValues> }) {
           </h3>
           <EventCard
             headingLevel={4}
+            className="bg-background shadow-(--surface-shadow) dark:bg-popover"
             event={{
               ...payload,
               title: payload.title || "Untitled event",
@@ -574,7 +575,7 @@ function EventPreview({ control }: { control: Control<EventFormValues> }) {
           )}
         </div>
       ) : (
-        <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-body text-muted-foreground">
+        <p className="rounded-xl bg-background px-4 py-8 text-center text-body text-muted-foreground shadow-(--surface-shadow) dark:bg-popover">
           Pick a start date to see the preview.
         </p>
       )}

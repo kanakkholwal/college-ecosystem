@@ -19,7 +19,7 @@ export function EventStatusTag({
   return (
     <span
       className={cn(
-        "inline-flex h-6 shrink-0 items-center gap-1 rounded-full border border-border px-2 text-caption font-medium",
+        "inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-muted px-2 text-caption font-medium",
         tone,
         className
       )}

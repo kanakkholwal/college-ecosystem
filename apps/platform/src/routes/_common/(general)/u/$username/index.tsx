@@ -1,9 +1,9 @@
 import type { ComponentProps } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import Page, {
-  generateMetadata,
   resolveProfileHandle,
 } from "~/features/(common)/(general)/u/[username]/page";
+import { generateMetadata } from "~/features/(common)/(general)/u/[username]/page.meta";
 import { redirectTo } from "~/lib/router";
 import { metadataHead } from "~/lib/seo";
 import Pending from "~/features/(common)/(general)/u/[username]/loading";

@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import Page, { metadata } from "~/features/[moderator]/(student)/outpass/page";
+import Page from "~/features/[moderator]/(student)/outpass/page";
+import { metadata } from "~/features/[moderator]/(student)/outpass/page.meta";
 import { metadataHead } from "~/lib/seo";
 import NotFound from "~/features/[moderator]/not-found";
 

@@ -1,5 +1,5 @@
-import { cn } from "@/lib/utils";
 import { Children, isValidElement, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 export type HeaderBarProps = {
   Icon?: React.ComponentType<React.SVGProps<SVGSVGElement>>;
@@ -29,7 +29,7 @@ export function HeaderBar({
   descriptionNode,
   actionNode,
   className,
-  hideSeparator = false,
+  hideSeparator = true,
 }: HeaderBarProps) {
   return (
     <header
@@ -41,12 +41,12 @@ export function HeaderBar({
     >
       <div className="flex min-w-0 items-start gap-3">
         {Icon && (
-          <span className="grid size-10 shrink-0 place-items-center rounded-lg text-primary bg-background shadow-(--surface-shadow) dark:bg-popover">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-card text-primary">
             <Icon className="size-5" aria-hidden="true" />
           </span>
         )}
         {/* Some callers pass their own h1: style it instead of nesting headings. */}
-        <div className="min-w-0 space-y-1 [&_h1]:text-heading-sm [&_h1]:font-medium [&_h1]:text-foreground">
+        <div className="min-w-0 space-y-1 [&_h1]:text-heading-sm [&_h1]:font-medium [&_h1]:text-foreground md:[&_h1]:text-heading">
           {containsH1(titleNode) ? (
             titleNode
           ) : (

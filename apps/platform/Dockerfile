@@ -43,9 +43,12 @@ ENV NODE_ENV=production \
 RUN groupadd --system --gid 1001 nodejs \
  && useradd --system --uid 1001 --gid nodejs app
 
-# The server build bundles every dependency, so the image needs only the output and srvx.
+# The server build bundles every dependency but the ones below, so the image needs only those and srvx.
 COPY --from=builder --chown=app:nodejs /repo/apps/platform/dist ./dist
 COPY --from=builder --chown=app:nodejs /repo/node_modules/srvx ./node_modules/srvx
+# Kept external in vite.config.ts: they load their model and pdfjs worker from disk.
+COPY --from=builder --chown=app:nodejs /repo/node_modules/@context-dot-dev/tablextract ./node_modules/@context-dot-dev/tablextract
+COPY --from=builder --chown=app:nodejs /repo/node_modules/pdfjs-dist ./node_modules/pdfjs-dist
 
 USER app
 EXPOSE 3000

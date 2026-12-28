@@ -126,13 +126,13 @@ function HostelOverview({ role }: { role: string }) {
               <li key={hostel.slug}>
                 <Link
                   href={`/${role}/hostels/${hostel.slug}`}
-                  className="group flex h-full flex-col gap-3 rounded-2xl border border-border bg-card p-5 outline-none transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring dark:bg-background"
+                  className="group flex h-full flex-col gap-3 rounded-2xl bg-card p-5 outline-none transition-colors duration-200 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground bg-background shadow-(--surface-shadow) dark:bg-popover">
                       <Building2 className="size-5" aria-hidden="true" />
                     </span>
-                    <span className="rounded-full border border-border px-2 py-0.5 text-caption font-medium text-foreground">
+                    <span className="rounded-full bg-background px-2 py-0.5 text-caption font-medium text-foreground shadow-(--surface-shadow) dark:bg-popover">
                       {GENDER_LABEL[hostel.gender] ?? "Hostel"}
                     </span>
                   </div>

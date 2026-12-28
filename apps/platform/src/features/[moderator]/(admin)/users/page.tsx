@@ -1,7 +1,6 @@
 import { HeaderBar } from "@/components/common/header-bar";
 import { ButtonLink } from "@/components/utils/link";
 import { UserPlus } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { Suspense } from "react";
 import { UsersSearch } from "./users-controls";
 import {
@@ -11,13 +10,6 @@ import {
   UsersResults,
   UsersResultsSkeleton,
 } from "./users-table";
-
-export const metadata: Metadata = {
-  title: "Users",
-  description:
-    "Find accounts, check their access and open a user to manage it.",
-};
-
 type RawParams = Record<string, string | string[] | undefined>;
 
 interface PageProps {

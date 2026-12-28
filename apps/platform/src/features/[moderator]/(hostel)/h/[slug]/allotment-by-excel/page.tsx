@@ -185,7 +185,7 @@ export default function AllotmentByExcelPage() {
   };
 
   const panel =
-    "flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 dark:bg-background";
+    "flex flex-col gap-4 rounded-2xl bg-card p-5";
 
   return (
     <div className="@container flex flex-col gap-6">
@@ -207,9 +207,9 @@ export default function AllotmentByExcelPage() {
             {!file ? (
               <label
                 htmlFor={fileId}
-                className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-border-strong px-4 py-10 text-center transition-colors duration-150 hover:bg-muted has-focus-visible:ring-2 has-focus-visible:ring-ring"
+                className="flex cursor-pointer flex-col items-center gap-2 rounded-xl bg-background px-4 py-10 text-center shadow-(--surface-shadow) transition-colors duration-150 hover:bg-foreground/[0.04] has-focus-visible:ring-2 has-focus-visible:ring-ring dark:bg-popover"
               >
-                <span className="flex size-10 items-center justify-center rounded-lg border border-border text-muted-foreground">
+                <span className="flex size-10 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                   <FileSpreadsheet className="size-5" aria-hidden="true" />
                 </span>
                 <span className="text-body font-medium text-foreground">
@@ -224,7 +224,7 @@ export default function AllotmentByExcelPage() {
                 />
               </label>
             ) : (
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-border p-3">
+              <div className="flex items-center justify-between gap-3 rounded-xl bg-background p-3 shadow-(--surface-shadow) dark:bg-popover">
                 <div className="min-w-0">
                   <p className="truncate text-body font-medium text-foreground">
                     {file.name}

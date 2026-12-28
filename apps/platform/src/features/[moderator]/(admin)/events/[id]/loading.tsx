@@ -5,7 +5,7 @@ export default function EventLoading() {
   return (
     <div className="@container flex flex-col gap-8" aria-busy="true">
       <Skeleton className="h-9 w-28 rounded-md bg-muted" />
-      <div className="flex items-start gap-3 border-b border-border pb-6">
+      <div className="flex items-start gap-3">
         <Skeleton className="size-10 rounded-lg bg-muted" />
         <div className="flex flex-1 flex-col gap-2">
           <Skeleton className="h-8 w-2/3 max-w-md bg-muted" />

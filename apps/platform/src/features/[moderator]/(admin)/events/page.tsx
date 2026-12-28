@@ -22,18 +22,11 @@ import {
   MapPin,
   Plus,
 } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { Link } from "~/lib/router";
 import { getEvents } from "~/actions/common.events";
 import { EventRowMenu } from "./event-actions";
 import { EventStatusTag } from "./event-status";
 import { useServerData } from "~/lib/query";
-
-export const metadata: Metadata = {
-  title: "Events | Admin Dashboard",
-  description: "Manage the dates on the public academic calendar.",
-};
-
 type Row = {
   id: string;
   title: string;
@@ -206,10 +199,7 @@ function MonthList({ groups }: { groups: MonthGroup[] }) {
       {groups.map((group) => {
         const [year, month] = group.key.split("-").map(Number);
         return (
-          <li
-            key={group.key}
-            className="overflow-hidden rounded-2xl border border-border bg-card dark:bg-background"
-          >
+          <li key={group.key} className="overflow-hidden rounded-2xl bg-card">
             <h3 className="flex items-baseline justify-between gap-3 border-b border-border px-4 py-3 text-body-lg font-medium text-foreground">
               {monthLabel.format(new Date(Date.UTC(year, month - 1, 1)))}
               <span className="text-caption font-normal text-muted-foreground tabular-nums">
@@ -238,7 +228,7 @@ function EventRow({ row }: { row: Row }) {
     <li className="flex items-start gap-3 px-4 py-3">
       <time
         dateTime={key}
-        className="flex size-12 shrink-0 flex-col items-center justify-center rounded-lg border border-border"
+        className="flex size-12 shrink-0 flex-col items-center justify-center rounded-lg bg-background shadow-(--surface-shadow) dark:bg-popover"
       >
         <span className="text-caption text-muted-foreground">
           {tileMonth.format(new Date(Date.UTC(year, month, day)))}
@@ -286,10 +276,7 @@ function EventListSkeleton() {
         <Skeleton className="h-5 w-40 bg-muted" />
       </div>
       {[3, 2].map((count) => (
-        <div
-          key={count}
-          className="overflow-hidden rounded-2xl border border-border bg-card dark:bg-background"
-        >
+        <div key={count} className="overflow-hidden rounded-2xl bg-card">
           <div className="border-b border-border px-4 py-3">
             <Skeleton className="h-6 w-40 bg-muted" />
           </div>

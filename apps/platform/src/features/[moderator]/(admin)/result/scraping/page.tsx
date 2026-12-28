@@ -1,5 +1,4 @@
 import { ArrowLeft, RadioTower } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import {
   DashboardRoot,
   PanelSkeleton,
@@ -11,9 +10,6 @@ import { ButtonLink } from "@/components/utils/link";
 import { getScrapeEstimates, listScrapeTasks } from "./actions";
 import { ScrapeConsole } from "./console";
 import { useServerData } from "~/lib/query";
-
-export const metadata: Metadata = { title: "Scrape results" };
-
 type PageProps = { params: { moderator: string } };
 
 export default function ScrapeResultsPage({ params }: PageProps) {

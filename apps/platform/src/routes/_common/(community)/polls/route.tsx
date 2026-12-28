@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import Layout, { metadata } from "~/features/(common)/(community)/polls/layout";
+import Layout from "~/features/(common)/(community)/polls/layout";
+import { metadata } from "~/features/(common)/(community)/polls/layout.meta";
 import { metadataHead } from "~/lib/seo";
 import ErrorView from "~/features/(common)/(community)/polls/error";
 

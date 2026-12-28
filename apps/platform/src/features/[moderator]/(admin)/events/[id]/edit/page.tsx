@@ -1,15 +1,11 @@
 import { HeaderBar } from "@/components/common/header-bar";
 import { ButtonLink } from "@/components/utils/link";
 import { ArrowLeft, Pencil } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { notFound } from "@tanstack/react-router";
 import { getEventById } from "~/actions/common.events";
 import { EventForm } from "../../event-form";
 import { eventToFormValues } from "../../event-form-schema";
 import { useServerData } from "~/lib/query";
-
-export const metadata: Metadata = { title: "Edit event | Admin Dashboard" };
-
 export default function EditEventPage({ params }: { params: { id: string } }) {
   const event = useServerData(["edit/page/EditEventPage", params], () =>
     getEventById(params.id)

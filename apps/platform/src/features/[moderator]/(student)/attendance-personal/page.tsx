@@ -4,18 +4,11 @@ import { HeaderBar } from "@/components/common/header-bar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorBoundaryWithSuspense } from "@/components/utils/error-boundary";
 import { ClipboardCheck } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { getAttendanceSubjects } from "~/actions/student.record_personal";
 import { AddSubjectButton } from "./add-subject";
 import { AttendanceBoard } from "./attendance-board";
 import { ATTENDANCE_THRESHOLD } from "./standing";
 import { useServerData } from "~/lib/query";
-
-export const metadata: Metadata = {
-  title: "Attendance",
-  description: "Track your attendance for every subject.",
-};
-
 type Props = { params: { moderator: string } };
 
 export default function PersonalAttendancePage({ params }: Props) {
@@ -65,7 +58,7 @@ function BoardSkeleton() {
           {["a", "b", "c"].map((k) => (
             <div
               key={k}
-              className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 dark:bg-background"
+              className="flex flex-col gap-4 rounded-2xl bg-card p-5"
             >
               <Skeleton className="h-5 w-40 bg-muted" />
               <Skeleton className="h-9 w-24 bg-muted" />

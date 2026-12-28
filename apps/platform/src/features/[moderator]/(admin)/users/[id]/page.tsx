@@ -5,7 +5,6 @@ import {
 import { HeaderBar } from "@/components/common/header-bar";
 import { ButtonLink } from "@/components/utils/link";
 import { ChevronLeft, CircleAlert, CircleCheck } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { notFound } from "@tanstack/react-router";
 import {
   type AdminSessionRow,
@@ -26,9 +25,6 @@ import { useServerData } from "~/lib/query";
 interface PageProps {
   params: { moderator: string; id: string };
 }
-
-export const metadata: Metadata = { title: "Manage user" };
-
 export default function UserDetailPage({ params }: PageProps) {
   const { moderator, id } = params;
   const [user, hostelRes, sessions, viewer] = useServerData(

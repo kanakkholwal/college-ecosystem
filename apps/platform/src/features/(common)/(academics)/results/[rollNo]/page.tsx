@@ -15,18 +15,12 @@ import {
   Table as TableIcon,
   TriangleAlert,
 } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { notFound } from "@tanstack/react-router";
 import type { ResultTypeWithId } from "src/models/result";
 import { getResultWithRefresh } from "~/actions/common.result";
 import { orgConfig } from "~/project.config";
 import { useServerData } from "~/lib/query";
-
-type Props = {
-  params: { rollNo: string };
-  searchParams?: { update?: string; new?: string };
-};
-
+import { type Props } from "./page.meta";
 type Semester = ResultTypeWithId["semesters"][number];
 type Course = Semester["courses"][number];
 
@@ -56,21 +50,6 @@ function getYear(result: ResultTypeWithId): string {
   }
   return "Unknown year";
 }
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { rollNo } = params;
-  return {
-    title: `${rollNo} | Academic Performance`,
-    description: `Detailed academic results and performance analysis for ${rollNo}`,
-    alternates: { canonical: `/results/${rollNo}` },
-    robots: {
-      index: false,
-      follow: false,
-      googleBot: { index: false, follow: false },
-    },
-  };
-}
-
 export default function ResultsPage(props: Props) {
   const [{ rollNo }, searchParams] = [props.params, props.searchParams];
 

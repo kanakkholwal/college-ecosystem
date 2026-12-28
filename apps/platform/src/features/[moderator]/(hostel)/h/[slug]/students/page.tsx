@@ -236,7 +236,7 @@ function ResidentsSkeleton() {
     <div className="flex flex-col gap-3" aria-busy="true">
       <span className="sr-only">Loading residents</span>
       <Skeleton className="h-5 w-40 bg-muted" />
-      <div className="rounded-2xl border border-border bg-card dark:bg-background">
+      <div className="rounded-2xl bg-card">
         <div className="h-11 border-b border-border" />
         {Array.from({ length: 8 }, (_, i) => (
           <div

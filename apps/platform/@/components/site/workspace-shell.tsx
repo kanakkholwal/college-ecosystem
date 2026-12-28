@@ -1,7 +1,9 @@
 "use client";
 
-import ProfileDropdown from "@/components/common/profile-dropdown";
+import { Menu } from "lucide-react";
+import { Fragment, type ReactNode, useMemo, useState } from "react";
 import { QuickLinks } from "@/components/common/navbar";
+import ProfileDropdown from "@/components/common/profile-dropdown";
 import { ThemePopover } from "@/components/common/theme-switcher";
 import { ApplicationInfo } from "@/components/logo";
 import {
@@ -21,8 +23,6 @@ import {
 import { AuthButtonLink } from "@/components/utils/link";
 import { getNavLinks, type NavLink } from "@/constants/links";
 import { cn } from "@/lib/utils";
-import { Menu } from "lucide-react";
-import { Fragment, type ReactNode, useMemo, useState } from "react";
 import type { Session } from "~/auth";
 import { Link, usePathname } from "~/lib/router";
 
@@ -35,18 +35,33 @@ const GROUPS: { id: string; label: string }[] = [
   { id: "dashboard", label: "You" },
 ];
 
-const isActive = (pathname: string, href: string) =>
+export const isWithin = (pathname: string, href: string) =>
   pathname === href || pathname.startsWith(`${href}/`);
 
-/** App pages: a sticky sidebar of grouped modules beside a slim top bar. Mobile opens the sidebar in a sheet. */
-export function WorkspaceShell({
-  user,
+/** Sidebar row: muted at rest, a raised pill when active. */
+export const shellNavItemClass = (active: boolean) =>
+  cn(
+    "flex h-8 items-center gap-2.5 rounded-lg px-2 text-sm outline-none transition-[color,background-color] duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-ring",
+    active
+      ? "bg-background font-medium text-foreground shadow-(--surface-shadow) dark:bg-popover"
+      : "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground"
+  );
+
+/** Sticky grey sidebar beside a slim top bar; mobile opens the same nav in a sheet. */
+export function ShellFrame({
+  nav,
+  start,
+  end,
+  banner,
   children,
 }: {
-  user: User;
+  nav: (onNavigate?: () => void) => ReactNode;
+  start?: ReactNode;
+  end?: ReactNode;
+  banner?: ReactNode;
   children: ReactNode;
 }) {
-  const links = useMemo(() => getNavLinks(user), [user]);
+  const [open, setOpen] = useState(false);
 
   return (
     <div className="min-h-dvh w-full bg-background lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
@@ -57,11 +72,37 @@ export function WorkspaceShell({
         Skip to content
       </a>
       <aside className="sticky top-0 hidden h-dvh bg-card lg:block">
-        <WorkspaceNav links={links} />
+        {nav()}
       </aside>
       <div className="flex min-w-0 flex-col">
-        <TopBar user={user} links={links} />
-        <main id="main" className="@container flex min-w-0 flex-1 flex-col">
+        {banner}
+        <header className="sticky top-0 z-40 flex h-14 items-center gap-2 bg-background/85 px-4 backdrop-blur-md md:px-6">
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Open menu"
+                  className="lg:hidden"
+                />
+              }
+            >
+              <Menu />
+            </SheetTrigger>
+            <SheetContent side="left" className="w-72 bg-card p-0">
+              <SheetTitle className="sr-only">Menu</SheetTitle>
+              {nav(() => setOpen(false))}
+            </SheetContent>
+          </Sheet>
+          {start}
+          <div className="ml-auto flex items-center gap-2">{end}</div>
+        </header>
+        <main
+          id="main"
+          tabIndex={-1}
+          className="@container flex min-w-0 flex-1 flex-col outline-none"
+        >
           {children}
         </main>
       </div>
@@ -69,86 +110,23 @@ export function WorkspaceShell({
   );
 }
 
-function TopBar({ user, links }: { user: User; links: NavLink[] }) {
-  const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+export type Crumb = { href: string; label: string };
 
-  return (
-    <header className="sticky top-0 z-40 flex h-14 items-center gap-2 bg-background/85 px-4 backdrop-blur-md md:px-6">
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger
-          render={
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Open menu"
-              className="lg:hidden"
-            />
-          }
-        >
-          <Menu />
-        </SheetTrigger>
-        <SheetContent side="left" className="w-72 bg-card p-0">
-          <SheetTitle className="sr-only">Menu</SheetTitle>
-          <WorkspaceNav links={links} onNavigate={() => setOpen(false)} />
-        </SheetContent>
-      </Sheet>
-      <Link href="/" className="rounded-lg lg:hidden" aria-label="Home">
-        <ApplicationInfo />
-      </Link>
-      <WorkspaceTrail links={links} />
-
-      <div className="ml-auto flex items-center gap-2">
-        <QuickLinks user={user} publicLinks={links} />
-        <ThemePopover />
-        {user ? (
-          <ProfileDropdown user={user} />
-        ) : (
-          <AuthButtonLink size="sm" href={pathname} variant="default">
-            Log in
-          </AuthButtonLink>
-        )}
-      </div>
-    </header>
-  );
-}
-
-const crumbLabel = (segment: string) => {
-  const text = decodeURIComponent(segment).replace(/[-_]+/g, " ");
-  // Course codes and roll numbers read as written; words get a capital.
-  return /\d/.test(text)
-    ? text.toUpperCase()
-    : text.charAt(0).toUpperCase() + text.slice(1);
-};
-
-/** Group, module, then each deeper path segment. The current page is plain text, not a link. */
-function WorkspaceTrail({ links }: { links: NavLink[] }) {
-  const pathname = usePathname();
-  const segments = pathname.split("/").filter(Boolean);
-  const module = links
-    .filter((link) => isActive(pathname, link.href))
-    .sort((a, b) => b.href.length - a.href.length)[0];
-  const group = GROUPS.find((g) => g.id === module?.category);
-
-  const moduleDepth = module
-    ? module.href.split("/").filter(Boolean).length
-    : 0;
-  const crumbs: { href: string; label: string }[] = [];
-  if (module) crumbs.push({ href: module.href, label: module.title });
-  for (let i = Math.max(moduleDepth, 0); i < segments.length; i++) {
-    crumbs.push({
-      href: `/${segments.slice(0, i + 1).join("/")}`,
-      label: crumbLabel(segments[i]),
-    });
-  }
+/** Optional group label, then crumbs; the last one is plain text, not a link. */
+export function ShellTrail({
+  lead,
+  crumbs,
+}: {
+  lead?: string;
+  crumbs: Crumb[];
+}) {
   if (crumbs.length === 0) return null;
-
   return (
     <Breadcrumb size="sm" className="hidden min-w-0 sm:block">
       <BreadcrumbList className="flex-nowrap">
-        {group && (
+        {lead && (
           <>
-            <BreadcrumbItem>{group.label}</BreadcrumbItem>
+            <BreadcrumbItem>{lead}</BreadcrumbItem>
             <BreadcrumbSeparator />
           </>
         )}
@@ -177,6 +155,79 @@ function WorkspaceTrail({ links }: { links: NavLink[] }) {
       </BreadcrumbList>
     </Breadcrumb>
   );
+}
+
+/** App pages: grouped public modules in the sidebar, search, appearance and account up top. */
+export function WorkspaceShell({
+  user,
+  children,
+}: {
+  user: User;
+  children: ReactNode;
+}) {
+  const links = useMemo(() => getNavLinks(user), [user]);
+  const pathname = usePathname();
+
+  return (
+    <ShellFrame
+      nav={(onNavigate) => (
+        <WorkspaceNav links={links} onNavigate={onNavigate} />
+      )}
+      start={
+        <>
+          <Link href="/" className="rounded-lg lg:hidden" aria-label="Home">
+            <ApplicationInfo />
+          </Link>
+          <WorkspaceTrail links={links} />
+        </>
+      }
+      end={
+        <>
+          <QuickLinks user={user} publicLinks={links} />
+          <ThemePopover />
+          {user ? (
+            <ProfileDropdown user={user} />
+          ) : (
+            <AuthButtonLink size="sm" href={pathname} variant="default">
+              Log in
+            </AuthButtonLink>
+          )}
+        </>
+      }
+    >
+      {children}
+    </ShellFrame>
+  );
+}
+
+const crumbLabel = (segment: string) => {
+  const text = decodeURIComponent(segment).replace(/[-_]+/g, " ");
+  // Course codes and roll numbers read as written; words get a capital.
+  return /\d/.test(text)
+    ? text.toUpperCase()
+    : text.charAt(0).toUpperCase() + text.slice(1);
+};
+
+function WorkspaceTrail({ links }: { links: NavLink[] }) {
+  const pathname = usePathname();
+  const segments = pathname.split("/").filter(Boolean);
+  const module = links
+    .filter((link) => isWithin(pathname, link.href))
+    .sort((a, b) => b.href.length - a.href.length)[0];
+  const group = GROUPS.find((g) => g.id === module?.category);
+
+  const moduleDepth = module
+    ? module.href.split("/").filter(Boolean).length
+    : 0;
+  const crumbs: Crumb[] = [];
+  if (module) crumbs.push({ href: module.href, label: module.title });
+  for (let i = Math.max(moduleDepth, 0); i < segments.length; i++) {
+    crumbs.push({
+      href: `/${segments.slice(0, i + 1).join("/")}`,
+      label: crumbLabel(segments[i]),
+    });
+  }
+  return <ShellTrail lead={group?.label} crumbs={crumbs} />;
 }
 
 function WorkspaceNav({
@@ -209,19 +260,14 @@ function WorkspaceNav({
               {group.label}
             </p>
             {group.items.map((item) => {
-              const active = isActive(pathname, item.href);
+              const active = isWithin(pathname, item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "flex h-8 items-center gap-2.5 rounded-lg px-2 text-sm outline-none transition-[color,background-color] duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-ring",
-                    active
-                      ? "bg-background font-medium text-foreground shadow-(--surface-shadow) dark:bg-popover"
-                      : "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground"
-                  )}
+                  className={shellNavItemClass(active)}
                 >
                   {item.Icon && (
                     <item.Icon

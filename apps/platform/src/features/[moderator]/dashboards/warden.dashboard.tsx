@@ -196,7 +196,7 @@ function PendingList({ slug, base }: { slug: string; base: string }) {
                 </span>
               </span>
               <span className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 text-caption text-muted-foreground">
-                <span className="rounded-full border border-border px-2 py-0.5 font-medium text-foreground">
+                <span className="rounded-full bg-background px-2 py-0.5 font-medium text-foreground shadow-(--surface-shadow) dark:bg-popover">
                   {changeCase(request.reason, "title")}
                 </span>
                 <span className="tabular-nums">

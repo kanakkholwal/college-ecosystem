@@ -1,5 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorBoundaryWithSuspense } from "@/components/utils/error-boundary";
+import { cn } from "@/lib/utils";
 import { LayoutDashboard, TriangleAlert } from "lucide-react";
 import type React from "react";
 import AdminDashboard from "./admin.dashboard";
@@ -80,13 +81,12 @@ function DashboardNotice({
 }) {
   const Glyph = tone === "error" ? TriangleAlert : LayoutDashboard;
   return (
-    <section className="mx-auto flex w-full max-w-xl flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center dark:bg-background">
+    <section className="mx-auto flex w-full max-w-xl flex-col items-center gap-3 rounded-2xl bg-card px-6 py-12 text-center">
       <span
-        className={
-          tone === "error"
-            ? "grid size-10 place-items-center rounded-lg border border-border bg-background text-destructive"
-            : "grid size-10 place-items-center rounded-lg border border-border bg-background text-muted-foreground"
-        }
+        className={cn(
+          "grid size-10 place-items-center rounded-xl bg-background shadow-(--surface-shadow) dark:bg-popover",
+          tone === "error" ? "text-destructive" : "text-muted-foreground"
+        )}
       >
         <Glyph className="size-5" aria-hidden="true" />
       </span>
@@ -105,7 +105,7 @@ function DashboardSkeleton() {
       role="status"
       aria-label="Loading dashboard"
     >
-      <div className="flex flex-col gap-2 border-b border-border pb-6">
+      <div className="flex flex-col gap-2">
         <Skeleton className="h-8 w-56 max-w-full bg-muted" />
         <Skeleton className="h-4 w-80 max-w-full bg-muted" />
       </div>

@@ -18,30 +18,19 @@ import {
 import AdUnit from "@/components/common/adsense";
 import { ButtonLink } from "@/components/utils/link";
 import { ArrowLeft, Eye } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { Link } from "~/lib/router";
 import { notFound } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { cache } from "react";
 import Markdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { getPostById } from "~/actions/common.community";
 import { getSessionFn } from "~/lib/session";
 import { CATEGORY_IMAGES } from "~/constants/common.community";
 import { appConfig } from "~/project.config";
 import { formatNumber } from "~/utils/number";
 import { getCommentCounts, recordPostView } from "../../data";
 import { useServerData } from "~/lib/query";
-
-interface Props {
-  params: {
-    postId: string;
-  };
-}
-
+import { type Props, loadPost } from "./page.meta";
 // Metadata and the page share one read per request.
-const loadPost = cache((id: string) => getPostById(id, true));
-
 const prose =
   "prose max-w-none text-body leading-relaxed text-foreground md:text-body-lg prose-headings:font-medium prose-headings:text-foreground prose-p:text-foreground prose-strong:text-foreground prose-li:text-foreground prose-li:marker:text-muted-foreground prose-a:text-primary prose-a:underline-offset-4 prose-blockquote:border-l-border-strong prose-blockquote:font-normal prose-blockquote:text-muted-foreground prose-code:rounded-sm prose-code:bg-muted prose-code:px-1 prose-code:py-0.5 prose-code:font-normal prose-code:text-foreground prose-code:before:content-none prose-code:after:content-none prose-pre:rounded-xl prose-pre:border prose-pre:border-border prose-pre:bg-muted prose-pre:text-foreground prose-img:rounded-xl prose-img:border prose-img:border-border prose-hr:border-border prose-th:text-foreground prose-td:text-foreground";
 
@@ -52,27 +41,6 @@ const markdownComponents: Components = {
     <a {...props} target="_blank" rel="nofollow ugc noopener noreferrer" />
   ),
 };
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { postId } = params;
-  const post = await loadPost(postId);
-  if (!post) return { title: "Post not found" };
-
-  const description = toExcerpt(post.content, 160).text;
-  const image = CATEGORY_IMAGES[post.category];
-  return {
-    title: post.title,
-    description,
-    alternates: { canonical: `/community/posts/${post._id}` },
-    openGraph: {
-      title: post.title,
-      description,
-      type: "article",
-      images: image ? [new URL(image, appConfig.url).toString()] : undefined,
-    },
-  };
-}
-
 export default function CommunityPost(props: Props) {
   const { postId } = props.params;
   const [post, session, commentCounts] = useServerData(

@@ -183,7 +183,7 @@ export function ImportResidents({ slug }: { slug: string }) {
   return (
     <section
       aria-labelledby="import-heading"
-      className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 dark:bg-background"
+      className="flex flex-col gap-5 rounded-2xl bg-card p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
@@ -204,12 +204,13 @@ export function ImportResidents({ slug }: { slug: string }) {
               key={label}
               aria-current={step === i + 1 ? "step" : undefined}
               className={cn(
-                "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5",
+                "inline-flex h-7 items-center gap-1.5 rounded-full px-2.5",
                 step === i + 1
-                  ? "border-primary bg-primary/10 font-medium text-primary"
-                  : step > i + 1
-                    ? "border-border text-foreground"
-                    : "border-border text-muted-foreground"
+                  ? "bg-primary/10 font-medium text-primary"
+                  : cn(
+                      "bg-background shadow-(--surface-shadow) dark:bg-popover",
+                      step > i + 1 ? "text-foreground" : "text-muted-foreground"
+                    )
               )}
             >
               {step > i + 1 && (
@@ -224,9 +225,9 @@ export function ImportResidents({ slug }: { slug: string }) {
       {step === 1 && (
         <label
           htmlFor={fileId}
-          className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-border-strong px-4 py-10 text-center transition-colors duration-150 hover:bg-muted has-focus-visible:ring-2 has-focus-visible:ring-ring"
+          className="flex cursor-pointer flex-col items-center gap-2 rounded-xl bg-background px-4 py-10 text-center shadow-(--surface-shadow) transition-colors duration-150 hover:bg-foreground/[0.04] has-focus-visible:ring-2 has-focus-visible:ring-ring dark:bg-popover"
         >
-          <span className="flex size-10 items-center justify-center rounded-lg border border-border text-muted-foreground">
+          <span className="flex size-10 items-center justify-center rounded-lg bg-muted text-muted-foreground">
             <FileSpreadsheet className="size-5" aria-hidden="true" />
           </span>
           <span className="text-body font-medium text-foreground">
@@ -403,7 +404,7 @@ function SummaryChip({
   problem?: boolean;
 }) {
   return (
-    <li className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3">
+    <li className="inline-flex h-9 items-center gap-2 rounded-lg bg-background px-3 shadow-(--surface-shadow) dark:bg-popover">
       <span className="text-muted-foreground">{label}</span>
       <span
         className={cn(

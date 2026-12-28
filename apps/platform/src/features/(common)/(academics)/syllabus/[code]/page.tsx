@@ -4,18 +4,13 @@ import { ButtonLink } from "@/components/utils/link";
 import {
   ArrowUpRight,
   BookOpen,
-  ChevronRight,
   FileText,
   Library,
   Link2,
   Plus,
   Youtube,
 } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
-import { Link } from "~/lib/router";
 import { notFound } from "@tanstack/react-router";
-import { cache } from "react";
-import { getCourseByCode } from "~/actions/common.course";
 import { getSessionFn } from "~/lib/session";
 import type {
   BookReferenceSelect,
@@ -24,12 +19,7 @@ import type {
 } from "~/db/schema/course";
 import { AddPrevModal, AddRefsModal } from "./modal";
 import { useServerData } from "~/lib/query";
-
-type Props = {
-  params: { code: string };
-  searchParams: { tab?: string | string[] };
-};
-
+import { type Props, getCourse } from "./page.meta";
 const TABS = ["curriculum", "resources", "papers"] as const;
 type Tab = (typeof TABS)[number];
 
@@ -40,8 +30,6 @@ const EXAM_LABELS: Record<string, string> = {
 };
 
 // generateMetadata and the page both need the course; cache runs its queries once per request.
-const getCourse = cache((code: string) => getCourseByCode(code));
-
 /** User-submitted links render only when they are http(s). */
 function safeUrl(link: string): URL | null {
   try {
@@ -51,19 +39,6 @@ function safeUrl(link: string): URL | null {
     return null;
   }
 }
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { code } = params;
-  const { course } = await getCourse(code);
-  if (!course) return { title: "Course not found" };
-
-  return {
-    title: `${course.name} (${course.code}) | Syllabus`,
-    description: `Modules, books and previous papers for ${course.name}.`,
-    alternates: { canonical: `/syllabus/${course.code}` },
-  };
-}
-
 export default function CoursePage(props: Props) {
   const [{ code }, searchParams] = [props.params, props.searchParams];
   const [data, session] = useServerData(["[code]/page/CoursePage", code], () =>

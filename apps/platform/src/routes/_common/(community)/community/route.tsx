@@ -1,7 +1,6 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import Layout, {
-  metadata,
-} from "~/features/(common)/(community)/community/layout";
+import Layout from "~/features/(common)/(community)/community/layout";
+import { metadata } from "~/features/(common)/(community)/community/layout.meta";
 import { metadataHead } from "~/lib/seo";
 import ErrorView from "~/features/(common)/(community)/community/error";
 

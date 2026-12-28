@@ -15,41 +15,12 @@ import {
 import AdUnit from "@/components/common/adsense";
 import { ButtonLink } from "@/components/utils/link";
 import { ArrowLeft, ChevronDown } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { Link } from "~/lib/router";
 import { notFound } from "@tanstack/react-router";
-import { cache } from "react";
-import { getPollById } from "~/actions/common.poll";
 import { getSessionFn } from "~/lib/session";
 import { useServerData } from "~/lib/query";
-
-interface Props {
-  params: { pollId: string };
-}
-
+import { type Props, loadPoll } from "./page.meta";
 // Metadata and the page share one read per request.
-const loadPoll = cache((id: string) => getPollById(id));
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { pollId } = params;
-  const poll = await loadPoll(pollId);
-  if (!poll) return { title: "Poll not found" };
-
-  const description =
-    poll.description?.trim().slice(0, 160) ||
-    `Vote on "${poll.question}" and see where campus stands.`;
-  return {
-    title: poll.question,
-    description,
-    alternates: { canonical: `/polls/${pollId}` },
-    openGraph: {
-      type: "website",
-      title: poll.question,
-      description,
-    },
-  };
-}
-
 export default function PollPage({ params }: Props) {
   const { pollId } = params;
   const [poll, session] = useServerData(

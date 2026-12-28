@@ -7,7 +7,6 @@ import { ErrorBoundaryWithSuspense } from "@/components/utils/error-boundary";
 import { ButtonLink } from "@/components/utils/link";
 import { cn } from "@/lib/utils";
 import { ArrowRight, BedDouble, CircleAlert, Plus, Ticket } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { Link } from "~/lib/router";
 import { getOutPassForHosteler } from "~/actions/hostel.outpass";
 import type { OutPassType } from "~/models/hostel_n_outpass";
@@ -23,12 +22,6 @@ import {
   REASON_LABEL,
 } from "./status";
 import { useServerData } from "~/lib/query";
-
-export const metadata: Metadata = {
-  title: "Outpasses",
-  description: "Request an outpass and track its approval.",
-};
-
 type Props = { params: { moderator: string } };
 
 const OPEN: PassState[] = ["pending", "approved", "in_use"];
@@ -94,7 +87,7 @@ function OutpassOverview({ base }: { base: string }) {
     <div className="flex flex-col gap-10">
       <section
         aria-labelledby="hostel-heading"
-        className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 dark:bg-background @2xl:flex-row @2xl:items-center @2xl:justify-between"
+        className="flex flex-col gap-4 rounded-2xl bg-card p-5 @2xl:flex-row @2xl:items-center @2xl:justify-between"
       >
         <div className="min-w-0 space-y-1">
           <h2
@@ -131,7 +124,7 @@ function OutpassOverview({ base }: { base: string }) {
       {resident.ban && (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-2xl border border-destructive/40 bg-card p-5 dark:bg-background"
+          className="flex items-start gap-3 rounded-2xl bg-destructive/5 p-5 dark:bg-destructive/10"
         >
           <CircleAlert
             className="mt-0.5 size-5 shrink-0 text-destructive"
@@ -201,7 +194,7 @@ function OutpassOverview({ base }: { base: string }) {
             description="Each outpass you request shows up here with its approval and gate times."
           />
         ) : (
-          <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card dark:bg-background">
+          <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl bg-card">
             {withState.map(({ pass, state }) => (
               <li key={pass._id}>
                 <Link
@@ -252,8 +245,10 @@ function OpenPassCard({
     <Link
       href={href}
       className={cn(
-        "group flex h-full flex-col gap-3 rounded-2xl border bg-card p-5 outline-none transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring dark:bg-background",
-        state === "approved" ? "border-success/40" : "border-border"
+        "group flex h-full flex-col gap-3 rounded-2xl p-5 outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring",
+        state === "approved"
+          ? "bg-success/5 hover:bg-success/10 dark:bg-success/10 dark:hover:bg-success/15"
+          : "bg-card hover:bg-muted"
       )}
     >
       <div className="flex items-start justify-between gap-3">

@@ -1,14 +1,7 @@
 import { ButtonLink, PreviousPageLink } from "@/components/utils/link";
 import { Home } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { Image } from "@unpic/react";
 import NotFoundImg from "@/assets/404.svg";
-
-export const metadata: Metadata = {
-  title: "Not Authorized",
-  description: "You are not authorized to view this page.",
-};
-
 export default function NotAuthorized() {
   return (
     <>

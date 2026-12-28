@@ -1,9 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { signInHref } from "@/components/application/poll/utils";
 import { requireSession } from "~/lib/session";
-import Page, {
-  metadata,
-} from "~/features/(common)/(community)/polls/create/page";
+import Page from "~/features/(common)/(community)/polls/create/page";
+import { metadata } from "~/features/(common)/(community)/polls/create/page.meta";
 import { metadataHead } from "~/lib/seo";
 import Pending from "~/features/(common)/(community)/polls/create/loading";
 

@@ -1,7 +1,6 @@
 import { HeaderBar } from "@/components/common/header-bar";
 import { ButtonLink } from "@/components/utils/link";
 import { ArrowLeft, ClipboardCheck } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { notFound } from "@tanstack/react-router";
 import { getAttendanceRecordById } from "~/actions/student.record_personal";
 import { ATTENDANCE_THRESHOLD } from "../standing";
@@ -9,12 +8,6 @@ import { SubjectDetail } from "./subject-detail";
 import { useServerData } from "~/lib/query";
 
 type Props = { params: { id: string; moderator: string } };
-
-export const metadata: Metadata = {
-  title: "Subject attendance",
-  description: "Attendance history for one subject.",
-};
-
 export default function SubjectAttendancePage({ params }: Props) {
   const { id, moderator } = params;
   const record = useServerData(

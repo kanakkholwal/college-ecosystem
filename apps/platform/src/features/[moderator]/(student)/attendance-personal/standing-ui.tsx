@@ -7,13 +7,10 @@ import {
 } from "./standing";
 
 const tone: Record<StandingLevel, { pill: string; bar: string }> = {
-  none: { pill: "border-border text-muted-foreground", bar: "bg-muted" },
-  safe: { pill: "border-success/40 text-success", bar: "bg-primary" },
-  edge: { pill: "border-warning/40 text-warning", bar: "bg-warning" },
-  below: {
-    pill: "border-destructive/40 text-destructive",
-    bar: "bg-destructive",
-  },
+  none: { pill: "text-muted-foreground", bar: "bg-muted" },
+  safe: { pill: "text-success", bar: "bg-primary" },
+  edge: { pill: "text-warning", bar: "bg-warning" },
+  below: { pill: "text-destructive", bar: "bg-destructive" },
 };
 
 const glyph = {
@@ -34,7 +31,7 @@ export function StandingBadge({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-caption font-medium",
+        "inline-flex shrink-0 items-center gap-1 rounded-full bg-background px-2 py-0.5 text-caption font-medium shadow-(--surface-shadow) dark:bg-popover",
         tone[standing.level].pill,
         className
       )}

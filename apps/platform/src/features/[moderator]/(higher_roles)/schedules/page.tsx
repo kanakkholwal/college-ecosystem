@@ -13,7 +13,6 @@ import {
   SearchX,
   TriangleAlert,
 } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { Link } from "~/lib/router";
 import { cache, Suspense } from "react";
 import { getAllTimeTables } from "~/actions/common.time-table";
@@ -23,12 +22,6 @@ import type { TimeTableWithID } from "~/models/time-table";
 import { canManageTimetables } from "../access";
 import { timetableEditHref } from "./paths";
 import { useServerData } from "~/lib/query";
-
-export const metadata: Metadata = {
-  title: "Timetables",
-  description: "Create and edit class timetables for each section.",
-};
-
 type Props = {
   params: { moderator: string };
   searchParams: Record<string, string | string[] | undefined>;
@@ -202,7 +195,7 @@ function TimetableGroups({
 
   return (
     <div className="flex flex-col gap-10">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="text-body-lg font-medium tabular-nums text-foreground">
           {matches.length} {matches.length === 1 ? "timetable" : "timetables"}
         </p>
@@ -263,10 +256,10 @@ function ManageCard({
     <Link
       href={href}
       prefetch={false}
-      className="group flex h-full flex-col gap-4 rounded-2xl border border-border bg-card p-5 outline-none transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring dark:bg-background"
+      className="group flex h-full flex-col gap-4 rounded-2xl bg-card p-5 outline-none transition-colors duration-200 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="flex items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-border text-muted-foreground transition-colors group-hover:text-primary">
+        <span className="grid size-10 shrink-0 place-items-center rounded-lg text-muted-foreground bg-background shadow-(--surface-shadow) dark:bg-popover transition-colors group-hover:text-primary">
           <CalendarRange className="size-5" aria-hidden="true" />
         </span>
         <div className="min-w-0">
@@ -278,7 +271,7 @@ function ManageCard({
           </p>
         </div>
       </div>
-      <div className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-4 text-caption">
+      <div className="mt-auto flex items-center justify-between gap-3 text-caption">
         <span className="truncate text-muted-foreground">
           {timetable.updatedAt
             ? `Updated ${updatedFormat.format(new Date(timetable.updatedAt))}`

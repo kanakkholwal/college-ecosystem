@@ -20,10 +20,10 @@ export function HostelCard({ hostel, href, disabled }: HostelCardProps) {
   const body = (
     <>
       <div className="flex items-start justify-between gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground bg-background shadow-(--surface-shadow) dark:bg-popover">
           <Building2 className="size-5" aria-hidden="true" />
         </span>
-        <span className="inline-flex h-6 items-center gap-1 rounded-full border border-border px-2 text-caption font-medium text-foreground">
+        <span className="inline-flex h-6 items-center gap-1 rounded-full bg-background px-2 text-caption font-medium text-foreground shadow-(--surface-shadow) dark:bg-popover">
           {disabled && <Lock className="size-3" aria-hidden="true" />}
           {disabled ? "No access" : (GENDER_LABEL[hostel.gender] ?? "Hostel")}
         </span>
@@ -49,7 +49,7 @@ export function HostelCard({ hostel, href, disabled }: HostelCardProps) {
   );
 
   const base =
-    "flex h-full flex-col gap-3 rounded-2xl border border-border bg-card p-5 dark:bg-background";
+    "flex h-full flex-col gap-3 rounded-2xl bg-card p-5";
 
   if (disabled) {
     return (
@@ -63,7 +63,7 @@ export function HostelCard({ hostel, href, disabled }: HostelCardProps) {
       href={href}
       className={cn(
         base,
-        "group outline-none transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring"
+        "group outline-none transition-colors duration-200 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
       )}
     >
       {body}
@@ -78,7 +78,7 @@ export function HostelGridSkeleton() {
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder list
           key={i}
-          className="flex h-44 flex-col gap-3 rounded-2xl border border-border bg-card p-5 dark:bg-background"
+          className="flex h-44 flex-col gap-3 rounded-2xl bg-card p-5"
         >
           <div className="flex justify-between">
             <Skeleton className="size-10 rounded-lg bg-muted" />

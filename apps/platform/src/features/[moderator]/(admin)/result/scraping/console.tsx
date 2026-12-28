@@ -332,10 +332,10 @@ export function ScrapeConsole({
                     <label
                       key={option.value}
                       className={cn(
-                        "flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors duration-150 has-focus-visible:ring-2 has-focus-visible:ring-ring",
+                        "flex cursor-pointer items-start gap-3 rounded-xl p-4 transition-colors duration-150 has-focus-visible:ring-2 has-focus-visible:ring-ring",
                         listType === option.value
-                          ? "border-primary bg-primary/5"
-                          : "border-border hover:border-border-strong"
+                          ? "bg-primary/10"
+                          : "bg-background shadow-(--surface-shadow) hover:bg-foreground/[0.04] dark:bg-popover"
                       )}
                     >
                       <input
@@ -394,7 +394,7 @@ export function ScrapeConsole({
               <CountTile label="Scraped in parallel" value={5} />
               <CountTile label="Writes to" value="Stored results" />
             </dl>
-            <ul className="flex flex-col gap-2 rounded-xl border border-border p-4 text-body text-foreground">
+            <ul className="flex flex-col gap-2 rounded-xl bg-background p-4 text-body text-foreground shadow-(--surface-shadow) dark:bg-popover">
               <li>
                 Each record found on the college site has its semesters
                 replaced; new roll numbers are created.
@@ -812,7 +812,7 @@ function HistoryTable({
   onShowFailures: (task: TaskData) => void;
 }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-border bg-card dark:bg-background">
+    <div className="overflow-x-auto rounded-2xl bg-card">
       <table className="w-full min-w-2xl text-left text-body">
         <thead className="border-b border-border text-caption text-muted-foreground">
           <tr>

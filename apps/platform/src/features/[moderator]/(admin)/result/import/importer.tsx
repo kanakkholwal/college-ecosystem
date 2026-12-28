@@ -328,7 +328,7 @@ export function FreshersImporter({ scrapeHref }: { scrapeHref: string }) {
           <label
             htmlFor="freshers-file"
             className={cn(
-              "flex cursor-pointer flex-col items-center gap-3 rounded-xl border border-dashed border-border-strong px-6 py-10 text-center transition-colors duration-150 hover:bg-muted has-focus-visible:ring-2 has-focus-visible:ring-ring",
+              "flex cursor-pointer flex-col items-center gap-3 rounded-xl bg-background px-6 py-10 text-center shadow-(--surface-shadow) transition-colors duration-150 hover:bg-foreground/[0.04] dark:bg-popover has-focus-visible:ring-2 has-focus-visible:ring-ring",
               reading && "pointer-events-none opacity-60"
             )}
             onDragOver={(e) => e.preventDefault()}
@@ -337,7 +337,7 @@ export function FreshersImporter({ scrapeHref }: { scrapeHref: string }) {
               readFile(e.dataTransfer.files?.[0]);
             }}
           >
-            <span className="grid size-10 place-items-center rounded-lg border border-border text-muted-foreground">
+            <span className="grid size-10 place-items-center rounded-lg bg-muted text-muted-foreground">
               <UploadCloud className="size-5" aria-hidden="true" />
             </span>
             <span className="text-body-lg font-medium text-foreground">
@@ -376,7 +376,7 @@ export function FreshersImporter({ scrapeHref }: { scrapeHref: string }) {
               {sheet.headers.map((h) => (
                 <li
                   key={h}
-                  className="rounded-md border border-border px-2 py-0.5 text-caption text-foreground"
+                  className="rounded-full bg-background px-2 py-0.5 text-caption text-foreground shadow-(--surface-shadow) dark:bg-popover"
                 >
                   {h}
                 </li>
@@ -445,7 +445,7 @@ export function FreshersImporter({ scrapeHref }: { scrapeHref: string }) {
               First {preview.length} of{" "}
               {sheet.rows.length.toLocaleString("en-IN")} rows
             </p>
-            <div className="overflow-x-auto rounded-xl border border-border">
+            <div className="overflow-x-auto rounded-xl bg-background shadow-(--surface-shadow) dark:bg-popover">
               <table className="w-full min-w-md text-left text-body">
                 <thead className="border-b border-border text-caption text-muted-foreground">
                   <tr>
@@ -529,7 +529,7 @@ export function FreshersImporter({ scrapeHref }: { scrapeHref: string }) {
             />
             <CountTile label="Gender not specified" value={unknownGender} />
           </dl>
-          <ul className="flex flex-col gap-2 rounded-xl border border-border p-4 text-body text-foreground">
+          <ul className="flex flex-col gap-2 rounded-xl bg-background p-4 text-body text-foreground shadow-(--surface-shadow) dark:bg-popover">
             <li>
               Creates one record per ready row with no semesters, and branch,
               batch and programme read from the roll number.
@@ -677,9 +677,9 @@ function Missing() {
 
 function FileChip({ sheet, onRemove }: { sheet: Sheet; onRemove: () => void }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl border border-border p-3">
+    <div className="flex items-center justify-between gap-3 rounded-xl bg-background p-3 shadow-(--surface-shadow) dark:bg-popover">
       <div className="flex min-w-0 items-center gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-border text-muted-foreground">
+        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">
           <FileSpreadsheet className="size-5" aria-hidden="true" />
         </span>
         <div className="min-w-0">

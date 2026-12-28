@@ -8,7 +8,6 @@ import {
   MessageSquare,
   Phone,
 } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import type React from "react";
 import { LuGithub, LuLinkedin, LuTwitter } from "react-icons/lu";
 import { SignalTower } from "@/components/illustrations/signal-tower";
@@ -16,13 +15,6 @@ import { RailRow } from "@/components/site/rail";
 import { BrandPanel, PageHero, SplitSection } from "@/components/site/sections";
 import { ButtonLink } from "@/components/utils/link";
 import { appConfig, orgConfig, supportLinks } from "~/project.config";
-
-export const metadata: Metadata = {
-  title: "Contact",
-  description: `Get in touch with the team behind ${appConfig.appDomain}. Email us, report a bug on GitHub or send feedback.`,
-  robots: { index: true, follow: true },
-};
-
 const SUPPORT_EMAIL = "contact@nith.eu.org";
 const maintainer = appConfig.authors[0];
 

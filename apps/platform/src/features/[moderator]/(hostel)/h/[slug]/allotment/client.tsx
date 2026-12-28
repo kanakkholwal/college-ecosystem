@@ -63,7 +63,7 @@ export function ProcessControl({
               onClick={() => setTarget(status)}
               className={cn(
                 status === current &&
-                  "border-primary bg-primary/10 text-primary disabled:opacity-100"
+                  "bg-primary/10 text-primary disabled:opacity-100"
               )}
             >
               {STATUS_COPY[status].label}

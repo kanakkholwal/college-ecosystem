@@ -1,5 +1,49 @@
-import { FilePart, ImagePart, ModelMessage } from "ai";
+import type { FilePart, ImagePart, ModelMessage } from "ai";
+import { isPdfDataUrl } from "./pdf-tables";
 import { courseArraySchema, eventArraySchema } from "./schema";
+
+type DocumentFile = ImagePart | FilePart | string | ArrayBuffer;
+
+// Uploads arrive as data URLs; PDFs must be file parts or the model reads them as images.
+const toPart = (file: DocumentFile): ImagePart | FilePart => {
+  if (typeof file === "string") {
+    return isPdfDataUrl(file)
+      ? { type: "file", data: new URL(file), mediaType: "application/pdf" }
+      : { type: "image", image: new URL(file) };
+  }
+  if (file instanceof ArrayBuffer) return { type: "image", image: file };
+  return file;
+};
+
+const documentMessages = (
+  what: "events" | "courses",
+  files: DocumentFile[]
+): ModelMessage[] => [
+  {
+    role: "user",
+    content: [
+      { type: "text", text: `Extract ${what} from the provided document.` },
+      ...files.map(toPart),
+    ],
+  },
+];
+
+/** Text-only prompt for tables tablextract already pulled out of a PDF. */
+export const tableMessages = (
+  what: string,
+  tablesJson: string
+): ModelMessage[] => [
+  {
+    role: "user",
+    content: [
+      {
+        type: "text",
+        text: `Extract ${what} from these tables, pulled from a PDF as JSON rows (keys are column headers, "section" is the row group):
+${tablesJson}`,
+      },
+    ],
+  },
+];
 
 export const PromptMaps: PromptMapsType = {
   documentToJson: {
@@ -9,36 +53,7 @@ export const PromptMaps: PromptMapsType = {
       schemaName: "events",
       schemaDescription: `Array of events extracted from the document, each event must follow the events schema.`,
       schema: eventArraySchema,
-      mapPromptToMessage: (
-        files: (ImagePart | FilePart | (string | ArrayBuffer))[]
-      ): ModelMessage[] => {
-        return [
-          {
-            role: "user",
-            content: [
-              {
-                type: "text",
-                text: "Extract events from the provided document.",
-              },
-              ...files.map((file) => {
-                if (typeof file === "string" || file instanceof ArrayBuffer) {
-                  return {
-                    type: "image",
-                    image:
-                      typeof file === "string"
-                        ? new URL(file)
-                        : new URL(URL.createObjectURL(new Blob([file]))),
-                  } as ImagePart;
-                } else if ("image" in file) {
-                  return file;
-                } else {
-                  return file;
-                }
-              }),
-            ],
-          },
-        ];
-      },
+      mapPromptToMessage: (files) => documentMessages("events", files),
     },
     courses: {
       system: `You are an advanced ocr AI that can extract courses from a document.
@@ -46,36 +61,7 @@ export const PromptMaps: PromptMapsType = {
       schemaName: "courses",
       schemaDescription: `Array of courses extracted from the document, each course must follow the course schema.`,
       schema: courseArraySchema,
-      mapPromptToMessage: (
-        files: (ImagePart | FilePart | (string | ArrayBuffer))[]
-      ): ModelMessage[] => {
-        return [
-          {
-            role: "user",
-            content: [
-              {
-                type: "text",
-                text: "Extract events from the provided document.",
-              },
-              ...files.map((file) => {
-                if (typeof file === "string" || file instanceof ArrayBuffer) {
-                  return {
-                    type: "image",
-                    image:
-                      typeof file === "string"
-                        ? new URL(file)
-                        : new URL(URL.createObjectURL(new Blob([file]))),
-                  } as ImagePart;
-                } else if ("image" in file) {
-                  return file;
-                } else {
-                  return file;
-                }
-              }),
-            ],
-          },
-        ];
-      },
+      mapPromptToMessage: (files) => documentMessages("courses", files),
     },
   },
 } as const;
@@ -84,9 +70,7 @@ export type documentToJsonType = {
   schemaName: string;
   schemaDescription: string;
   schema: typeof eventArraySchema | typeof courseArraySchema;
-  mapPromptToMessage: (
-    files: (ImagePart | FilePart | (string | ArrayBuffer))[]
-  ) => ModelMessage[];
+  mapPromptToMessage: (files: DocumentFile[]) => ModelMessage[];
 };
 export type PromptMapsType = {
   documentToJson: Record<string, documentToJsonType>;

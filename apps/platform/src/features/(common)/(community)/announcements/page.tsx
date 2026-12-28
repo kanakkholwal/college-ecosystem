@@ -8,19 +8,11 @@ import { ErrorBoundaryWithSuspense } from "@/components/utils/error-boundary";
 import { ButtonLink } from "@/components/utils/link";
 import { cn } from "@/lib/utils";
 import { Check, Plus, TriangleAlert } from "lucide-react";
-import type { Metadata } from "~/lib/seo";
 import { Link } from "~/lib/router";
 import { getAnnouncements } from "~/actions/common.announcement";
 import { getSessionFn } from "~/lib/session";
 import { RELATED_FOR_TYPES } from "~/constants/common.announcement";
 import { useServerData } from "~/lib/query";
-
-export const metadata: Metadata = {
-  title: "Announcements",
-  description: "Campus news, updates and notices posted by students and staff.",
-  alternates: { canonical: "/announcements" },
-};
-
 type Category = (typeof RELATED_FOR_TYPES)[number];
 
 const isCategory = (value?: string): value is Category =>

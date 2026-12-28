@@ -162,7 +162,7 @@ export function AttendanceBoard({
         <ul className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @5xl:grid-cols-3">
           {standings.map(({ subject, standing }) => (
             <li key={subject.id}>
-              <article className="flex h-full flex-col gap-4 rounded-2xl border border-border bg-card p-5 dark:bg-background">
+              <article className="flex h-full flex-col gap-4 rounded-2xl bg-card p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h3 className="truncate text-body-lg font-medium text-foreground">

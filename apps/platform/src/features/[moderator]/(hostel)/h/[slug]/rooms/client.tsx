@@ -14,7 +14,6 @@ import { useRouter } from "~/lib/router";
 import { useId, useState } from "react";
 import toast from "@/lib/toast";
 import { readSheet as readXlsxFile } from "read-excel-file/browser";
-import wordsToNumbers from "words-to-numbers";
 import BaseSearchBox from "@/components/application/base-search";
 import type { FilterOption } from "@/components/application/filter-panel";
 import { TableFrame, Td, Th } from "@/components/application/hostel/ui";
@@ -117,6 +116,23 @@ type ParsedRoom = {
   problem: string | null;
 };
 
+// Sheets spell capacity as a word ("triple", "four seater"); rooms never exceed ten beds.
+const CAPACITY_WORDS: Record<string, number> = {
+  single: 1,
+  one: 1,
+  double: 2,
+  two: 2,
+  triple: 3,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+};
+
 function parseCapacity(raw: unknown): number | null {
   if (typeof raw === "number") return raw;
   const text = String(raw ?? "")
@@ -126,10 +142,7 @@ function parseCapacity(raw: unknown): number | null {
   const first = text.split(/\s+/)[0];
   const asNumber = Number(first);
   if (Number.isFinite(asNumber)) return asNumber;
-  const words: Record<string, number> = { single: 1, double: 2, triple: 3 };
-  if (words[first]) return words[first];
-  const converted = wordsToNumbers(first);
-  return typeof converted === "number" ? converted : null;
+  return CAPACITY_WORDS[first] ?? null;
 }
 
 export function ImportRooms({ hostelId }: { hostelId: string }) {
@@ -230,7 +243,7 @@ export function ImportRooms({ hostelId }: { hostelId: string }) {
   return (
     <section
       aria-labelledby="room-import-heading"
-      className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 dark:bg-background"
+      className="flex flex-col gap-5 rounded-2xl bg-card p-5"
     >
       <div className="space-y-1">
         <h2
@@ -248,9 +261,9 @@ export function ImportRooms({ hostelId }: { hostelId: string }) {
       {step === 1 && (
         <label
           htmlFor={fileId}
-          className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-border-strong px-4 py-10 text-center transition-colors duration-150 hover:bg-muted has-focus-visible:ring-2 has-focus-visible:ring-ring"
+          className="flex cursor-pointer flex-col items-center gap-2 rounded-xl bg-background px-4 py-10 text-center shadow-(--surface-shadow) transition-colors duration-150 hover:bg-foreground/[0.04] has-focus-visible:ring-2 has-focus-visible:ring-ring dark:bg-popover"
         >
-          <span className="flex size-10 items-center justify-center rounded-lg border border-border text-muted-foreground">
+          <span className="flex size-10 items-center justify-center rounded-lg bg-muted text-muted-foreground">
             <FileSpreadsheet className="size-5" aria-hidden="true" />
           </span>
           <span className="text-body font-medium text-foreground">
