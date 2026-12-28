@@ -1,10 +1,6 @@
-export const EMAIL_PROVIDERS = [
-  "mail-server",
-  "smtp",
-  "resend",
-  "brevo",
-  "console",
-] as const;
+import { serverFetch } from "~/lib/fetch-server";
+
+export const EMAIL_PROVIDERS = ["server", "mail-server", "console"] as const;
 export type EmailProvider = (typeof EMAIL_PROVIDERS)[number];
 
 function requireEnv(name: string): string {
@@ -58,66 +54,36 @@ type SMTPOptions = {
   auth?: { user: string; pass: string | undefined };
 };
 
-/** Resend's HTTP API: plain fetch, so it works on Workers. */
-function resendTransport(apiKey: string): Transport {
+/**
+ * apps/server delivers over SMTP with the mail credentials, so they live only on that Worker.
+ * The platform still renders every template; the server just sends the result.
+ */
+function serverTransport(): Transport {
   return {
     async sendMail(message) {
-      const res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: message.from,
-          to: Array.isArray(message.to) ? message.to : [message.to],
-          bcc: message.bcc,
-          reply_to: message.replyTo,
-          subject: message.subject,
-          html: message.html,
-          text: message.text,
-          headers: message.headers,
-        }),
-      });
-      if (!res.ok) {
-        throw new Error(`[email:resend] ${res.status} ${await res.text()}`);
+      const { data, error } = await serverFetch<{
+        data: { rejected: string[] } | null;
+      }>("/api/mail/send", { method: "POST", body: message });
+      if (error) {
+        const said = typeof error.message === "string" ? error.message : "";
+        throw new Error(`[email:server] ${error.status ?? ""} ${said}`.trim());
       }
-      return { rejected: [] };
+      return { rejected: data?.data?.rejected ?? [] };
     },
   };
 }
 
 const transports: Record<EmailProvider, () => Promise<Transport>> = {
-  // Same env and defaults as apps/mail-server, so its existing config works unchanged.
+  server: async () => serverTransport(),
+  // Direct SMTP for local dev, with the same Brevo login apps/server uses in production.
   "mail-server": () =>
     smtp({
-      host: process.env.SMTP_HOST || "smtp-relay.brevo.com",
+      host: process.env.SMTP_HOST || "smtp-relay.sendinblue.com",
       port: 587,
       secure: false,
       auth: {
         user: requireEnv("MAIL_EMAIL"),
         pass: requireEnv("MAIL_PASSWORD"),
-      },
-    }),
-  smtp: () =>
-    smtp({
-      host: requireEnv("SMTP_HOST"),
-      port: Number(process.env.SMTP_PORT || 587),
-      secure: process.env.SMTP_SECURE === "true",
-      // Local catchers like Mailpit take no credentials.
-      auth: process.env.SMTP_USER
-        ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD }
-        : undefined,
-    }),
-  resend: async () => resendTransport(requireEnv("RESEND_API_KEY")),
-  brevo: () =>
-    smtp({
-      host: "smtp-relay.brevo.com",
-      port: 587,
-      secure: false,
-      auth: {
-        user: requireEnv("BREVO_SMTP_LOGIN"),
-        pass: requireEnv("BREVO_SMTP_KEY"),
       },
     }),
   console: async () => ({ sendMail: async () => ({ rejected: [] }) }),
@@ -130,17 +96,10 @@ function isEmailProvider(value: string): value is EmailProvider {
 export function resolveEmailProvider(): EmailProvider {
   const configured = process.env.EMAIL_PROVIDER?.trim().toLowerCase();
   if (!configured) {
-    // Resend first: plain HTTPS, so it needs nothing from the Workers socket layer that SMTP does.
-    if (process.env.RESEND_API_KEY) return "resend";
+    // Production mail goes through apps/server; local dev uses SMTP when configured, else the console.
+    if (process.env.NODE_ENV === "production") return "server";
     if (process.env.MAIL_EMAIL && process.env.MAIL_PASSWORD)
       return "mail-server";
-    if (process.env.BREVO_SMTP_LOGIN && process.env.BREVO_SMTP_KEY)
-      return "brevo";
-    if (process.env.NODE_ENV === "production") {
-      throw new Error(
-        "[email] Set RESEND_API_KEY, MAIL_EMAIL and MAIL_PASSWORD, or EMAIL_PROVIDER"
-      );
-    }
     return "console";
   }
   if (!isEmailProvider(configured)) {

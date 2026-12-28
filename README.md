@@ -59,8 +59,7 @@ A Bun workspace orchestrated with Turborepo:
 | App | What it does | Stack |
 | --- | --- | --- |
 | [`apps/platform`](apps/platform) | The web app at [app.nith.eu.org](https://app.nith.eu.org): every page, dashboard and API route | TanStack Start, React 19, Tailwind CSS 4, [baby-ui](https://baby-ui.nexonauts.com), Drizzle ORM, Better Auth |
-| [`apps/server`](apps/server) | Result scraping from the college results site: single lookups, and bulk jobs on a queue that survive restarts | Hono on Cloudflare Workers (built with the `cf` CLI), Cloudflare Queues, Drizzle ORM |
-| [`apps/mail-server`](apps/mail-server) | Transactional email (verification, password reset, notifications) | Next.js, React Email, Nodemailer |
+| [`apps/server`](apps/server) | Result scraping (single lookups, and bulk jobs on a queue that survive restarts) and email delivery over Brevo SMTP | Hono on Cloudflare Workers (built with the `cf` CLI), Cloudflare Queues, Drizzle ORM, Nodemailer |
 | [`apps/go-server`](apps/go-server) | Experimental Go service, not deployed by CI | Go, Fiber |
 
 All data lives in **one PostgreSQL database** on [Neon](https://neon.com).
@@ -74,11 +73,11 @@ graph LR
     Browser["Browser"] --> Platform["Platform<br/>(TanStack Start)"]
     Platform --> Postgres[("PostgreSQL<br/>(Neon)")]
     Platform --> Server["Scraper Worker<br/>(Hono)"]
-    Platform --> Mail["Mail server"]
     Server --> Queue[["Cloudflare Queue"]]
     Queue --> Server
     Server --> Postgres
     Server --> Results["College results site"]
+    Server --> SMTP["Brevo SMTP"]
     Platform -. stats .-> GA["Google Analytics"]
     Platform -. stats .-> GitHub["GitHub API"]
 ```
@@ -87,8 +86,7 @@ graph LR
 college-ecosystem/
 ├── apps/
 │   ├── platform/        # Web app: src/ (routes, features, actions, db), @/ (components)
-│   ├── server/          # Result scraping Worker (Hono + Queues)
-│   ├── mail-server/     # Email service and templates
+│   ├── server/          # Scraping and mail Worker (Hono + Queues)
 │   └── go-server/       # Experimental Go service
 ├── .github/workflows/   # Cloudflare deploys and the daily purge
 ├── docker-compose.yml   # Local full stack with Postgres
@@ -139,7 +137,7 @@ cd ../..
 bun run dev:platform   # http://localhost:3000
 ```
 
-Other apps: `bun run dev:server` (the scraper Worker under `cf dev`) and `bun run dev:mail` (port 3001).
+Other apps: `bun run dev:server` (the server Worker under `cf dev`).
 
 ### Full stack with Docker
 
@@ -148,7 +146,7 @@ cp .env.example .env   # fill in the values
 docker compose up --build
 ```
 
-This starts the platform (3000), the mail server (3001) and Postgres (5432). The scraper is a Cloudflare Worker, so it runs outside Compose, and the platform and the Worker must use the same database:
+This starts the platform (3000) and Postgres (5432). The scraper is a Cloudflare Worker, so it runs outside Compose, and the platform and the Worker must use the same database:
 
 - **Worker on the host:** create `apps/server/.dev.vars` with `DATABASE_URL` (the Compose Postgres at `localhost:5432`) and the same `SERVER_IDENTITY` as `.env`, then run `cd apps/server && bunx cf dev --host 0.0.0.0 --port 8787` so the container can reach it. Bind to all interfaces only on a trusted network.
 - **Deployed Worker:** set `BASE_SERVER_URL` to its URL and `DATABASE_URL` in `.env` to the database the Worker writes to.

@@ -5,14 +5,7 @@ import {
   getResultHeaders,
   getStudentInfoFromRollNo,
 } from "./result_utils";
-
-/**
- * Fetches the result data from the NITH results page for a given roll number.
- * @param url - The URL to fetch the result from.
- * @param RollNo - The roll number of the student.
- * @param headers - The headers required for the request.
- * @returns A promise that resolves to a tuple containing the result data and a message.
- */
+import { ScrapeError, type ScrapeErrorCode } from "./scrape-error";
 
 // The college site sometimes hangs; a stuck fetch would hold a queue consumer until its 15 min limit.
 export const FETCH_TIMEOUT_MS = 20_000;
@@ -21,7 +14,7 @@ const fetchData = async (
   url: string,
   RollNo: string,
   headers: Record<string, string>
-): Promise<[string | null, string]> => {
+): Promise<string> => {
   const data = `RollNumber=${RollNo}&CSRFToken=${headers.CSRFToken}&RequestVerificationToken=${headers.RequestVerificationToken}&B1=Submit`;
 
   try {
@@ -39,14 +32,15 @@ const fetchData = async (
       },
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
+    // The site answers an unknown roll number with a 200 page, so any other status is the site failing.
     if (response.status !== 200) {
       await response.body?.cancel();
-      return [null, "Invalid Roll No"];
+      throw new ScrapeError("COLLEGE_SITE_DOWN", `HTTP ${response.status}`);
     }
-    return [await response.text(), "successfully fetched"];
+    return await response.text();
   } catch (error) {
-    console.error("Error fetching data:");
-    return Promise.resolve([null, (error as Error).toString()]);
+    if (error instanceof ScrapeError) throw error;
+    throw new ScrapeError("COLLEGE_SITE_DOWN", String(error));
   }
 };
 /**
@@ -66,24 +60,22 @@ const parseResult = async (
     programme: string;
   }
 ): Promise<rawResultType> => {
-  if (!result?.trim()) {
-    console.log("Invalid Roll No");
-    return Promise.reject("Invalid Roll No");
-  }
+  if (!result?.trim()) throw new ScrapeError("RESULT_NOT_FOUND", "empty page");
 
   let document: ReturnType<typeof HTMLParser.parse>;
   try {
     document = HTMLParser.parse(result);
   } catch (err) {
-    console.log("HTML parse error", err);
-    return Promise.reject("Invalid Roll No");
+    throw new ScrapeError(
+      "RESULT_NOT_FOUND",
+      `unparseable page: ${String(err)}`
+    );
   }
 
   // basic structural check
   const allTables = Array.from(document.querySelectorAll("table"));
   if (!document.querySelector("#page-wrap") || allTables.length < 2) {
-    console.log("Invalid Roll No");
-    return Promise.reject("Invalid Roll No");
+    throw new ScrapeError("RESULT_NOT_FOUND");
   }
   console.log("Result is available");
 
@@ -209,100 +201,62 @@ const parseResult = async (
   return student;
 };
 
-/**
- * Scrapes the result for a given roll number.
- * @param rollNo - The roll number of the student.
- * @param dualDegree - Whether to also fetch the dual degree results.
- * @returns A promise that resolves to an object containing the result data or an error message.
- * */
-export async function scrapeResult(rollNo: string): Promise<{
+export type ScrapeOutcome = {
   message: string;
   data: rawResultType | null;
   error?: string | null;
-}> {
-  console.log("Roll No: %s", rollNo);
+  /** Set when there is no result; unset with no data means an internal failure. */
+  code?: ScrapeErrorCode;
+};
 
+/** Appends the Dual Degree semesters; a missing or failing second scheme never fails the main result. */
+async function addDualDegreeSemesters(rollNo: string, student: rawResultType) {
+  if (student.semesters.length <= 6) return;
   try {
-    const data = await getInfoFromRollNo(rollNo, false);
-    console.log("evaluating");
-    const [result, msg] = await fetchData(data.url, rollNo, data.headers);
-    if (result === null) {
-      return Promise.resolve({
-        message: msg,
-        data: null,
-        error: "Invalid Roll No",
+    const dual = await getInfoFromRollNo(rollNo, true);
+    const page = await fetchData(dual.url, rollNo, dual.headers);
+    const studentDual = await parseResult(page, { rollNo, ...dual });
+    for (const semester of studentDual.semesters) {
+      student.semesters.push({
+        ...semester,
+        semester: `${semester.semester}-DD`,
       });
     }
-    console.log("evaluated");
-    const student = await parseResult(result, {
+  } catch (err) {
+    console.warn(
+      "[scrape] dual degree result unavailable",
       rollNo,
-      ...data,
-    });
-    console.log("parsed");
-    // if student is dual degree then we need to fetch the other result
-    if (data.programme === "Dual Degree") {
-      // console.log("Dual Degree result requested, but not implemented yet.");
-      const isEligibleForDualDegree = student.semesters.length > 6;
-      // A missing dual degree scheme must not fail the main result, so header errors are only logged.
-      const dualDegreeData = isEligibleForDualDegree
-        ? await getInfoFromRollNo(rollNo, true).catch((err: unknown) => {
-            console.log({
-              message: String(err),
-              data: null,
-              error: "Result not available for dual degree",
-            });
-            return null;
-          })
-        : null;
-      if (dualDegreeData) {
-        console.log("evaluating dual degree result", dualDegreeData.url);
-        const [dualResult, dualMsg] = await fetchData(
-          dualDegreeData.url,
-          rollNo,
-          dualDegreeData.headers
-        );
-        if (dualResult) {
-          const studentDual = await parseResult(dualResult, {
-            rollNo,
-            ...dualDegreeData,
-          });
-          console.log("parsed dual degree result");
-          // if the dual degree result has only one semester, it means the student is in the first semester of the dual degree
+      String(err)
+    );
+  }
+}
 
-          for (const semester of studentDual.semesters) {
-            student.semesters.push({
-              ...semester,
-              semester: `${semester.semester}-DD`, // Append 'D' to indicate dual degree semester
-            });
-          }
-          console.log(
-            student.semesters.length +
-              " total semesters found in dual degree result"
-          );
-        } else {
-          console.log({
-            message: dualMsg,
-            data: null,
-            error: "Result not available for dual degree",
-          });
-          // If dual degree result is not available, we still return the student data with a message
-        }
-      }
+export async function scrapeResult(rollNo: string): Promise<ScrapeOutcome> {
+  try {
+    const info = await getInfoFromRollNo(rollNo, false);
+    const page = await fetchData(info.url, rollNo, info.headers);
+    const student = await parseResult(page, { rollNo, ...info });
+    if (info.programme === "Dual Degree") {
+      await addDualDegreeSemesters(rollNo, student);
     }
-
-    return Promise.resolve({
+    return {
       message: "Result fetched successfully!",
       data: student,
       error: null,
-    });
+    };
   } catch (err) {
-    console.error("Error in scrapeResult:", err);
-    // If there is an error, return a rejected promise with the error message
-    return Promise.resolve({
-      message: err instanceof Error ? err.message : "Something went wrong",
-      data: null,
-      error: err?.toString(),
-    });
+    if (err instanceof ScrapeError) {
+      console.warn("[scrape]", rollNo, err.code, err.detail ?? "");
+      return {
+        message: err.message,
+        data: null,
+        error: err.message,
+        code: err.code,
+      };
+    }
+    console.error("[scrape] failed", rollNo, err);
+    const message = "Scraping failed on a server error.";
+    return { message, data: null, error: message };
   }
 }
 
@@ -313,22 +267,26 @@ const latestBatchCode = 24; // for 2024 batch
  * Throws when the roll number or its headers can't be resolved, never returning batch 0.
  */
 export async function getInfoFromRollNo(rollNo: string, dualDegree = false) {
-  const { batch, branch, programme } = getStudentInfoFromRollNo(rollNo);
+  let student: ReturnType<typeof getStudentInfoFromRollNo>;
+  try {
+    student = getStudentInfoFromRollNo(rollNo);
+  } catch (err) {
+    throw new ScrapeError("INVALID_ROLL", String(err));
+  }
+  const { batch, branch, programme } = student;
   if (batch === 2000 + latestBatchCode + 2) {
-    // console.log("Results not yet available for the latest batch. falling back to previous batch headers");
-    return {
-      batch,
-      branch,
-      url: "<url>",
-      headers: {
-        Referer: "<Referer>",
-        CSRFToken: "<CSRFToken>",
-        RequestVerificationToken: "<RequestVerificationToken>",
-      },
-      programme,
-    };
+    throw new ScrapeError(
+      "RESULT_NOT_FOUND",
+      "results not published for this batch yet"
+    );
   }
   const headersResponse = await getResultHeaders(rollNo, !dualDegree);
+  if (headersResponse.siteDown) {
+    throw new ScrapeError(
+      "COLLEGE_SITE_DOWN",
+      headersResponse.error ?? "header page"
+    );
+  }
   if (headersResponse.error || !headersResponse.headers) {
     throw new Error(headersResponse.error ?? "Failed to fetch headers");
   }

@@ -131,7 +131,7 @@ export async function guarded<T>(
   }
 }
 
-type HttpFailure = { status?: number; message?: unknown };
+type HttpFailure = { status?: number; message?: unknown; code?: unknown };
 
 /** The error for a non-2xx reply from apps/server; the status tells the admin which side broke. */
 export function upstreamFailure(detail: HttpFailure, fallback: string) {
@@ -140,6 +140,16 @@ export function upstreamFailure(detail: HttpFailure, fallback: string) {
     typeof detail.message === "string" && detail.message
       ? detail.message
       : null;
+  // apps/server names the cause; a down college site is not our results server failing.
+  if (detail.code === "COLLEGE_SITE_DOWN") {
+    return new ReportedError(
+      said ?? "The college results site isn't responding. Try again later.",
+      true
+    );
+  }
+  if (detail.code === "RESULT_NOT_FOUND" || detail.code === "INVALID_ROLL") {
+    return new ReportedError(said ?? fallback);
+  }
   const code = status ? ` (HTTP ${status})` : "";
 
   if (status === 502 || status === 503 || status === 504) {

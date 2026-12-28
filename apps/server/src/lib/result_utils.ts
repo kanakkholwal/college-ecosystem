@@ -160,7 +160,7 @@ const localCache = new Map<string, headerMap>();
 // Concurrent rows of one scheme share a single fetch, so the scheme is scraped and saved once.
 const inFlightHeaders = new Map<string, Promise<headerMap>>();
 
-/** Errors whose message is safe to hand back to the caller. */
+/** The results site failed while serving its form (unreachable, bad status, no tokens). */
 class HeaderError extends Error {}
 
 async function loadHeaders(scheme: string): Promise<headerMap> {
@@ -176,8 +176,12 @@ async function loadHeaders(scheme: string): Promise<headerMap> {
   };
   const response = await fetch(header.Referer, {
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  }).catch((err: unknown) => {
+    throw new HeaderError(`The results site is unreachable: ${String(err)}`);
   });
-  if (!response.ok) throw new HeaderError("The results site is unavailable");
+  if (!response.ok) {
+    throw new HeaderError(`The results site answered HTTP ${response.status}`);
+  }
   const document = HTMLParser.parse(await response.text());
   header.CSRFToken =
     document.querySelector('input[name="CSRFToken"]')?.getAttribute("value") ||
@@ -218,6 +222,8 @@ export async function getResultHeaders(
 ): Promise<{
   headers: headerMap | null;
   error: string | null;
+  /** True when the college site, not the database, failed. */
+  siteDown?: boolean;
 }> {
   if (!isValidRollNumber(rollNo)) {
     return {
@@ -248,6 +254,7 @@ export async function getResultHeaders(
         error instanceof HeaderError
           ? error.message
           : "Failed to fetch headers",
+      siteDown: error instanceof HeaderError,
     };
   }
 }
@@ -267,10 +274,11 @@ export async function scrapeAndSaveResult(rollNo: string) {
         rollNo,
         success: false,
         error: result.error || "Scraping failed",
+        code: result.code,
       };
     }
     await saveScrapedResult(result.data);
-    return { rollNo, success: true, error: null };
+    return { rollNo, success: true, error: null, code: undefined };
   } catch (e) {
     if (e instanceof Error) {
       console.error(e.message);
@@ -279,6 +287,7 @@ export async function scrapeAndSaveResult(rollNo: string) {
       rollNo,
       success: false,
       error: e instanceof Error ? e.message : "Unknown error",
+      code: undefined,
     };
   }
 }

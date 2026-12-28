@@ -9,7 +9,6 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { useRef, useState } from "react";
-import { toast } from "@/components/ui/toast";
 import { EmptyNote } from "@/components/application/dashboard/primitives";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,6 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import type { AbNormalResult } from "~/lib/server-apis/types";
 import {
@@ -270,9 +270,7 @@ export function FlaggedRecords({ records }: { records: AbNormalResult[] }) {
                   {record.name}
                 </button>
                 <p className="flex flex-wrap gap-x-3 text-caption text-muted-foreground">
-                  <span className="text-foreground">
-                    {record.rollNo}
-                  </span>
+                  <span className="text-foreground">{record.rollNo}</span>
                   <span>
                     {record.programme}, batch {record.batch}
                   </span>

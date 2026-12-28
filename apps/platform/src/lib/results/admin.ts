@@ -5,8 +5,8 @@ import { db } from "~/db/connect";
 import { type RESULT_GENDERS, results, semesterArraySchema } from "~/db/schema";
 import { cacheDel } from "~/lib/cache";
 import { serverFetch } from "~/lib/fetch-server";
-import { type ResultTypeWithId, toResultRecord } from "./record";
 import type { RawResultType } from "~/types/result";
+import { type ResultTypeWithId, toResultRecord } from "./record";
 
 type Gender = (typeof RESULT_GENDERS)[number];
 
@@ -27,11 +27,15 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // --- Scraping (apps/server keeps the parser) ---
 
-/** A scrape that apps/server answered but couldn't complete; `status` is set for non-2xx replies. */
+/**
+ * A scrape that apps/server answered but couldn't complete; `status` is set for non-2xx replies and
+ * `code` says why (COLLEGE_SITE_DOWN, RESULT_NOT_FOUND, INVALID_ROLL).
+ */
 export class ScrapeFailure extends Error {
   constructor(
     message: string,
-    readonly status?: number
+    readonly status?: number,
+    readonly code?: string
   ) {
     super(message);
     this.name = "ScrapeFailure";
@@ -42,6 +46,7 @@ type ScrapeReply = {
   message?: string;
   data: RawResultType | null;
   error?: string | null;
+  code?: string;
 };
 
 export async function scrapeFromSite(rollNo: string): Promise<RawResultType> {
@@ -50,14 +55,20 @@ export async function scrapeFromSite(rollNo: string): Promise<RawResultType> {
     { method: "POST", params: { rollNo } }
   );
   if (error) {
+    const { code } = error as { code?: unknown };
     throw new ScrapeFailure(
       (typeof error.message === "string" && error.message) ||
         "Failed to fetch result",
-      error.status
+      error.status,
+      typeof code === "string" ? code : undefined
     );
   }
   if (!data?.data || data.error) {
-    throw new ScrapeFailure(data?.error || data?.message || "Scraping failed");
+    throw new ScrapeFailure(
+      data?.error || data?.message || "Scraping failed",
+      undefined,
+      data?.code
+    );
   }
   return data.data;
 }

@@ -20,6 +20,7 @@
     "drizzle-orm": "^0.45.4",
     "hono": "^5.0.6",
     "node-html-parser": "^9.0.24",
+    "nodemailer": "^10.6.11",
     "zod": "^4.6.7"
   },
   "devDependencies": {

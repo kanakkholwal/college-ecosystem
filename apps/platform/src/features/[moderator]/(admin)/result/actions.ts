@@ -11,6 +11,7 @@ import {
   bulkRefreshResults,
   deleteResults,
   ScrapeFailure,
+  scrapeFromSite,
   updateResultFromSite,
 } from "~/lib/results/admin";
 import {
@@ -20,10 +21,9 @@ import {
   findAbnormalResults,
 } from "~/lib/results/ranking";
 import type { ResultTypeWithId } from "~/lib/results/record";
-import serverApis from "~/lib/server-apis/server";
 import type { rawResultSchemaType } from "~/lib/server-apis/types";
 import { appConfig } from "~/project.config";
-import { guarded, ReportedError, unwrap, upstreamFailure } from "./guard";
+import { guarded, ReportedError, upstreamFailure } from "./guard";
 import {
   academicYearLabel,
   parseRecipients,
@@ -137,7 +137,7 @@ async function scrapeStep<T>(fn: () => Promise<T>, fallback: string) {
   } catch (err) {
     if (err instanceof ScrapeFailure) {
       throw upstreamFailure(
-        { status: err.status ?? 500, message: err.message },
+        { status: err.status ?? 500, message: err.message, code: err.code },
         fallback
       );
     }
@@ -191,10 +191,11 @@ const previewResultFromSiteServerFn = createServerFn({ method: "POST" })
   .validator((args: unknown) => args as [string])
   .handler(async ({ data: [rollNo] }) => {
     return guarded("The college site didn't return a result", async () => {
-      const res = await serverApis.results.getResultByRollNoFromSite(
-        normaliseRollNo(rollNo)
+      const raw = await scrapeStep(
+        () => scrapeFromSite(normaliseRollNo(rollNo)),
+        "The college site didn't return a result"
       );
-      return summarise(unwrap(res, "The college site didn't return a result"));
+      return summarise(raw);
     });
   });
 

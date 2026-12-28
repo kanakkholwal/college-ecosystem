@@ -1,5 +1,0 @@
-.env
-.next
-node_modules
-.vercel
-next-env.d.ts

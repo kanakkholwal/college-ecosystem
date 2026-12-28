@@ -2,8 +2,8 @@
 
 import { CheckCircle2, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
-import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import {
   type RankJobSummary,

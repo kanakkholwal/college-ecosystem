@@ -8,6 +8,7 @@ import { db } from "./db";
 import { scrapeTaskItems, scrapeTasks } from "./db/schema";
 import type { ScrapeMessage } from "./env";
 import { getListOfRollNos, scrapeAndSaveResult } from "./lib/result_utils";
+import { ScrapeError } from "./lib/scrape-error";
 
 const ITEM_INSERT_CHUNK = 1000;
 const SEND_BATCH_MAX = 100;
@@ -275,7 +276,12 @@ export async function consumeMessage({
     .orderBy(asc(scrapeTaskItems.position));
 
   for (const { rollNo } of pending) {
-    await recordOutcome(taskKey, rollNo, await scrapeAndSaveResult(rollNo));
+    const outcome = await scrapeAndSaveResult(rollNo);
+    // Not the roll's fault: leave it queued and let the queue retry the message later.
+    if (outcome.code === "COLLEGE_SITE_DOWN") {
+      throw new ScrapeError("COLLEGE_SITE_DOWN", outcome.error ?? undefined);
+    }
+    await recordOutcome(taskKey, rollNo, outcome);
   }
   await finishIfDrained(taskKey, runId);
 }

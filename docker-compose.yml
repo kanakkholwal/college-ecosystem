@@ -24,7 +24,7 @@ services:
       - EMAIL_PROVIDER=${EMAIL_PROVIDER:-console}
       - MAIL_EMAIL=${MAIL_EMAIL}
       - MAIL_PASSWORD=${MAIL_PASSWORD}
-      - SMTP_HOST=${SMTP_HOST}
+      - SMTP_HOST=${SMTP_HOST:-smtp-relay.sendinblue.com}
       - GOOGLE_GENERATIVE_AI_API_KEY=${GOOGLE_GENERATIVE_AI_API_KEY}
       - CRON_SECRET=${CRON_SECRET}
       - GA_SERVICE_ACCOUNT_KEY=${GA_SERVICE_ACCOUNT_KEY}
@@ -42,24 +42,6 @@ services:
     networks:
       - ecosystem-network
 
-  mail-server:
-    build:
-      context: .
-      dockerfile: apps/mail-server/Dockerfile
-    ports:
-      - "3001:3000"
-    environment:
-      - NODE_ENV=production
-      - SERVER_IDENTITY=${MAIL_SERVER_IDENTITY}
-      - SMTP_HOST=${SMTP_HOST}
-      - MAIL_EMAIL=${MAIL_EMAIL}
-      - MAIL_PASSWORD=${MAIL_PASSWORD}
-    deploy:
-      resources:
-        limits:
-          memory: 256M
-    networks:
-      - ecosystem-network
 
   postgres:
     image: postgres:17-alpine

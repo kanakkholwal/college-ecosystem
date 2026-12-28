@@ -3,6 +3,7 @@ import { DashboardRoot } from "@/components/application/dashboard/primitives";
 import { HeaderBar } from "@/components/common/header-bar";
 import { ButtonLink } from "@/components/utils/link";
 import { FreshersImporter } from "./importer";
+
 type PageProps = { params: { moderator: string } };
 
 export default function ImportFreshersPage({ params }: PageProps) {

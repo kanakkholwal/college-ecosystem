@@ -15,6 +15,8 @@ export default defineConfig({
     // Required keys only (a deploy fails without them). A deploy replaces plain values with these;
     // optional secrets live on the Worker and are listed in src/types/global-env.ts.
     env: {
+      // Read at runtime (email provider, auth origins); Vite does not bake it into the server build.
+      NODE_ENV: bindings.text("production"),
       BETTER_AUTH_URL: bindings.text("https://app.nith.eu.org"),
       BASE_SERVER_URL: bindings.secret(),
       GA_PROPERTY_ID: bindings.text("381127908"),

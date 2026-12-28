@@ -18,10 +18,6 @@
     "build:platform": "turbo run build --filter=platform",
     "start:platform": "turbo run start --filter=platform",
     "lint:platform": "turbo run lint --filter=platform",
-    "dev:mail": "turbo run dev --filter=mail-server",
-    "build:mail": "turbo run build --filter=mail-server",
-    "start:mail": "turbo run start --filter=mail-server",
-    "lint:mail": "turbo run lint --filter=mail-server",
     "check": "biome check .",
     "check:fix": "biome check --write ."
   },
