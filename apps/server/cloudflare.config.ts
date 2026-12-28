@@ -12,8 +12,7 @@ export default defineConfig({
     compatibilityDate: "2026-12-01",
     entrypoint,
     observability: { enabled: true },
-    domains: ["server.nith.eu.org"],
-    // Kept on next to the custom domain: the platform can always fall back to workers.dev.
+    // Kept on next to the route: the platform can always fall back to workers.dev.
     workersDev: true,
     env: {
       DATABASE_URL: bindings.secret(),
@@ -24,6 +23,8 @@ export default defineConfig({
       SCRAPE_QUEUE: bindings.queue<ScrapeMessage>({ name: SCRAPE_QUEUE }),
     },
     triggers: [
+      // Trial: the zone is on the main account; a route names it explicitly (domains cannot).
+      triggers.fetch({ pattern: "server.nith.eu.org/*", zone: "nith.eu.org" }),
       triggers.queue({
         name: SCRAPE_QUEUE,
         maxBatchSize: 1,
