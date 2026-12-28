@@ -40,15 +40,16 @@ jobs:
         working-directory: .
         run: bun install --frozen-lockfile --filter platform
 
-      # .cloudflare/types is generated from cloudflare.config.ts, so it is built here, not committed.
-      - name: Typecheck
-        run: bun run typecheck:cf
-
       # NEXT_PUBLIC_* values are inlined into the client bundle, so they are needed at build time.
       - name: Build
         run: bunx cf build
         env:
           NEXT_PUBLIC_BASE_SERVER_URL: ${{ vars.NEXT_PUBLIC_BASE_SERVER_URL }}
+
+      # After the build: the router plugin writes src/routeTree.gen.ts during it, and
+      # .cloudflare/types comes from cloudflare.config.ts; neither is committed.
+      - name: Typecheck
+        run: bun run typecheck:cf
 
       - name: Check the deploy
         if: github.ref != 'refs/heads/main'
