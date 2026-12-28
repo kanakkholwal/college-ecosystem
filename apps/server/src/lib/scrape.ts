@@ -260,8 +260,6 @@ export async function scrapeResult(rollNo: string): Promise<ScrapeOutcome> {
   }
 }
 
-const latestBatchCode = 24; // for 2024 batch
-
 /**
  * Batch, branch, result URL and headers for the roll number.
  * Throws when the roll number or its headers can't be resolved, never returning batch 0.
@@ -274,13 +272,15 @@ export async function getInfoFromRollNo(rollNo: string, dualDegree = false) {
     throw new ScrapeError("INVALID_ROLL", String(err));
   }
   const { batch, branch, programme } = student;
-  if (batch === 2000 + latestBatchCode + 2) {
+  // A new batch needs no code change: its scheme's form is fetched and stored on first use, and
+  // until the site publishes that scheme the roll reads as "no result" rather than "site down".
+  const headersResponse = await getResultHeaders(rollNo, !dualDegree);
+  if (headersResponse.notPublished) {
     throw new ScrapeError(
       "RESULT_NOT_FOUND",
-      "results not published for this batch yet"
+      `results not published for batch ${batch}`
     );
   }
-  const headersResponse = await getResultHeaders(rollNo, !dualDegree);
   if (headersResponse.siteDown) {
     throw new ScrapeError(
       "COLLEGE_SITE_DOWN",

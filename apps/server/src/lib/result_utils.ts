@@ -163,9 +163,20 @@ const inFlightHeaders = new Map<string, Promise<headerMap>>();
 /** The results site failed while serving its form (unreachable, bad status, no tokens). */
 class HeaderError extends Error {}
 
+/** The site is up but has no folder for this scheme yet: a new batch before its first results. */
+class SchemeNotPublishedError extends Error {}
+
+// Remembers unpublished schemes per isolate, so a bulk run before results are out does not fetch
+// the missing form page once per roll number.
+const UNPUBLISHED_TTL_MS = 10 * 60_000;
+const unpublished = new Map<string, number>();
+
 async function loadHeaders(scheme: string): Promise<headerMap> {
   const existingHeader = await findHeaderScheme(scheme);
   if (existingHeader) return existingHeader;
+  if ((unpublished.get(scheme) ?? 0) > Date.now()) {
+    throw new SchemeNotPublishedError(scheme);
+  }
 
   const header = {
     url: `http://results.nith.ac.in/${scheme}/studentresult/result.asp`,
@@ -179,6 +190,11 @@ async function loadHeaders(scheme: string): Promise<headerMap> {
   }).catch((err: unknown) => {
     throw new HeaderError(`The results site is unreachable: ${String(err)}`);
   });
+  if (response.status === 404) {
+    await response.body?.cancel();
+    unpublished.set(scheme, Date.now() + UNPUBLISHED_TTL_MS);
+    throw new SchemeNotPublishedError(scheme);
+  }
   if (!response.ok) {
     throw new HeaderError(`The results site answered HTTP ${response.status}`);
   }
@@ -224,6 +240,8 @@ export async function getResultHeaders(
   error: string | null;
   /** True when the college site, not the database, failed. */
   siteDown?: boolean;
+  /** True when the site has no results folder for this batch yet. */
+  notPublished?: boolean;
 }> {
   if (!isValidRollNumber(rollNo)) {
     return {
@@ -255,6 +273,7 @@ export async function getResultHeaders(
           ? error.message
           : "Failed to fetch headers",
       siteDown: error instanceof HeaderError,
+      notPublished: error instanceof SchemeNotPublishedError,
     };
   }
 }
