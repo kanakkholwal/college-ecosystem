@@ -1,4 +1,5 @@
 import { ArrowRight, TriangleAlert } from "lucide-react";
+import { ReportProblemButton } from "@/components/common/feedback/report-problem-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { Link } from "~/lib/router";
@@ -193,6 +194,11 @@ export function SectionError({ what }: { what: string }) {
         <p className="text-body text-muted-foreground">
           The rest of the dashboard still works. Refresh the page to try again.
         </p>
+        <ReportProblemButton
+          code={`section: ${what}`}
+          size="sm"
+          className="-ml-3 mt-2"
+        />
       </div>
     </div>
   );

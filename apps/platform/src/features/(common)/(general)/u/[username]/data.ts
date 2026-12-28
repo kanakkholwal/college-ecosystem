@@ -1,21 +1,25 @@
 import { createServerFn } from "@tanstack/react-start";
-import { eq, or } from "drizzle-orm";
+import { and, count, desc, eq, inArray, or } from "drizzle-orm";
 import { getSession } from "~/auth/server";
 import { getAcademicYear, isValidRollNumber } from "~/constants";
 import { toHostelId } from "~/constants/hostel_n_outpass";
-import { db } from "~/db/connect";
-import { users } from "~/db/schema/auth-schema";
-import dbConnect from "~/lib/dbConnect";
-import Announcement, {
+import {
   type AnnouncementTypeWithId,
-} from "~/models/announcement";
-import CommunityPost, {
-  type CommunityPostTypeWithId,
-} from "~/models/community";
-import { HostelModel } from "~/models/hostel_n_outpass";
-import Poll, { type PollType } from "~/models/poll";
-import ResultModel from "~/models/result";
-import { serialize } from "~/utils/serialize";
+  liveAnnouncement,
+  postListColumns,
+  readablePoll,
+  toPollsWithVotes,
+  toPostsWithReactions,
+} from "~/actions/content.rows";
+import { db } from "~/db/connect";
+import {
+  announcements,
+  communityPosts,
+  hostels,
+  polls,
+  results,
+} from "~/db/schema";
+import { users } from "~/db/schema/auth-schema";
 
 export const PROFILE_TABS = [
   { value: "posts", label: "Posts" },
@@ -157,10 +161,11 @@ const getPrivateDetailsServerFn = createServerFn({ method: "POST" })
     const hostelId = toHostelId(row.hostelId);
     if (hostelId) {
       try {
-        await dbConnect();
-        const doc = await HostelModel.findById(hostelId)
-          .select("name")
-          .lean<{ name: string }>();
+        const [doc] = await db
+          .select({ name: hostels.name })
+          .from(hostels)
+          .where(eq(hostels.id, hostelId))
+          .limit(1);
         hostel = doc?.name ?? null;
       } catch (err) {
         console.error("[profile] hostel lookup failed", err);
@@ -185,12 +190,16 @@ const getResultRollNoServerFn = createServerFn({ method: "POST" })
   .handler(async ({ data: [username] }) => {
     if (!isValidRollNumber(username)) return null;
     try {
-      await dbConnect();
-      const doc = await ResultModel.findOne({
-        rollNo: { $in: [username.toLowerCase(), username.toUpperCase()] },
-      })
-        .select("rollNo")
-        .lean<{ rollNo: string }>();
+      const [doc] = await db
+        .select({ rollNo: results.rollNo })
+        .from(results)
+        .where(
+          inArray(results.rollNo, [
+            username.toLowerCase(),
+            username.toUpperCase(),
+          ])
+        )
+        .limit(1);
       return doc?.rollNo ?? null;
     } catch (err) {
       console.error("[profile] result lookup failed", err);
@@ -203,36 +212,39 @@ export const getResultRollNo = async (username: string) => {
   return result;
 };
 
-const liveAnnouncements = (userId: string) => ({
-  "createdBy.id": userId,
-  // The TTL index sweeps about once a minute, so expired rows can linger.
-  expiresAt: { $not: { $lte: new Date() } },
-});
+const liveAnnouncements = (userId: string) =>
+  and(eq(announcements.createdById, userId), liveAnnouncement);
 
 /** Per-tab totals; a null entry means that count could not be read. */
 const getActivityCountsServerFn = createServerFn({ method: "POST" })
   .validator((args: [Profile]) => args)
   .handler(
     async ({ data: [profile] }): Promise<Record<ProfileTab, number | null>> => {
-      const unknown = { posts: null, polls: null, announcements: null };
-      try {
-        await dbConnect();
-      } catch (err) {
-        console.error("[profile] activity counts failed", err);
-        return unknown;
-      }
-      const [posts, polls, announcements] = await Promise.allSettled([
-        CommunityPost.countDocuments({ "author.id": profile.id }),
-        // Polls store the author's username, not their id.
-        Poll.countDocuments({ createdBy: profile.username }),
-        Announcement.countDocuments(liveAnnouncements(profile.id)),
-      ]);
-      const value = (r: PromiseSettledResult<number>) =>
-        r.status === "fulfilled" ? r.value : null;
+      const [postCount, pollCount, announcementCount] =
+        await Promise.allSettled([
+          db
+            .select({ total: count() })
+            .from(communityPosts)
+            .where(eq(communityPosts.authorId, profile.id)),
+          // Polls store the author's username, not their id.
+          db
+            .select({ total: count() })
+            .from(polls)
+            .where(and(eq(polls.createdBy, profile.username), readablePoll)),
+          db
+            .select({ total: count() })
+            .from(announcements)
+            .where(liveAnnouncements(profile.id)),
+        ]);
+      const value = (r: PromiseSettledResult<{ total: number }[]>) => {
+        if (r.status === "fulfilled") return r.value[0]?.total ?? 0;
+        console.error("[profile] activity count failed", r.reason);
+        return null;
+      };
       return {
-        posts: value(posts),
-        polls: value(polls),
-        announcements: value(announcements),
+        posts: value(postCount),
+        polls: value(pollCount),
+        announcements: value(announcementCount),
       };
     }
   );
@@ -247,14 +259,14 @@ const skip = (tab: ProfileTab, page: number) => (page - 1) * PAGE_SIZE[tab];
 const getUserPostsServerFn = createServerFn({ method: "POST" })
   .validator((args: [string, number]) => args)
   .handler(async ({ data: [userId, page] }) => {
-    await dbConnect();
-    const posts = await CommunityPost.find({ "author.id": userId })
-      .sort({ createdAt: -1 })
-      .skip(skip("posts", page))
-      .limit(PAGE_SIZE.posts)
-      .select("-content_json")
-      .lean();
-    return serialize<CommunityPostTypeWithId[]>(posts);
+    const rows = await db
+      .select(postListColumns)
+      .from(communityPosts)
+      .where(eq(communityPosts.authorId, userId))
+      .orderBy(desc(communityPosts.createdAt))
+      .offset(skip("posts", page))
+      .limit(PAGE_SIZE.posts);
+    return toPostsWithReactions(rows);
   });
 
 export const getUserPosts = async (userId: string, page: number) => {
@@ -265,13 +277,14 @@ export const getUserPosts = async (userId: string, page: number) => {
 const getUserPollsServerFn = createServerFn({ method: "POST" })
   .validator((args: [string, number]) => args)
   .handler(async ({ data: [username, page] }) => {
-    await dbConnect();
-    const polls = await Poll.find({ createdBy: username })
-      .sort({ createdAt: -1 })
-      .skip(skip("polls", page))
-      .limit(PAGE_SIZE.polls)
-      .lean();
-    return serialize<PollType[]>(polls);
+    const rows = await db
+      .select()
+      .from(polls)
+      .where(and(eq(polls.createdBy, username), readablePoll))
+      .orderBy(desc(polls.createdAt))
+      .offset(skip("polls", page))
+      .limit(PAGE_SIZE.polls);
+    return toPollsWithVotes(rows);
   });
 
 export const getUserPolls = async (username: string, page: number) => {
@@ -282,19 +295,32 @@ export const getUserPolls = async (username: string, page: number) => {
 const getUserAnnouncementsServerFn = createServerFn({ method: "POST" })
   .validator((args: [string, number]) => args)
   .handler(async ({ data: [userId, page] }) => {
-    await dbConnect();
-    const announcements = await Announcement.find(liveAnnouncements(userId))
-      .sort({ createdAt: -1 })
-      .skip(skip("announcements", page))
-      .limit(PAGE_SIZE.announcements)
-      .select("title content relatedFor createdAt expiresAt")
-      .lean();
-    return serialize<
-      (Pick<
+    const rows = await db
+      .select({
+        _id: announcements.id,
+        title: announcements.title,
+        content: announcements.content,
+        relatedFor: announcements.relatedFor,
+        createdAt: announcements.createdAt,
+        expiresAt: announcements.expiresAt,
+      })
+      .from(announcements)
+      .where(liveAnnouncements(userId))
+      .orderBy(desc(announcements.createdAt))
+      .offset(skip("announcements", page))
+      .limit(PAGE_SIZE.announcements);
+    return rows.map(
+      (
+        row
+      ): Pick<
         AnnouncementTypeWithId,
         "_id" | "title" | "content" | "relatedFor" | "createdAt"
-      > & { expiresAt?: string })[]
-    >(announcements);
+      > & { expiresAt?: string } => ({
+        ...row,
+        relatedFor: row.relatedFor as AnnouncementTypeWithId["relatedFor"],
+        expiresAt: row.expiresAt.toISOString(),
+      })
+    );
   });
 
 export const getUserAnnouncements = async (userId: string, page: number) => {

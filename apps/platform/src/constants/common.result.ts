@@ -1,4 +1,4 @@
-import type { ResultTypeWithId } from "src/models/result";
+import type { ResultTypeWithId } from "~/lib/results/record";
 
 export { isValidRollNumber } from "./core.departments";
 

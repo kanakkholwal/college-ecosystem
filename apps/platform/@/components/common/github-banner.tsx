@@ -33,7 +33,7 @@ function GithubBannerContent({ className }: GithubBannerProps) {
       <div className="rounded-2xl bg-card p-1">
         <div className="flex flex-col gap-6 rounded-xl bg-background p-6 sm:p-8 dark:bg-popover">
           <div className="flex flex-col gap-2">
-            <p className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Icon name="github" className="size-3.5" />
               {owner}/{repo}
             </p>

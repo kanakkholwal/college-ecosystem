@@ -1,14 +1,31 @@
 import { createServerFn } from "@tanstack/react-start";
-import type { ResultTypeWithId } from "~/models/result";
-
-import { PipelineStage } from "mongoose";
-import dbConnect from "~/lib/dbConnect";
-import { serverFetch } from "~/lib/fetch-server";
-import { redisGet, redisSet } from "~/lib/redis";
-import ResultModel from "~/models/result";
-import { consumeRateLimit, getClientIp } from "~/lib/rate-limit";
+import {
+  and,
+  asc,
+  count,
+  eq,
+  gt,
+  ilike,
+  inArray,
+  or,
+  type SQL,
+  sql,
+} from "drizzle-orm";
 import { z } from "zod/v3";
-import { serialize } from "~/utils/serialize";
+import { db } from "~/db/connect";
+import { results } from "~/db/schema";
+import { consumeRateLimit, getClientIp } from "~/lib/rate-limit";
+import { redisGet, redisSet } from "~/lib/redis";
+import {
+  addResultFromSite,
+  getStoredResult,
+  invalidateResultCache,
+  RESULT_LABELS_CACHE_KEY,
+  resultCacheKey,
+  updateResultFromSite,
+} from "~/lib/results/admin";
+import { assignRanks as assignResultRanks } from "~/lib/results/ranking";
+import { type ResultTypeWithId, toRank } from "~/lib/results/record";
 
 /*
 /*  For Public Search
@@ -23,10 +40,27 @@ type getResultsReturnType = {
   totalPages: number;
   totalCount: number;
 };
-// helper: escape regex special chars
-function escapeRegExp(str: string) {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
+const escapeLike = (str: string) => str.replace(/[\\%_]/g, "\\$&");
+
+// Search cards never show courses, so the semesters document stays in the database.
+const listColumns = {
+  id: results.id,
+  rollNo: results.rollNo,
+  name: results.name,
+  branch: results.branch,
+  batch: results.batch,
+  programme: results.programme,
+  gender: results.gender,
+  latestCgpi: results.latestCgpi,
+  prevCgpi: results.prevCgpi,
+  semesterCount: results.semesterCount,
+  rankCollege: results.rankCollege,
+  rankBatch: results.rankBatch,
+  rankBranch: results.rankBranch,
+  rankClass: results.rankClass,
+  createdAt: results.createdAt,
+  updatedAt: results.updatedAt,
+};
 const getResultsServerFn = createServerFn({ method: "POST", strict: false })
   .validator(
     (args: unknown) =>
@@ -78,96 +112,67 @@ const getResultsServerFn = createServerFn({ method: "POST", strict: false })
           if (cached) return cached;
         }
 
-        await dbConnect();
-
-        const filterQuery: any = {};
+        const conditions: (SQL | undefined)[] = [];
 
         if (query && query.trim() !== "") {
           const tokens = query.trim().split(/\s+/).filter(Boolean);
-
-          filterQuery.$and = tokens.map((token) => {
-            const safe = escapeRegExp(token);
-            const regex = { $regex: safe, $options: "i" };
-            return {
-              $or: [{ name: regex }, { rollNo: regex }],
-            };
-          });
+          for (const token of tokens) {
+            const pattern = `%${escapeLike(token)}%`;
+            conditions.push(
+              or(ilike(results.name, pattern), ilike(results.rollNo, pattern))
+            );
+          }
         }
 
         if (filter.include_freshers === false) {
-          filterQuery["semesters.0"] = { $exists: true };
+          conditions.push(gt(results.semesterCount, 0));
         }
 
         if (filter.branch && filter.branch !== "all") {
-          filterQuery.branch = filter.branch;
+          conditions.push(eq(results.branch, filter.branch));
         }
 
         if (filter.programme && filter.programme !== "all") {
-          filterQuery.programme = filter.programme;
+          conditions.push(eq(results.programme, filter.programme));
         }
 
         if (normalizedBatch !== null) {
-          filterQuery.batch = normalizedBatch; // correct type: number
+          conditions.push(eq(results.batch, normalizedBatch));
         }
 
+        const where = and(...conditions);
         const skip = (page - 1) * resultsPerPage;
 
-        const aggregationPipeline: PipelineStage[] = [
-          { $match: filterQuery },
-          { $sort: { "rank.college": 1 } },
-          { $skip: skip },
-          { $limit: resultsPerPage },
-          {
-            $addFields: {
-              semestersCount: { $size: "$semesters" },
-              lastSemester: { $last: "$semesters" },
-            },
-          },
-          {
-            $addFields: {
-              cgpi: {
-                $cond: [
-                  { $gte: ["$semestersCount", 1] },
-                  "$lastSemester.cgpi",
-                  null,
-                ],
-              },
-              prevCgpi: {
-                $cond: [
-                  { $gte: ["$semestersCount", 2] },
-                  {
-                    $arrayElemAt: [
-                      "$semesters",
-                      { $subtract: ["$semestersCount", 2] },
-                    ],
-                  },
-                  null,
-                ],
-              },
-            },
-          },
-          {
-            $addFields: {
-              prevCgpi: "$prevCgpi.cgpi",
-            },
-          },
-
-          {
-            $project: {
-              semesters: 0,
-              lastSemester: 0,
-              secondLastSemester: 0,
-            },
-          },
-        ];
-
-        const [results, totalCount] = await Promise.all([
-          ResultModel.aggregate(aggregationPipeline),
-          ResultModel.countDocuments(filterQuery),
+        const [rows, [{ total: totalCount }]] = await Promise.all([
+          db
+            .select(listColumns)
+            .from(results)
+            .where(where)
+            .orderBy(asc(results.rankCollege), sql`${results.id} collate "C"`)
+            .offset(skip)
+            .limit(resultsPerPage),
+          db.select({ total: count() }).from(results).where(where),
         ]);
 
+        const cards: responseResultType[] = rows.map((row) => ({
+          _id: row.id,
+          name: row.name,
+          rollNo: row.rollNo,
+          branch: row.branch,
+          batch: row.batch,
+          programme: row.programme,
+          gender: row.gender,
+          rank: toRank(row),
+          createdAt: row.createdAt,
+          updatedAt: row.updatedAt,
+          cgpi: (row.semesterCount >= 1
+            ? row.latestCgpi
+            : null) as unknown as number,
+          prevCgpi: row.prevCgpi ?? undefined,
+        }));
+
         const totalPages = Math.max(1, Math.ceil(totalCount / resultsPerPage));
-        const response = { results, totalPages, totalCount };
+        const response = { results: cards, totalPages, totalCount };
 
         // Cache writes never block the response.
         await redisSet(cacheKey, response, 60 * 60 * 24);
@@ -207,22 +212,24 @@ type CachedLabels = {
 const getCachedLabelsServerFn = createServerFn({ method: "POST" })
   .validator((newCache: boolean | undefined) => newCache)
   .handler(async ({ data: new_cache }): Promise<CachedLabels> => {
-    const cacheKey = "result:cached_labels:v1";
+    const cacheKey = RESULT_LABELS_CACHE_KEY;
     if (!new_cache) {
       const cached = await redisGet<CachedLabels>(cacheKey);
       if (cached) return cached;
     }
 
     try {
-      await dbConnect();
-      // distinct is fine for small label sets
       const [branches, batches, programmes] = await Promise.all([
-        ResultModel.distinct("branch"),
-        ResultModel.distinct("batch"),
-        ResultModel.distinct("programme"),
+        db.selectDistinct({ value: results.branch }).from(results),
+        db.selectDistinct({ value: results.batch }).from(results),
+        db.selectDistinct({ value: results.programme }).from(results),
       ]);
 
-      const labels = { branches, batches, programmes };
+      const labels = {
+        branches: branches.map((r) => r.value),
+        batches: batches.map((r) => String(r.value)),
+        programmes: programmes.map((r) => r.value),
+      };
       await redisSet(cacheKey, labels, 60 * 60 * 24 * 30 * 6);
       return labels;
     } catch (err) {
@@ -243,47 +250,36 @@ async function loadResult(
   update?: boolean,
   is_new?: boolean
 ): Promise<ResultTypeWithId | null> {
-  const cacheKey = `result:r:${rollNo}`;
+  const cacheKey = resultCacheKey(rollNo);
   if (!is_new && !update) {
     const cached = await redisGet<ResultTypeWithId>(cacheKey);
     if (cached) return cached;
   }
 
-  await dbConnect();
-  const result = (await ResultModel.findOne({ rollNo })
-    .lean()
-    .exec()) as ResultTypeWithId | null;
+  const result = await getStoredResult(rollNo);
 
   if (result && update) {
-    const response = await serverFetch<{
-      data: ResultTypeWithId | null;
-      message: string;
-      error: boolean;
-    }>("/api/results/:rollNo", {
-      method: "PUT",
-      params: { rollNo },
+    const updated = await updateResultFromSite(rollNo).catch((err) => {
+      console.error("Result refresh failed:", err);
+      return null;
     });
-    const updated = response.data?.data;
-    if (response.error || !updated) return null;
+    if (!updated) return null;
     await assignRanks();
-    await redisSet(cacheKey, updated, 60);
-    return updated;
+    const ranked = (await getStoredResult(rollNo)) ?? updated;
+    await redisSet(cacheKey, ranked, 60);
+    return ranked;
   }
 
   if (!result && is_new) {
-    const response = await serverFetch<{
-      data: ResultTypeWithId | null;
-      message: string;
-      error: boolean;
-    }>("/api/results/:rollNo", {
-      method: "POST",
-      params: { rollNo },
+    const added = await addResultFromSite(rollNo).catch((err) => {
+      console.error("Result add failed:", err);
+      return null;
     });
-    const created = response.data?.data;
-    if (response.error || !created) return null;
+    if (!added) return null;
     await assignRanks();
-    await redisSet(cacheKey, created, 60);
-    return created;
+    const ranked = (await getStoredResult(rollNo)) ?? added.record;
+    await redisSet(cacheKey, ranked, 60);
+    return ranked;
   }
 
   if (!result) {
@@ -293,7 +289,7 @@ async function loadResult(
 
   await redisSet(cacheKey, result, 60);
 
-  return serialize<ResultTypeWithId>(result);
+  return result;
 }
 
 // A refresh scrapes the college site and re-ranks every result, so it is capped per visitor and per roll number.
@@ -399,18 +395,7 @@ export const getResultByRollNo = async (
 
 // Not exported: exports of a "use server" file are publicly callable actions.
 async function assignRanks() {
-  const response = await serverFetch<{
-    error: boolean;
-    message: string;
-    data: object | null;
-  }>("/api/results/assign-ranks", {
-    method: "POST",
-  });
-  console.log(response);
-  if (!response.data || response.data?.error) {
-    throw new Error(response.data?.message || "Couldn't assign ranks");
-  }
-
+  await assignResultRanks();
   return true;
 }
 const freshersDataSchema = z.array(
@@ -431,27 +416,27 @@ const bulkUpdateGendersServerFn = createServerFn({
     if (!parsed.success)
       return { error: true, message: "Invalid data", data: parsed.error };
 
-    await dbConnect();
-
-    const ops = parsed.data.map((s) => ({
-      updateOne: {
-        filter: { rollNo: s.rollNo, gender: "not_specified" }, // only update unspecified
-        update: { $set: { gender: s.gender } },
-        upsert: false,
-      },
-    }));
-
-    // execute in batches to avoid huge payloads
-    const BATCH = 500;
-    for (let i = 0; i < ops.length; i += BATCH) {
-      const batchOps = ops.slice(i, i + BATCH);
+    // Only fills genders that are still unspecified, one statement per gender.
+    const byGender = new Map<string, string[]>();
+    for (const s of parsed.data) {
+      byGender.set(s.gender, [...(byGender.get(s.gender) ?? []), s.rollNo]);
+    }
+    for (const [gender, rollNos] of byGender) {
       try {
-        await ResultModel.bulkWrite(batchOps, { ordered: false });
+        await db
+          .update(results)
+          .set({ gender: gender as (typeof parsed.data)[number]["gender"] })
+          .where(
+            and(
+              inArray(results.rollNo, rollNos),
+              eq(results.gender, "not_specified")
+            )
+          );
       } catch (e) {
-        console.error("bulkWrite error:", e);
-        // continue with next batch
+        console.error("bulk gender update error:", e);
       }
     }
+    await invalidateResultCache(parsed.data.map((s) => s.rollNo));
 
     return { error: false, message: "OK" };
   });

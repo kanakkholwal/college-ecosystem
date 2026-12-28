@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { entityIdSchema } from "~/db/ids";
 import { orgConfig } from "~/project.config";
 
 export const emailSchema = z
@@ -8,20 +9,8 @@ export const emailSchema = z
     message: `Email must end with @${orgConfig.domain}`,
   });
 
-const OBJECT_ID_RE = /^[a-f\d]{24}$/i;
 // Legacy rows stored this sentinel in users.hostelId before the column became nullable.
 const LEGACY_UNSET = "not_specified";
-
-/** A Mongo ObjectId as a 24-char hex string. */
-export const objectIdSchema = z
-  .string()
-  .trim()
-  .regex(OBJECT_ID_RE, "Must be a valid ObjectId");
-
-/** Strict 24-hex check; `mongoose.isValidObjectId` also accepts any 12-char string. */
-export function isObjectIdString(value: unknown): value is string {
-  return typeof value === "string" && OBJECT_ID_RE.test(value);
-}
 
 function normalizeHostelRef(value: unknown): unknown {
   if (value === undefined || value === null) return null;
@@ -32,13 +21,13 @@ function normalizeHostelRef(value: unknown): unknown {
   return trimmed === "" || trimmed === LEGACY_UNSET ? null : trimmed;
 }
 
-/** Hostel reference shared by Postgres and Mongo: an ObjectId hex string or null, never free text. */
+/** Hostel reference (`users.hostelId`, `hostel_students.hostel_id`): an entity id or null, never free text. */
 export const hostelIdSchema = z.preprocess(
   normalizeHostelRef,
-  objectIdSchema.nullable()
+  entityIdSchema.nullable()
 );
 
-/** Lenient read-side coercion: anything that isn't a valid hostel ObjectId becomes null. */
+/** Lenient read-side coercion: anything that isn't a valid hostel id becomes null. */
 export function toHostelId(value: unknown): string | null {
   const parsed = hostelIdSchema.safeParse(value);
   return parsed.success ? parsed.data : null;

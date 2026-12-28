@@ -1,20 +1,29 @@
 import { createServerFn } from "@tanstack/react-start";
 
+import { eq, sql } from "drizzle-orm";
 import { isValidRollNumber } from "~/constants";
-import dbConnect from "~/lib/dbConnect";
+import { db } from "~/db/connect";
+import { results } from "~/db/schema";
 import { sendEmail } from "~/lib/email";
-import { serverFetch } from "~/lib/fetch-server";
+import {
+  addResultFromSite as addStoredResultFromSite,
+  batchResultsCsv,
+  bulkRefreshResults,
+  deleteResults,
+  ScrapeFailure,
+  updateResultFromSite,
+} from "~/lib/results/admin";
+import {
+  assignBranchChanges,
+  assignRanks,
+  deleteAbnormalResults as deleteAbnormalRecords,
+  findAbnormalResults,
+} from "~/lib/results/ranking";
+import type { ResultTypeWithId } from "~/lib/results/record";
 import serverApis from "~/lib/server-apis/server";
-import type {
-  AbNormalResult,
-  deleteResponseType,
-  ResultType,
-  rawResultSchemaType,
-} from "~/lib/server-apis/types";
-import ResultModel from "~/models/result";
+import type { rawResultSchemaType } from "~/lib/server-apis/types";
 import { appConfig } from "~/project.config";
-import { serialize } from "~/utils/serialize";
-import { guarded, unwrap, upstreamFailure } from "./guard";
+import { guarded, ReportedError, unwrap, upstreamFailure } from "./guard";
 import {
   academicYearLabel,
   parseRecipients,
@@ -24,25 +33,22 @@ import {
 const getResultOverviewServerFn = createServerFn({ method: "POST" }).handler(
   async () => {
     return guarded("Couldn't load result totals", async () => {
-      await dbConnect();
-      const [total, batches, branches, withFailedCourse, latest] =
-        await Promise.all([
-          ResultModel.countDocuments(),
-          ResultModel.distinct("batch"),
-          ResultModel.distinct("branch"),
-          ResultModel.countDocuments({ "semesters.courses.cgpi": 0 }),
-          ResultModel.findOne({})
-            .sort({ updatedAt: -1 })
-            .select("updatedAt")
-            .lean<{ updatedAt?: Date }>(),
-        ]);
+      const [row] = await db
+        .select({
+          total: sql<number>`count(*)::int`,
+          batches: sql<number>`count(distinct ${results.batch})::int`,
+          branches: sql<number>`count(distinct ${results.branch})::int`,
+          withFailedCourse: sql<number>`(count(*) filter (where ${results.hasBacklog}))::int`,
+          lastUpdatedAt: sql<Date | null>`max(${results.updatedAt})`,
+        })
+        .from(results);
       return {
-        total,
-        batches: batches.length,
-        branches: branches.length,
-        withFailedCourse,
-        lastUpdatedAt: latest?.updatedAt
-          ? new Date(latest.updatedAt).toISOString()
+        total: row.total,
+        batches: row.batches,
+        branches: row.branches,
+        withFailedCourse: row.withFailedCourse,
+        lastUpdatedAt: row.lastUpdatedAt
+          ? new Date(row.lastUpdatedAt).toISOString()
           : null,
       };
     });
@@ -57,17 +63,30 @@ export const getResultOverview = async () => {
 const getAbnormalResultsServerFn = createServerFn({ method: "POST" }).handler(
   async () => {
     return guarded("Couldn't load flagged records", async () => {
-      const res = await serverApis.results.getAbnormalResults(undefined);
-      return (
-        unwrap<AbNormalResult[] | null>(res, "Couldn't load flagged records") ??
-        []
-      );
+      return findAbnormalResults();
     });
   }
 );
 
 export const getAbnormalResults = async () => {
   const result = await getAbnormalResultsServerFn();
+  return result;
+};
+
+const deleteAbnormalResultsServerFn = createServerFn({
+  method: "POST",
+}).handler(async () => {
+  return guarded("Couldn't delete flagged records", async () => {
+    const outcome = await deleteAbnormalRecords();
+    if (outcome.deletedCount === 0) {
+      throw new ReportedError("No abnormal results found");
+    }
+    return outcome;
+  });
+});
+
+export const deleteAbnormalResults = async () => {
+  const result = await deleteAbnormalResultsServerFn();
   return result;
 };
 
@@ -84,9 +103,7 @@ export type ResultSummary = {
 };
 
 function summarise(
-  result: (rawResultSchemaType | ResultType) & {
-    rank?: { college?: number };
-  }
+  result: rawResultSchemaType | ResultTypeWithId
 ): ResultSummary {
   return {
     name: result.name,
@@ -96,7 +113,7 @@ function summarise(
     programme: result.programme,
     semesters: result.semesters?.length ?? 0,
     latestCgpi: result.semesters?.at(-1)?.cgpi ?? null,
-    collegeRank: result.rank?.college ?? null,
+    collegeRank: "rank" in result ? (result.rank?.college ?? null) : null,
     updatedAt: result.updatedAt
       ? new Date(result.updatedAt).toISOString()
       : null,
@@ -113,19 +130,54 @@ function normaliseRollNo(rollNo: string) {
   return value;
 }
 
+/** Runs a step that scrapes through apps/server, reporting its failures like any other upstream error. */
+async function scrapeStep<T>(fn: () => Promise<T>, fallback: string) {
+  try {
+    return await fn();
+  } catch (err) {
+    if (err instanceof ScrapeFailure) {
+      throw upstreamFailure(
+        { status: err.status ?? 500, message: err.message },
+        fallback
+      );
+    }
+    throw err;
+  }
+}
+
 /** Reads the stored record; `null` means it isn't in the database yet. */
 const findStoredResultServerFn = createServerFn({ method: "POST" })
   .validator((args: unknown) => args as [string])
   .handler(async ({ data: [rollNo] }) => {
     return guarded("Couldn't look up that roll number", async () => {
       const value = normaliseRollNo(rollNo);
-      await dbConnect();
-      const doc = await ResultModel.findOne({ rollNo: value })
-        .select(
-          "name rollNo branch batch programme semesters.cgpi rank updatedAt"
-        )
-        .lean();
-      return doc ? summarise(serialize(doc)) : null;
+      const [row] = await db
+        .select({
+          name: results.name,
+          rollNo: results.rollNo,
+          branch: results.branch,
+          batch: results.batch,
+          programme: results.programme,
+          semesterCount: results.semesterCount,
+          latestCgpi: results.latestCgpi,
+          rankCollege: results.rankCollege,
+          updatedAt: results.updatedAt,
+        })
+        .from(results)
+        .where(eq(results.rollNo, value))
+        .limit(1);
+      if (!row) return null;
+      return {
+        name: row.name,
+        rollNo: row.rollNo,
+        branch: row.branch,
+        batch: row.batch,
+        programme: row.programme,
+        semesters: row.semesterCount,
+        latestCgpi: row.semesterCount > 0 ? row.latestCgpi : null,
+        collegeRank: row.rankCollege,
+        updatedAt: row.updatedAt.toISOString(),
+      } satisfies ResultSummary;
     });
   });
 
@@ -155,10 +207,11 @@ const addResultFromSiteServerFn = createServerFn({ method: "POST" })
   .validator((args: unknown) => args as [string])
   .handler(async ({ data: [rollNo] }) => {
     return guarded("Couldn't add that result", async () => {
-      const res = await serverApis.results.addResultByRollNo(
-        normaliseRollNo(rollNo)
+      const { record } = await scrapeStep(
+        () => addStoredResultFromSite(normaliseRollNo(rollNo)),
+        "Couldn't add that result"
       );
-      return summarise(unwrap(res, "Couldn't add that result"));
+      return summarise(record);
     });
   });
 
@@ -171,11 +224,12 @@ const refreshStoredResultServerFn = createServerFn({ method: "POST" })
   .validator((args: unknown) => args as [string])
   .handler(async ({ data: [rollNo] }) => {
     return guarded("Couldn't refresh that result", async () => {
-      const res = await serverApis.results.updateResultByRollNo([
-        normaliseRollNo(rollNo),
-        {},
-      ]);
-      return summarise(unwrap(res, "Couldn't refresh that result"));
+      const record = await scrapeStep(
+        () => updateResultFromSite(normaliseRollNo(rollNo)),
+        "Couldn't refresh that result"
+      );
+      if (!record) throw new ReportedError("Result not found");
+      return summarise(record);
     });
   });
 
@@ -188,14 +242,9 @@ const deleteStoredResultServerFn = createServerFn({ method: "POST" })
   .validator((args: unknown) => args as [string])
   .handler(async ({ data: [rollNo] }) => {
     return guarded("Couldn't delete that result", async () => {
-      const res = await serverApis.results.deleteResultByRollNo(
-        normaliseRollNo(rollNo)
-      );
-      const data = unwrap<deleteResponseType>(
-        res,
-        "Couldn't delete that result"
-      );
-      return { deletedCount: data?.deletedCount ?? 0 };
+      const { deletedCount } = await deleteResults([normaliseRollNo(rollNo)]);
+      if (deletedCount === 0) throw new ReportedError("Result not found");
+      return { deletedCount };
     });
   });
 
@@ -215,18 +264,16 @@ export type RankJobSummary = {
 const recalculateRanksServerFn = createServerFn({ method: "POST" }).handler(
   async () => {
     return guarded("Rank recalculation failed", async () => {
-      const res = await serverApis.results.assignRank(undefined);
-      const data = unwrap<Record<string, unknown> | null>(
-        res,
-        "Rank recalculation failed"
-      );
-      const num = (v: unknown) => (typeof v === "number" ? v : null);
+      const data = await assignRanks();
       return {
-        matchedCount: num(data?.matchedCount),
-        modifiedCount: num(data?.modifiedCount),
-        failedCount: Array.isArray(data?.failed) ? data.failed.length : 0,
-        timeTaken: typeof data?.timeTaken === "string" ? data.timeTaken : null,
-        message: (res as { message?: string })?.message ?? "Ranks recalculated",
+        matchedCount: data.matchedCount,
+        modifiedCount: data.modifiedCount,
+        failedCount: data.failed.length,
+        timeTaken: data.timeTaken,
+        message:
+          data.matchedCount > 0
+            ? "Ranks assigned successfully."
+            : "No ranks to assign",
       } satisfies RankJobSummary;
     });
   }
@@ -240,14 +287,8 @@ export const recalculateRanks = async () => {
 const syncBranchChangesServerFn = createServerFn({ method: "POST" }).handler(
   async () => {
     return guarded("Branch sync failed", async () => {
-      const res = await serverApis.results.assignBranchChange(undefined);
-      const data = unwrap<Record<string, unknown> | null>(
-        res,
-        "Branch sync failed"
-      );
-      return {
-        timeTaken: typeof data?.timeTaken === "string" ? data.timeTaken : null,
-      };
+      const data = await assignBranchChanges();
+      return { timeTaken: data.timeTaken };
     });
   }
 );
@@ -271,29 +312,14 @@ function validRollNos(rollNos: string[], max: number) {
   return valid;
 }
 
-/** Re-scrapes semesters for a chunk. The server counts a failed scrape as updated, so callers re-check. */
+/** Re-scrapes semesters for a chunk; failed roll numbers come back in `errors`. */
 const refreshResultsChunkServerFn = createServerFn({ method: "POST" })
   .validator((args: [string[]]) => args)
   .handler(async ({ data: [rollNos] }) => {
     return guarded("Refresh request failed", async () => {
       const valid = validRollNos(rollNos, MAX_BULK);
-      // endpoints.ts points at /bulk-update, which Express routes to POST /:rollNo instead.
-      const { data, error } = await serverFetch<{
-        data: {
-          total: number;
-          updated: number;
-          errors: { rollNo: string; error: string }[];
-        };
-      }>("/api/results/bulk/update", {
-        method: "POST",
-        body: JSON.stringify({ rollNos: valid }),
-      });
-      if (error) throw upstreamFailure(error, "Refresh request failed");
-      const payload = unwrap<{
-        updated: number;
-        errors: { rollNo: string; error: string }[];
-      }>(data, "Refresh request failed");
-      return { sent: valid.length, errors: payload?.errors ?? [] };
+      const payload = await bulkRefreshResults(valid);
+      return { sent: valid.length, errors: payload.errors };
     });
   });
 
@@ -307,18 +333,35 @@ const deleteResultsBulkServerFn = createServerFn({ method: "POST" })
   .handler(async ({ data: [rollNos] }) => {
     return guarded("Delete request failed", async () => {
       const valid = validRollNos(rollNos, 2000);
-      const { data, error } = await serverFetch("/api/results/bulk/delete", {
-        method: "POST",
-        body: JSON.stringify({ rollNos: valid }),
-      });
-      if (error) throw upstreamFailure(error, "Delete request failed");
-      const payload = unwrap<deleteResponseType>(data, "Delete request failed");
-      return { deletedCount: payload?.deletedCount ?? 0 };
+      return deleteResults(valid);
     });
   });
 
 export const deleteResultsBulk = async (rollNos: string[]) => {
   const result = await deleteResultsBulkServerFn({ data: [rollNos] });
+  return result;
+};
+
+const exportBatchResultsServerFn = createServerFn({ method: "POST" })
+  .validator((args: unknown) => args as [number, "latestCgpi" | "rank.batch"])
+  .handler(async ({ data: [batch, sortBy] }) => {
+    return guarded("Couldn't export that batch", async () => {
+      if (!Number.isInteger(batch) || batch <= 0) {
+        throw new ReportedError("Invalid batch");
+      }
+      return batchResultsCsv(
+        batch,
+        sortBy === "latestCgpi" ? "latestCgpi" : "rank.batch"
+      );
+    });
+  });
+
+/** CSV of one batch (rollNo, name, cgpi, rank.batch), by batch rank or latest CGPI. */
+export const exportBatchResults = async (
+  batch: number,
+  sortBy: "latestCgpi" | "rank.batch" = "rank.batch"
+) => {
+  const result = await exportBatchResultsServerFn({ data: [batch, sortBy] });
   return result;
 };
 

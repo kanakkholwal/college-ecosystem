@@ -106,7 +106,7 @@ function OpenSourceVisual() {
         <LuGithub className="size-3.5" aria-hidden="true" />
         github.com
       </span>
-      <span className="mt-1 block truncate font-mono text-body font-medium text-foreground">
+      <span className="mt-1 block truncate text-body font-medium text-foreground">
         {appConfig.githubUri}
       </span>
       <span className="absolute -right-3 -top-3 flex rotate-6 items-center gap-1 rounded-md bg-card px-2 py-1 text-caption font-semibold text-primary">

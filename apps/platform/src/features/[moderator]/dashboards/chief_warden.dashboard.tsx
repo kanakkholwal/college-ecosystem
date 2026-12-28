@@ -29,7 +29,7 @@ import { ErrorBoundaryWithSuspense } from "@/components/utils/error-boundary";
 import { cn } from "@/lib/utils";
 import { getHostelsStats } from "~/actions/hostel.core";
 import { useServerData } from "~/lib/query";
-import type { HostelType } from "~/models/hostel_n_outpass";
+import type { HostelType } from "~/types/hostel";
 import {
   HostelDirectoryActions,
   ImportFromSiteButton,

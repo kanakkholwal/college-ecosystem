@@ -1,11 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { commentsPageId } from "@/components/application/community/utils";
-import { count, inArray } from "drizzle-orm";
+import { count, eq, inArray, sql } from "drizzle-orm";
 import { db } from "~/db/connect";
-import { isObjectIdString } from "~/constants/hostel_n_outpass";
-import { comments } from "~/db/schema";
-import dbConnect from "~/lib/dbConnect";
-import CommunityPost from "~/models/community";
+import { isEntityId } from "~/db/ids";
+import { comments, communityPosts } from "~/db/schema";
 
 /** Comment totals keyed by post id. Missing keys mean the count could not be read, not zero. */
 const getCommentCountsServerFn = createServerFn({ method: "POST" })
@@ -37,14 +35,16 @@ export const getCommentCounts = async (postIds: string[]) => {
 const recordPostViewServerFn = createServerFn({ method: "POST" })
   .validator((args: [string]) => args)
   .handler(async ({ data: [postId] }) => {
-    if (!isObjectIdString(postId)) return;
+    if (!isEntityId(postId)) return;
     try {
-      await dbConnect();
-      await CommunityPost.updateOne(
-        { _id: postId },
-        { $inc: { views: 1 } },
-        { timestamps: false }
-      );
+      // Setting updatedAt to itself keeps $onUpdate from treating a view as an edit.
+      await db
+        .update(communityPosts)
+        .set({
+          views: sql`${communityPosts.views} + 1`,
+          updatedAt: sql`${communityPosts.updatedAt}`,
+        })
+        .where(eq(communityPosts.id, postId));
     } catch (err) {
       console.error("[community] view count failed", err);
     }

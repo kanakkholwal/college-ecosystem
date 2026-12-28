@@ -1,112 +1,123 @@
 "use client";
 
-import { AlertCircle, Eye, EyeOff, Info, Loader2 } from "lucide-react";
-import * as React from "react";
 import {
-  type Control,
-  type FieldValues,
-  type Path,
-  useFormState,
-} from "react-hook-form";
+  CircleAlert,
+  CircleCheck,
+  Info,
+  type LucideIcon,
+  TriangleAlert,
+} from "lucide-react";
+import * as React from "react";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Input, type InputProps } from "@/components/ui/input";
+import { FieldSeparator } from "@/components/ui/field";
+import type { PasswordRule } from "@/components/ui/password-input";
 import type { ActionButtonProps } from "@/components/utils/link";
 import { cn } from "@/lib/utils";
 import { authClient } from "~/auth/client";
 import { type AuthErrorInfo, getAuthError } from "~/auth/errors";
+import { Link, useSearchParams } from "~/lib/router";
 import { orgConfig } from "~/project.config";
 
-// 16px below md stops iOS Safari zooming into the field on focus.
-export const authInputClass = "text-base md:text-sm";
+export const EMAIL_PLACEHOLDER = `23bec001${orgConfig.mailSuffix}`;
 
-export const authLabelClass = "mb-0 text-sm font-medium text-foreground";
+/** Same-origin path to return to after auth; anything else (or an /auth page) falls back to home. */
+export function safeNext(raw: string | null | undefined): string {
+  if (!raw?.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) {
+    return "/";
+  }
+  if (raw === "/auth" || raw.startsWith("/auth/")) return "/";
+  return raw;
+}
 
-type PasswordFieldProps = Omit<InputProps, "type" | "placeholder"> & {
-  placeholder: string;
+export function useNextPath(): string {
+  const searchParams = useSearchParams();
+  return safeNext(searchParams.get("next"));
+}
+
+/** Appends `?next=` only when it isn't home, so auth links stay clean. */
+export function withNext(href: string, next: string): string {
+  if (next === "/") return href;
+  const sep = href.includes("?") ? "&" : "?";
+  return `${href}${sep}next=${encodeURIComponent(next)}`;
+}
+
+/** Mirrors `passwordSchema` in ~/constants so the checklist and the validator agree. */
+export const NEW_PASSWORD_RULES: PasswordRule[] = [
+  { id: "length", label: "8+ characters", test: (p) => p.length >= 8 },
+  {
+    id: "case",
+    label: "Mixed case",
+    test: (p) => /[a-z]/.test(p) && /[A-Z]/.test(p),
+  },
+  { id: "number", label: "A number", test: (p) => /\d/.test(p) },
+];
+
+/** Lays the rule checklist out in one row so new-password forms stay one screen tall. */
+export const RULES_ROW_CLASS = "[&_ul]:grid-cols-3";
+
+type AlertTone = "destructive" | "success" | "info" | "warning";
+
+const TONE: Record<
+  AlertTone,
+  { tile: string; icon: string; glyph: LucideIcon }
+> = {
+  destructive: {
+    tile: "bg-destructive/5 dark:bg-destructive/10",
+    icon: "text-destructive",
+    glyph: CircleAlert,
+  },
+  success: {
+    tile: "bg-success/5 dark:bg-success/10",
+    icon: "text-success",
+    glyph: CircleCheck,
+  },
+  info: {
+    tile: "bg-info/5 dark:bg-info/10",
+    icon: "text-info",
+    glyph: Info,
+  },
+  warning: {
+    tile: "bg-warning/5 dark:bg-warning/10",
+    icon: "text-warning",
+    glyph: TriangleAlert,
+  },
 };
 
-export const PasswordInput = React.forwardRef<
-  HTMLInputElement,
-  PasswordFieldProps
->(({ className, ...props }, ref) => {
-  const [visible, setVisible] = React.useState(false);
-  return (
-    <div className="relative">
-      <Input
-        ref={ref}
-        {...props}
-        type={visible ? "text" : "password"}
-        autoCapitalize="none"
-        autoCorrect="off"
-        spellCheck={false}
-        className={cn(authInputClass, "pr-11", className)}
-      />
-      <button
-        type="button"
-        onClick={() => setVisible((v) => !v)}
-        aria-label={visible ? "Hide password" : "Show password"}
-        aria-pressed={visible}
-        className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-md text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        {visible ? (
-          <EyeOff className="size-4" aria-hidden="true" />
-        ) : (
-          <Eye className="size-4" aria-hidden="true" />
-        )}
-      </button>
-    </div>
-  );
-});
-PasswordInput.displayName = "PasswordInput";
-
-/** Lists client validation errors after a failed submit; each entry focuses its field. */
-export function ErrorSummary<T extends FieldValues>({
-  control,
-  labels,
-  visible,
-  onSelect,
+/** Form-level message tile; errors use role=alert so screen readers announce them at once. */
+export function AuthAlert({
+  error,
+  tone = "destructive",
+  className,
 }: {
-  control: Control<T>;
-  labels: Partial<Record<Path<T>, string>>;
-  visible: boolean;
-  onSelect: (name: Path<T>) => void;
+  error: AuthErrorInfo | null;
+  tone?: AlertTone;
+  className?: string;
 }) {
-  const { errors } = useFormState({ control });
-  if (!visible) return null;
-  const invalid = (Object.keys(labels) as Path<T>[]).filter(
-    (name) => errors[name]
-  );
-  if (invalid.length === 0) return null;
-
+  if (!error) return null;
+  const t = TONE[tone];
+  const Glyph = t.glyph;
   return (
     <div
-      role="alert"
-      className="flex gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-body"
+      role={tone === "destructive" ? "alert" : "status"}
+      className={cn("flex gap-3 rounded-xl p-3 text-body", t.tile, className)}
     >
-      <AlertCircle
-        className="mt-0.5 size-4 shrink-0 text-destructive"
-        aria-hidden="true"
-      />
-      <div className="space-y-1">
-        <p className="font-medium text-destructive">
-          {invalid.length === 1
-            ? "1 field needs attention"
-            : `${invalid.length} fields need attention`}
-        </p>
-        <ul className="space-y-0.5">
-          {invalid.map((name) => (
-            <li key={name}>
-              <button
-                type="button"
-                onClick={() => onSelect(name)}
-                className="text-left text-foreground underline underline-offset-4 hover:text-primary"
-              >
-                {labels[name]}: {String(errors[name]?.message ?? "Invalid")}
-              </button>
-            </li>
-          ))}
-        </ul>
+      <Glyph className={cn("mt-0.5 size-4 shrink-0", t.icon)} aria-hidden />
+      <div className="flex min-w-0 flex-col gap-1">
+        <p className="font-medium text-foreground">{error.title}</p>
+        {error.description && (
+          <p className="text-pretty text-muted-foreground">
+            {error.description}
+          </p>
+        )}
+        {error.action && (
+          <Link
+            href={error.action.href}
+            className="w-fit rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {error.action.label}
+          </Link>
+        )}
       </div>
     </div>
   );
@@ -120,28 +131,22 @@ export function SubmitButton({
   ...props
 }: ActionButtonProps & { pending: boolean; pendingLabel: string }) {
   return (
-    <>
-      <Button
-        variant="dark"
-        type="submit"
-        disabled={pending}
-        className={cn("w-full", className)}
-        {...props}
-      >
-        {pending && <Loader2 className="animate-spin" aria-hidden="true" />}
-        {pending ? pendingLabel : children}
-      </Button>
-      <span className="sr-only" aria-live="polite">
-        {pending ? pendingLabel : ""}
-      </span>
-    </>
+    <Button
+      type="submit"
+      loading={pending}
+      loadingLabel={pendingLabel}
+      className={cn("w-full", className)}
+      {...props}
+    >
+      {children}
+    </Button>
   );
 }
 
 export function OrgEmailNote({ children }: { children?: React.ReactNode }) {
   return (
     <p className="flex gap-2 text-caption text-muted-foreground">
-      <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+      <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
       <span>
         {children ?? (
           <>
@@ -149,7 +154,7 @@ export function OrgEmailNote({ children }: { children?: React.ReactNode }) {
             <span className="font-medium text-foreground">
               {orgConfig.mailSuffix}
             </span>{" "}
-            account. Personal addresses can't sign in.
+            account, not a personal Gmail.
           </>
         )}
       </span>
@@ -158,24 +163,38 @@ export function OrgEmailNote({ children }: { children?: React.ReactNode }) {
 }
 
 export function AuthDivider({ label }: { label: string }) {
-  return (
-    <div className="flex items-center gap-3 text-caption text-muted-foreground">
-      <span className="h-px flex-1 bg-border" aria-hidden="true" />
-      {label}
-      <span className="h-px flex-1 bg-border" aria-hidden="true" />
-    </div>
-  );
+  return <FieldSeparator className="my-0">{label}</FieldSeparator>;
+}
+
+/** Ticks a resend cooldown down to zero, one second at a time. */
+export function useCooldown() {
+  const [seconds, setSeconds] = React.useState(0);
+  React.useEffect(() => {
+    if (seconds <= 0) return;
+    const id = setTimeout(() => setSeconds((s) => s - 1), 1000);
+    return () => clearTimeout(id);
+  }, [seconds]);
+  return [seconds, setSeconds] as const;
+}
+
+/** Moves focus to a success panel once it renders, so screen readers read it. */
+export function useFocusOnShow<T extends HTMLElement>(shown: boolean) {
+  const ref = React.useRef<T>(null);
+  React.useEffect(() => {
+    if (shown) ref.current?.focus();
+  }, [shown]);
+  return ref;
 }
 
 /** Starts Google OAuth; stays pending while the browser leaves for Google. */
 export function GoogleButton({
-  callbackURL,
+  next,
   label,
   disabled,
   onStart,
   onError,
 }: {
-  callbackURL: string;
+  next: string;
   label: string;
   disabled?: boolean;
   onStart?: () => void;
@@ -183,42 +202,50 @@ export function GoogleButton({
 }) {
   const [pending, setPending] = React.useState(false);
 
+  // Coming back from Google with the Back button restores this page from bfcache, still pending.
+  React.useEffect(() => {
+    const reset = (e: PageTransitionEvent) => {
+      if (e.persisted) setPending(false);
+    };
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+
   async function handleClick() {
     if (pending) return;
     setPending(true);
     onStart?.();
-    const res = await authClient.signIn.social(
-      { provider: "google", callbackURL },
-      {
-        onError: (ctx) => {
-          onError?.(getAuthError(ctx.error));
-        },
+    try {
+      const res = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: next,
+        // Failures land on the error page with `next` kept, so "Try again" resumes the same trip.
+        errorCallbackURL: withNext("/auth/error", next),
+      });
+      if (res?.error) {
+        setPending(false);
+        onError?.(getAuthError(res.error));
       }
-    );
-    if (res?.error) setPending(false);
+    } catch {
+      setPending(false);
+      onError?.(getAuthError(null));
+    }
   }
 
   return (
-    <>
-      <Button
-        type="button"
-        variant="dark"
-        className="w-full"
-        disabled={disabled || pending}
-        onClick={handleClick}
-      >
-        {pending ? (
-          <Loader2 className="animate-spin" aria-hidden="true" />
-        ) : (
-          <span className="flex size-5 items-center justify-center rounded-sm bg-fixed-light">
-            <Icon name="google:colored" className="size-3.5" />
-          </span>
-        )}
-        {pending ? "Opening Google..." : label}
-      </Button>
-      <span className="sr-only" aria-live="polite">
-        {pending ? "Opening Google sign in" : ""}
+    <Button
+      type="button"
+      variant="dark"
+      className="w-full"
+      disabled={disabled}
+      loading={pending}
+      loadingLabel="Opening Google..."
+      onClick={handleClick}
+    >
+      <span className="flex size-5 items-center justify-center rounded-sm bg-fixed-light">
+        <Icon name="google:colored" className="size-3.5" />
       </span>
-    </>
+      {label}
+    </Button>
   );
 }

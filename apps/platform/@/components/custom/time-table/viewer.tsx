@@ -1,6 +1,6 @@
 import { StackedSlabs } from "@/components/illustrations/stacked-slabs";
 import { BookOpen, CalendarDays, Clock, Layers } from "lucide-react";
-import type { TimeTableWithID } from "src/models/time-table";
+import type { TimeTableWithID } from "~/actions/common.time-table";
 import { getDepartmentName } from "~/constants/core.departments";
 import { ScheduleView } from "./schedule-view";
 import { buildWeek, campusNow } from "./week";

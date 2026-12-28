@@ -145,6 +145,7 @@ export default function ChatArea({ chatId, chatData }: ChatAreaProps) {
 
       <form
         // onSubmit={handleSubmit}
+        data-floating-bar
         className="sticky top-auto bottom-0 w-full  mx-auto flex items-start justify-between gap-2 p-2 bg-card rounded-md border"
       >
         <Textarea

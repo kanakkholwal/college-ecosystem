@@ -24,7 +24,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { Semester } from "~/models/result";
+import type { Semester } from "~/lib/results/record";
 
 // --- Loader ---
 export const CGPIChartLoader: React.FC = () => {

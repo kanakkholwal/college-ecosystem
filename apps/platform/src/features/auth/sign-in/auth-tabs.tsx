@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { appConfig } from "~/project.config";
 import { AuthHeader } from "../auth-header";
 import SignInForm from "./sign-in";
 import SignUpForm from "./sign-up";
@@ -10,13 +11,12 @@ export type AuthTab = "sign-in" | "sign-up";
 
 const COPY: Record<AuthTab, { title: string; description: string }> = {
   "sign-in": {
-    title: "Welcome back",
-    description: "Sign in to open your results, timetable and campus updates.",
+    title: `Sign in to ${appConfig.name}`,
+    description: "Results, timetable and campus updates in one place.",
   },
   "sign-up": {
     title: "Create your account",
-    description:
-      "Signing in with your college Google account creates it for you.",
+    description: "Your college Google account sets it up in one step.",
   },
 };
 
@@ -33,17 +33,16 @@ export function AuthTabs({ initialTab }: { initialTab: AuthTab }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <AuthHeader title={COPY[tab].title} description={COPY[tab].description} />
 
       <Tabs
         value={tab}
         onValueChange={handleChange}
         variant="segment"
-        size="sm"
         className="w-full"
       >
-        <TabsList className="w-full">
+        <TabsList aria-label="Sign in or create an account" className="w-full">
           <TabsTrigger value="sign-in" className="flex-1">
             Sign in
           </TabsTrigger>
@@ -52,10 +51,10 @@ export function AuthTabs({ initialTab }: { initialTab: AuthTab }) {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="sign-in" className="mt-6">
+        <TabsContent value="sign-in" className="mt-5">
           <SignInForm />
         </TabsContent>
-        <TabsContent value="sign-up" className="mt-6">
+        <TabsContent value="sign-up" className="mt-5">
           <SignUpForm />
         </TabsContent>
       </Tabs>

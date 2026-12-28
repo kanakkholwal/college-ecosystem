@@ -46,7 +46,7 @@ export default function StudentOutpassHistoryPage({
         title={student.name}
         description={
           <span>
-            <span className="font-mono">{student.rollNumber}</span>, room{" "}
+            <span>{student.rollNumber}</span>, room{" "}
             {student.roomNumber}
           </span>
         }
@@ -180,7 +180,7 @@ export default function StudentOutpassHistoryPage({
                 {
                   label: "Roll number",
                   value: (
-                    <span className="font-mono">{student.rollNumber}</span>
+                    <span>{student.rollNumber}</span>
                   ),
                 },
                 { label: "Room", value: student.roomNumber },

@@ -10,7 +10,7 @@ import {
 } from "~/actions/hostel.allotment-process";
 import { ALLOTMENT_STATUS_COPY } from "~/constants/hostel.allotment-process";
 import { ok } from "~/lib/action-result";
-import type { HostelRoomJson } from "~/models/allotment";
+import type { HostelRoomJson } from "~/types/hostel";
 import { MyRoomPanel, RoomPicker } from "./client";
 import { AllotmentSkeleton } from "./loading";
 import { useServerData } from "~/lib/query";

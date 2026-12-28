@@ -1,5 +1,5 @@
 import { ROLES_ENUMS } from "~/constants";
-import type { PollType } from "~/models/poll";
+import type { PollType } from "~/actions/common.poll";
 
 /** A poll as the UI needs it: tallies instead of raw votes, so voter ids never reach the client. */
 export type PollView = {

@@ -76,7 +76,7 @@ function UserDetail({ params }: PageProps) {
                   {user.name}
                 </h1>
                 <p className="flex flex-wrap items-center gap-x-2 text-body text-muted-foreground">
-                  <span className="font-mono">@{user.username}</span>
+                  <span>@{user.username}</span>
                   <span aria-hidden="true">·</span>
                   <span className="break-all">{user.email}</span>
                 </p>
@@ -141,7 +141,7 @@ function UserDetail({ params }: PageProps) {
             </h2>
             <dl className="flex flex-col gap-1">
               <Fact label="User ID">
-                <span className="truncate font-mono text-caption">
+                <span className="truncate text-caption">
                   {user.id}
                 </span>
                 <CopyButton value={user.id} label="user ID" />

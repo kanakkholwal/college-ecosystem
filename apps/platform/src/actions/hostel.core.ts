@@ -2,23 +2,42 @@ import { createServerFn } from "@tanstack/react-start";
 import { invalidateRouter } from "~/lib/router-ref";
 
 import { format } from "date-fns";
-import type mongoose from "mongoose";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  getTableColumns,
+  inArray,
+  isNotNull,
+  isNull,
+  sql,
+} from "drizzle-orm";
 import { z } from "zod";
 import { ROLES_ENUMS } from "~/constants";
 import { isValidRollNumber } from "~/constants/core.departments";
 import {
   createHostelSchema,
-  isObjectIdString,
   toHostelId,
   updateHostelAbleStudentSchema,
 } from "~/constants/hostel_n_outpass";
+import { db } from "~/db/connect";
+import { isEntityId } from "~/db/ids";
+import {
+  type HostelStudentRow,
+  hostelRooms,
+  hostelStaff,
+  hostelStudents,
+  hostels,
+  outpasses,
+  results,
+} from "~/db/schema";
 import {
   type ActionResult,
   fail,
   runAction,
   UserFacingError,
 } from "~/lib/action-result";
-import dbConnect from "~/lib/dbConnect";
 import {
   authorizeHostelManager,
   findStaffHostel,
@@ -26,24 +45,77 @@ import {
   hasRole,
   isCampusWide,
 } from "~/lib/hostel-access";
-import serverApis from "~/lib/server-apis/server";
-import { HostelRoomModel } from "~/models/allotment";
-import {
-  HostelModel,
-  type HostelStudentJson,
-  HostelStudentModel,
-  type HostelStudentType,
-  type HostelType,
-  OutPassModel,
-} from "~/models/hostel_n_outpass";
-import ResultModel from "~/models/result";
+import { loadHostel, loadHostels } from "~/lib/hostel-db";
+import { fetchHostelsFromSite } from "~/lib/hostel-site";
+import { isUniqueViolation } from "~/lib/pg-errors";
 import { orgConfig } from "~/project.config";
-import { serialize } from "~/utils/serialize";
+import type {
+  HostelStudentJson,
+  HostelStudentType,
+  HostelType,
+  RawHostelType,
+} from "~/types/hostel";
 
 // dashboard.admin.ts matches this text to skip users without a hostel record.
 const HOSTEL_STUDENT_NOT_FOUND = "Hostel student not found";
 const HOSTEL_NOT_FOUND = "Hostel not found";
 const ROW_LIMIT_MESSAGE = "Upload between 1 and 2000 rows";
+const DUPLICATE_SLUG = "A hostel with this slug already exists";
+
+function toHostelStudentJson(row: HostelStudentRow): HostelStudentJson {
+  const { id, ...rest } = row;
+  return { ...rest, _id: id };
+}
+
+type NewHostel = Pick<RawHostelType, "name" | "slug" | "gender" | "warden"> & {
+  administrators: {
+    name?: string;
+    email: string;
+    role: RawHostelType["administrators"][number]["role"];
+    userId: string | null;
+  }[];
+};
+
+/** Writes hostels and their staff rows in one transaction; a taken slug surfaces as DUPLICATE_SLUG. */
+async function insertHostels(list: NewHostel[]) {
+  try {
+    await db.transaction(async (tx) => {
+      for (const h of list) {
+        const [row] = await tx
+          .insert(hostels)
+          .values({
+            name: h.name,
+            slug: h.slug,
+            gender: h.gender,
+            wardenName: h.warden.name,
+            wardenEmail: h.warden.email,
+            wardenUserId: h.warden.userId ?? null,
+          })
+          .returning({ id: hostels.id });
+        const staff = [
+          ...new Map(h.administrators.map((a) => [a.email, a])).values(),
+        ];
+        if (staff.length === 0) continue;
+        await tx.insert(hostelStaff).values(
+          staff.map((a, position) => ({
+            hostelId: row.id,
+            // The add-hostel form sends no names; Mongo rejected those rows outright.
+            name: a.name || a.email.split("@")[0],
+            email: a.email,
+            role: a.role,
+            userId: a.userId ?? null,
+            position,
+          }))
+        );
+      }
+    });
+  } catch (err) {
+    if (isUniqueViolation(err, "hostels_slug_unique")) {
+      throw new UserFacingError(DUPLICATE_SLUG);
+    }
+    throw err;
+  }
+}
 
 async function requireCampusWide() {
   const session = await getHostelSession();
@@ -56,22 +128,17 @@ async function requireCampusWide() {
 const createHostelServerFn = createServerFn({ method: "POST", strict: false })
   .validator((args: unknown) => args as [z.infer<typeof createHostelSchema>])
   .handler(async ({ data: [data] }): Promise<ActionResult<null>> => {
-    return runAction(
-      "Couldn't add the hostel",
-      async () => {
-        await requireCampusWide();
-        const response = createHostelSchema.safeParse(data);
-        if (!response.success) {
-          throw new UserFacingError(
-            response.error.issues[0]?.message ?? "Check the hostel details"
-          );
-        }
-        await dbConnect();
-        await HostelModel.create(response.data);
-        return null;
-      },
-      { duplicate: "A hostel with this slug already exists" }
-    );
+    return runAction("Couldn't add the hostel", async () => {
+      await requireCampusWide();
+      const response = createHostelSchema.safeParse(data);
+      if (!response.success) {
+        throw new UserFacingError(
+          response.error.issues[0]?.message ?? "Check the hostel details"
+        );
+      }
+      await insertHostels([response.data]);
+      return null;
+    });
   });
 
 export const createHostel = async (
@@ -108,11 +175,38 @@ const updateHostelStudentServerFn = createServerFn({
       if (!response.success) {
         throw new UserFacingError("Invalid schema has passed");
       }
-      await dbConnect();
-      const hostelStudent = await HostelStudentModel.findOne({ email });
-      if (!hostelStudent) throw new UserFacingError(HOSTEL_STUDENT_NOT_FOUND);
-      Object.assign(hostelStudent, response.data);
-      await hostelStudent.save();
+      const changes = Object.fromEntries(
+        Object.entries(response.data).filter(([, v]) => v !== undefined)
+      ) as Partial<HostelStudentRow>;
+      await db.transaction(async (tx) => {
+        const fields = {
+          rollNumber: hostelStudents.rollNumber,
+          gender: hostelStudents.gender,
+        };
+        const [student] =
+          Object.keys(changes).length > 0
+            ? await tx
+                .update(hostelStudents)
+                .set(changes)
+                .where(eq(hostelStudents.email, email))
+                .returning(fields)
+            : await tx
+                .select(fields)
+                .from(hostelStudents)
+                .where(eq(hostelStudents.email, email))
+                .limit(1);
+        if (!student) throw new UserFacingError(HOSTEL_STUDENT_NOT_FOUND);
+        // Was the HostelStudent post-save hook: fill a result's unknown gender.
+        await tx
+          .update(results)
+          .set({ gender: student.gender })
+          .where(
+            and(
+              eq(results.rollNo, student.rollNumber),
+              eq(results.gender, "not_specified")
+            )
+          );
+      });
       return "Hostel student updated successfully";
     });
   });
@@ -132,16 +226,13 @@ const getHostelServerFn = createServerFn({ method: "POST", strict: false })
       data: [slug],
     }): Promise<ActionResult<HostelType & { students: { count: number } }>> => {
       return runAction("Failed to fetch hostel", async () => {
-        await dbConnect();
-        const hostel = await HostelModel.findOne({ slug }).lean<HostelType>();
+        const hostel = await loadHostel(eq(hostels.slug, slug));
         if (!hostel) throw new UserFacingError(HOSTEL_NOT_FOUND);
-        const count = await HostelStudentModel.countDocuments({
-          hostelId: hostel._id,
-        });
-        return serialize<HostelType & { students: { count: number } }>({
-          ...hostel,
-          students: { count },
-        });
+        const count = await db.$count(
+          hostelStudents,
+          eq(hostelStudents.hostelId, hostel._id)
+        );
+        return { ...hostel, students: { count } };
       });
     }
   );
@@ -154,12 +245,11 @@ export const getHostel = async (slug: string) => {
 const getHostelByIdServerFn = createServerFn({ method: "POST", strict: false })
   .validator((args: unknown) => args as [string])
   .handler(async ({ data: [id] }): Promise<ActionResult<HostelType>> => {
-    if (!isObjectIdString(id)) return fail(HOSTEL_NOT_FOUND);
+    if (!isEntityId(id)) return fail(HOSTEL_NOT_FOUND);
     return runAction("Failed to fetch hostel", async () => {
-      await dbConnect();
-      const hostel = await HostelModel.findById(id).lean();
+      const hostel = await loadHostel(eq(hostels.id, id));
       if (!hostel) throw new UserFacingError(HOSTEL_NOT_FOUND);
-      return serialize<HostelType>(hostel);
+      return hostel;
     });
   });
 
@@ -184,14 +274,30 @@ const denied = (message: string): getHostelByUserType => ({
   inCharge: false,
 });
 
-const bannedMessage = (bannedTill?: Date) =>
+const bannedMessage = (bannedTill?: Date | null) =>
   `User is banned from accessing hostel features till ${bannedTill ? format(new Date(bannedTill), "dd/MM/yyyy HH:mm:ss") : "unknown"}`;
 
-async function findHostelerByEmail(email: string) {
+async function findHostelerByEmail(
+  email: string
+): Promise<HostelStudentType | null> {
   const emails = [...new Set([email.trim(), email.trim().toLowerCase()])];
-  return HostelStudentModel.findOne({ email: { $in: emails } })
-    .populate("hostelId", "_id name slug gender")
-    .lean<HostelStudentType | null>();
+  const [row] = await db
+    .select({
+      student: getTableColumns(hostelStudents),
+      hostel: {
+        _id: hostels.id,
+        name: hostels.name,
+        slug: hostels.slug,
+        gender: hostels.gender,
+      },
+    })
+    .from(hostelStudents)
+    .leftJoin(hostels, eq(hostels.id, hostelStudents.hostelId))
+    .where(inArray(hostelStudents.email, emails))
+    .limit(1);
+  if (!row) return null;
+  const { id, hostelId, ...rest } = row.student;
+  return { ...rest, _id: id, hostelId: row.hostel };
 }
 
 /** Staff: the hostel listing their account id or primary email. Students: their own record's hostel. */
@@ -205,14 +311,13 @@ const getHostelByUserServerFn = createServerFn({
       const session = await getHostelSession();
       if (!session?.user) return denied("Session not found");
       const user = session.user;
-      await dbConnect();
 
       if (slug) {
         const access = await authorizeHostelManager(slug);
         if (access.ok) {
           return {
             success: true,
-            hostel: serialize(access.hostel),
+            hostel: access.hostel,
             message: "User is allowed to access hostel features",
             hosteler: null,
             inCharge: true,
@@ -225,7 +330,7 @@ const getHostelByUserServerFn = createServerFn({
       if (staffHostel && (!slug || staffHostel.slug === slug)) {
         return {
           success: true,
-          hostel: serialize(staffHostel),
+          hostel: staffHostel,
           message: "User is allowed to access hostel features",
           hosteler: null,
           inCharge: true,
@@ -235,24 +340,24 @@ const getHostelByUserServerFn = createServerFn({
       const hosteler = await findHostelerByEmail(user.email);
       const hostelRef = hosteler?.hostelId;
       if (!hosteler || !hostelRef) return denied(HOSTEL_NOT_FOUND);
-      const hostel = await HostelModel.findById(hostelRef._id).lean();
+      const hostel = await loadHostel(eq(hostels.id, hostelRef._id));
       if (!hostel || (slug && hostelRef.slug !== slug)) {
         return denied(HOSTEL_NOT_FOUND);
       }
       if (hosteler.banned) {
         return {
           success: false,
-          hostel: serialize(hostel),
+          hostel,
           message: bannedMessage(hosteler.bannedTill),
-          hosteler: serialize(hosteler),
+          hosteler,
           inCharge: false,
         };
       }
       return {
         success: true,
-        hostel: serialize(hostel),
+        hostel,
         message: "User is allowed to access hostel features",
-        hosteler: serialize(hosteler),
+        hosteler,
         inCharge: false,
       };
     } catch (err) {
@@ -280,14 +385,13 @@ const getHostelForStudentServerFn = createServerFn({
       if (!user.other_roles?.includes(ROLES_ENUMS.STUDENT) && !isAdmin) {
         return denied("User is not access hostel features or is not a student");
       }
-      await dbConnect();
 
       if (isAdmin && slug) {
-        const hostel = await HostelModel.findOne({ slug }).lean();
+        const hostel = await loadHostel(eq(hostels.slug, slug));
         if (!hostel) return denied("Hostel not found");
         return {
           success: true,
-          hostel: serialize(hostel),
+          hostel,
           message: "User is allowed to access hostel features",
           hosteler: null,
           inCharge: true,
@@ -295,42 +399,47 @@ const getHostelForStudentServerFn = createServerFn({
       }
 
       const hosteler = await findHostelerByEmail(user.email);
-      let hostelId = hosteler?.hostelId?._id?.toString();
+      let hostelId = hosteler?.hostelId?._id;
 
       // Admins set users.hostelId; link a record that has none yet.
       const assignedHostelId = toHostelId(user.hostelId);
       if (hosteler && !hostelId && assignedHostelId) {
-        await HostelStudentModel.updateOne(
-          { _id: hosteler._id, hostelId: null },
-          { $set: { hostelId: assignedHostelId } }
-        );
+        await db
+          .update(hostelStudents)
+          .set({ hostelId: assignedHostelId })
+          .where(
+            and(
+              eq(hostelStudents.id, hosteler._id),
+              isNull(hostelStudents.hostelId)
+            )
+          );
         hostelId = assignedHostelId;
       }
 
       if (!hosteler || !hostelId) {
         return denied("Student does not have a hostel assigned");
       }
-      const hostel = await HostelModel.findById(hostelId).lean();
+      const hostel = await loadHostel(eq(hostels.id, hostelId));
       if (!hostel) {
         return {
           ...denied("Assigned hostel not found for the hosteler"),
-          hosteler: serialize(hosteler),
+          hosteler,
         };
       }
       if (hosteler.banned) {
         return {
           success: false,
-          hostel: serialize(hostel),
+          hostel,
           message: bannedMessage(hosteler.bannedTill),
-          hosteler: serialize(hosteler),
+          hosteler,
           inCharge: false,
         };
       }
       return {
         success: true,
-        hostel: serialize(hostel),
+        hostel,
         message: "User is allowed to access hostel features",
-        hosteler: serialize(hosteler),
+        hosteler,
         inCharge: false,
       };
     } catch (err) {
@@ -348,11 +457,7 @@ const getHostelsServerFn = createServerFn({
   method: "POST",
   strict: false,
 }).handler(async (): Promise<ActionResult<HostelType[]>> => {
-  return runAction("Failed to load hostels", async () => {
-    await dbConnect();
-    const hostels = await HostelModel.find({}).sort({ name: 1 }).lean();
-    return serialize<HostelType[]>(hostels);
-  });
+  return runAction("Failed to load hostels", () => loadHostels());
 });
 
 export const getHostels = async () => {
@@ -368,12 +473,11 @@ const getHostelsStatsServerFn = createServerFn({
     ActionResult<{ hostels: HostelType[]; totalStudents: number }>
   > => {
     return runAction("Failed to load hostels", async () => {
-      await dbConnect();
-      const [hostels, totalStudents] = await Promise.all([
-        HostelModel.find({}).sort({ name: 1 }).lean(),
-        HostelStudentModel.countDocuments({ hostelId: { $ne: null } }),
+      const [list, totalStudents] = await Promise.all([
+        loadHostels(),
+        db.$count(hostelStudents, isNotNull(hostelStudents.hostelId)),
       ]);
-      return { hostels: serialize<HostelType[]>(hostels), totalStudents };
+      return { hostels: list, totalStudents };
     });
   }
 );
@@ -383,48 +487,51 @@ export const getHostelsStats = async () => {
   return result;
 };
 
-type SiteHostel = Pick<
-  HostelType,
-  "name" | "slug" | "gender" | "warden" | "administrators"
->;
-
 const importHostelsFromSiteServerFn = createServerFn({
   method: "POST",
   strict: false,
 }).handler(async (): Promise<ActionResult<string>> => {
-  try {
-    return await runAction("Failed to import hostels", async () => {
-      await requireCampusWide();
-      const res = await serverApis.hostels.getAll(undefined);
-      if (res?.error) {
-        throw new UserFacingError(
-          res?.message || "Some error occurred while fetching hostels"
-        );
-      }
-      const incoming = (res?.data?.hostels ?? []) as unknown as SiteHostel[];
-      await dbConnect();
-      const existing = await HostelModel.find({
-        slug: { $in: incoming.map((h) => h.slug) },
-      })
-        .select("slug")
-        .lean<{ slug: string }[]>();
-      const taken = new Set(existing.map((h) => h.slug));
-      const fresh = incoming
-        .filter((h) => !taken.has(h.slug))
-        .map(({ name, slug, gender, warden, administrators }) => ({
-          name,
-          slug,
-          gender,
-          warden,
-          administrators,
-        }));
-      if (fresh.length) await HostelModel.insertMany(fresh);
-      return fresh.length === 0
-        ? "All hostels on the college site are already imported"
-        : `${fresh.length} hostels imported`;
-    });
-  } finally {
-  }
+  return runAction("Failed to import hostels", async () => {
+    await requireCampusWide();
+    const res = await fetchHostelsFromSite();
+    if (!res.ok) {
+      throw new UserFacingError(
+        res.message || "Some error occurred while fetching hostels"
+      );
+    }
+    const incoming = res.hostels;
+    const existing = incoming.length
+      ? await db
+          .select({ slug: hostels.slug })
+          .from(hostels)
+          .where(
+            inArray(
+              hostels.slug,
+              incoming.map((h) => h.slug)
+            )
+          )
+      : [];
+    const taken = new Set(existing.map((h) => h.slug));
+    const fresh = incoming
+      .filter((h) => !taken.has(h.slug))
+      .map(({ name, slug, gender, warden, administrators }) => ({
+        name,
+        slug,
+        gender,
+        warden: { name: warden.name, email: warden.email, userId: null },
+        // An unknown role fails the staff CHECK and rolls the import back, as Mongo's enum did.
+        administrators: administrators.map((a) => ({
+          name: a.name,
+          email: a.email,
+          role: a.role as NewHostel["administrators"][number]["role"],
+          userId: null,
+        })),
+      }));
+    if (fresh.length) await insertHostels(fresh);
+    return fresh.length === 0
+      ? "All hostels on the college site are already imported"
+      : `${fresh.length} hostels imported`;
+  });
 });
 
 export const importHostelsFromSite = async () => {
@@ -454,39 +561,38 @@ const getHostelOverviewServerFn = createServerFn({
         const access = await authorizeHostelManager(slug);
         if (!access.ok) throw new UserFacingError(access.error);
         const hostelId = access.hostel._id;
-        const [pendingOutpasses, outNow, residents, banned, rooms] =
-          await Promise.all([
-            OutPassModel.countDocuments({
-              hostel: hostelId,
-              status: "pending",
-            }),
-            OutPassModel.countDocuments({ hostel: hostelId, status: "in_use" }),
-            HostelStudentModel.countDocuments({ hostelId }),
-            HostelStudentModel.countDocuments({ hostelId, banned: true }),
-            HostelRoomModel.aggregate<{
-              rooms: number;
-              beds: number;
-              occupiedBeds: number;
-            }>([
-              { $match: { hostel: hostelId } },
-              {
-                $group: {
-                  _id: null,
-                  rooms: { $sum: 1 },
-                  beds: { $sum: "$capacity" },
-                  occupiedBeds: { $sum: "$occupied_seats" },
-                },
-              },
-            ]),
-          ]);
+        const [[passes], [students], [rooms]] = await Promise.all([
+          db
+            .select({
+              pending: sql<number>`(count(*) filter (where ${outpasses.status} = 'pending'))::int`,
+              outNow: sql<number>`(count(*) filter (where ${outpasses.status} = 'in_use'))::int`,
+            })
+            .from(outpasses)
+            .where(eq(outpasses.hostelId, hostelId)),
+          db
+            .select({
+              residents: sql<number>`count(*)::int`,
+              banned: sql<number>`(count(*) filter (where ${hostelStudents.banned}))::int`,
+            })
+            .from(hostelStudents)
+            .where(eq(hostelStudents.hostelId, hostelId)),
+          db
+            .select({
+              rooms: sql<number>`count(*)::int`,
+              beds: sql<number>`coalesce(sum(${hostelRooms.capacity}), 0)::int`,
+              occupiedBeds: sql<number>`coalesce(sum(${hostelRooms.occupiedSeats}), 0)::int`,
+            })
+            .from(hostelRooms)
+            .where(eq(hostelRooms.hostelId, hostelId)),
+        ]);
         return {
-          pendingOutpasses,
-          outNow,
-          residents,
-          banned,
-          rooms: rooms[0]?.rooms ?? 0,
-          beds: rooms[0]?.beds ?? 0,
-          occupiedBeds: rooms[0]?.occupiedBeds ?? 0,
+          pendingOutpasses: passes?.pending ?? 0,
+          outNow: passes?.outNow ?? 0,
+          residents: students?.residents ?? 0,
+          banned: students?.banned ?? 0,
+          rooms: rooms?.rooms ?? 0,
+          beds: rooms?.beds ?? 0,
+          occupiedBeds: rooms?.occupiedBeds ?? 0,
         };
       });
     }
@@ -520,16 +626,24 @@ const getHostelResidentsServerFn = createServerFn({
       return runAction("Failed to load residents", async () => {
         const access = await authorizeHostelManager(slug);
         if (!access.ok) throw new UserFacingError(access.error);
-        const residents = await HostelStudentModel.find({
-          hostelId: access.hostel._id,
-        })
-          .select("name rollNumber email roomNumber cgpi banned bannedTill")
-          .sort({ rollNumber: 1 })
-          .lean();
-        return serialize<HostelResident[]>(residents).map((r) => ({
+        const residents = await db
+          .select({
+            _id: hostelStudents.id,
+            name: hostelStudents.name,
+            rollNumber: hostelStudents.rollNumber,
+            email: hostelStudents.email,
+            roomNumber: hostelStudents.roomNumber,
+            cgpi: hostelStudents.cgpi,
+            banned: hostelStudents.banned,
+            bannedTill: hostelStudents.bannedTill,
+          })
+          .from(hostelStudents)
+          .where(eq(hostelStudents.hostelId, access.hostel._id))
+          .orderBy(asc(hostelStudents.rollNumber));
+        return residents.map((r) => ({
           ...r,
-          cgpi: typeof r.cgpi === "number" && r.cgpi > 0 ? r.cgpi : null,
-          bannedTill: r.bannedTill ?? null,
+          cgpi: r.cgpi > 0 ? r.cgpi : null,
+          bannedTill: r.bannedTill?.toISOString() ?? null,
         }));
       });
     }
@@ -552,11 +666,12 @@ const getStudentsByHostelIdServerFn = createServerFn({
       return runAction("Failed to fetch students", async () => {
         const access = await authorizeHostelManager(hostelId, "id");
         if (!access.ok) throw new UserFacingError(access.error);
-        const students = await HostelStudentModel.find({ hostelId })
-          .select("-__v")
-          .sort({ cgpi: -1, createdAt: 1 })
-          .lean();
-        return serialize<HostelStudentJson[]>(students);
+        const students = await db
+          .select()
+          .from(hostelStudents)
+          .where(eq(hostelStudents.hostelId, access.hostel._id))
+          .orderBy(desc(hostelStudents.cgpi), asc(hostelStudents.createdAt));
+        return students.map(toHostelStudentJson);
       });
     }
   );
@@ -590,10 +705,7 @@ export type ResidentImportRowResult = {
   message?: string;
 };
 
-async function planResidentImport(
-  hostelId: mongoose.Types.ObjectId,
-  rows: ResidentImportRow[]
-) {
+async function planResidentImport(hostelId: string, rows: ResidentImportRow[]) {
   const seen = new Set<string>();
   const parsed = rows.map((raw, index) => {
     const result = importRowSchema.safeParse(raw);
@@ -624,17 +736,17 @@ async function planResidentImport(
 
   const valid = parsed.filter((r) => r.status === "new");
   const rollNos = valid.flatMap((r) => [r.rollNo, r.rollNo.toUpperCase()]);
-  const existing = await HostelStudentModel.find({
-    rollNumber: { $in: rollNos },
-  })
-    .select("rollNumber hostelId")
-    .populate("hostelId", "name")
-    .lean<
-      {
-        rollNumber: string;
-        hostelId: { _id: mongoose.Types.ObjectId; name: string } | null;
-      }[]
-    >();
+  const existing = rollNos.length
+    ? await db
+        .select({
+          rollNumber: hostelStudents.rollNumber,
+          hostelId: hostelStudents.hostelId,
+          hostelName: hostels.name,
+        })
+        .from(hostelStudents)
+        .leftJoin(hostels, eq(hostels.id, hostelStudents.hostelId))
+        .where(inArray(hostelStudents.rollNumber, rollNos))
+    : [];
   const byRoll = new Map(existing.map((s) => [s.rollNumber.toLowerCase(), s]));
 
   const plan: (ResidentImportRowResult & { dbRoll?: string })[] = parsed.map(
@@ -643,8 +755,8 @@ async function planResidentImport(
       const match = byRoll.get(row.rollNo);
       if (!match) return row;
       const elsewhere =
-        match.hostelId && !match.hostelId._id.equals(hostelId)
-          ? match.hostelId.name
+        match.hostelId && match.hostelId !== hostelId
+          ? (match.hostelName ?? "another hostel")
           : null;
       return {
         ...row,
@@ -705,7 +817,7 @@ const importResidentsServerFn = createServerFn({
           throw new UserFacingError(ROW_LIMIT_MESSAGE);
         }
         const { hostel } = access;
-        const gender =
+        const gender: HostelStudentRow["gender"] =
           hostel.gender === "male" || hostel.gender === "female"
             ? hostel.gender
             : "not_specified";
@@ -716,70 +828,71 @@ const importResidentsServerFn = createServerFn({
         );
         const failed = plan.filter((r) => !writable.includes(r));
 
-        const ops = writable.map((row) =>
-          row.status === "new"
-            ? {
-                insertOne: {
-                  document: {
-                    rollNumber: row.rollNo,
-                    name: row.name,
-                    email: `${row.rollNo}@${orgConfig.domain}`,
-                    hostelId: hostel._id,
-                    gender,
-                    roomNumber: "UNKNOWN",
-                    position: "none",
-                    cgpi: row.cgpi ?? 0,
-                  },
-                },
-              }
-            : {
-                updateOne: {
-                  filter: { rollNumber: row.dbRoll },
-                  update: {
-                    // A guest hostel says nothing about gender, so it must not wipe a known one.
-                    $set: {
-                      hostelId: hostel._id,
-                      cgpi: row.cgpi ?? 0,
-                      ...(gender !== "not_specified" && { gender }),
-                    },
-                  },
-                },
-              }
-        );
-
+        const inserts = writable.filter((r) => r.status === "new");
+        const updates = writable.filter((r) => r.status !== "new");
         let written = writable.length;
-        if (ops.length) {
-          try {
-            await HostelStudentModel.bulkWrite(ops, { ordered: false });
-          } catch (err) {
-            const writeErrors = (
-              err as { writeErrors?: { index: number; errmsg?: string }[] }
-            ).writeErrors;
-            if (!writeErrors) throw err;
-            for (const writeError of writeErrors) {
-              const row = writable[writeError.index];
-              if (!row) continue;
+
+        await db.transaction(async (tx) => {
+          if (inserts.length) {
+            // Any unique clash (email or roll number) skips that row instead of failing the batch.
+            const saved = await tx
+              .insert(hostelStudents)
+              .values(
+                inserts.map((row) => ({
+                  rollNumber: row.rollNo,
+                  name: row.name,
+                  email: `${row.rollNo}@${orgConfig.domain}`,
+                  hostelId: hostel._id,
+                  gender,
+                  roomNumber: "UNKNOWN",
+                  position: "none",
+                  cgpi: row.cgpi ?? 0,
+                }))
+              )
+              .onConflictDoNothing()
+              .returning({ rollNumber: hostelStudents.rollNumber });
+            const savedRolls = new Set(saved.map((s) => s.rollNumber));
+            for (const row of inserts) {
+              if (savedRolls.has(row.rollNo)) continue;
               written -= 1;
               failed.push({
                 ...row,
                 status: "invalid",
-                message: writeError.errmsg?.includes("duplicate key")
-                  ? "Another record already uses this email or roll number"
-                  : "Couldn't save this row",
+                message:
+                  "Another record already uses this email or roll number",
               });
             }
           }
-        }
+          if (updates.length) {
+            const values = sql.join(
+              updates.map((row) => sql`(${row.dbRoll}, ${row.cgpi ?? 0})`),
+              sql`, `
+            );
+            // A guest hostel says nothing about gender, so it must not wipe a known one.
+            const setGender =
+              gender !== "not_specified" ? sql`, gender = ${gender}` : sql``;
+            await tx.execute(sql`
+              update ${hostelStudents}
+              set hostel_id = ${hostel._id}, cgpi = v.cgpi::real, updated_at = now()${setGender}
+              from (values ${values}) as v(roll, cgpi)
+              where ${hostelStudents.rollNumber} = v.roll`);
+          }
 
-        if (gender !== "not_specified" && written > 0) {
-          await ResultModel.updateMany(
-            {
-              rollNo: { $in: writable.map((r) => r.rollNo) },
-              gender: "not_specified",
-            },
-            { $set: { gender } }
-          );
-        }
+          if (gender !== "not_specified" && written > 0) {
+            await tx
+              .update(results)
+              .set({ gender })
+              .where(
+                and(
+                  inArray(
+                    results.rollNo,
+                    writable.map((r) => r.rollNo)
+                  ),
+                  eq(results.gender, "not_specified")
+                )
+              );
+          }
+        });
 
         return {
           written,

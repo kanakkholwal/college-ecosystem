@@ -6,7 +6,6 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { admin, haveIBeenPwned, username } from "better-auth/plugins";
 import { getHostelStudent } from "~/lib/hostel-student";
-import { getResultByRollNo } from "~/api/result";
 import { APP_AUTH_ERROR_CODES } from "~/auth/errors";
 import { emailSchema, ROLES_ENUMS } from "~/constants";
 import { toHostelId } from "~/constants/hostel_n_outpass";
@@ -14,10 +13,13 @@ import {
   getDepartmentByRollNo,
   isValidRollNumber,
 } from "~/constants/core.departments";
+import { eq, sql } from "drizzle-orm";
 import { db } from "~/db/connect";
 import {
   accounts,
   rateLimits,
+  faculties,
+  results,
   sessions,
   users,
   verifications,
@@ -29,7 +31,6 @@ import {
   type EmailTemplateProps,
   sendEmail,
 } from "~/lib/email";
-import { serverFetch } from "../lib/fetch-server";
 
 const VERIFY_EMAIL_PATH_PREFIX = "/auth/verify-mail";
 const RESET_PASSWORD_PATH_PREFIX = "/auth/reset-password";
@@ -78,6 +79,16 @@ async function sendAuthEmail<T extends EmailTemplateId>(
     console.error(`[auth] ${template} email to ${to} failed`, err);
     if (await hasRequestState()) await emailSendFailed.set(true);
   }
+}
+
+/** Copies Better Auth's callbackURL into our link as `next`, same-site paths only. */
+function carryNext(betterAuthUrl: string, link: URL) {
+  try {
+    const callback = new URL(betterAuthUrl).searchParams.get("callbackURL");
+    if (callback?.startsWith("/") && !callback.startsWith("//")) {
+      link.searchParams.set("next", callback);
+    }
+  } catch {}
 }
 
 function assertOrgEmail(email: string): void {
@@ -133,6 +144,7 @@ export const betterAuthOptions = {
               message: ORG_EMAIL_REQUIRED,
             });
           }
+          if (user) await upgradeStaffToFaculty(user);
         },
       },
     },
@@ -148,11 +160,16 @@ export const betterAuthOptions = {
             });
           }
           const info = await getUserInfo(user);
-          console.log("[CREATING_USER]:", info);
+          console.log("[CREATING_USER]:", info.username, info.other_roles);
           return {
             data: {
               ...user,
               ...info,
+              // Only Google proves the mailbox; email sign-ups stay unverified until the link is clicked,
+              // otherwise anyone could claim a classmate's address and later inherit their Google login.
+              emailVerified: ctx?.path?.startsWith("/callback")
+                ? true
+                : user.emailVerified,
             },
           };
         },
@@ -212,10 +229,22 @@ export const betterAuthOptions = {
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
+    // With verification on, Better Auth answers an existing email with a fake success and sends nothing;
+    // most accounts were imported without a password, so mail them a link to set one.
+    onExistingUserSignUp: async ({ user }) => {
+      await auth.api
+        .requestPasswordReset({
+          body: { email: user.email, redirectTo: RESET_PASSWORD_PATH_PREFIX },
+        })
+        .catch((err) =>
+          console.error("[auth] existing-user reset mail failed", err)
+        );
+    },
     resetPasswordTokenExpiresIn: RESET_PASSWORD_EXPIRES_IN_S,
-    sendResetPassword: async ({ user, token }) => {
+    sendResetPassword: async ({ user, token, url }) => {
       const resetUrl = new URL(RESET_PASSWORD_PATH_PREFIX, getBaseURL());
       resetUrl.searchParams.set("token", token);
+      carryNext(url, resetUrl);
       await sendAuthEmail("reset-password", user.email, {
         name: user.name,
         email: user.email,
@@ -232,9 +261,10 @@ export const betterAuthOptions = {
     sendOnSignIn: true,
     autoSignInAfterVerification: true,
     expiresIn: VERIFY_EMAIL_EXPIRES_IN_S,
-    sendVerificationEmail: async ({ user, token }) => {
+    sendVerificationEmail: async ({ user, token, url }) => {
       const verifyUrl = new URL(VERIFY_EMAIL_PATH_PREFIX, getBaseURL());
       verifyUrl.searchParams.set("token", token);
+      carryNext(url, verifyUrl);
       await sendAuthEmail("verify-email", user.email, {
         name: user.name,
         email: user.email,
@@ -270,10 +300,12 @@ export const betterAuthOptions = {
         input: false,
         defaultValue: "user",
       },
+      // Derived from the email in user.create.before, so clients never send them.
       other_roles: {
         type: "string[]",
         required: true,
-        input: true,
+        input: false,
+        defaultValue: [],
       },
       other_emails: {
         type: "string[]",
@@ -300,7 +332,8 @@ export const betterAuthOptions = {
       department: {
         type: "string",
         required: true,
-        input: true,
+        input: false,
+        defaultValue: "Staff",
       },
     },
   },
@@ -327,7 +360,10 @@ export const betterAuthOptions = {
   },
 
   plugins: [
-    username(),
+    username({
+      // Usernames are the email's local part; the default validator rejects "-" and some college emails have it.
+      usernameValidator: (value) => /^[a-zA-Z0-9._-]+$/.test(value),
+    }),
     admin({
       defaultRole: "user",
       adminRole: ["admin"],
@@ -363,32 +399,77 @@ type FacultyType = {
   department: string;
 };
 
-// Only a definite "not found" may fall through to Staff; any other failure would create faculty as Staff for good.
+// A failed lookup must not fall through to Staff, or faculty would be created as Staff for good.
 async function findFacultyByEmail(email: string): Promise<FacultyType | null> {
-  const lookupFailed = (cause: unknown) =>
-    new APIError("SERVICE_UNAVAILABLE", {
+  try {
+    const [row] = await db
+      .select({
+        name: faculties.name,
+        email: faculties.email,
+        department: faculties.department,
+      })
+      .from(faculties)
+      .where(sql`lower(${faculties.email}) = ${email.trim().toLowerCase()}`)
+      .limit(1);
+    return row ?? null;
+  } catch (err) {
+    throw new APIError("SERVICE_UNAVAILABLE", {
       code: APP_AUTH_ERROR_CODES.FACULTY_LOOKUP_FAILED,
       message: "Couldn't check the faculty directory, try again shortly",
-      cause: { email, error: cause },
+      cause: { email, error: err },
     });
-
-  // better-fetch returns HTTP errors but rejects on network failures.
-  const { data: response, error } = await serverFetch<{
-    message: string;
-    data: FacultyType | null;
-  }>("/api/faculties/search/:email", {
-    method: "GET",
-    params: { email },
-  }).catch((err: unknown) => {
-    throw lookupFailed(err);
-  });
-  if (error) {
-    if (error.status === 404 && error.message === "Faculty not found") {
-      return null;
-    }
-    throw lookupFailed(error);
   }
-  return response?.data ?? null;
+}
+
+/** Sign-up falls back to Staff when the faculty directory is unreachable; each sign-in corrects that. */
+async function upgradeStaffToFaculty(user: { id: string; email: string }) {
+  try {
+    const [row] = await db
+      .select({ otherRoles: users.other_roles })
+      .from(users)
+      .where(eq(users.id, user.id))
+      .limit(1);
+    const roles = row?.otherRoles ?? [];
+    if (
+      !roles.includes(ROLES_ENUMS.STAFF) ||
+      roles.includes(ROLES_ENUMS.FACULTY)
+    )
+      return;
+    const faculty = await findFacultyByEmail(user.email);
+    if (!faculty) return;
+    await db
+      .update(users)
+      .set({
+        other_roles: [
+          ...roles.filter((r) => r !== ROLES_ENUMS.STAFF),
+          ROLES_ENUMS.FACULTY,
+        ],
+        department: faculty.department,
+        name: faculty.name.toUpperCase(),
+      })
+      .where(eq(users.id, user.id));
+  } catch (err) {
+    console.error("[auth]: staff to faculty check failed", err);
+  }
+}
+
+/** Sign-up result lookup; `failed` means the database didn't answer, as opposed to no record. */
+async function findSignUpResult(rollNo: string) {
+  try {
+    const [data] = await db
+      .select({
+        name: results.name,
+        gender: results.gender,
+        latestCgpi: results.latestCgpi,
+      })
+      .from(results)
+      .where(eq(results.rollNo, rollNo))
+      .limit(1);
+    return { data: data ?? null, error: data ? false : "RESULT_NOT_FOUND" };
+  } catch (err) {
+    console.error("ERROR:[findSignUpResult]:", err);
+    return { data: null, error: err, failed: true };
+  }
 }
 
 async function getUserInfo(
@@ -400,23 +481,14 @@ async function getUserInfo(
   if (isStudent) {
     console.log("[getUserInfo]: Student detected:", username);
 
-    const { data, error, failed } = await getResultByRollNo(username);
-    if (failed) {
-      throw new APIError("SERVICE_UNAVAILABLE", {
-        code: APP_AUTH_ERROR_CODES.RESULT_LOOKUP_FAILED,
-        message: "Couldn't check the results database, try again shortly",
-        cause: { rollNo: username, error },
-      });
-    }
-    // TODO: 2025 batch results aren't imported yet, so a missing record must not block sign-up.
-    const isResultPending = username.startsWith("25");
-    if (!data && !isResultPending) {
-      throw new APIError("NOT_ACCEPTABLE", {
-        code: APP_AUTH_ERROR_CODES.RESULT_NOT_FOUND,
-        message: "Result not found for the given roll number | Contact admin",
-        cause: { rollNo: username, error: error },
-      });
-    }
+    // Decision (product): any verified college account can sign up. A missing or unreachable result only
+    // means the official name and gender fill in later; each new batch signs up before its first result.
+    const { data, failed } = await findSignUpResult(username);
+    if (failed)
+      console.error(
+        "[getUserInfo]: result lookup failed, continuing",
+        username
+      );
     console.log(
       "[getUserInfo]:",
       data ? "Result found" : "Result not found",
@@ -428,7 +500,13 @@ async function getUserInfo(
       email: user.email,
       gender: data?.gender ?? "not_specified",
       name: data?.name ?? user.name,
-      cgpi: data?.semesters.at(-1)?.cgpi || 0,
+      cgpi: data?.latestCgpi || 0,
+    }).catch((err) => {
+      console.error(
+        "[getUserInfo]: hostel student link failed, continuing",
+        err
+      );
+      return null;
     });
 
     return {
@@ -442,12 +520,15 @@ async function getUserInfo(
       hostelId: toHostelId(hostelStudent?.hostelId),
     };
   }
-  const faculty = await findFacultyByEmail(user.email);
-  console.log(faculty ? "is faculty" : "Not faculty");
+  const faculty = await findFacultyByEmail(user.email).catch((err) => {
+    console.error(
+      "[getUserInfo]: faculty lookup failed, signing up as staff",
+      err
+    );
+    return null;
+  });
 
   if (faculty) {
-    console.log("Faculty");
-    console.log(faculty.email);
     return {
       other_roles: [ROLES_ENUMS.FACULTY],
       department: faculty.department,
@@ -459,8 +540,6 @@ async function getUserInfo(
       hostelId: null,
     };
   }
-  console.log("Other:Staff");
-  console.log(user);
   return {
     other_roles: [ROLES_ENUMS.STAFF],
     department: "Staff",

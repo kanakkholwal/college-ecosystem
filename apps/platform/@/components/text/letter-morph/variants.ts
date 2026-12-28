@@ -17,7 +17,7 @@ export const letterMorph = tv({
   variants: {
     variant: {
       default: {},
-      mono: { root: "font-mono" },
+      mono: { root: "" },
     },
     size: {
       inherit: {},

@@ -522,7 +522,7 @@ function HostelPanel({ role }: { role: string }) {
               </p>
               <p className="text-body text-muted-foreground">
                 Room{" "}
-                <span className="font-mono text-foreground">
+                <span className="text-foreground">
                   {hostel.roomNumber}
                 </span>
               </p>

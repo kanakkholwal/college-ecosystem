@@ -7,7 +7,6 @@ import endpoints from "./endpoints";
 
 export const results = createApiInstance(serverFetch, endpoints.results);
 export const hostels = createApiInstance(serverFetch, endpoints.hostels);
-export const faculties = createApiInstance(serverFetch, endpoints.faculties);
 export const departments = createApiInstance(
   serverFetch,
   endpoints.departments
@@ -20,7 +19,6 @@ export const departments = createApiInstance(
 const serverApis = {
   results,
   hostels,
-  faculties,
   departments,
 } as const;
 

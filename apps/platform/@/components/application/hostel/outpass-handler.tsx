@@ -26,7 +26,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { allowEntryExit } from "~/actions/hostel.outpass";
 import { callAction } from "~/lib/call-action";
-import type { OutPassType } from "~/models/hostel_n_outpass";
+import type { OutPassType } from "~/types/hostel";
 
 type ResponseType =
   | { identifier: "rollNo"; history: OutPassType[] }
@@ -175,7 +175,7 @@ export default function OutpassVerifier() {
               setSearched(false);
             }}
             placeholder="Roll number, or scan the pass"
-            className="h-12 flex-1 border-none bg-transparent px-2 font-mono text-body-lg shadow-none focus-visible:ring-0 dark:bg-transparent"
+            className="h-12 flex-1 border-none bg-transparent px-2 text-body-lg shadow-none focus-visible:ring-0 dark:bg-transparent"
           />
           {term && (
             <Button
@@ -254,7 +254,7 @@ export default function OutpassVerifier() {
                 <h2 className="truncate text-heading-sm font-medium text-foreground">
                   {current.student?.name ?? "Unknown student"}
                 </h2>
-                <p className="font-mono text-body-lg text-muted-foreground">
+                <p className="text-body-lg text-muted-foreground">
                   {current.student?.rollNumber}
                 </p>
                 <p className="text-body text-muted-foreground">

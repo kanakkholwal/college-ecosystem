@@ -168,7 +168,7 @@ export function AttendanceBoard({
                     <h3 className="truncate text-body-lg font-medium text-foreground">
                       {subject.subjectName}
                     </h3>
-                    <p className="font-mono text-caption text-muted-foreground">
+                    <p className="text-caption text-muted-foreground">
                       {subject.subjectCode}
                     </p>
                   </div>

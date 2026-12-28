@@ -41,7 +41,7 @@ export default function CourseCard({
     >
       <div className="flex items-start justify-between gap-3">
         <p className="flex min-w-0 items-center gap-2 text-caption text-muted-foreground">
-          <span className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-foreground">
+          <span className="rounded-sm bg-muted px-1.5 py-0.5 text-foreground">
             {course.code}
           </span>
           <span className="truncate" title={course.department}>

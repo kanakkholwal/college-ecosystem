@@ -8,7 +8,6 @@ const envVariables = z.object({
   BETTER_AUTH_SECRET: z.string(),
   BETTER_AUTH_URL: z.string(),
 
-  MONGODB_URI: z.string(),
   DATABASE_URL: z.string(),
 
   NODE_ENV: z.string().default("testing"),
@@ -22,7 +21,8 @@ const envVariables = z.object({
   BASE_SERVER_URL: z.string().url(),
   NEXT_PUBLIC_BASE_SERVER_URL: z.string().url(),
 
-  REDIS_URL: z.string(),
+  // Authorizes POST /api/cron/purge (expired announcements, old polls, stale app_state).
+  CRON_SECRET: z.string().optional(),
 
   // email: see src/lib/email/providers.ts for what each provider needs
   EMAIL_PROVIDER: z

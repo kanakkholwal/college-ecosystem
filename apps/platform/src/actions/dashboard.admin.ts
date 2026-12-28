@@ -13,13 +13,9 @@ import {
 } from "~/auth/guards";
 import { hostelIdSchema } from "~/constants/hostel_n_outpass";
 import { db } from "~/db/connect";
+import { communityPosts, events, polls, results } from "~/db/schema";
 import { sessions, users } from "~/db/schema/auth-schema";
-import dbConnect from "~/lib/dbConnect";
 import { flushAllRedisKeys } from "~/lib/redis";
-import CommunityPostModel from "~/models/community";
-import { EventModel } from "~/models/events";
-import PollModel from "~/models/poll";
-import ResultModel from "~/models/result";
 import {
   calculateGrowthPercentage,
   calculateTrend,
@@ -320,15 +316,16 @@ const getPlatformDBStatsServerFn = createServerFn({ method: "POST" }).handler(
   async (): Promise<PlatformDBStats> => {
     await assertAdmin();
     try {
-      await dbConnect();
-      // estimatedDocumentCount reads collection metadata instead of scanning.
-      const [results, polls, communityPosts, events] = await Promise.all([
-        ResultModel.estimatedDocumentCount(),
-        PollModel.estimatedDocumentCount(),
-        CommunityPostModel.estimatedDocumentCount(),
-        EventModel.estimatedDocumentCount(),
-      ]);
-      return { results, polls, communityPosts, events };
+      // Exact counts: the largest table holds a few thousand rows.
+      const [counts] = await db
+        .select({
+          results: sql<number>`(SELECT COUNT(*)::int FROM ${results})`,
+          polls: sql<number>`(SELECT COUNT(*)::int FROM ${polls})`,
+          communityPosts: sql<number>`(SELECT COUNT(*)::int FROM ${communityPosts})`,
+          events: sql<number>`(SELECT COUNT(*)::int FROM ${events})`,
+        })
+        .from(sql`(SELECT 1) AS one`);
+      return counts;
     } catch (error) {
       console.error("Error counting platform collections:", error);
       return { results: 0, polls: 0, communityPosts: 0, events: 0 };
@@ -412,7 +409,7 @@ const updateUserServerFn = createServerFn({ method: "POST" })
         .where(eq(users.id, userId))
         .limit(1);
       if (isAdmin && "hostelId" in patch && user) {
-        // Clearing must sync too, or a removed resident keeps hostel access through Mongo.
+        // Clearing must sync too, or a removed resident keeps hostel access through hostel_students.
         const synced = await updateHostelStudent(user.email, {
           hostelId: patch.hostelId ?? null,
         });

@@ -10,8 +10,6 @@ export const RATE_LIMITS = {
   general: { windowMs: MINUTE, limit: 1000 },
   // A full flagged-records refresh is ~190 sequential 16-roll chunks; an SSE stream counts once.
   scrape: { windowMs: 15 * MINUTE, limit: 300 },
-  // Scrapes every department page on the college site.
-  facultyRefresh: { windowMs: 60 * MINUTE, limit: 5 },
 } as const;
 
 const MAX_CLIENT_ID_LENGTH = 128;
@@ -58,5 +56,3 @@ export const scrapeLimiter = limiter(
     req.path === "/results/scrape-sse" &&
     !STREAM_ACTIONS.includes(String(req.query.action))
 );
-
-export const facultyRefreshLimiter = limiter(RATE_LIMITS.facultyRefresh);

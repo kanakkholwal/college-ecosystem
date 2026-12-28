@@ -26,7 +26,7 @@ export default function SubjectAttendancePage({ params }: Props) {
         titleNode={subjectName}
         descriptionNode={
           <p>
-            <span className="font-mono">{record.subjectCode}</span>. Minimum{" "}
+            <span>{record.subjectCode}</span>. Minimum{" "}
             {ATTENDANCE_THRESHOLD}%, the platform default.
           </p>
         }

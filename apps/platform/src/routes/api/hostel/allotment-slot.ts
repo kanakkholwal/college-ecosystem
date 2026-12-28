@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { asc, eq, inArray } from "drizzle-orm";
+import { db } from "~/db/connect";
+import { allotmentSlots, hostelStudents } from "~/db/schema";
 import { authorizeHostelManager } from "~/lib/hostel-access";
-import { AllotmentSlotModel } from "~/models/allotment";
-import { HostelStudentModel } from "~/models/hostel_n_outpass";
 
 const timeFormat = new Intl.DateTimeFormat("en-IN", {
   hour: "numeric",
@@ -23,18 +24,27 @@ async function GET(request: Request) {
   }
 
   try {
-    const slots = await AllotmentSlotModel.find({
-      hostelId: access.hostel._id,
-    })
-      .select("startingTime endingTime allotedFor")
-      .sort({ startingTime: 1 })
-      .lean<{ startingTime: Date; endingTime: Date; allotedFor: string[] }[]>();
+    const slots = await db
+      .select({
+        startingTime: allotmentSlots.startingTime,
+        endingTime: allotmentSlots.endingTime,
+        allotedFor: allotmentSlots.allotedFor,
+      })
+      .from(allotmentSlots)
+      .where(eq(allotmentSlots.hostelId, access.hostel._id))
+      .orderBy(asc(allotmentSlots.startingTime));
 
-    const students = await HostelStudentModel.find({
-      email: { $in: slots.flatMap((s) => s.allotedFor) },
-    })
-      .select("email name rollNumber")
-      .lean<{ email: string; name: string; rollNumber: string }[]>();
+    const emails = slots.flatMap((s) => s.allotedFor);
+    const students = emails.length
+      ? await db
+          .select({
+            email: hostelStudents.email,
+            name: hostelStudents.name,
+            rollNumber: hostelStudents.rollNumber,
+          })
+          .from(hostelStudents)
+          .where(inArray(hostelStudents.email, emails))
+      : [];
     const byEmail = new Map(students.map((s) => [s.email, s]));
 
     const data = slots.map((slot, index) => {

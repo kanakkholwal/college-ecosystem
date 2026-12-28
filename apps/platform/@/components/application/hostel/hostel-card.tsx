@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorBoundaryWithSuspense } from "@/components/utils/error-boundary";
 import { cn } from "@/lib/utils";
 import { Link } from "~/lib/router";
-import type { HostelType } from "~/models/hostel_n_outpass";
+import type { HostelType } from "~/types/hostel";
 import { HOSTEL_KIND, OccupancyBar, Pill, TILE } from "./ui";
 import { useHostelNumbers } from "./workspace";
 

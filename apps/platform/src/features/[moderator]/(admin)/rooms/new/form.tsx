@@ -102,7 +102,6 @@ export default function CreateRoomForm() {
                   <FormControl>
                     <Input
                       placeholder="LH-101"
-                      className="font-mono"
                       autoCapitalize="characters"
                       autoComplete="off"
                       {...field}

@@ -720,7 +720,7 @@ function RunView({
             />
             {label}
           </h2>
-          <p className="font-mono text-caption text-muted-foreground">
+          <p className="text-caption text-muted-foreground">
             {task?._id ? `Task ${task._id}` : "Waiting for the server"}
           </p>
         </div>

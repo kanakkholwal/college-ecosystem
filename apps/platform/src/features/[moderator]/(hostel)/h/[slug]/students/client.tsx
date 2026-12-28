@@ -397,7 +397,7 @@ function PreviewTable({
                 <Td className="tabular-nums text-muted-foreground">
                   {row.row}
                 </Td>
-                <Td className="font-mono">{row.rollNo || "empty"}</Td>
+                <Td>{row.rollNo || "empty"}</Td>
                 <Td>{row.name || "empty"}</Td>
                 <Td className="tabular-nums">{row.cgpi ?? "none"}</Td>
                 <Td>

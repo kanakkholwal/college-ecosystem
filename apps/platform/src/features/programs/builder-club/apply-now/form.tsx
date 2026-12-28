@@ -86,7 +86,7 @@ export function ApplicationForm() {
         {/* Section: Identity */}
         <div className="space-y-6">
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-mono text-xs font-bold">
+            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold">
               01
             </div>
             <h3 className="text-lg font-semibold tracking-tight">Identity</h3>
@@ -98,7 +98,7 @@ export function ApplicationForm() {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="uppercase text-xs font-mono text-muted-foreground">
+                  <FormLabel className="uppercase text-xs text-muted-foreground">
                     Full Name
                   </FormLabel>
                   <FormControl>
@@ -117,7 +117,7 @@ export function ApplicationForm() {
               name="collegeYear"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="uppercase text-xs font-mono text-muted-foreground">
+                  <FormLabel className="uppercase text-xs text-muted-foreground">
                     Academic Year
                   </FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
@@ -146,13 +146,13 @@ export function ApplicationForm() {
               name="collegeId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="uppercase text-xs font-mono text-muted-foreground">
+                  <FormLabel className="uppercase text-xs text-muted-foreground">
                     College Email
                   </FormLabel>
                   <FormControl>
                     <Input
                       placeholder="rollno@nith.ac.in"
-                      className="bg-muted/30 focus:bg-background h-11 font-mono"
+                      className="bg-muted/30 focus:bg-background h-11"
                       {...field}
                     />
                   </FormControl>
@@ -165,13 +165,13 @@ export function ApplicationForm() {
               name="mobile"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="uppercase text-xs font-mono text-muted-foreground">
+                  <FormLabel className="uppercase text-xs text-muted-foreground">
                     Contact
                   </FormLabel>
                   <FormControl>
                     <Input
                       placeholder="9876543210"
-                      className="bg-muted/30 focus:bg-background h-11 font-mono"
+                      className="bg-muted/30 focus:bg-background h-11"
                       {...field}
                     />
                   </FormControl>
@@ -187,7 +187,7 @@ export function ApplicationForm() {
         {/* Section: Proof of Work */}
         <div className="space-y-6">
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-mono text-xs font-bold">
+            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold">
               02
             </div>
             <h3 className="text-lg font-semibold tracking-tight">
@@ -197,7 +197,7 @@ export function ApplicationForm() {
 
           <div className="space-y-4">
             <div className="flex flex-col gap-3">
-              <FormLabel className="uppercase text-xs font-mono text-muted-foreground">
+              <FormLabel className="uppercase text-xs text-muted-foreground">
                 Links (GitHub, LinkedIn, Portfolio)
               </FormLabel>
               {fields.map((field, index) => (
@@ -213,7 +213,7 @@ export function ApplicationForm() {
                             <LinkIcon className="absolute left-3 top-3.5 h-4 w-4 text-muted-foreground" />
                             <Input
                               placeholder="https://github.com/username"
-                              className="pl-9 bg-muted/30 focus:bg-background h-11 font-mono"
+                              className="pl-9 bg-muted/30 focus:bg-background h-11"
                               {...field}
                             />
                           </div>
@@ -252,7 +252,7 @@ export function ApplicationForm() {
         {/* Section: The Build */}
         <div className="space-y-6">
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-mono text-xs font-bold">
+            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold">
               03
             </div>
             <h3 className="text-lg font-semibold tracking-tight">The Build</h3>
@@ -263,7 +263,7 @@ export function ApplicationForm() {
             name="bestProject"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="uppercase text-xs font-mono text-muted-foreground">
+                <FormLabel className="uppercase text-xs text-muted-foreground">
                   What is the best thing you{"'"}ve built?
                 </FormLabel>
                 <FormControl>
@@ -283,13 +283,13 @@ export function ApplicationForm() {
             name="bestHack"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="uppercase text-xs font-mono text-muted-foreground">
+                <FormLabel className="uppercase text-xs text-muted-foreground">
                   Optional: Describe a technical {"Hack"} you are proud of
                 </FormLabel>
                 <FormControl>
                   <Textarea
                     placeholder="Did you reverse engineer an API? Optimize a slow query? Bypass a constraint?"
-                    className="min-h-[100px] bg-muted/30 focus:bg-background resize-y font-mono text-sm"
+                    className="min-h-[100px] bg-muted/30 focus:bg-background resize-y text-sm"
                     {...field}
                   />
                 </FormControl>

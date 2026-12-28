@@ -1,38 +1,37 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, KeyRound, LinkIcon } from "lucide-react";
-import { useRouter, useSearchParams } from "~/lib/router";
+import { ArrowLeft, KeyRound, LinkIcon, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "@/components/ui/toast";
 import * as z from "zod";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { PasswordInput } from "@/components/ui/password-input";
 import { ButtonLink } from "@/components/utils/link";
 import { authClient } from "~/auth/client";
 import { type AuthErrorInfo, getAuthError } from "~/auth/errors";
 import { passwordSchema } from "~/constants";
-import { AuthErrorAlert } from "../auth-error-alert";
+import { useSearchParams } from "~/lib/router";
 import {
-  authLabelClass,
-  ErrorSummary,
-  PasswordInput,
+  AuthAlert,
+  NEW_PASSWORD_RULES,
+  RULES_ROW_CLASS,
   SubmitButton,
+  useFocusOnShow,
 } from "../auth-form-ui";
 import { AuthHeader } from "../auth-header";
 
 const ResetSchema = z
   .object({
     newPassword: passwordSchema,
-    confirmNewPassword: z.string().min(1, "Confirm your new password"),
+    confirmNewPassword: z.string().min(1, "Repeat the new password"),
   })
   .refine((data) => data.newPassword === data.confirmNewPassword, {
     message: "Passwords do not match",
@@ -41,21 +40,17 @@ const ResetSchema = z
 
 type ResetValues = z.infer<typeof ResetSchema>;
 
-const LABELS = {
-  newPassword: "New password",
-  confirmNewPassword: "Confirm new password",
-} as const;
+const LINK_ERRORS = new Set(["INVALID_TOKEN", "TOKEN_EXPIRED"]);
 
 export default function ResetPassword() {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const token = searchParams.get("token");
   const [status, setStatus] = useState<"idle" | "pending" | "done">("idle");
   const [linkInvalid, setLinkInvalid] = useState(
-    !token || searchParams.get("error") === "INVALID_TOKEN"
+    !token || LINK_ERRORS.has(searchParams.get("error") ?? "")
   );
   const [formError, setFormError] = useState<AuthErrorInfo | null>(null);
-  const [showSummary, setShowSummary] = useState(false);
+  const doneRef = useFocusOnShow<HTMLDivElement>(status === "done");
 
   const form = useForm<ResetValues>({
     resolver: zodResolver(ResetSchema),
@@ -65,7 +60,6 @@ export default function ResetPassword() {
 
   async function onSubmit(data: ResetValues) {
     if (status !== "idle") return;
-    setShowSummary(false);
     if (!token) {
       setLinkInvalid(true);
       return;
@@ -74,45 +68,61 @@ export default function ResetPassword() {
     setStatus("pending");
     setFormError(null);
     try {
-      const res = await authClient.resetPassword(
-        {
-          newPassword: data.newPassword,
-          token,
-        },
-        { credentials: "include" }
-      );
+      const res = await authClient.resetPassword({
+        newPassword: data.newPassword,
+        token,
+      });
 
       if (res.error) {
         setStatus("idle");
-        if (res.error.code === "INVALID_TOKEN") {
+        if (LINK_ERRORS.has(res.error.code ?? "")) {
           setLinkInvalid(true);
           return;
         }
         const authError = getAuthError(res.error);
-        setFormError(authError);
         if (authError.field === "password") {
           form.setError("newPassword", { message: authError.title });
+          form.setFocus("newPassword");
+        } else {
+          setFormError(authError);
         }
         return;
       }
-
       setStatus("done");
-      toast.success("Password updated. Sign in with your new password.");
-      router.push("/auth/sign-in");
     } catch {
       setStatus("idle");
       setFormError(getAuthError(null));
     }
   }
 
+  if (status === "done") {
+    return (
+      <div
+        ref={doneRef}
+        tabIndex={-1}
+        className="flex flex-col gap-5 outline-none"
+      >
+        <AuthHeader
+          icon={<ShieldCheck />}
+          tone="success"
+          title="Password saved"
+          description="Sign in with your college email and the new password."
+        />
+        <ButtonLink href="/auth/sign-in" variant="default" className="w-full">
+          Go to sign in
+        </ButtonLink>
+      </div>
+    );
+  }
+
   if (linkInvalid) {
     return (
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-5">
         <AuthHeader
           icon={<LinkIcon />}
           tone="destructive"
-          title="This reset link isn't valid"
-          description="Reset links work once and only for a limited time. Request a new one and open it from the latest email."
+          title="This reset link has expired"
+          description="Links work once, for an hour. Request a fresh one."
         />
         <ButtonLink
           href="/auth/forgot-password"
@@ -135,46 +145,40 @@ export default function ResetPassword() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <AuthHeader
         icon={<KeyRound />}
         title="Choose a new password"
-        description="You'll use it with your college email the next time you sign in."
+        description="Use it with your college email next time you sign in."
       />
 
-      <AuthErrorAlert error={formError} />
+      <AuthAlert error={formError} />
 
       <Form {...form}>
         <form
           noValidate
-          onSubmit={form.handleSubmit(onSubmit, () => setShowSummary(true))}
+          onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col gap-4"
         >
-          <ErrorSummary
-            control={form.control}
-            labels={LABELS}
-            visible={showSummary}
-            onSelect={(name) => form.setFocus(name)}
-          />
           <FormField
             control={form.control}
             name="newPassword"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className={authLabelClass}>
-                  {LABELS.newPassword}
-                </FormLabel>
-                <FormControl>
+                <FormLabel>New password</FormLabel>
+                <FormControl ref={field.ref}>
                   <PasswordInput
-                    {...field}
+                    label="New password"
+                    name={field.name}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    onBlur={field.onBlur}
+                    rules={NEW_PASSWORD_RULES}
+                    className={RULES_ROW_CLASS}
                     autoComplete="new-password"
-                    placeholder="New password"
+                    placeholder="At least 8 characters"
                   />
                 </FormControl>
-                <FormDescription className="text-caption">
-                  At least 8 characters, with an uppercase letter, a lowercase
-                  letter and a number. Symbols are allowed.
-                </FormDescription>
                 <FormMessage aria-live="polite" />
               </FormItem>
             )}
@@ -185,14 +189,16 @@ export default function ResetPassword() {
             name="confirmNewPassword"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className={authLabelClass}>
-                  {LABELS.confirmNewPassword}
-                </FormLabel>
-                <FormControl>
+                <FormLabel>Confirm new password</FormLabel>
+                <FormControl ref={field.ref}>
                   <PasswordInput
-                    {...field}
+                    label="Confirm new password"
+                    name={field.name}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    onBlur={field.onBlur}
                     autoComplete="new-password"
-                    placeholder="Repeat the new password"
+                    placeholder="Type it again"
                   />
                 </FormControl>
                 <FormMessage aria-live="polite" />
@@ -200,14 +206,8 @@ export default function ResetPassword() {
             )}
           />
 
-          <SubmitButton
-            variant="default"
-            pending={status !== "idle"}
-            pendingLabel={
-              status === "done" ? "Taking you to sign in..." : "Saving..."
-            }
-          >
-            Save new password
+          <SubmitButton pending={status === "pending"} pendingLabel="Saving...">
+            Save password
           </SubmitButton>
         </form>
       </Form>

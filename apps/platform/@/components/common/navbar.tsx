@@ -264,7 +264,7 @@ export function QuickLinks({ user, publicLinks }: QuickLinksProps) {
       >
         <Search className="mr-2 size-4" aria-hidden="true" />
         <span className="flex-1 text-left">Search...</span>
-        <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded-sm bg-muted px-1.5 font-mono text-caption font-medium text-muted-foreground">
+        <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded-sm bg-muted px-1.5 text-caption font-medium text-muted-foreground">
           <span>⌘</span>K
         </kbd>
       </button>

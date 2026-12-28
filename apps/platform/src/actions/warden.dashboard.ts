@@ -1,24 +1,20 @@
 import { createServerFn } from "@tanstack/react-start";
 
+import { and, asc, eq, sql } from "drizzle-orm";
 import { cache } from "react";
+import { db } from "~/db/connect";
+import { hostelStudents, hostels, outpasses } from "~/db/schema";
 import {
   type ActionResult,
   runAction,
   UserFacingError,
 } from "~/lib/action-result";
-import dbConnect from "~/lib/dbConnect";
 import {
   authorizeHostelManager,
   getHostelSession,
-  type HostelLean,
   isListedStaff,
 } from "~/lib/hostel-access";
-import {
-  HostelModel,
-  HostelStudentModel,
-  OutPassModel,
-} from "~/models/hostel_n_outpass";
-import { serialize } from "~/utils/serialize";
+import { loadHostel } from "~/lib/hostel-db";
 
 type DashboardStats = {
   pendingOutpasses: number;
@@ -48,10 +44,7 @@ const authorizeHostel = cache(async (hostelSlug: string) => {
   // Listed staff keep access even when their account lacks a hostel staff role.
   const session = await getHostelSession();
   if (!session?.user) return { error: "Unauthorized" as const };
-  await dbConnect();
-  const hostel = await HostelModel.findOne({ slug: hostelSlug })
-    .select("_id warden administrators")
-    .lean<HostelLean>();
+  const hostel = await loadHostel(eq(hostels.slug, hostelSlug));
   if (!hostel) return { error: "Hostel not found" as const };
   if (!isListedStaff(session.user, hostel)) {
     return { error: "Forbidden Access" as const };
@@ -70,22 +63,28 @@ const getWardenDashboardStatsServerFn = createServerFn({ method: "POST" })
         }
 
         const hostelId = access.hostelId;
-        const [pendingCount, activeCount, studentCount, bannedCount] =
-          await Promise.all([
-            OutPassModel.countDocuments({
-              hostel: hostelId,
-              status: "pending",
-            }),
-            OutPassModel.countDocuments({ hostel: hostelId, status: "in_use" }),
-            HostelStudentModel.countDocuments({ hostelId }),
-            HostelStudentModel.countDocuments({ hostelId, banned: true }),
-          ]);
+        const [[passes], [students]] = await Promise.all([
+          db
+            .select({
+              pending: sql<number>`(count(*) filter (where ${outpasses.status} = 'pending'))::int`,
+              active: sql<number>`(count(*) filter (where ${outpasses.status} = 'in_use'))::int`,
+            })
+            .from(outpasses)
+            .where(eq(outpasses.hostelId, hostelId)),
+          db
+            .select({
+              total: sql<number>`count(*)::int`,
+              banned: sql<number>`(count(*) filter (where ${hostelStudents.banned}))::int`,
+            })
+            .from(hostelStudents)
+            .where(eq(hostelStudents.hostelId, hostelId)),
+        ]);
 
         return {
-          pendingOutpasses: pendingCount,
-          activeOutpasses: activeCount,
-          totalStudents: studentCount,
-          bannedStudents: bannedCount,
+          pendingOutpasses: passes?.pending ?? 0,
+          activeOutpasses: passes?.active ?? 0,
+          totalStudents: students?.total ?? 0,
+          bannedStudents: students?.banned ?? 0,
         };
       });
     }
@@ -112,20 +111,37 @@ const getPendingOutpassesServerFn = createServerFn({ method: "POST" })
         }
 
         const safeLimit = Math.min(Math.max(1, limit), 50);
-        const requests = await OutPassModel.find({
-          hostel: access.hostelId,
-          status: "pending",
-        })
-          .select(
-            "reason roomNumber expectedOutTime expectedInTime createdAt student"
+        const requests = await db
+          .select({
+            _id: outpasses.id,
+            reason: outpasses.reason,
+            roomNumber: outpasses.roomNumber,
+            expectedOutTime: outpasses.expectedOutTime,
+            expectedInTime: outpasses.expectedInTime,
+            createdAt: outpasses.createdAt,
+            student: {
+              name: hostelStudents.name,
+              rollNumber: hostelStudents.rollNumber,
+            },
+          })
+          .from(outpasses)
+          .leftJoin(hostelStudents, eq(hostelStudents.id, outpasses.studentId))
+          .where(
+            and(
+              eq(outpasses.hostelId, access.hostelId),
+              eq(outpasses.status, "pending")
+            )
           )
-          .populate("student", "name rollNumber")
-          .sort({ createdAt: 1 })
-          .skip((Math.max(1, page) - 1) * safeLimit)
-          .limit(safeLimit)
-          .lean();
+          .orderBy(asc(outpasses.createdAt))
+          .offset((Math.max(1, page) - 1) * safeLimit)
+          .limit(safeLimit);
 
-        return serialize<PendingOutpass[]>(requests);
+        return requests.map((r) => ({
+          ...r,
+          expectedOutTime: r.expectedOutTime.toISOString(),
+          expectedInTime: r.expectedInTime.toISOString(),
+          createdAt: r.createdAt.toISOString(),
+        }));
       });
     }
   );

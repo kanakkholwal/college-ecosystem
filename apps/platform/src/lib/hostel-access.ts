@@ -1,33 +1,31 @@
-import type mongoose from "mongoose";
 import { getRequest } from "@tanstack/react-start/server";
 import { cache } from "react";
 import { auth, type Session } from "~/auth";
 import { ROLES_ENUMS } from "~/constants";
-import { isObjectIdString } from "~/constants/hostel_n_outpass";
-import dbConnect from "~/lib/dbConnect";
-import {
-  HostelModel,
-  HostelStudentModel,
-  type RawHostelType,
-} from "~/models/hostel_n_outpass";
+import { eq, inArray } from "drizzle-orm";
+import { db } from "~/db/connect";
+import { isEntityId } from "~/db/ids";
+import { hostelStudents, hostels } from "~/db/schema";
+import { loadHostel, staffMatch } from "~/lib/hostel-db";
+import type { HostelType, RawHostelType } from "~/types/hostel";
 
 // Server-only helpers: never mark this module "use server", or every export becomes a public endpoint.
 
 export type HostelUser = Session["user"];
 
-export type HostelLean = RawHostelType & { _id: mongoose.Types.ObjectId };
+export type HostelLean = HostelType;
 
 export type HostelerLean = {
-  _id: mongoose.Types.ObjectId;
+  _id: string;
   name: string;
   email: string;
   rollNumber: string;
   roomNumber: string;
   gender: string;
-  cgpi?: number;
+  cgpi: number;
   banned: boolean;
-  bannedTill?: Date;
-  hostelId: mongoose.Types.ObjectId | null;
+  bannedTill: Date | null;
+  hostelId: string | null;
 };
 
 export type AccessDenied = {
@@ -45,8 +43,6 @@ export const HOSTEL_STAFF_ROLES: string[] = [
   ROLES_ENUMS.ASSISTANT_WARDEN,
   ROLES_ENUMS.MMCA,
 ];
-
-const HOSTEL_FIELDS = "_id name slug gender warden administrators";
 
 export const getHostelSession = cache(async (): Promise<Session | null> => {
   try {
@@ -86,34 +82,19 @@ export function isListedStaff(
   return matches(hostel.warden) || (hostel.administrators ?? []).some(matches);
 }
 
-const staffFilter = (user: HostelUser) => {
-  const emails = primaryEmails(user);
-  return {
-    $or: [
-      { "warden.userId": user.id },
-      { "warden.email": { $in: emails } },
-      { "administrators.userId": user.id },
-      { "administrators.email": { $in: emails } },
-    ],
-  };
-};
-
 /** The hostel this staff member runs, found from verified identity. */
 export async function findStaffHostel(user: HostelUser) {
   if (!hasRole(user, [...HOSTEL_STAFF_ROLES, ...CAMPUS_WIDE_ROLES])) {
     return null;
   }
-  await dbConnect();
-  return HostelModel.findOne(staffFilter(user))
-    .select(HOSTEL_FIELDS)
-    .lean<HostelLean>();
+  return loadHostel(staffMatch(user.id, primaryEmails(user)));
 }
 
 async function findHostel(ref: string, by: "slug" | "id") {
-  if (by === "id" && !isObjectIdString(ref)) return null;
-  await dbConnect();
-  const filter = by === "slug" ? { slug: ref } : { _id: ref };
-  return HostelModel.findOne(filter).select(HOSTEL_FIELDS).lean<HostelLean>();
+  if (by === "id" && !isEntityId(ref)) return null;
+  return loadHostel(
+    by === "slug" ? eq(hostels.slug, ref) : eq(hostels.id, ref)
+  );
 }
 
 export type ManagerAccess = {
@@ -167,14 +148,22 @@ export const authorizeResident = cache(
     if (!session?.user) {
       return { ok: false, status: 401, error: "Sign in to continue" };
     }
-    await dbConnect();
-    const hosteler = await HostelStudentModel.findOne({
-      email: { $in: primaryEmails(session.user) },
-    })
-      .select(
-        "_id name email rollNumber roomNumber gender cgpi banned bannedTill hostelId"
-      )
-      .lean<HostelerLean>();
+    const [hosteler]: HostelerLean[] = await db
+      .select({
+        _id: hostelStudents.id,
+        name: hostelStudents.name,
+        email: hostelStudents.email,
+        rollNumber: hostelStudents.rollNumber,
+        roomNumber: hostelStudents.roomNumber,
+        gender: hostelStudents.gender,
+        cgpi: hostelStudents.cgpi,
+        banned: hostelStudents.banned,
+        bannedTill: hostelStudents.bannedTill,
+        hostelId: hostelStudents.hostelId,
+      })
+      .from(hostelStudents)
+      .where(inArray(hostelStudents.email, primaryEmails(session.user)))
+      .limit(1);
     if (!hosteler?.hostelId) {
       return {
         ok: false,
@@ -182,7 +171,7 @@ export const authorizeResident = cache(
         error: "You don't have a hostel assigned yet",
       };
     }
-    const hostel = await findHostel(hosteler.hostelId.toString(), "id");
+    const hostel = await findHostel(hosteler.hostelId, "id");
     if (!hostel) {
       return { ok: false, status: 404, error: "Your hostel was not found" };
     }

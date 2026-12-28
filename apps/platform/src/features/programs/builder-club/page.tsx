@@ -242,7 +242,7 @@ export default function BuilderClubPage() {
 
             <div className="relative z-10 flex flex-col items-center gap-6">
               {/* Status Badge */}
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/20 bg-primary/10 text-primary text-xs font-mono font-medium uppercase tracking-wider mb-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/20 bg-primary/10 text-primary text-xs font-medium uppercase tracking-wider mb-2">
                 <span className="relative flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
@@ -288,7 +288,7 @@ export default function BuilderClubPage() {
               </div>
 
               {/* Footer Micro-copy */}
-              <p className="text-xs text-muted-foreground/60 font-mono mt-4">
+              <p className="text-xs text-muted-foreground/60 mt-4">
                 15 SLOTS AVAILABLE • 10 DAY SPRINT • SHIPPED OR NOTHING
               </p>
             </div>

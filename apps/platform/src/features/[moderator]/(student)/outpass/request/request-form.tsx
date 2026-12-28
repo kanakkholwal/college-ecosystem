@@ -293,7 +293,6 @@ export function RequestOutpassForm({
                 disabled={pending}
                 aria-invalid={Boolean(shown("roomNumber"))}
                 aria-describedby={`${id}-roomNumber-msg`}
-                className="font-mono"
               />
               {message(
                 "roomNumber",

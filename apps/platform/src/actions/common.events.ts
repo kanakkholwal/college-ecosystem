@@ -1,21 +1,37 @@
 import { invalidateRouter } from "~/lib/router-ref";
 import { createServerFn } from "@tanstack/react-start";
+import { and, asc, eq, gte, ilike, lte, or, sql } from "drizzle-orm";
 
 import { getCurrentSession, isAdminLike } from "~/auth/guards";
 import type { rawEventsSchemaType } from "~/constants/common.events";
 import { newEventSchema, rawEventsSchema } from "~/constants/common.events";
-import { isObjectIdString } from "~/constants/hostel_n_outpass";
+import { db } from "~/db/connect";
+import { isEntityId } from "~/db/ids";
+import { events } from "~/db/schema";
 import {
   type ActionResult,
   runAction,
   UserFacingError,
 } from "~/lib/action-result";
-import dbConnect from "~/lib/dbConnect";
-import { type EventJSONType, EventModel } from "~/models/events";
-import { serialize } from "~/utils/serialize";
+import { type EventJSONType, toEvent } from "./content.rows";
+
+export type { EventJSONType } from "./content.rows";
 
 const NOT_ADMIN = "Only admins can change events";
 const NOT_FOUND = "Event not found or already deleted";
+
+// Every key is written, so an edit that clears the end date or location clears it in the row.
+function toEventValues(data: rawEventsSchemaType) {
+  return {
+    title: data.title,
+    description: data.description,
+    links: data.links ?? [],
+    time: data.time,
+    endDate: data.endDate ?? null,
+    eventType: data.eventType,
+    location: data.location ?? null,
+  };
+}
 
 async function requireAdmin() {
   const session = await getCurrentSession();
@@ -32,12 +48,11 @@ const createNewEventServerFn = createServerFn({ method: "POST" })
         if (!validatedEvent.success) {
           throw new UserFacingError(validatedEvent.error.issues[0].message);
         }
-        await dbConnect();
-        const event = await EventModel.create(validatedEvent.data);
-        return serialize<EventJSONType>({
-          ...event.toObject(),
-          id: event._id.toString(),
-        });
+        const [event] = await db
+          .insert(events)
+          .values(toEventValues(validatedEvent.data))
+          .returning();
+        return toEvent(event);
       });
     }
   );
@@ -58,15 +73,12 @@ const saveNewEventsServerFn = createServerFn({ method: "POST" })
         if (!validatedEvents.success) {
           throw new UserFacingError(validatedEvents.error.issues[0].message);
         }
-        await dbConnect();
-        const events = await EventModel.insertMany(validatedEvents.data);
-        // Spreading a hydrated document copies Mongoose internals, not its fields.
-        return serialize<EventJSONType[]>(
-          events.map((event) => ({
-            ...event.toObject(),
-            id: event._id.toString(),
-          }))
-        );
+        if (validatedEvents.data.length === 0) return [];
+        const rows = await db
+          .insert(events)
+          .values(validatedEvents.data.map(toEventValues))
+          .returning();
+        return rows.map(toEvent);
       });
     }
   );
@@ -94,100 +106,46 @@ const getEventsServerFn = createServerFn({ method: "POST" })
     const { query = "", from = new Date(0), to = new Date() } = data;
 
     try {
-      await dbConnect();
-      // Build the aggregation pipeline
-      const pipeline: any[] = [];
-
-      // Match stage for search and time filters
-      const matchStage: any = {};
-
-      // Text search
+      const conditions = [];
       if (query) {
-        // The query comes from a public URL; escape it so it can't be an expensive or invalid regex.
-        const pattern = query
-          .slice(0, 100)
-          .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        matchStage.$or = [
-          { title: { $regex: pattern, $options: "i" } },
-          { description: { $regex: pattern, $options: "i" } },
-        ];
+        // The query comes from a public URL; escape LIKE wildcards so they match literally.
+        const pattern = `%${query.slice(0, 100).replace(/[\\%_]/g, "\\$&")}%`;
+        conditions.push(
+          or(ilike(events.title, pattern), ilike(events.description, pattern))
+        );
       }
 
       // Overlap: the event starts before the range ends and ends (or, without an end, starts) after it begins.
-      const timeConditions: any[] = [];
       const fromDate = from ? new Date(from) : null;
       const toDate = to ? new Date(to) : null;
-
       if (fromDate && !Number.isNaN(fromDate.getTime())) {
-        timeConditions.push({
-          $or: [{ time: { $gte: fromDate } }, { endDate: { $gte: fromDate } }],
-        });
+        conditions.push(
+          or(gte(events.time, fromDate), gte(events.endDate, fromDate))
+        );
       }
-
       if (toDate && !Number.isNaN(toDate.getTime())) {
-        timeConditions.push({ time: { $lte: toDate } });
+        conditions.push(lte(events.time, toDate));
       }
 
-      if (timeConditions.length > 0) {
-        matchStage.$and = timeConditions;
+      // Midnight in IST of the event's start, as a UTC instant.
+      const day = sql<string>`date_trunc('day', ${events.time} at time zone 'Asia/Kolkata') at time zone 'Asia/Kolkata'`;
+      const rows = await db
+        .select({ event: events, day })
+        .from(events)
+        .where(and(...conditions))
+        .orderBy(asc(day), asc(events.time));
+
+      const groups: GroupedEvents[] = [];
+      for (const row of rows) {
+        const dayStart = new Date(row.day);
+        const last = groups.at(-1);
+        if (last && last.day.getTime() === dayStart.getTime()) {
+          last.events.push(toEvent(row.event));
+        } else {
+          groups.push({ day: dayStart, events: [toEvent(row.event)] });
+        }
       }
-
-      if (Object.keys(matchStage).length > 0) {
-        pipeline.push({ $match: matchStage });
-      }
-
-      // Add grouping by day
-      // Add grouping and projection
-      pipeline.push(
-        // {
-        //   $addFields: {
-        //     dayStart: {
-        //       $dateFromParts: {
-        //         year: { $year: "$time" },
-        //         month: { $month: "$time" },
-        //         day: { $dayOfMonth: "$time" },
-        //       },
-        //     },
-        //   },
-        // },
-        {
-          $addFields: {
-            localDayStart: {
-              $dateFromParts: {
-                year: { $year: { date: "$time", timezone: "Asia/Kolkata" } },
-                month: { $month: { date: "$time", timezone: "Asia/Kolkata" } },
-                day: {
-                  $dayOfMonth: { date: "$time", timezone: "Asia/Kolkata" },
-                },
-                timezone: "Asia/Kolkata",
-              },
-            },
-          },
-        },
-        {
-          $group: {
-            _id: "$localDayStart",
-            events: {
-              $push: {
-                $mergeObjects: ["$$ROOT", { id: "$_id" }, { _id: "$$REMOVE" }],
-              },
-            },
-          },
-        },
-        {
-          $project: {
-            day: "$_id",
-            events: 1,
-            _id: 0,
-          },
-        },
-        { $sort: { day: 1 } }
-      );
-
-      // Execute aggregation
-      const result = await EventModel.aggregate<GroupedEvents>(pipeline);
-
-      return serialize<GroupedEvents[]>(result);
+      return groups;
     } catch (err) {
       console.error("getEvents failed", err);
       throw err;
@@ -202,15 +160,14 @@ export const getEvents = async (args: getEventsQuery) => {
 const getEventByIdServerFn = createServerFn({ method: "POST" })
   .validator((args: unknown) => args as [string])
   .handler(async ({ data: [eventId] }): Promise<EventJSONType | null> => {
-    if (!isObjectIdString(eventId)) return null;
+    if (!isEntityId(eventId)) return null;
     try {
-      await dbConnect();
-      const event = await EventModel.findById(eventId);
-      if (!event) return null;
-      return serialize<EventJSONType>({
-        ...event.toObject(),
-        id: event._id.toString(),
-      });
+      const [event] = await db
+        .select()
+        .from(events)
+        .where(eq(events.id, eventId))
+        .limit(1);
+      return event ? toEvent(event) : null;
     } catch (err) {
       console.error("getEventById failed", err);
       throw err;
@@ -234,24 +191,14 @@ const updateEventServerFn = createServerFn({ method: "POST" })
         if (!validatedEvent.success) {
           throw new UserFacingError(validatedEvent.error.issues[0].message);
         }
-        if (!isObjectIdString(eventId)) throw new UserFacingError(NOT_FOUND);
-        await dbConnect();
-        const { data } = validatedEvent;
-        // An undefined key is skipped by $set, so a cleared end date or location would survive.
-        const result = await EventModel.findByIdAndUpdate(
-          eventId,
-          {
-            ...data,
-            endDate: data.endDate ?? null,
-            location: data.location ?? "",
-          },
-          { new: true }
-        );
+        if (!isEntityId(eventId)) throw new UserFacingError(NOT_FOUND);
+        const [result] = await db
+          .update(events)
+          .set(toEventValues(validatedEvent.data))
+          .where(eq(events.id, eventId))
+          .returning();
         if (!result) throw new UserFacingError(NOT_FOUND);
-        return serialize<EventJSONType>({
-          ...result.toObject(),
-          id: result._id.toString(),
-        });
+        return toEvent(result);
       });
     }
   );
@@ -270,10 +217,12 @@ const deleteEventServerFn = createServerFn({ method: "POST" })
   .handler(async ({ data: [eventId] }): Promise<ActionResult<string>> => {
     return runAction("The event couldn't be deleted. Try again.", async () => {
       await requireAdmin();
-      if (!isObjectIdString(eventId)) throw new UserFacingError(NOT_FOUND);
-      await dbConnect();
-      const result = await EventModel.deleteOne({ _id: eventId });
-      if (result.deletedCount === 0) throw new UserFacingError(NOT_FOUND);
+      if (!isEntityId(eventId)) throw new UserFacingError(NOT_FOUND);
+      const deleted = await db
+        .delete(events)
+        .where(eq(events.id, eventId))
+        .returning({ id: events.id });
+      if (deleted.length === 0) throw new UserFacingError(NOT_FOUND);
       return "Event deleted successfully";
     });
   });

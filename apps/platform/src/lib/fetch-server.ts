@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { createFetch } from "@better-fetch/fetch";
 
 type Fetcher = ReturnType<typeof createFetch>;
@@ -9,12 +8,22 @@ function requireEnv(name: string): string {
   return value;
 }
 
+async function logIdentity(identity: string) {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(identity)
+  );
+  const hash = Array.from(new Uint8Array(digest).slice(0, 4), (b) =>
+    b.toString(16).padStart(2, "0")
+  ).join("");
+  // Matches apps/server's "[identity] expecting" line; compare the two to spot a mismatch.
+  console.info(`[identity] sending len=${identity.length} sha256=${hash}`);
+}
+
 function authHeaders() {
   // Trimmed because secret stores often add a trailing newline; apps/server trims too.
   const identity = requireEnv("SERVER_IDENTITY").trim();
-  const hash = createHash("sha256").update(identity).digest("hex").slice(0, 8);
-  // Matches apps/server's "[identity] expecting" line; compare the two to spot a mismatch.
-  console.info(`[identity] sending len=${identity.length} sha256=${hash}`);
+  void logIdentity(identity).catch(() => {});
   return {
     "Content-Type": "application/json",
     "X-Authorization": identity,

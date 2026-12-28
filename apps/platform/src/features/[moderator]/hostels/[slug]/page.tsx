@@ -72,7 +72,7 @@ export default function HostelPage({
                   },
                   {
                     label: "Slug",
-                    value: <span className="font-mono">{hostel.slug}</span>,
+                    value: <span>{hostel.slug}</span>,
                   },
                 ]}
               />

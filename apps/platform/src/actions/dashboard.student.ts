@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { getRequest } from "@tanstack/react-start/server";
 import { createServerFn } from "@tanstack/react-start";
 import { cache } from "react";
@@ -9,10 +9,8 @@ import {
   personalAttendance,
   personalAttendanceRecords,
 } from "~/db/schema/attendance_record";
-import dbConnect from "~/lib/dbConnect";
+import { outpasses, timetables } from "~/db/schema";
 import { getStudentInfo } from "~/lib/student/actions";
-import { OutPassModel } from "~/models/hostel_n_outpass";
-import Timetable from "~/models/time-table";
 import type { RawTimeSlot } from "~/constants/common.time-table";
 import { getResultByRollNo } from "./common.result";
 import { getHostelForStudent } from "./hostel.core";
@@ -57,25 +55,28 @@ const getStudentAcademicsServerFn = createServerFn({ method: "POST" }).handler(
 
     let timetable: NonNullable<StudentAcademics>["timetable"] = null;
     if (info.departmentCode && info.currentYear > 0) {
-      await dbConnect();
-      const doc = await Timetable.findOne({
-        department_code: info.departmentCode,
-        year: info.currentYear,
-        semester: info.currentSemester,
-      })
-        .select("sectionName schedule.timeSlots")
-        .lean<{
-          sectionName: string;
-          schedule: { timeSlots: RawTimeSlot[] }[];
-        }>();
+      const [doc] = await db
+        .select({
+          sectionName: timetables.sectionName,
+          schedule: timetables.schedule,
+        })
+        .from(timetables)
+        .where(
+          and(
+            eq(timetables.departmentCode, info.departmentCode),
+            eq(timetables.year, info.currentYear),
+            eq(timetables.semester, info.currentSemester)
+          )
+        )
+        .limit(1);
       if (doc) {
-        timetable = JSON.parse(
-          JSON.stringify({
-            href: `/schedules/${info.departmentCode}/${info.currentYear}/${info.currentSemester}`,
-            sectionName: doc.sectionName,
-            schedule: doc.schedule,
-          })
-        );
+        timetable = {
+          href: `/schedules/${info.departmentCode}/${info.currentYear}/${info.currentSemester}`,
+          sectionName: doc.sectionName,
+          schedule: doc.schedule.map((day) => ({
+            timeSlots: day.timeSlots as RawTimeSlot[],
+          })),
+        };
       }
     }
 
@@ -170,23 +171,25 @@ const getStudentHostelServerFn = createServerFn({ method: "POST" }).handler(
     const { hostel, hosteler } = await getHostelForStudent();
     if (!hostel || !hosteler) return null;
 
-    await dbConnect();
     // Counted by the hosteler id; the old roll-number history scanned the 10 newest passes campus-wide.
-    const [pending, active, latest] = await Promise.all([
-      OutPassModel.countDocuments({ student: hosteler._id, status: "pending" }),
-      OutPassModel.countDocuments({
-        student: hosteler._id,
-        status: { $in: ["approved", "in_use"] },
-      }),
-      OutPassModel.findOne({ student: hosteler._id })
-        .sort({ createdAt: -1 })
-        .select("status reason expectedOutTime")
-        .lean<{
-          _id: unknown;
-          status: string;
-          reason: string;
-          expectedOutTime: Date;
-        }>(),
+    const mine = eq(outpasses.studentId, hosteler._id);
+    const [pending, active, [latest]] = await Promise.all([
+      db.$count(outpasses, and(mine, eq(outpasses.status, "pending"))),
+      db.$count(
+        outpasses,
+        and(mine, inArray(outpasses.status, ["approved", "in_use"]))
+      ),
+      db
+        .select({
+          _id: outpasses.id,
+          status: outpasses.status,
+          reason: outpasses.reason,
+          expectedOutTime: outpasses.expectedOutTime,
+        })
+        .from(outpasses)
+        .where(mine)
+        .orderBy(desc(outpasses.createdAt))
+        .limit(1),
     ]);
 
     return {
@@ -200,10 +203,10 @@ const getStudentHostelServerFn = createServerFn({ method: "POST" }).handler(
       activeOutpasses: active,
       latestOutpass: latest
         ? {
-            id: String(latest._id),
+            id: latest._id,
             status: latest.status,
             reason: latest.reason,
-            expectedOutTime: new Date(latest.expectedOutTime).toISOString(),
+            expectedOutTime: latest.expectedOutTime.toISOString(),
           }
         : null,
     };

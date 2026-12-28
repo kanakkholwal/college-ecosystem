@@ -138,7 +138,7 @@ function AddSubjectForm({ onDone }: { onDone: () => void }) {
               disabled={pending}
               aria-invalid={Boolean(error)}
               aria-describedby={`${inputId}-msg`}
-              className={f.name === "subjectCode" ? "font-mono" : undefined}
+              className={f.name === "subjectCode" ? "" : undefined}
             />
             <p
               id={`${inputId}-msg`}

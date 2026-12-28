@@ -232,7 +232,7 @@ export default function ImportCourses({
                       />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-body font-medium text-foreground">
-                          <span className="font-mono">
+                          <span>
                             {candidate.values.code || "No code"}
                           </span>{" "}
                           {candidate.values.name || "Untitled"}

@@ -142,7 +142,6 @@ export function ResultLookup() {
             placeholder="Roll number, e.g. 21bcs001"
             value={rollNo}
             onChange={(e) => setRollNo(e.target.value)}
-            className="font-mono"
             autoComplete="off"
             spellCheck={false}
           />
@@ -345,7 +344,7 @@ function ResultSummaryCard({
             )}
           </div>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-muted-foreground">
-            <span className="font-mono text-foreground">{result.rollNo}</span>
+            <span className="text-foreground">{result.rollNo}</span>
             <span>{result.branch}</span>
             <span>
               {result.programme}, batch {result.batch}

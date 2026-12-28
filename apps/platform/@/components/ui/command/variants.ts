@@ -86,7 +86,7 @@ export const commandFrame = tv({
         inputWrap: "px-3",
         input: "h-12 text-sm",
         count:
-          "block min-w-[2ch] shrink-0 text-right font-mono text-muted-foreground text-xs tabular-nums",
+          "block min-w-[2ch] shrink-0 text-right text-muted-foreground text-xs tabular-nums",
         list: "py-1.5",
         groupHeading: "px-4 pt-2.5 pb-1.5 font-medium text-xs",
         // A group that follows a visible one gets extra space above; hidden groups do not count.

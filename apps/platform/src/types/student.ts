@@ -1,4 +1,4 @@
-import type { Rank } from "~/models/result";
+import type { Rank } from "~/lib/results/record";
 
 export type studentInfoType = {
   currentSemester: number;

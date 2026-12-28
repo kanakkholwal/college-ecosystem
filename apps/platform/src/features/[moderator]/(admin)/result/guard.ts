@@ -23,11 +23,17 @@ const TIMED_OUT = new Set([
   "ETIMEDOUT",
   "TimeoutError",
 ]);
+// Postgres SQLSTATEs for a lost or refused connection (class 08, shutdown, too many clients).
 const DB_DOWN = new Set([
-  "MongooseServerSelectionError",
-  "MongoServerSelectionError",
-  "MongoNetworkError",
-  "MongoNetworkTimeoutError",
+  "08000",
+  "08001",
+  "08003",
+  "08004",
+  "08006",
+  "57P01",
+  "57P02",
+  "57P03",
+  "53300",
 ]);
 
 // undici throws `TypeError: fetch failed` and keeps the socket error code on `cause`.

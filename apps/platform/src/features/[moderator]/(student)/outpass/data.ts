@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
-import dbConnect from "~/lib/dbConnect";
+import { eq } from "drizzle-orm";
+import { db } from "~/db/connect";
+import { hostelStudents } from "~/db/schema";
 import { authorizeResident } from "~/lib/hostel-access";
-import { HostelStudentModel } from "~/models/hostel_n_outpass";
 
 export type ResidentContext =
   | { ok: false; error: string }
@@ -22,10 +23,14 @@ const getResidentContextServerFn = createServerFn({ method: "POST" }).handler(
     if (!access.ok) return { ok: false, error: access.error };
     const { hosteler, hostel } = access;
 
-    await dbConnect();
-    const extra = await HostelStudentModel.findById(hosteler._id)
-      .select("phoneNumber bannedReason")
-      .lean<{ phoneNumber?: string | null; bannedReason?: string | null }>();
+    const [extra] = await db
+      .select({
+        phoneNumber: hostelStudents.phoneNumber,
+        bannedReason: hostelStudents.bannedReason,
+      })
+      .from(hostelStudents)
+      .where(eq(hostelStudents.id, hosteler._id))
+      .limit(1);
 
     const banned =
       hosteler.banned &&

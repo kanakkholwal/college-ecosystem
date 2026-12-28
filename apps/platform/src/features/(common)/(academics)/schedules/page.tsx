@@ -161,7 +161,7 @@ function TimetableList({ filters }: { filters: Filters }) {
             >
               {dept.name}
             </h2>
-            <span className="rounded-full bg-muted px-2 py-0.5 font-mono text-caption text-foreground">
+            <span className="rounded-full bg-muted px-2 py-0.5 text-caption text-foreground">
               {dept.short}
             </span>
           </div>

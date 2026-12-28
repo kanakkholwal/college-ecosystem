@@ -36,7 +36,7 @@ import {
 import { OUTPASS_STATUS } from "~/constants/hostel.outpass";
 import { useServerData } from "~/lib/query";
 import { Link } from "~/lib/router";
-import type { OutPassType } from "~/models/hostel_n_outpass";
+import type { OutPassType } from "~/types/hostel";
 import { OutpassLogToolbar } from "./toolbar";
 
 const PAGE_SIZE = 25;
@@ -281,7 +281,7 @@ function StudentName({
       ) : (
         <span className="text-muted-foreground">Unknown student</span>
       )}
-      <span className="block font-mono text-caption text-muted-foreground">
+      <span className="block text-caption text-muted-foreground">
         {row.student?.rollNumber ?? "No roll number"}, room {row.roomNumber}
       </span>
     </span>

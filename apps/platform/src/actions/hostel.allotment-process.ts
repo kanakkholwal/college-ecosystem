@@ -1,7 +1,19 @@
 import { createServerFn } from "@tanstack/react-start";
 import { invalidateRouter } from "~/lib/router-ref";
 
-import mongoose from "mongoose";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNull,
+  not,
+  or,
+  sql,
+} from "drizzle-orm";
 import z from "zod";
 import {
   ALLOTMENT_STATUSES,
@@ -10,7 +22,15 @@ import {
   SLOT_DURATION,
   SLOT_TIME_GAP,
 } from "~/constants/hostel.allotment-process";
-import { isObjectIdString, objectIdSchema } from "~/constants/hostel_n_outpass";
+import { db } from "~/db/connect";
+import { entityIdSchema, isEntityId } from "~/db/ids";
+import {
+  allotmentSlots,
+  appState,
+  hostelRooms,
+  hostelStudents,
+  roomMembers,
+} from "~/db/schema";
 import {
   type ActionResult,
   fail,
@@ -18,23 +38,14 @@ import {
   runAction,
   UserFacingError,
 } from "~/lib/action-result";
-import dbConnect, { startMongoSession } from "~/lib/dbConnect";
 import {
   authorizeHostelManager,
   authorizeResident,
   type HostelerLean,
 } from "~/lib/hostel-access";
-import { isDuplicateKeyError } from "~/lib/mongo-errors";
-import { isRedisAvailable, redisGet, redisSet } from "~/lib/redis";
-import {
-  AllotmentSlotModel,
-  type HostelRoomJson,
-  HostelRoomModel,
-  RoomMemberModel,
-} from "~/models/allotment";
-import { HostelStudentModel } from "~/models/hostel_n_outpass";
+import { isUniqueViolation } from "~/lib/pg-errors";
 import { orgConfig } from "~/project.config";
-import { serialize } from "~/utils/serialize";
+import type { HostelRoomJson } from "~/types/hostel";
 
 const ROOM_NOT_FOUND = "Room not found";
 
@@ -42,26 +53,47 @@ const ROOM_NOT_FOUND = "Room not found";
 
 const allotmentProcessSchema = z.object({
   status: z.enum(ALLOTMENT_STATUSES),
-  hostelId: objectIdSchema,
+  hostelId: entityIdSchema,
 });
 type AllotmentProcess = z.infer<typeof allotmentProcessSchema>;
 
 const processKey = (hostelId: string) => `allotment-process-${hostelId}`;
 
-// Redis being down reads as "waiting", so nobody can pick rooms while state is unknown.
+// Lives in app_state so it survives restarts. An unreadable store reads as "waiting", so nobody
+// can pick rooms while state is unknown.
 async function readProcess(
   hostelId: string
 ): Promise<AllotmentProcess & { notice: string | null }> {
-  const stored = await redisGet<AllotmentProcess>(processKey(hostelId));
-  const parsed = allotmentProcessSchema.safeParse(stored);
-  if (parsed.success) return { ...parsed.data, notice: null };
-  return {
-    status: "waiting",
-    hostelId,
-    notice: isRedisAvailable()
-      ? "No saved status was found (never set, or the status store didn't answer), so selection is treated as Waiting."
-      : "The status store is unreachable, so selection is treated as Waiting for everyone until it recovers.",
-  };
+  let notice = "No saved status was found, so selection is treated as Waiting.";
+  try {
+    const [row] = await db
+      .select({ value: appState.value })
+      .from(appState)
+      .where(
+        and(
+          eq(appState.key, processKey(hostelId)),
+          or(isNull(appState.expiresAt), gt(appState.expiresAt, sql`now()`))
+        )
+      )
+      .limit(1);
+    const parsed = allotmentProcessSchema.safeParse(row?.value);
+    if (parsed.success) return { ...parsed.data, notice: null };
+  } catch (err) {
+    console.error("readProcess failed", err);
+    notice =
+      "The status store is unreachable, so selection is treated as Waiting for everyone until it recovers.";
+  }
+  return { status: "waiting", hostelId, notice };
+}
+
+async function writeProcess(process: AllotmentProcess) {
+  await db
+    .insert(appState)
+    .values({ key: processKey(process.hostelId), value: process })
+    .onConflictDoUpdate({
+      target: appState.key,
+      set: { value: process, expiresAt: null, updatedAt: new Date() },
+    });
 }
 
 /** `notice` explains a fallback to "waiting" when no status could be read. */
@@ -75,7 +107,7 @@ const getAllotmentProcessServerFn = createServerFn({ method: "POST" })
         const manager = await authorizeHostelManager(hostelId, "id");
         if (!manager.ok) {
           const resident = await authorizeResident();
-          if (!resident.ok || !resident.hostel._id.equals(hostelId)) {
+          if (!resident.ok || resident.hostel._id !== hostelId) {
             throw new UserFacingError("Unauthorized");
           }
         }
@@ -103,10 +135,7 @@ const updateAllotmentProcessServerFn = createServerFn({ method: "POST" })
           hostelId,
         });
         if (!parsed.success) throw new UserFacingError("Invalid payload");
-        const saved = await redisSet(processKey(hostelId), parsed.data);
-        if (!saved) {
-          throw new UserFacingError("Couldn't save the status. Try again.");
-        }
+        await writeProcess(parsed.data);
         return parsed.data;
       });
     }
@@ -137,10 +166,11 @@ const distributeSlotsServerFn = createServerFn({ method: "POST" })
         const access = await authorizeHostelManager(hostelId, "id");
         if (!access.ok) throw new UserFacingError(access.error);
         // Highest CGPI picks first.
-        const students = await HostelStudentModel.find({ hostelId })
-          .select("email")
-          .sort({ cgpi: -1, rollNumber: 1 })
-          .lean<{ email: string }[]>();
+        const students = await db
+          .select({ email: hostelStudents.email })
+          .from(hostelStudents)
+          .where(eq(hostelStudents.hostelId, access.hostel._id))
+          .orderBy(desc(hostelStudents.cgpi), asc(hostelStudents.rollNumber));
         if (students.length === 0) {
           throw new UserFacingError("Import residents before generating slots");
         }
@@ -150,7 +180,7 @@ const distributeSlotsServerFn = createServerFn({ method: "POST" })
         start.setMinutes(Math.ceil(start.getMinutes() / 30) * 30);
         const step = (SLOT_DURATION + SLOT_TIME_GAP) * 60_000;
 
-        const slots = [];
+        const slots: (typeof allotmentSlots.$inferInsert)[] = [];
         for (let i = 0; i < students.length; i += SLOT_CAPACITY) {
           const startingTime = new Date(
             start.getTime() + (i / SLOT_CAPACITY) * step
@@ -167,8 +197,12 @@ const distributeSlotsServerFn = createServerFn({ method: "POST" })
           });
         }
 
-        await AllotmentSlotModel.deleteMany({ hostelId: access.hostel._id });
-        await AllotmentSlotModel.insertMany(slots);
+        await db.transaction(async (tx) => {
+          await tx
+            .delete(allotmentSlots)
+            .where(eq(allotmentSlots.hostelId, access.hostel._id));
+          await tx.insert(allotmentSlots).values(slots);
+        });
         return {
           slots: slots.length,
           students: students.length,
@@ -198,22 +232,20 @@ const getUpcomingSlotsServerFn = createServerFn({ method: "POST" })
       return runAction("Couldn't load slots", async () => {
         const access = await authorizeHostelManager(hostelId, "id");
         if (!access.ok) throw new UserFacingError(access.error);
-        const slots = await AllotmentSlotModel.find({ hostelId })
-          .select("startingTime endingTime allotedFor")
-          .sort({ startingTime: 1 })
-          .lean<
-            {
-              _id: mongoose.Types.ObjectId;
-              startingTime: Date;
-              endingTime: Date;
-              allotedFor: string[];
-            }[]
-          >();
+        const slots = await db
+          .select({
+            _id: allotmentSlots.id,
+            startingTime: allotmentSlots.startingTime,
+            endingTime: allotmentSlots.endingTime,
+            students: sql<number>`cardinality(${allotmentSlots.allotedFor})`,
+          })
+          .from(allotmentSlots)
+          .where(eq(allotmentSlots.hostelId, access.hostel._id))
+          .orderBy(asc(allotmentSlots.startingTime));
         return slots.map((s) => ({
-          _id: s._id.toString(),
+          ...s,
           startingTime: s.startingTime.toISOString(),
           endingTime: s.endingTime.toISOString(),
-          students: s.allotedFor.length,
         }));
       });
     }
@@ -255,12 +287,18 @@ const addHostelRoomsServerFn = createServerFn({ method: "POST" })
         }
 
         const hostel = access.hostel._id;
-        const existing = await HostelRoomModel.find({
-          hostel,
-          roomNumber: { $in: parsed.data.map((r) => r.roomNumber) },
-        })
-          .select("roomNumber")
-          .lean<{ roomNumber: string }[]>();
+        const existing = await db
+          .select({ roomNumber: hostelRooms.roomNumber })
+          .from(hostelRooms)
+          .where(
+            and(
+              eq(hostelRooms.hostelId, hostel),
+              inArray(
+                hostelRooms.roomNumber,
+                parsed.data.map((r) => r.roomNumber)
+              )
+            )
+          );
         const taken = new Set(existing.map((r) => r.roomNumber));
         const seen = new Set<string>();
         const skipped: { roomNumber: string; reason: string }[] = [];
@@ -283,17 +321,33 @@ const addHostelRoomsServerFn = createServerFn({ method: "POST" })
           return true;
         });
 
+        let added = 0;
         if (fresh.length) {
-          await HostelRoomModel.insertMany(
-            fresh.map((room) => ({
-              ...room,
-              hostel,
-              occupied_seats: 0,
-              isLocked: false,
-            }))
-          );
+          // A concurrent upload can take a number between the read above and this insert.
+          const saved = await db
+            .insert(hostelRooms)
+            .values(
+              fresh.map((room) => ({
+                ...room,
+                hostelId: hostel,
+                occupiedSeats: 0,
+                isLocked: false,
+              }))
+            )
+            .onConflictDoNothing()
+            .returning({ roomNumber: hostelRooms.roomNumber });
+          added = saved.length;
+          const savedNumbers = new Set(saved.map((r) => r.roomNumber));
+          for (const room of fresh) {
+            if (!savedNumbers.has(room.roomNumber)) {
+              skipped.push({
+                roomNumber: room.roomNumber,
+                reason: "Already exists",
+              });
+            }
+          }
         }
-        return { added: fresh.length, skipped };
+        return { added, skipped };
       });
     }
   );
@@ -307,14 +361,27 @@ export const addHostelRooms = async (
   return result;
 };
 
-async function listRooms(hostelId: mongoose.Types.ObjectId) {
-  const rooms = await HostelRoomModel.find({ hostel: hostelId })
-    .select("roomNumber capacity occupied_seats isLocked hostel hostStudent")
-    .lean();
+function toRoomJson(room: typeof hostelRooms.$inferSelect): HostelRoomJson {
+  return {
+    _id: room.id,
+    roomNumber: room.roomNumber,
+    capacity: room.capacity,
+    occupied_seats: room.occupiedSeats,
+    isLocked: room.isLocked,
+    hostel: room.hostelId,
+    ...(room.hostStudentId && { hostStudent: room.hostStudentId }),
+  };
+}
+
+async function listRooms(hostelId: string) {
+  const rooms = await db
+    .select()
+    .from(hostelRooms)
+    .where(eq(hostelRooms.hostelId, hostelId));
   const collator = new Intl.Collator("en", { numeric: true });
-  return serialize<HostelRoomJson[]>(rooms).sort((a, b) =>
-    collator.compare(a.roomNumber, b.roomNumber)
-  );
+  return rooms
+    .map(toRoomJson)
+    .sort((a, b) => collator.compare(a.roomNumber, b.roomNumber));
 }
 
 /** Staff of the hostel, or a resident of it. */
@@ -327,7 +394,7 @@ const getHostelRoomsServerFn = createServerFn({ method: "POST" })
         let id = manager.ok ? manager.hostel._id : null;
         if (!id) {
           const resident = await authorizeResident();
-          if (resident.ok && resident.hostel._id.equals(hostelId)) {
+          if (resident.ok && resident.hostel._id === hostelId) {
             id = resident.hostel._id;
           }
         }
@@ -346,26 +413,29 @@ const lockToggleRoomServerFn = createServerFn({ method: "POST" })
   .validator((args: unknown) => args as [string])
   .handler(
     async ({ data: [roomId] }): Promise<ActionResult<HostelRoomJson>> => {
-      if (!isObjectIdString(roomId)) return fail(ROOM_NOT_FOUND);
+      if (!isEntityId(roomId)) return fail(ROOM_NOT_FOUND);
       return runAction("Couldn't change the lock", async () => {
-        await dbConnect();
-        const room = await HostelRoomModel.findById(roomId)
-          .select("hostel isLocked")
-          .lean<{ hostel: mongoose.Types.ObjectId; isLocked: boolean }>();
+        const [room] = await db
+          .select({ hostelId: hostelRooms.hostelId })
+          .from(hostelRooms)
+          .where(eq(hostelRooms.id, roomId))
+          .limit(1);
         if (!room) throw new UserFacingError(ROOM_NOT_FOUND);
-        const access = await authorizeHostelManager(
-          room.hostel.toString(),
-          "id"
-        );
+        const access = await authorizeHostelManager(room.hostelId, "id");
         if (!access.ok) throw new UserFacingError(access.error);
 
-        const updated = await HostelRoomModel.findOneAndUpdate(
-          { _id: roomId, hostel: room.hostel },
-          [{ $set: { isLocked: { $not: "$isLocked" } } }],
-          { new: true }
-        ).lean();
+        const [updated] = await db
+          .update(hostelRooms)
+          .set({ isLocked: not(hostelRooms.isLocked) })
+          .where(
+            and(
+              eq(hostelRooms.id, roomId),
+              eq(hostelRooms.hostelId, room.hostelId)
+            )
+          )
+          .returning();
         if (!updated) throw new UserFacingError(ROOM_NOT_FOUND);
-        return serialize<HostelRoomJson>(updated);
+        return toRoomJson(updated);
       });
     }
   );
@@ -401,15 +471,25 @@ export type MyAllotment = {
   } | null;
 };
 
-async function slotFor(hostelId: mongoose.Types.ObjectId, email: string) {
-  const [slot, hasSlots] = await Promise.all([
-    AllotmentSlotModel.findOne({ hostelId, allotedFor: email })
-      .select("startingTime endingTime")
-      .sort({ startingTime: 1 })
-      .lean<{ startingTime: Date; endingTime: Date }>(),
-    AllotmentSlotModel.exists({ hostelId }),
+async function slotFor(hostelId: string, email: string) {
+  const [[slot], slotCount] = await Promise.all([
+    db
+      .select({
+        startingTime: allotmentSlots.startingTime,
+        endingTime: allotmentSlots.endingTime,
+      })
+      .from(allotmentSlots)
+      .where(
+        and(
+          eq(allotmentSlots.hostelId, hostelId),
+          sql`${email} = any(${allotmentSlots.allotedFor})`
+        )
+      )
+      .orderBy(asc(allotmentSlots.startingTime))
+      .limit(1),
+    db.$count(allotmentSlots, eq(allotmentSlots.hostelId, hostelId)),
   ]);
-  return { slot, hasSlots: !!hasSlots };
+  return { slot: slot ?? null, hasSlots: slotCount > 0 };
 }
 
 function eligibility(
@@ -426,52 +506,38 @@ function eligibility(
 }
 
 async function roomOf(hosteler: HostelerLean) {
-  const membership = await RoomMemberModel.findOne({ student: hosteler._id })
-    .select("room")
-    .lean<{ room: mongoose.Types.ObjectId }>();
-  if (!membership) return null;
-  const [room, members] = await Promise.all([
-    HostelRoomModel.findById(membership.room)
-      .select("roomNumber capacity occupied_seats hostStudent")
-      .lean<{
-        _id: mongoose.Types.ObjectId;
-        roomNumber: string;
-        capacity: number;
-        occupied_seats: number;
-        hostStudent?: mongoose.Types.ObjectId;
-      }>(),
-    RoomMemberModel.find({ room: membership.room })
-      .populate("student", "name rollNumber")
-      .lean<
-        {
-          student: {
-            _id: mongoose.Types.ObjectId;
-            name: string;
-            rollNumber: string;
-          } | null;
-        }[]
-      >(),
-  ]);
+  const [room] = await db
+    .select({
+      _id: hostelRooms.id,
+      roomNumber: hostelRooms.roomNumber,
+      capacity: hostelRooms.capacity,
+      occupied: hostelRooms.occupiedSeats,
+      hostId: hostelRooms.hostStudentId,
+    })
+    .from(roomMembers)
+    .innerJoin(hostelRooms, eq(hostelRooms.id, roomMembers.roomId))
+    .where(eq(roomMembers.studentId, hosteler._id))
+    .limit(1);
   if (!room) return null;
-  const hostId = room.hostStudent?.toString();
+  const members = await db
+    .select({
+      _id: hostelStudents.id,
+      name: hostelStudents.name,
+      rollNumber: hostelStudents.rollNumber,
+    })
+    .from(roomMembers)
+    .innerJoin(hostelStudents, eq(hostelStudents.id, roomMembers.studentId))
+    .where(eq(roomMembers.roomId, room._id));
+  const { hostId, ...rest } = room;
   return {
-    _id: room._id.toString(),
-    roomNumber: room.roomNumber,
-    capacity: room.capacity,
-    occupied: room.occupied_seats,
-    isHost: hostId === hosteler._id.toString(),
-    members: members.flatMap(({ student }) =>
-      student
-        ? [
-            {
-              name: student.name,
-              rollNumber: student.rollNumber,
-              isHost: student._id.toString() === hostId,
-              isYou: student._id.equals(hosteler._id),
-            },
-          ]
-        : []
-    ),
+    ...rest,
+    isHost: hostId === hosteler._id,
+    members: members.map((student) => ({
+      name: student.name,
+      rollNumber: student.rollNumber,
+      isHost: student._id === hostId,
+      isYou: student._id === hosteler._id,
+    })),
   };
 }
 
@@ -483,7 +549,7 @@ const getMyAllotmentServerFn = createServerFn({ method: "POST" }).handler(
       if (!access.ok) throw new UserFacingError(access.error);
       const { hosteler, hostel } = access;
       const [process, { slot, hasSlots }, room] = await Promise.all([
-        readProcess(hostel._id.toString()),
+        readProcess(hostel._id),
         slotFor(hostel._id, hosteler.email),
         roomOf(hosteler),
       ]);
@@ -491,13 +557,13 @@ const getMyAllotmentServerFn = createServerFn({ method: "POST" }).handler(
       return {
         process: process.status,
         hosteler: {
-          _id: hosteler._id.toString(),
+          _id: hosteler._id,
           name: hosteler.name,
           rollNumber: hosteler.rollNumber,
-          cgpi: hosteler.cgpi ?? 0,
+          cgpi: hosteler.cgpi,
         },
         hostel: {
-          _id: hostel._id.toString(),
+          _id: hostel._id,
           name: hostel.name,
           slug: hostel.slug,
         },
@@ -521,8 +587,13 @@ export const getMyAllotment = async () => {
   return result;
 };
 
-// Transactions retry on these, so their raw text is never a refusal worth showing.
-const TRANSIENT_TXN = /WriteConflict|Transaction/i;
+// Serialization failure and deadlock: a lost race, never a refusal worth logging.
+const isTransient = (err: unknown) => {
+  const e = (err as { cause?: unknown })?.cause ?? err;
+  const code = (e as { code?: unknown })?.code;
+  return code === "40001" || code === "40P01";
+};
+const ROOM_MEMBER_UNIQUE = "room_members_student_id_unique";
 
 /** Joins as the session's resident (`_joinerId` is ignored); the data is the confirmation message. */
 const joinRoomServerFn = createServerFn({ method: "POST" })
@@ -532,102 +603,129 @@ const joinRoomServerFn = createServerFn({ method: "POST" })
       const access = await authorizeResident();
       if (!access.ok) return fail(access.error);
       const { hosteler, hostel } = access;
-      if (!isObjectIdString(roomId)) return fail(ROOM_NOT_FOUND);
+      if (!isEntityId(roomId)) return fail(ROOM_NOT_FOUND);
       if (hosteler.banned) return fail("Banned residents can't pick rooms");
 
       const [process, { slot, hasSlots }] = await Promise.all([
-        readProcess(hostel._id.toString()),
+        readProcess(hostel._id),
         slotFor(hostel._id, hosteler.email),
       ]);
       const blocked = eligibility(process.status, slot, hasSlots);
       if (blocked) return fail(blocked);
 
-      await dbConnect();
-      const session = await startMongoSession();
       try {
         let message = "Joined room";
-        await session.withTransaction(async () => {
-          const room = await HostelRoomModel.findOne({
-            _id: roomId,
-            hostel: hostel._id,
-          }).session(session);
+        await db.transaction(async (tx) => {
+          const [room] = await tx
+            .select()
+            .from(hostelRooms)
+            .where(
+              and(
+                eq(hostelRooms.id, roomId),
+                eq(hostelRooms.hostelId, hostel._id)
+              )
+            )
+            .for("update");
           if (!room) throw new UserFacingError(ROOM_NOT_FOUND);
           if (room.isLocked) {
             throw new UserFacingError("This room is locked by the warden");
           }
 
-          const already = await RoomMemberModel.exists({
-            student: hosteler._id,
-          }).session(session);
+          const [already] = await tx
+            .select({ id: roomMembers.id })
+            .from(roomMembers)
+            .where(eq(roomMembers.studentId, hosteler._id))
+            .limit(1);
           if (already) throw new UserFacingError("You already have a room");
 
-          if (room.occupied_seats >= room.capacity) {
-            const members = await RoomMemberModel.find({ room: room._id })
-              .populate("student", "cgpi email")
-              .session(session);
-            members.sort(
-              (a, b) =>
-                ((a.student as { cgpi?: number })?.cgpi ?? 0) -
-                ((b.student as { cgpi?: number })?.cgpi ?? 0)
-            );
-            const weakest = members[0];
-            const weakestStudent = weakest?.student as
-              | { _id: mongoose.Types.ObjectId; cgpi?: number; email: string }
-              | undefined;
-            if (
-              !weakestStudent ||
-              (hosteler.cgpi ?? 0) <= (weakestStudent.cgpi ?? 0)
-            ) {
+          let occupied = room.occupiedSeats;
+          let hostId = room.hostStudentId;
+          if (occupied >= room.capacity) {
+            const [weakest] = await tx
+              .select({
+                memberId: roomMembers.id,
+                studentId: hostelStudents.id,
+                cgpi: hostelStudents.cgpi,
+                email: hostelStudents.email,
+              })
+              .from(roomMembers)
+              .innerJoin(
+                hostelStudents,
+                eq(hostelStudents.id, roomMembers.studentId)
+              )
+              .where(eq(roomMembers.roomId, room.id))
+              .orderBy(asc(hostelStudents.cgpi))
+              .limit(1);
+            if (!weakest || hosteler.cgpi <= weakest.cgpi) {
               throw new UserFacingError(
                 "This room is full and every member has an equal or higher CGPI"
               );
             }
-            await RoomMemberModel.deleteOne({ _id: weakest._id }).session(
-              session
-            );
+            await tx
+              .delete(roomMembers)
+              .where(eq(roomMembers.id, weakest.memberId));
             // The displaced resident goes back into the next open slot.
-            await AllotmentSlotModel.findOneAndUpdate(
-              { hostelId: hostel._id, endingTime: { $gte: new Date() } },
-              { $addToSet: { allotedFor: weakestStudent.email } },
-              { sort: { startingTime: 1 } }
-            ).session(session);
-            room.occupied_seats -= 1;
-            if (room.hostStudent?.equals(weakestStudent._id)) {
-              room.hostStudent = undefined;
+            const [nextSlot] = await tx
+              .select({ id: allotmentSlots.id })
+              .from(allotmentSlots)
+              .where(
+                and(
+                  eq(allotmentSlots.hostelId, hostel._id),
+                  gte(allotmentSlots.endingTime, new Date())
+                )
+              )
+              .orderBy(asc(allotmentSlots.startingTime))
+              .limit(1);
+            if (nextSlot) {
+              await tx
+                .update(allotmentSlots)
+                .set({
+                  allotedFor: sql`array_append(${allotmentSlots.allotedFor}, ${weakest.email})`,
+                })
+                .where(
+                  and(
+                    eq(allotmentSlots.id, nextSlot.id),
+                    sql`not (${weakest.email} = any(${allotmentSlots.allotedFor}))`
+                  )
+                );
             }
+            occupied -= 1;
+            if (hostId === weakest.studentId) hostId = null;
           }
 
-          if (!room.hostStudent) {
-            room.hostStudent = hosteler._id;
+          if (!hostId) {
+            hostId = hosteler._id;
             message = "Joined room as host";
           } else {
-            const host = await HostelStudentModel.findById(room.hostStudent)
-              .select("cgpi")
-              .session(session)
-              .lean<{ cgpi?: number }>();
-            if ((hosteler.cgpi ?? 0) > (host?.cgpi ?? 0)) {
-              room.hostStudent = hosteler._id;
+            const [host] = await tx
+              .select({ cgpi: hostelStudents.cgpi })
+              .from(hostelStudents)
+              .where(eq(hostelStudents.id, hostId))
+              .limit(1);
+            if (hosteler.cgpi > (host?.cgpi ?? 0)) {
+              hostId = hosteler._id;
               message = "Joined room and became host";
             }
           }
 
-          room.occupied_seats += 1;
-          await room.save({ session });
-          await RoomMemberModel.create(
-            [{ student: hosteler._id, room: room._id, hostel: hostel._id }],
-            { session }
-          );
+          await tx
+            .update(hostelRooms)
+            .set({ occupiedSeats: occupied + 1, hostStudentId: hostId })
+            .where(eq(hostelRooms.id, room.id));
+          await tx.insert(roomMembers).values({
+            studentId: hosteler._id,
+            roomId: room.id,
+            hostelId: hostel._id,
+          });
         });
         return ok(message);
       } catch (err) {
-        if (isDuplicateKeyError(err)) return fail("You already have a room");
-        if (err instanceof UserFacingError) return fail(err.message);
-        if (!(err instanceof Error && TRANSIENT_TXN.test(err.message))) {
-          console.error("joinRoom failed", err);
+        if (isUniqueViolation(err, ROOM_MEMBER_UNIQUE)) {
+          return fail("You already have a room");
         }
+        if (err instanceof UserFacingError) return fail(err.message);
+        if (!isTransient(err)) console.error("joinRoom failed", err);
         return fail("Someone picked this room at the same moment. Try again.");
-      } finally {
-        await session.endSession();
       }
     }
   );
@@ -651,9 +749,9 @@ const addRoomMembersServerFn = createServerFn({ method: "POST" })
       const access = await authorizeResident();
       if (!access.ok) return fail(access.error);
       const { hosteler, hostel } = access;
-      if (!isObjectIdString(roomId)) return fail(ROOM_NOT_FOUND);
+      if (!isEntityId(roomId)) return fail(ROOM_NOT_FOUND);
 
-      const process = await readProcess(hostel._id.toString());
+      const process = await readProcess(hostel._id);
       if (process.status !== "open") return fail("Room selection isn't open");
 
       const emails = [
@@ -666,36 +764,40 @@ const addRoomMembersServerFn = createServerFn({ method: "POST" })
       ];
       if (emails.length === 0) return fail("Add at least one roll number");
 
-      await dbConnect();
-      const session = await startMongoSession();
       try {
-        await session.withTransaction(async () => {
-          const room = await HostelRoomModel.findOne({
-            _id: roomId,
-            hostel: hostel._id,
-          }).session(session);
+        await db.transaction(async (tx) => {
+          const [room] = await tx
+            .select()
+            .from(hostelRooms)
+            .where(
+              and(
+                eq(hostelRooms.id, roomId),
+                eq(hostelRooms.hostelId, hostel._id)
+              )
+            )
+            .for("update");
           if (!room) throw new UserFacingError(ROOM_NOT_FOUND);
           if (room.isLocked) {
             throw new UserFacingError("This room is locked by the warden");
           }
-          if (!room.hostStudent?.equals(hosteler._id)) {
+          if (room.hostStudentId !== hosteler._id) {
             throw new UserFacingError("Only the room host can add roommates");
           }
-          if (room.occupied_seats + emails.length > room.capacity) {
+          if (room.occupiedSeats + emails.length > room.capacity) {
             throw new UserFacingError(
-              `Only ${room.capacity - room.occupied_seats} seats are left in this room`
+              `Only ${room.capacity - room.occupiedSeats} seats are left in this room`
             );
           }
 
-          const students = await HostelStudentModel.find({
-            email: { $in: emails },
-            hostelId: hostel._id,
-          })
-            .select("_id name email")
-            .session(session)
-            .lean<
-              { _id: mongoose.Types.ObjectId; name: string; email: string }[]
-            >();
+          const students = await tx
+            .select({ id: hostelStudents.id, email: hostelStudents.email })
+            .from(hostelStudents)
+            .where(
+              and(
+                inArray(hostelStudents.email, emails),
+                eq(hostelStudents.hostelId, hostel._id)
+              )
+            );
           const found = new Set(students.map((s) => s.email.toLowerCase()));
           const missing = emails.filter((e) => !found.has(e));
           if (missing.length) {
@@ -703,41 +805,45 @@ const addRoomMembersServerFn = createServerFn({ method: "POST" })
               `Not residents of ${hostel.name}: ${missing.map((e) => e.split("@")[0]).join(", ")}`
             );
           }
-          const placed = await RoomMemberModel.find({
-            student: { $in: students.map((s) => s._id) },
-          })
-            .populate("student", "name")
-            .session(session)
-            .lean<{ student: { name: string } | null }[]>();
+          const placed = await tx
+            .select({ name: hostelStudents.name })
+            .from(roomMembers)
+            .innerJoin(
+              hostelStudents,
+              eq(hostelStudents.id, roomMembers.studentId)
+            )
+            .where(
+              inArray(
+                roomMembers.studentId,
+                students.map((s) => s.id)
+              )
+            );
           if (placed.length) {
             throw new UserFacingError(
-              `Already in a room: ${placed.map((p) => p.student?.name ?? "unknown").join(", ")}`
+              `Already in a room: ${placed.map((p) => p.name).join(", ")}`
             );
           }
 
-          await RoomMemberModel.insertMany(
+          await tx.insert(roomMembers).values(
             students.map((s) => ({
-              student: s._id,
-              room: room._id,
-              hostel: hostel._id,
-            })),
-            { session }
+              studentId: s.id,
+              roomId: room.id,
+              hostelId: hostel._id,
+            }))
           );
-          room.occupied_seats += students.length;
-          await room.save({ session });
+          await tx
+            .update(hostelRooms)
+            .set({ occupiedSeats: room.occupiedSeats + students.length })
+            .where(eq(hostelRooms.id, room.id));
         });
         return ok("Roommates added");
       } catch (err) {
-        if (isDuplicateKeyError(err)) {
+        if (isUniqueViolation(err, ROOM_MEMBER_UNIQUE)) {
           return fail("One of these roommates already has a room");
         }
         if (err instanceof UserFacingError) return fail(err.message);
-        if (!(err instanceof Error && TRANSIENT_TXN.test(err.message))) {
-          console.error("addRoomMembers failed", err);
-        }
+        if (!isTransient(err)) console.error("addRoomMembers failed", err);
         return fail("The room changed while saving. Try again.");
-      } finally {
-        await session.endSession();
       }
     }
   );

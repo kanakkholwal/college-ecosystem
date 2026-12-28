@@ -1,20 +1,23 @@
 import { createServerFn } from "@tanstack/react-start";
-
-import dbConnect from "src/lib/dbConnect";
-import Timetable, { type TimeTableWithID } from "src/models/time-table";
+import { and, asc, eq, ne } from "drizzle-orm";
 import { getCurrentSession } from "~/auth/guards";
 import { ROLES_ENUMS } from "~/constants";
 import {
   type RawTimetableType as RawTimetable,
   rawTimetableSchema,
 } from "~/constants/common.time-table";
-import { isObjectIdString } from "~/constants/hostel_n_outpass";
+import { db } from "~/db/connect";
+import { isEntityId } from "~/db/ids";
+import { timetableScheduleSchema, timetables } from "~/db/schema";
 import {
   type ActionResult,
   runAction,
   UserFacingError,
 } from "~/lib/action-result";
-import { serialize } from "~/utils/serialize";
+import { isUniqueViolation } from "~/lib/pg-errors";
+import { type TimeTableWithID, toTimetable } from "./content.rows";
+
+export type { TimeTableWithID } from "./content.rows";
 
 const TIMETABLE_EXISTS = "Timetable already exists";
 const TIMETABLE_NOT_FOUND = "Timetable not found";
@@ -44,6 +47,27 @@ async function requireTimetableManager(verb: string) {
   return session;
 }
 
+function sectionKey(key: {
+  department_code: string;
+  year: number;
+  semester: number;
+  sectionName: string;
+}) {
+  return and(
+    eq(timetables.departmentCode, key.department_code),
+    eq(timetables.year, key.year),
+    eq(timetables.semester, key.semester),
+    eq(timetables.sectionName, key.sectionName)
+  );
+}
+
+function rethrowDuplicate(err: unknown): never {
+  if (isUniqueViolation(err, "timetables_section_idx")) {
+    throw new UserFacingError(TIMETABLE_EXISTS);
+  }
+  throw err;
+}
+
 /** Omitting `sectionName` returns the first section of that semester. */
 const getTimeTableServerFn = createServerFn({ method: "POST" })
   .validator(
@@ -54,17 +78,21 @@ const getTimeTableServerFn = createServerFn({ method: "POST" })
       data: [department_code, year, semester, sectionName],
     }): Promise<TimeTableWithID | null> => {
       try {
-        await dbConnect();
-        const timetable = await Timetable.findOne({
-          department_code,
-          year,
-          semester,
-          ...(sectionName ? { sectionName } : {}),
-        })
-          .sort({ sectionName: 1 })
-          .exec();
+        const [timetable] = await db
+          .select()
+          .from(timetables)
+          .where(
+            and(
+              eq(timetables.departmentCode, department_code),
+              eq(timetables.year, year),
+              eq(timetables.semester, semester),
+              sectionName ? eq(timetables.sectionName, sectionName) : undefined
+            )
+          )
+          .orderBy(asc(timetables.sectionName))
+          .limit(1);
 
-        return timetable ? serialize<TimeTableWithID>(timetable) : null;
+        return timetable ? toTimetable(timetable) : null;
       } catch (err) {
         console.error(err);
         throw new Error("Failed to fetch timetable");
@@ -87,14 +115,25 @@ export const getTimeTable = async (
 const getAllTimeTablesServerFn = createServerFn({ method: "POST" }).handler(
   async (): Promise<Partial<TimeTableWithID>[]> => {
     try {
-      await dbConnect();
+      const rows = await db
+        .select({
+          _id: timetables.id,
+          department_code: timetables.departmentCode,
+          sectionName: timetables.sectionName,
+          year: timetables.year,
+          semester: timetables.semester,
+          author: timetables.author,
+          updatedAt: timetables.updatedAt,
+        })
+        .from(timetables)
+        .orderBy(
+          asc(timetables.departmentCode),
+          asc(timetables.year),
+          asc(timetables.semester),
+          asc(timetables.sectionName)
+        );
 
-      const timetables = await Timetable.find({})
-        .select("department_code sectionName year semester author updatedAt")
-        .sort({ department_code: 1, year: 1, semester: 1, sectionName: 1 })
-        .exec();
-
-      return serialize<Partial<TimeTableWithID>[]>(timetables);
+      return rows;
     } catch (err) {
       console.error(err);
       throw new Error("Failed to fetch timetables");
@@ -110,41 +149,36 @@ export const getAllTimeTables = async () => {
 const createTimeTableServerFn = createServerFn({ method: "POST" })
   .validator((args: unknown) => args as [RawTimetable])
   .handler(async ({ data: [timetableData] }): Promise<ActionResult<string>> => {
-    return runAction(
-      "Failed to create timetable",
-      async () => {
-        const session = await requireTimetableManager("create");
-        const parsed = rawTimetableSchema.safeParse(timetableData);
-        if (!parsed.success || !parsed.data.sectionName) {
-          throw new UserFacingError("Invalid timetable data");
-        }
-        const { department_code, sectionName, year, semester, schedule } =
-          parsed.data;
-        await dbConnect();
+    return runAction("Failed to create timetable", async () => {
+      const session = await requireTimetableManager("create");
+      const parsed = rawTimetableSchema.safeParse(timetableData);
+      if (!parsed.success || !parsed.data.sectionName) {
+        throw new UserFacingError("Invalid timetable data");
+      }
+      const { department_code, sectionName, year, semester, schedule } =
+        parsed.data;
 
-        const existingTimetable = await Timetable.exists({
-          department_code,
+      const [existingTimetable] = await db
+        .select({ id: timetables.id })
+        .from(timetables)
+        .where(sectionKey({ department_code, sectionName, year, semester }))
+        .limit(1);
+      if (existingTimetable) throw new UserFacingError(TIMETABLE_EXISTS);
+
+      await db
+        .insert(timetables)
+        .values({
+          departmentCode: department_code,
           sectionName,
           year,
           semester,
-        });
-        if (existingTimetable) throw new UserFacingError(TIMETABLE_EXISTS);
-
-        const newTimetable = new Timetable({
-          department_code,
-          sectionName,
-          year,
-          semester,
-          schedule,
+          schedule: timetableScheduleSchema.parse(schedule),
           author: session.user.id,
-        });
+        })
+        .catch(rethrowDuplicate);
 
-        await newTimetable.save();
-
-        return "Timetable created successfully";
-      },
-      { duplicate: TIMETABLE_EXISTS }
-    );
+      return "Timetable created successfully";
+    });
   });
 
 export const createTimeTable = async (timetableData: RawTimetable) => {
@@ -157,15 +191,15 @@ const deleteTimeTableServerFn = createServerFn({ method: "POST" })
   .handler(async ({ data: [timetableId] }): Promise<ActionResult<string>> => {
     return runAction("Failed to delete timetable", async () => {
       await requireTimetableManager("delete");
-      if (!isObjectIdString(timetableId)) {
+      if (!isEntityId(timetableId)) {
         throw new UserFacingError(TIMETABLE_NOT_FOUND);
       }
-      await dbConnect();
 
-      const timetable = await Timetable.findById(timetableId);
-      if (!timetable) throw new UserFacingError(TIMETABLE_NOT_FOUND);
-
-      await timetable.deleteOne();
+      const deleted = await db
+        .delete(timetables)
+        .where(eq(timetables.id, timetableId))
+        .returning({ id: timetables.id });
+      if (deleted.length === 0) throw new UserFacingError(TIMETABLE_NOT_FOUND);
 
       return "Timetable deleted successfully";
     });
@@ -184,50 +218,52 @@ const updateTimeTableServerFn = createServerFn({ method: "POST" })
     async ({
       data: [timetableId, timetableData],
     }): Promise<ActionResult<string>> => {
-      return runAction(
-        "Failed to update timetable",
-        async () => {
-          await requireTimetableManager("update");
-          const parsed = rawTimetableSchema.safeParse(timetableData);
-          if (!parsed.success || !parsed.data.sectionName) {
-            throw new UserFacingError(
-              parsed.error?.issues[0]?.message ?? "Invalid timetable data"
-            );
-          }
-          const { department_code, sectionName, year, semester, schedule } =
-            parsed.data;
-          if (!isObjectIdString(timetableId)) {
-            throw new UserFacingError(TIMETABLE_NOT_FOUND);
-          }
+      return runAction("Failed to update timetable", async () => {
+        await requireTimetableManager("update");
+        const parsed = rawTimetableSchema.safeParse(timetableData);
+        if (!parsed.success || !parsed.data.sectionName) {
+          throw new UserFacingError(
+            parsed.error?.issues[0]?.message ?? "Invalid timetable data"
+          );
+        }
+        const { department_code, sectionName, year, semester, schedule } =
+          parsed.data;
+        if (!isEntityId(timetableId)) {
+          throw new UserFacingError(TIMETABLE_NOT_FOUND);
+        }
 
-          await dbConnect();
+        // Renaming onto another section's key would leave two rows no link can tell apart.
+        const [clash] = await db
+          .select({ id: timetables.id })
+          .from(timetables)
+          .where(
+            and(
+              ne(timetables.id, timetableId),
+              sectionKey({ department_code, sectionName, year, semester })
+            )
+          )
+          .limit(1);
+        if (clash) throw new UserFacingError(TIMETABLE_EXISTS);
 
-          const timetable = await Timetable.findById(timetableId);
-          if (!timetable) throw new UserFacingError(TIMETABLE_NOT_FOUND);
-
-          // Renaming onto another section's key would leave two rows no link can tell apart.
-          const clash = await Timetable.exists({
-            _id: { $ne: timetableId },
-            department_code,
+        // Status is not part of the editor, so the stored value is left alone.
+        const updated = await db
+          .update(timetables)
+          .set({
+            departmentCode: department_code,
             sectionName,
             year,
             semester,
-          });
-          if (clash) throw new UserFacingError(TIMETABLE_EXISTS);
+            schedule: timetableScheduleSchema.parse(schedule),
+          })
+          .where(eq(timetables.id, timetableId))
+          .returning({ id: timetables.id })
+          .catch(rethrowDuplicate);
+        if (updated.length === 0) {
+          throw new UserFacingError(TIMETABLE_NOT_FOUND);
+        }
 
-          // Status is not part of the editor, so the stored value is left alone.
-          timetable.department_code = department_code;
-          timetable.sectionName = sectionName;
-          timetable.year = year;
-          timetable.semester = semester;
-          timetable.schedule = schedule;
-
-          await timetable.save();
-
-          return "Timetable updated successfully";
-        },
-        { duplicate: TIMETABLE_EXISTS }
-      );
+        return "Timetable updated successfully";
+      });
     }
   );
 

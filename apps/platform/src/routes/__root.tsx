@@ -11,6 +11,7 @@ import {
 } from "@tanstack/react-router";
 import type { QueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { FeedbackHost } from "@/components/common/feedback/feedback-host";
 import { ApplicationSvgLogo } from "@/components/logo";
 import { ErrorState } from "@/components/site/error-state";
 import { RailFrame, RailRow } from "@/components/site/rail";
@@ -127,6 +128,8 @@ function RootDocument({ children }: { children: ReactNode }) {
           suppressHydrationWarning
         />
         {children}
+        {/* In the shell, not Provider, so the root error screen gets it too. */}
+        <FeedbackHost />
         {!import.meta.env.DEV && (
           <ThirdPartyScripts
             gaId={appConfig.verifications.google_analytics}

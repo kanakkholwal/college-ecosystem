@@ -9,7 +9,7 @@ const TONE: Record<Tone, string> = {
   destructive: "text-destructive",
 };
 
-/** Icon tile, h1 and lede shared by every auth screen. */
+/** Icon tile, heading and lede shared by every auth screen. */
 export function AuthHeader({
   icon,
   tone = "neutral",
@@ -31,7 +31,7 @@ export function AuthHeader({
       {icon && (
         <span
           className={cn(
-            "mb-2 flex size-10 items-center justify-center rounded-lg bg-background [&_svg]:size-5 bg-background shadow-(--surface-shadow) dark:bg-popover",
+            "mb-2 grid size-11 place-items-center rounded-xl bg-card [&_svg]:size-5",
             TONE[tone]
           )}
           aria-hidden="true"
@@ -39,7 +39,7 @@ export function AuthHeader({
           {icon}
         </span>
       )}
-      <Heading className="text-balance text-heading-sm font-medium text-foreground">
+      <Heading className="text-balance text-heading-sm font-medium tracking-tight text-foreground">
         {title}
       </Heading>
       {description && (

@@ -366,7 +366,7 @@ export function ImportRooms({ hostelId }: { hostelId: string }) {
                     <Td className="tabular-nums text-muted-foreground">
                       {p.row}
                     </Td>
-                    <Td className="font-mono">{p.roomNumber || "empty"}</Td>
+                    <Td>{p.roomNumber || "empty"}</Td>
                     <Td className="tabular-nums">{p.capacity ?? "unknown"}</Td>
                     <Td>
                       <Pill
