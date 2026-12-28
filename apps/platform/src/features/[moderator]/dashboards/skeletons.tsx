@@ -232,6 +232,7 @@ const SHAPES: Record<string, Shape> = {
       >
         <div className="flex flex-col gap-6">
           <CardSkeleton rows={5} />
+          <CardSkeleton rows={6} />
           <CardSkeleton rows={4} />
         </div>
         <div className="flex flex-col gap-6">

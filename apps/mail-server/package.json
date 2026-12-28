@@ -17,7 +17,7 @@
     "@react-email/components": "0.0.36",
     "@react-email/tailwind": "1.0.4",
     "next": "^16.3.2",
-    "nodemailer": "^9.0.5",
+    "nodemailer": "^10.6.11",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "zod": "^3.25.76"

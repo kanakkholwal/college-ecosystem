@@ -1,3 +1,4 @@
+import { BookOpen, CalendarDays, DoorOpen, Presentation } from "lucide-react";
 import {
   DashboardHeader,
   DashboardRoot,
@@ -5,7 +6,6 @@ import {
 } from "@/components/application/dashboard/primitives";
 import { greeting, useViewer } from "@/components/application/dashboard/viewer";
 import { RouterCard } from "@/components/common/router-card";
-import { BookOpen, CalendarDays, DoorOpen, Presentation } from "lucide-react";
 
 export default function FacultyDashboard({ role }: { role: string }) {
   const viewer = useViewer();

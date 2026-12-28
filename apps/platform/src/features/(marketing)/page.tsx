@@ -3,6 +3,7 @@ import { FeatureBento } from "@/components/landing/feature-bento";
 import { HeroSection } from "@/components/landing/hero-section";
 import { ModuleLauncher } from "@/components/landing/module-launcher";
 import { FaqList } from "@/components/site/faq-list";
+import { PlatformStats } from "@/components/site/platform-stats";
 import { RailRow } from "@/components/site/rail";
 import { ButtonLink } from "@/components/utils/link";
 import { getLinksByRole, quick_links } from "@/constants/links";
@@ -92,6 +93,14 @@ export default function HomePage() {
 
       <RailRow id="features" label="Features">
         <FeatureBento />
+      </RailRow>
+
+      <RailRow
+        id="stats"
+        label="Platform numbers"
+        className="has-[>div:empty]:hidden"
+      >
+        <PlatformStats />
       </RailRow>
 
       <RailRow

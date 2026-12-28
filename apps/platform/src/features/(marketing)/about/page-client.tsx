@@ -1,28 +1,25 @@
+import { Image } from "@unpic/react";
+import {
+  ArrowUpRight,
+  Building2,
+  Code2,
+  HandHeart,
+  KeyRound,
+  Layers,
+  MessageSquare,
+  Users,
+  Wallet,
+} from "lucide-react";
+import type React from "react";
+import { LuGithub } from "react-icons/lu";
 import { StackedSlabs } from "@/components/illustrations/stacked-slabs";
 import { FaqList } from "@/components/site/faq-list";
 import { RailRow } from "@/components/site/rail";
 import { BrandPanel, PageHero, SplitSection } from "@/components/site/sections";
 import { ButtonLink } from "@/components/utils/link";
-import {
-  ArrowUpRight,
-  CalendarDays,
-  Code2,
-  DoorOpen,
-  GraduationCap,
-  HandHeart,
-  Layers,
-  Megaphone,
-  MessageSquare,
-  ScrollText,
-  Users,
-  Vote,
-  Wallet,
-} from "lucide-react";
-import { Image } from "@unpic/react";
-import type React from "react";
-import { LuGithub } from "react-icons/lu";
-import type { StatsData } from "~/lib/third-party/github";
+import { cn } from "@/lib/utils";
 import { appConfig, orgConfig } from "~/project.config";
+import { ModulesBento, raisedTile } from "./modules-bento";
 
 type Contributor = {
   name: string;
@@ -33,13 +30,19 @@ type Contributor = {
 
 type AboutContentProps = {
   contributors: Contributor[];
-  stats: StatsData;
+  stats: { stars: number; forks: number } | null;
 };
 
 const CONTRIBUTING_URL = `${appConfig.githubRepo}/blob/main/CONTRIBUTING.md`;
 // GitHub's contributors endpoint returns 30 people per page by default.
 const CONTRIBUTORS_PAGE_SIZE = 30;
 const SHOWN_CONTRIBUTORS = 12;
+const maintainer = appConfig.authors[0];
+
+const sectionPad =
+  "relative w-full px-1 py-6 sm:px-4 sm:py-8 lg:px-16 lg:py-10";
+const tileLink =
+  "outline-none transition-shadow duration-150 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card";
 
 const values = [
   {
@@ -57,62 +60,32 @@ const values = [
     title: "Made by students",
     body: "Students build it to fix the problems they run into on campus every day.",
   },
+];
+
+const principles = [
   {
     icon: <Code2 className="size-5" aria-hidden="true" />,
     title: "Open for anyone to check",
-    body: "All of the code is public on GitHub, so anyone can see how it works and suggest a change.",
+    body: "All of the code is public on GitHub under the Mozilla Public License 2.0, so anyone can see how it works and suggest a change.",
+  },
+  {
+    icon: <Building2 className="size-5" aria-hidden="true" />,
+    title: "Independent of the college",
+    body: `A student-run project that sits alongside the college's own systems. It is not affiliated with or endorsed by ${orgConfig.shortName}.`,
+  },
+  {
+    icon: <KeyRound className="size-5" aria-hidden="true" />,
+    title: "Most of it needs no account",
+    body: `Results, the syllabus, timetables and classroom availability open without signing in. Community features ask for your ${orgConfig.mailSuffix} account.`,
   },
 ];
 
-const features = [
-  {
-    href: "/results",
-    icon: <GraduationCap className="size-5" aria-hidden="true" />,
-    title: "Results",
-    body: "Look up semester results with a roll number.",
-  },
-  {
-    href: "/syllabus",
-    icon: <ScrollText className="size-5" aria-hidden="true" />,
-    title: "Syllabus",
-    body: "Read what each course covers.",
-  },
-  {
-    href: "/schedules",
-    icon: <CalendarDays className="size-5" aria-hidden="true" />,
-    title: "Timetables",
-    body: "Check your class schedule for the day.",
-  },
-  {
-    href: "/classroom-availability",
-    icon: <DoorOpen className="size-5" aria-hidden="true" />,
-    title: "Classroom finder",
-    body: "See which lecture halls are free before you walk over.",
-  },
-  {
-    href: "/academic-calendar",
-    icon: <CalendarDays className="size-5" aria-hidden="true" />,
-    title: "Academic calendar",
-    body: "Exam dates and holidays for the year.",
-  },
-  {
-    href: "/announcements",
-    icon: <Megaphone className="size-5" aria-hidden="true" />,
-    title: "Announcements",
-    body: "Campus news and updates in one feed.",
-  },
-  {
-    href: "/community",
-    icon: <MessageSquare className="size-5" aria-hidden="true" />,
-    title: "Community",
-    body: "Talk with other students in discussion spaces.",
-  },
-  {
-    href: "/polls",
-    icon: <Vote className="size-5" aria-hidden="true" />,
-    title: "Polls",
-    body: "Vote on questions from your batch.",
-  },
+const stack = [
+  "TanStack Start",
+  "React",
+  "TypeScript",
+  "Tailwind CSS",
+  "PostgreSQL",
 ];
 
 const faqs = [
@@ -138,10 +111,7 @@ const faqs = [
   },
 ];
 
-const cardIconTile =
-  "grid size-10 shrink-0 place-items-center rounded-lg text-foreground bg-background shadow-(--surface-shadow) dark:bg-popover";
-
-function InfoCard({
+function PointTile({
   icon,
   title,
   body,
@@ -151,24 +121,19 @@ function InfoCard({
   body: string;
 }) {
   return (
-    <article className="panel-card flex flex-col gap-4 p-6">
-      <span className={cardIconTile}>{icon}</span>
-      <div>
+    <li
+      className={cn("flex items-start gap-4 rounded-xl p-4 sm:p-5", raisedTile)}
+    >
+      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-card text-foreground">
+        {icon}
+      </span>
+      <div className="min-w-0">
         <h3 className="text-body-lg font-medium text-foreground">{title}</h3>
-        <p className="mt-1 text-pretty text-body leading-relaxed text-muted-foreground">
+        <p className="mt-1 max-w-prose text-pretty text-body leading-relaxed text-muted-foreground">
           {body}
         </p>
       </div>
-    </article>
-  );
-}
-
-function ContributorCount({ count }: { count: number }) {
-  return (
-    <>
-      {count}
-      {count >= CONTRIBUTORS_PAGE_SIZE && "+"}
-    </>
+    </li>
   );
 }
 
@@ -178,15 +143,28 @@ export default function AboutContent({
 }: AboutContentProps) {
   const shown = contributors.slice(0, SHOWN_CONTRIBUTORS);
   const numbers = [
-    {
-      label: "People who contributed",
-      value: <ContributorCount count={contributors.length} />,
-    },
-    { label: "Stars on GitHub", value: stats.stars.toLocaleString() },
-    {
-      label: "Forks (copies to build on)",
-      value: stats.forks.toLocaleString(),
-    },
+    // An empty list means GitHub was unreachable, not that nobody contributed.
+    ...(contributors.length > 0
+      ? [
+          {
+            label: "People who contributed",
+            value: `${contributors.length}${contributors.length >= CONTRIBUTORS_PAGE_SIZE ? "+" : ""}`,
+          },
+        ]
+      : []),
+    // Never a placeholder: without live GitHub numbers these two are left out.
+    ...(stats
+      ? [
+          {
+            label: "Stars on GitHub",
+            value: stats.stars.toLocaleString("en-IN"),
+          },
+          {
+            label: "Forks (copies to build on)",
+            value: stats.forks.toLocaleString("en-IN"),
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -226,59 +204,101 @@ export default function AboutContent({
         />
       </RailRow>
 
-      <RailRow label="Why it exists">
+      <RailRow label="What this is">
         <SplitSection
           title="Why this"
           accent="exists"
           description="Campus information was spread across many different sites. We wanted one simple place to find it."
           sticky
         >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
-            {values.map((v) => (
-              <InfoCard
-                key={v.title}
-                icon={v.icon}
-                title={v.title}
-                body={v.body}
-              />
-            ))}
+          <div className="rounded-2xl bg-card p-3 sm:p-4">
+            <p className="text-pretty px-2 pt-2 pb-5 text-body-lg text-foreground sm:px-3 sm:pt-3">
+              {appConfig.name} is a student-built web app for the{" "}
+              {orgConfig.name}. It gathers the things students check every day
+              into one place, and anyone can read the code behind it.
+            </p>
+            <ul className="flex flex-col gap-2">
+              {values.map((v) => (
+                <PointTile key={v.title} {...v} />
+              ))}
+            </ul>
           </div>
         </SplitSection>
       </RailRow>
 
-      <RailRow label="What you can do">
+      <RailRow id="modules" label="What you can do">
+        <div className={sectionPad}>
+          <div className="mb-10 flex max-w-xl flex-col gap-2">
+            <h2 className="text-balance text-heading-lg font-medium text-foreground">
+              What you
+              <br />
+              <span className="text-primary">can do here</span>
+            </h2>
+            <p className="text-pretty text-body text-muted-foreground">
+              Most modules are open to every student without an account. Pick
+              one to jump straight in.
+            </p>
+          </div>
+          <ModulesBento />
+        </div>
+      </RailRow>
+
+      <RailRow label="How it is built">
         <SplitSection
-          title="What you"
-          accent="can do here"
-          description="Every module below is open to all students. Pick one to jump straight in."
+          title="Built in the open,"
+          accent="run by students"
+          description="Every change to the platform is public, and anyone can propose the next one."
           sticky
         >
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
-            {features.map((f) => (
-              <li key={f.href}>
-                <a
-                  href={f.href}
-                  className="panel-card group flex h-full items-start gap-4 p-5 outline-none transition-colors duration-150 hover:border-border-strong focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          <div className="rounded-2xl bg-card p-3 sm:p-4">
+            <a
+              href={appConfig.githubRepo}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                "group flex items-center gap-4 rounded-xl p-4",
+                raisedTile,
+                tileLink
+              )}
+            >
+              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-card text-foreground">
+                <LuGithub className="size-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-caption text-muted-foreground">
+                  github.com
+                </span>
+                <span className="block truncate text-body font-medium text-foreground">
+                  {appConfig.githubUri}
+                </span>
+              </span>
+              <ArrowUpRight
+                className="size-4 shrink-0 text-muted-foreground transition-colors duration-150 group-hover:text-primary"
+                aria-hidden="true"
+              />
+            </a>
+            <ul className="mt-3 flex flex-col gap-2">
+              {principles.map((p) => (
+                <PointTile key={p.title} {...p} />
+              ))}
+            </ul>
+            <div className="flex flex-wrap items-center gap-2 px-2 pt-5 pb-2 sm:px-3">
+              <span className="text-caption text-muted-foreground">
+                Built with
+              </span>
+              {stack.map((s) => (
+                <span
+                  key={s}
+                  className={cn(
+                    "rounded-full px-2.5 py-1 text-caption font-medium text-foreground",
+                    raisedTile
+                  )}
                 >
-                  <span className={cardIconTile}>{f.icon}</span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-body-lg font-medium text-foreground">
-                        {f.title}
-                      </h3>
-                      <ArrowUpRight
-                        className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground"
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <p className="mt-1 text-body text-muted-foreground">
-                      {f.body}
-                    </p>
-                  </div>
-                </a>
-              </li>
-            ))}
-          </ul>
+                  {s}
+                </span>
+              ))}
+            </div>
+          </div>
         </SplitSection>
       </RailRow>
 
@@ -286,7 +306,7 @@ export default function AboutContent({
         <SplitSection
           title="The people"
           accent="behind it"
-          description="Everyone below has added code to the project on GitHub. Built with Next.js, TypeScript, Tailwind CSS, PostgreSQL and MongoDB."
+          description={`${maintainer.name} started the project and maintains it. Everyone listed here has added code on GitHub.`}
           aside={
             <ButtonLink
               variant="outline"
@@ -300,55 +320,102 @@ export default function AboutContent({
             </ButtonLink>
           }
         >
-          <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3 md:gap-4">
-            {numbers.map((n) => (
-              <div
-                key={n.label}
-                className="panel-card flex flex-col-reverse gap-1 p-5"
-              >
-                <dt className="text-caption text-muted-foreground">
-                  {n.label}
-                </dt>
-                <dd className="text-heading-sm font-medium tabular-nums text-foreground">
-                  {n.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <div className="rounded-2xl bg-card p-3 sm:p-4">
+            <a
+              href={maintainer.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                "flex items-center gap-4 rounded-xl p-4",
+                raisedTile,
+                tileLink
+              )}
+            >
+              {maintainer.image && (
+                <Image
+                  src={maintainer.image}
+                  alt=""
+                  width={48}
+                  height={48}
+                  className="size-12 shrink-0 rounded-xl bg-card object-cover"
+                />
+              )}
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-body-lg font-medium text-foreground">
+                  {maintainer.name}
+                </span>
+                <span className="block text-caption text-muted-foreground">
+                  Creator and maintainer
+                </span>
+              </span>
+              <ArrowUpRight
+                className="size-4 shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
+            </a>
 
-          {shown.length > 0 && (
-            <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 md:mt-4 md:gap-4 xl:grid-cols-3">
-              {shown.map((c) => (
-                <li key={c.username}>
-                  <a
-                    href={`https://github.com/${c.username}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="panel-card flex h-full items-center gap-3 p-4 outline-none transition-colors duration-150 hover:border-border-strong focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                  >
-                    <Image
-                      src={c.avatar}
-                      alt=""
-                      width={40}
-                      height={40}
-                      className="size-10 shrink-0 rounded-lg object-cover bg-background shadow-(--surface-shadow) dark:bg-popover"
-                    />
-                    <span className="min-w-0">
-                      <span className="block truncate text-body font-medium text-foreground">
-                        {c.name}
-                      </span>
-                      <span className="block text-caption text-muted-foreground">
-                        {c.contributions.toLocaleString()}{" "}
-                        {c.contributions === 1
-                          ? "contribution"
-                          : "contributions"}
-                      </span>
-                    </span>
-                  </a>
-                </li>
+            <dl
+              className={cn(
+                "mt-3 grid grid-cols-1 gap-3",
+                numbers.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"
+              )}
+            >
+              {numbers.map((n) => (
+                <div
+                  key={n.label}
+                  className={cn(
+                    "flex flex-col-reverse gap-1 rounded-xl p-4",
+                    raisedTile
+                  )}
+                >
+                  <dt className="text-caption text-muted-foreground">
+                    {n.label}
+                  </dt>
+                  <dd className="text-heading-sm font-medium tabular-nums text-foreground">
+                    {n.value}
+                  </dd>
+                </div>
               ))}
-            </ul>
-          )}
+            </dl>
+
+            {shown.length > 0 && (
+              <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {shown.map((c) => (
+                  <li key={c.username} className="min-w-0">
+                    <a
+                      href={`https://github.com/${c.username}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={cn(
+                        "flex h-full items-center gap-3 rounded-xl p-3",
+                        raisedTile,
+                        tileLink
+                      )}
+                    >
+                      <Image
+                        src={c.avatar}
+                        alt=""
+                        width={40}
+                        height={40}
+                        className="size-10 shrink-0 rounded-lg bg-card object-cover"
+                      />
+                      <span className="min-w-0">
+                        <span className="block truncate text-body font-medium text-foreground">
+                          {c.name}
+                        </span>
+                        <span className="block text-caption text-muted-foreground">
+                          {c.contributions.toLocaleString()}{" "}
+                          {c.contributions === 1
+                            ? "contribution"
+                            : "contributions"}
+                        </span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </SplitSection>
       </RailRow>
 

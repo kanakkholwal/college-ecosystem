@@ -78,7 +78,7 @@
     "nexo-editor": "^2.3.2",
     "next-themes": "^0.4.6",
     "node-html-parser": "^9.0.1",
-    "nodemailer": "^10.0.10",
+    "nodemailer": "^10.6.11",
     "nuqs": "^2.10.0",
     "pdfjs-dist": "5.4.296",
     "react": "^19.3.0",

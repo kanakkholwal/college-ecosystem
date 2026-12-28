@@ -1,7 +1,7 @@
-import { ErrorBoundaryWithSuspense } from "@/components/utils/error-boundary";
-import { cn } from "@/lib/utils";
 import { LayoutDashboard, TriangleAlert } from "lucide-react";
 import type React from "react";
+import { ErrorBoundaryWithSuspense } from "@/components/utils/error-boundary";
+import { cn } from "@/lib/utils";
 import AdminDashboard from "./admin.dashboard";
 import ChiefWardenDashboard from "./chief_warden.dashboard";
 import CRDashboard from "./cr.dashboard";

@@ -1,3 +1,5 @@
+import { formatDistanceToNow } from "date-fns";
+import { CalendarDays, CalendarPlus, DoorOpen, Megaphone } from "lucide-react";
 import {
   DashboardHeader,
   DashboardRoot,
@@ -14,13 +16,11 @@ import {
 import { RouterCard } from "@/components/common/router-card";
 import { ErrorBoundaryWithSuspense } from "@/components/utils/error-boundary";
 import { ButtonLink } from "@/components/utils/link";
-import { formatDistanceToNow } from "date-fns";
-import { CalendarDays, CalendarPlus, DoorOpen, Megaphone } from "lucide-react";
-import { Link } from "~/lib/router";
 import { type CrTimetableSummary, getInfo } from "~/actions/dashboard.cr";
 import { getDepartmentShort } from "~/constants/core.departments";
-import { timetableEditHref } from "../(higher_roles)/schedules/paths";
 import { useServerData } from "~/lib/query";
+import { Link } from "~/lib/router";
+import { timetableEditHref } from "../(higher_roles)/schedules/paths";
 import { CardSkeleton } from "./skeletons";
 
 const PREVIEW = 6;

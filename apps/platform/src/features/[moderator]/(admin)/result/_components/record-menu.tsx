@@ -70,7 +70,7 @@ export function RecordMenu({
           <DropdownMenuItem
             render={
               <a
-                href={`/results/${rollNo}`}
+                href={`/results/${encodeURIComponent(rollNo)}`}
                 target="_blank"
                 rel="noopener noreferrer"
               />

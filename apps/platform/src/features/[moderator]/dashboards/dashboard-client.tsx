@@ -1,7 +1,7 @@
 "use client";
 
-import { useCookieWithUtils } from "@/hooks/use-cookie";
 import { useEffect } from "react";
+import { useCookieWithUtils } from "@/hooks/use-cookie";
 
 export function HostelCookieSetter({ hostelSlug }: { hostelSlug: string }) {
   const { value, setCookie } = useCookieWithUtils("hostel:slug");

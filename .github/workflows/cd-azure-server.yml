@@ -3,9 +3,10 @@ name: Azure CD - Server
 on:
   push:
     branches: [main]
+    # bun.lock is shared by every app, so a lock change alone would redeploy all three; the app's
+    # package.json still triggers its own deploy and the root package.json (resolutions) triggers all.
     paths:
       - "apps/server/**"
-      - "bun.lock"
       - "package.json"
       - ".github/workflows/cd-azure-server.yml"
   workflow_dispatch:

@@ -42,6 +42,14 @@ const envVariables = z.object({
   BREVO_SMTP_LOGIN: z.string().optional(),
   BREVO_SMTP_KEY: z.string().optional(),
 
+  // Homepage stats (src/lib/github-stats.ts, src/lib/analytics). Server-only; each block hides when unset.
+  // Service account key JSON; the account needs Viewer on the GA4 property.
+  GA_SERVICE_ACCOUNT_KEY: z.string().optional(),
+  // Numeric GA4 property id (Admin > Property details), not the G- measurement id.
+  GA_PROPERTY_ID: z.string().optional(),
+  // Any GitHub token, no scopes: enables the star chart (stargazer lists need auth) and lifts rate limits.
+  GITHUB_TOKEN: z.string().optional(),
+
   // Client Side
   NEXT_PUBLIC_SUPABASE_URL: z.string(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string(),

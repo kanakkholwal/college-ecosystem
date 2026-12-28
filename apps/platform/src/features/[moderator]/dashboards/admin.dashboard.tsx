@@ -33,6 +33,7 @@ import { ErrorBoundaryWithSuspense } from "@/components/utils/error-boundary";
 import { cn } from "@/lib/utils";
 import {
   getPlatformDBStats,
+  getSignInMethods,
   getUsersByDepartment,
   getUsersByGender,
   getUsersByRole,
@@ -49,11 +50,13 @@ import { Link } from "~/lib/router";
 import { extractVisitorCountFn as extractVisitorCount } from "~/lib/third-party/github.fn";
 import { TIME_INTERVALS, type TimeInterval } from "~/utils/process";
 import { changeCase } from "~/utils/string";
+import { METHOD_LABEL } from "./admin/format";
+import { RecentActivity } from "./admin/recent-activity";
 import { AdminActionsMenu } from "./admin-actions";
 
 interface AdminDashboardProps {
   role: string;
-  searchParams: { period?: string };
+  searchParams: { period?: string; details?: string };
 }
 
 const PERIOD_COPY: Record<
@@ -128,6 +131,13 @@ export default function AdminDashboard({
           >
             <ActivityCard period={period} />
           </ErrorBoundaryWithSuspense>
+
+          <RecentActivity
+            period={period}
+            periodCopy={copy.current}
+            full={searchParams?.details === "full"}
+            role={role}
+          />
 
           <DashboardSection
             id="audience"
@@ -425,19 +435,20 @@ function ShareBar({ items }: { items: { label: string; value: number }[] }) {
 }
 
 function AudienceBreakdown() {
-  const [byRole, byDepartment, byGender] = useServerData(
+  const [byRole, byDepartment, byGender, byMethod] = useServerData(
     ["dashboards/admin.dashboard/AudienceBreakdown"],
     () =>
       Promise.all([
         getUsersByRole(),
         getUsersByDepartment(),
         getUsersByGender(),
+        getSignInMethods(),
       ])
   );
 
   return (
     <div className={cn(FRAME, "grid grid-cols-1 gap-1 @3xl:grid-cols-2")}>
-      <div className={cn(TILE, "@3xl:col-span-2")}>
+      <div className={TILE}>
         <h3 className="mb-4 text-body font-medium text-foreground">
           By gender
         </h3>
@@ -447,6 +458,22 @@ function AudienceBreakdown() {
             value: count,
           }))}
         />
+      </div>
+      <div className={TILE}>
+        <h3 className="mb-4 text-body font-medium text-foreground">
+          By sign-in method
+        </h3>
+        <ShareBar
+          items={(["google", "password", "imported", "other"] as const)
+            .filter((method) => method !== "other" || byMethod.other > 0)
+            .map((method) => ({
+              label: METHOD_LABEL[method],
+              value: byMethod[method],
+            }))}
+        />
+        <p className="mt-3 text-caption text-muted-foreground">
+          Imported accounts have no linked login yet.
+        </p>
       </div>
       <div className={TILE}>
         <h3 className="mb-4 text-body font-medium text-foreground">By role</h3>
@@ -589,7 +616,12 @@ function ContentTotals({ role }: { role: string }) {
           href: `/${role}/events`,
           Icon: CalendarDays,
         },
-        { label: "Site visits", value: count(visits), Icon: Eye },
+        {
+          label: "Site visits",
+          value:
+            visits === null ? "Unavailable" : visits.toLocaleString("en-IN"),
+          Icon: Eye,
+        },
       ]}
     />
   );

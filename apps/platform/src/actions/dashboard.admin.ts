@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { ROLES_ENUMS } from "~/constants";
 import type { InferSelectModel } from "drizzle-orm";
-import { eq, sql } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { getRequest } from "@tanstack/react-start/server";
 import { cache } from "react";
 import { auth } from "~/auth";
@@ -14,7 +15,8 @@ import {
 import { hostelIdSchema } from "~/constants/hostel_n_outpass";
 import { db } from "~/db/connect";
 import { communityPosts, events, polls, results } from "~/db/schema";
-import { sessions, users } from "~/db/schema/auth-schema";
+import { accounts, sessions, users } from "~/db/schema/auth-schema";
+import { parseUserAgent } from "~/features/[moderator]/dashboards/admin/user-agent";
 import { flushAllRedisKeys } from "~/lib/redis";
 import {
   calculateGrowthPercentage,
@@ -25,6 +27,7 @@ import {
   getDateRanges,
   getPeriodLabel,
   type PeriodSummary,
+  TIME_INTERVALS,
   type TimeInterval,
 } from "~/utils/process";
 import { updateHostelStudent } from "./hostel.core";
@@ -613,5 +616,371 @@ const getActiveSessionsServerFn = createServerFn({ method: "POST" }).handler(
 
 export const getActiveSessions = async () => {
   const result = await getActiveSessionsServerFn();
+  return result;
+};
+
+// --- Recent activity ---
+
+export type SignUpMethod = "google" | "password" | "imported" | "other";
+export type ActivityDetails = "compact" | "full";
+
+export interface ActivityQuery {
+  period: TimeInterval;
+  limit?: number;
+  offset?: number;
+  /** "full" adds email, IP, raw user agent and expiry; still never tokens. */
+  details?: ActivityDetails;
+}
+
+export interface ActivityUser {
+  id: string;
+  name: string;
+  username: string;
+  image: string | null;
+  role: string;
+  otherRoles: string[];
+  /** Part before the @; the full address only ships in `full`. */
+  emailLocal: string;
+  method: SignUpMethod;
+}
+
+export interface ActivityUserFull {
+  email: string;
+  department: string;
+  providers: string[];
+  emailVerified: boolean;
+}
+
+export interface SignInRow {
+  id: string;
+  createdAt: Date;
+  lastActiveAt: Date;
+  browser: string | null;
+  os: string | null;
+  mobile: boolean;
+  online: boolean;
+  active: boolean;
+  impersonated: boolean;
+  user: ActivityUser;
+  full: null | {
+    user: ActivityUserFull;
+    ipAddress: string | null;
+    userAgent: string | null;
+    expiresAt: Date;
+    impersonatedBy: string | null;
+  };
+}
+
+export interface SignUpRow {
+  createdAt: Date;
+  user: ActivityUser;
+  full: null | { user: ActivityUserFull };
+}
+
+export interface ActivityPage<T> {
+  rows: T[];
+  nextOffset: number | null;
+}
+
+// better-auth only bumps updatedAt on sign-in or its daily refresh, so this is "recently active", not presence.
+const ONLINE_WINDOW_MS = 15 * 60 * 1000;
+
+function signUpMethod(providers: string[]): SignUpMethod {
+  if (providers.includes("google")) return "google";
+  if (providers.includes("credential")) return "password";
+  return providers.length > 0 ? "other" : "imported";
+}
+
+function parseActivityQuery(args: unknown) {
+  const input = (args ?? {}) as Partial<ActivityQuery> & { online?: unknown };
+  const period = TIME_INTERVALS.some((option) => option.value === input.period)
+    ? (input.period as TimeInterval)
+    : "last_week";
+  return {
+    period,
+    limit: Math.min(Math.max(Math.trunc(Number(input.limit) || 10), 1), 50),
+    offset: Math.max(Math.trunc(Number(input.offset) || 0), 0),
+    full: input.details === "full",
+    online: input.online === true,
+  };
+}
+
+const providersOf = sql<
+  string[]
+>`ARRAY(SELECT ${accounts.providerId} FROM ${accounts} WHERE ${accounts.userId} = ${users.id} ORDER BY 1)`;
+
+const emailField = (full: boolean) =>
+  sql<string>`${full ? users.email : sql`split_part(${users.email}, '@', 1)`}`;
+
+type UserFields = {
+  userId: string;
+  name: string;
+  username: string;
+  image: string | null;
+  role: string;
+  otherRoles: string[];
+  email: string;
+  department: string;
+  emailVerified: boolean;
+  providers: string[];
+};
+
+const userFields = (full: boolean) => ({
+  userId: users.id,
+  name: users.name,
+  username: users.username,
+  image: users.image,
+  role: users.role,
+  otherRoles: users.other_roles,
+  email: emailField(full),
+  department: users.department,
+  emailVerified: users.emailVerified,
+  providers: providersOf,
+});
+
+function toActivityUser(row: UserFields, full: boolean): ActivityUser {
+  return {
+    id: row.userId,
+    name: row.name,
+    username: row.username,
+    image: row.image,
+    role: row.role,
+    otherRoles: row.otherRoles ?? [],
+    emailLocal: full ? row.email.split("@")[0] : row.email,
+    method: signUpMethod(row.providers ?? []),
+  };
+}
+
+const toFullUser = (row: UserFields): ActivityUserFull => ({
+  email: row.email,
+  department: row.department,
+  providers: row.providers ?? [],
+  emailVerified: row.emailVerified,
+});
+
+const page = <T>(
+  rows: T[],
+  limit: number,
+  offset: number
+): ActivityPage<T> => ({
+  rows: rows.slice(0, limit),
+  nextOffset: rows.length > limit ? offset + limit : null,
+});
+
+const impersonator = alias(users, "impersonator");
+
+async function querySignIns(
+  where: ReturnType<typeof sql>,
+  orderBy: typeof sessions.createdAt | typeof sessions.updatedAt,
+  full: boolean,
+  limit: number,
+  offset: number
+): Promise<SignInRow[]> {
+  const rows = await db
+    .select({
+      id: sessions.id,
+      createdAt: sessions.createdAt,
+      updatedAt: sessions.updatedAt,
+      expiresAt: sessions.expiresAt,
+      userAgent: sessions.userAgent,
+      ipAddress: sql<
+        string | null
+      >`${full ? sessions.ipAddress : sql`NULL::text`}`,
+      impersonatedBy: sessions.impersonatedBy,
+      impersonatorName: sql<
+        string | null
+      >`${full ? impersonator.name : sql`NULL::text`}`,
+      ...userFields(full),
+    })
+    .from(sessions)
+    .innerJoin(users, eq(sessions.userId, users.id))
+    .leftJoin(impersonator, eq(sessions.impersonatedBy, impersonator.id))
+    .where(where)
+    .orderBy(desc(orderBy), desc(sessions.id))
+    .limit(limit)
+    .offset(offset);
+
+  const now = Date.now();
+  return rows.map((row) => {
+    const active = row.expiresAt.getTime() > now;
+    return {
+      id: row.id,
+      createdAt: row.createdAt,
+      lastActiveAt: row.updatedAt,
+      ...parseUserAgent(row.userAgent),
+      active,
+      online: active && now - row.updatedAt.getTime() <= ONLINE_WINDOW_MS,
+      impersonated: Boolean(row.impersonatedBy),
+      user: toActivityUser(row, full),
+      full: full
+        ? {
+            user: toFullUser(row),
+            ipAddress: row.ipAddress || null,
+            userAgent: row.userAgent,
+            expiresAt: row.expiresAt,
+            impersonatedBy: row.impersonatedBy
+              ? (row.impersonatorName ?? "A deleted account")
+              : null,
+          }
+        : null,
+    };
+  });
+}
+
+// Columns are UTC `timestamp`s; a Date param is sent in the host's zone and its offset dropped, so compare in SQL.
+const UTC_NOW = sql.raw("(now() AT TIME ZONE 'UTC')");
+const onlineWhere = () =>
+  sql`${sessions.updatedAt} >= ${UTC_NOW} - interval '15 minutes' AND ${sessions.expiresAt} > ${UTC_NOW}`;
+
+const since = (
+  column: typeof sessions.createdAt | typeof users.createdAt,
+  start: Date
+) => sql`${column} >= ${start.toISOString()}::timestamp`;
+
+/** Latest sign-ins (sessions) with who signed in. `online: true` ignores the period. */
+const getRecentSignInsServerFn = createServerFn({ method: "POST" })
+  .validator(parseActivityQuery)
+  .handler(async ({ data }): Promise<ActivityPage<SignInRow>> => {
+    await assertAdmin();
+    const { current } = getDateRanges(data.period, new Date());
+    const rows = await querySignIns(
+      data.online ? onlineWhere() : since(sessions.createdAt, current.start),
+      data.online ? sessions.updatedAt : sessions.createdAt,
+      data.full,
+      data.limit + 1,
+      data.offset
+    );
+    return page(rows, data.limit, data.offset);
+  });
+
+export const getRecentSignIns = async (
+  query: ActivityQuery & { online?: boolean }
+) => {
+  const result = await getRecentSignInsServerFn({ data: query });
+  return result;
+};
+
+/** Latest accounts created in the period. */
+const getRecentSignUpsServerFn = createServerFn({ method: "POST" })
+  .validator(parseActivityQuery)
+  .handler(async ({ data }): Promise<ActivityPage<SignUpRow>> => {
+    await assertAdmin();
+    const { current } = getDateRanges(data.period, new Date());
+    const rows = await db
+      .select({ createdAt: users.createdAt, ...userFields(data.full) })
+      .from(users)
+      .where(since(users.createdAt, current.start))
+      .orderBy(desc(users.createdAt), desc(users.id))
+      .limit(data.limit + 1)
+      .offset(data.offset);
+    return page(
+      rows.map((row) => ({
+        createdAt: row.createdAt,
+        user: toActivityUser(row, data.full),
+        full: data.full ? { user: toFullUser(row) } : null,
+      })),
+      data.limit,
+      data.offset
+    );
+  });
+
+export const getRecentSignUps = async (query: ActivityQuery) => {
+  const result = await getRecentSignUpsServerFn({ data: query });
+  return result;
+};
+
+const getOnlineNowServerFn = createServerFn({ method: "POST" }).handler(
+  async (): Promise<{ users: number; sessions: number }> => {
+    await assertAdmin();
+    const [row] = await db
+      .select({
+        users: sql<number>`COUNT(DISTINCT ${sessions.userId})::int`,
+        sessions: sql<number>`COUNT(*)::int`,
+      })
+      .from(sessions)
+      .where(onlineWhere());
+    return { users: row?.users ?? 0, sessions: row?.sessions ?? 0 };
+  }
+);
+
+/** Users with a session created or refreshed in the last 15 minutes and not expired. */
+export const getOnlineNow = async () => {
+  const result = await getOnlineNowServerFn();
+  return result;
+};
+
+const getSignInMethodsServerFn = createServerFn({ method: "POST" }).handler(
+  async (): Promise<Record<SignUpMethod, number>> => {
+    await assertAdmin();
+    const result = await db.execute<{
+      method: SignUpMethod;
+      count: number;
+    }>(sql`
+      SELECT method, COUNT(*)::int AS count FROM (
+        SELECT CASE
+          WHEN 'google' = ANY(p) THEN 'google'
+          WHEN 'credential' = ANY(p) THEN 'password'
+          WHEN cardinality(p) > 0 THEN 'other'
+          ELSE 'imported'
+        END AS method
+        FROM (SELECT ${providersOf} AS p FROM ${users}) AS per_user
+      ) AS methods
+      GROUP BY method
+    `);
+    const counts = { google: 0, password: 0, imported: 0, other: 0 };
+    for (const row of result.rows) counts[row.method] = Number(row.count);
+    return counts;
+  }
+);
+
+/** Accounts by how they sign in; "imported" never linked a login. */
+export const getSignInMethods = async () => {
+  const result = await getSignInMethodsServerFn();
+  return result;
+};
+
+export interface UserActivityDetail {
+  user: ActivityUser & ActivityUserFull & { createdAt: Date };
+  sessions: SignInRow[];
+  totalSessions: number;
+}
+
+/** One user's facts and last 10 sessions for the dashboard drawer. */
+const getUserActivityDetailServerFn = createServerFn({ method: "POST" })
+  .validator((args: unknown) => String((args as { userId?: unknown })?.userId))
+  .handler(async ({ data: userId }): Promise<UserActivityDetail | null> => {
+    await assertAdmin();
+    const [[row], recent, [counted]] = await Promise.all([
+      db
+        .select({ createdAt: users.createdAt, ...userFields(true) })
+        .from(users)
+        .where(eq(users.id, userId))
+        .limit(1),
+      querySignIns(
+        sql`${sessions.userId} = ${userId}`,
+        sessions.createdAt,
+        true,
+        10,
+        0
+      ),
+      db
+        .select({ count: sql<number>`COUNT(*)::int` })
+        .from(sessions)
+        .where(eq(sessions.userId, userId)),
+    ]);
+    if (!row) return null;
+    return {
+      user: {
+        ...toActivityUser(row, true),
+        ...toFullUser(row),
+        createdAt: row.createdAt,
+      },
+      sessions: recent,
+      totalSessions: counted?.count ?? 0,
+    };
+  });
+
+export const getUserActivityDetail = async (userId: string) => {
+  const result = await getUserActivityDetailServerFn({ data: { userId } });
   return result;
 };

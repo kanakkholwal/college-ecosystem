@@ -43,7 +43,18 @@ function decode(text: string) {
   });
 }
 
-const textOf = (html: string) => decode(html.replace(/<[^>]*>/g, ""));
+// Repeat until stable: one pass leaves a tag behind for input like "<scr<script>ipt>".
+function stripTags(html: string) {
+  let out = html;
+  let previous: string;
+  do {
+    previous = out;
+    out = out.replace(/<[^>]*>/g, "");
+  } while (out !== previous);
+  return out;
+}
+
+const textOf = (html: string) => decode(stripTags(html));
 
 type Row = { classes: string[]; cells: string[] };
 

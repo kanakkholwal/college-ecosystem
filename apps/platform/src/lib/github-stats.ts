@@ -1,0 +1,125 @@
+import { cached } from "~/lib/cache/memo";
+import { appConfig } from "~/project.config";
+
+/** Cumulative stars at the end of `date` (`YYYY-MM-DD`, UTC); one row per day that gained stars. */
+export interface StarPoint {
+  date: string;
+  stars: number;
+}
+
+export interface RepoStats {
+  repo: string;
+  url: string;
+  stars: number;
+  forks: number;
+  /** Null when GitHub didn't answer the contributors call. */
+  contributors: number | null;
+  /** Null when the repo has too many stars to page through on one refresh. */
+  history: StarPoint[] | null;
+  generatedAt: string;
+}
+
+const TTL = 3600;
+// 20 pages x 100 stargazers; past that the history is skipped rather than drawn from a partial list.
+const MAX_STAR_PAGES = 20;
+
+function githubToken() {
+  // biome-ignore lint/suspicious/noUndeclaredEnvVars: runtime secret, not a build input
+  return process.env.GITHUB_TOKEN ?? process.env.GITHUB_OAUTH_TOKEN;
+}
+
+function headers(accept = "application/vnd.github+json"): HeadersInit {
+  const token = githubToken();
+  return {
+    Accept: accept,
+    "User-Agent": "college-ecosystem-platform",
+    "X-GitHub-Api-Version": "2022-11-28",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+}
+
+async function github<T>(path: string, accept?: string) {
+  const res = await fetch(`https://api.github.com${path}`, {
+    headers: headers(accept),
+  });
+  if (!res.ok) throw new Error(`GitHub ${path} ${res.status}`);
+  return { data: (await res.json()) as T, link: res.headers.get("link") };
+}
+
+/** Contributors from the `last` page number at one per page, so a single small request. */
+async function countContributors(repo: string): Promise<number | null> {
+  try {
+    const { data, link } = await github<unknown[]>(
+      `/repos/${repo}/contributors?per_page=1&anon=false`
+    );
+    const last = link?.match(/[?&]page=(\d+)>;\s*rel="last"/);
+    return last ? Number(last[1]) : data.length;
+  } catch (error) {
+    console.error("[github-stats] contributors failed:", error);
+    return null;
+  }
+}
+
+async function starHistory(
+  repo: string,
+  stars: number
+): Promise<StarPoint[] | null> {
+  const pages = Math.ceil(stars / 100);
+  if (pages === 0) return [];
+  // GitHub answers 401 to anonymous stargazer listings.
+  if (!githubToken()) return null;
+  if (pages > MAX_STAR_PAGES) return null;
+  try {
+    const results = await Promise.all(
+      Array.from({ length: pages }, (_, i) =>
+        github<{ starred_at: string }[]>(
+          `/repos/${repo}/stargazers?per_page=100&page=${i + 1}`,
+          "application/vnd.github.star+json"
+        )
+      )
+    );
+    const days = results
+      .flatMap((r) => r.data.map((s) => s.starred_at.slice(0, 10)))
+      .sort();
+    const points: StarPoint[] = [];
+    for (const [i, date] of days.entries()) {
+      const last = points.at(-1);
+      if (last?.date === date) last.stars = i + 1;
+      else points.push({ date, stars: i + 1 });
+    }
+    return points;
+  } catch (error) {
+    console.error("[github-stats] stargazers failed:", error);
+    return null;
+  }
+}
+
+async function fetchRepoStats(repo: string): Promise<RepoStats> {
+  const { data } = await github<{
+    stargazers_count: number;
+    forks_count: number;
+    html_url: string;
+  }>(`/repos/${repo}`);
+  const [contributors, history] = await Promise.all([
+    countContributors(repo),
+    starHistory(repo, data.stargazers_count),
+  ]);
+  return {
+    repo,
+    url: data.html_url,
+    stars: data.stargazers_count,
+    forks: data.forks_count,
+    contributors,
+    history,
+    generatedAt: new Date().toISOString(),
+  };
+}
+
+/** Live repo counts and star history, cached for an hour; null when GitHub is down or rate limited. */
+export function getRepoStatsCached(
+  repo: string = appConfig.githubUri
+): Promise<RepoStats | null> {
+  return cached(`platform-stats:github:${repo}`, TTL, () =>
+    fetchRepoStats(repo)
+  );
+}

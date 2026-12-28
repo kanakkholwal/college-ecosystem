@@ -59,28 +59,29 @@ export function parseVisitorCount(svg: string): number | null {
   return Number.isNaN(count) ? null : count;
 }
 
-/** Every request to the badge adds one to the counter, so this both records a view and returns the new total. */
-export async function recordImpression(): Promise<number> {
+/** Records a view (every badge request adds one) and returns the new total, or null if it can't be read. */
+export async function recordImpression(): Promise<number | null> {
   try {
     const response = await fetch(VISITOR_BADGE_URL, { cache: "no-store" });
-    return parseVisitorCount(await response.text()) ?? FALLBACK_STATS.visitors;
+    return parseVisitorCount(await response.text());
   } catch (error) {
     console.error("Error recording impression:", error);
-    return FALLBACK_STATS.visitors;
+    return null;
   }
 }
 
 // Server-side reads also count as hits, so this revalidates hourly to add at most one per hour.
-export const extractVisitorCount = cache(async (): Promise<number> => {
+/** Null when the badge can't be read; callers hide the number rather than show a placeholder. */
+export const extractVisitorCount = cache(async (): Promise<number | null> => {
   try {
     const response = await fetch(VISITOR_BADGE_URL, {
       // Cloudflare edge cache, in place of Next's fetch revalidate.
       cf: { cacheTtl: 3600, cacheEverything: true },
     });
-    return parseVisitorCount(await response.text()) ?? FALLBACK_STATS.visitors;
+    return parseVisitorCount(await response.text());
   } catch (error) {
     console.error("Error extracting visitor count:", error);
-    return FALLBACK_STATS.visitors;
+    return null;
   }
 });
 export const getRepoStats = cache(
@@ -151,7 +152,7 @@ export type StatsData = {
   stars: number;
   forks: number;
   contributors: number;
-  visitors: number;
+  visitors: number | null;
 };
 export type PublicStatsType = {
   sessionCount: number;
