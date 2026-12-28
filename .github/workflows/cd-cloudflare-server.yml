@@ -23,9 +23,11 @@ jobs:
     defaults:
       run:
         working-directory: apps/server
+    # CLOUDFLARE_ACCOUNT_ID is the secondary account that runs the scraper.
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CF_SEND_TELEMETRY: "false"
 
     steps:
       - uses: actions/checkout@v4
@@ -38,9 +40,13 @@ jobs:
         working-directory: .
         run: bun install --frozen-lockfile --filter server
 
+      # .cloudflare/types is generated from cloudflare.config.ts, so it is built here, not committed.
       - name: Typecheck
-        run: bunx tsc --noEmit
+        run: bun run typecheck
+
+      - name: Build
+        run: bunx cf build
 
       # Secrets (DATABASE_URL, SERVER_IDENTITY) live on the Worker and persist across deploys.
       - name: Deploy
-        run: bunx wrangler deploy
+        run: bunx cf deploy --prebuilt

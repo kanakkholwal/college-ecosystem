@@ -19,7 +19,7 @@ services:
       - GOOGLE_ID=${GOOGLE_ID}
       - GOOGLE_SECRET=${GOOGLE_SECRET}
       - SERVER_IDENTITY=${SERVER_IDENTITY}
-      # Result scraping is a Cloudflare Worker (apps/server): its URL, or `wrangler dev` on the host.
+      # Result scraping is a Cloudflare Worker (apps/server): its URL, or `cf dev` on the host.
       - BASE_SERVER_URL=${BASE_SERVER_URL:-http://host.docker.internal:8787}
       - EMAIL_PROVIDER=${EMAIL_PROVIDER:-console}
       - MAIL_EMAIL=${MAIL_EMAIL}

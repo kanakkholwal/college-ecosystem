@@ -4,13 +4,19 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "lib": ["es2022"],
-    "types": ["@cloudflare/workers-types"],
+    "types": [],
     "strict": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "isolatedModules": true
   },
-  "include": ["src/**/*"]
+  "include": [
+    "src",
+    "cloudflare.config.ts",
+    "vite.config.mts",
+    ".cloudflare/types"
+  ]
 }

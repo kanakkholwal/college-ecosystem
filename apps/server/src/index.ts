@@ -4,11 +4,11 @@ import { requireServerIdentity } from "./auth";
 import { isValidRollNumber } from "./constants/departments";
 import { configureDb } from "./db";
 import { isEntityId } from "./db/ids";
-import type { Bindings, ScrapeMessage } from "./env";
+import type { ScrapeMessage } from "./env";
 import { scrapeResult } from "./lib/scrape";
 import { consumeMessage, createTask, requeueTask, TaskError } from "./tasks";
 
-const app = new Hono<{ Bindings: Bindings }>();
+const app = new Hono<{ Bindings: Env }>();
 
 app.get("/", (c) =>
   c.json({
@@ -75,7 +75,7 @@ app.onError((err, c) => {
 
 export default {
   fetch: app.fetch,
-  async queue(batch: MessageBatch<ScrapeMessage>, env: Bindings) {
+  async queue(batch: MessageBatch<ScrapeMessage>, env: Env) {
     configureDb(env.DATABASE_URL);
     for (const message of batch.messages) {
       try {
@@ -88,4 +88,4 @@ export default {
       }
     }
   },
-} satisfies ExportedHandler<Bindings, ScrapeMessage>;
+} satisfies ExportedHandler<Env, ScrapeMessage>;

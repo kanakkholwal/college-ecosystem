@@ -1,5 +1,4 @@
 import type { MiddlewareHandler } from "hono";
-import type { Bindings } from "./env";
 
 const encoder = new TextEncoder();
 const sha256 = async (value: string) =>
@@ -16,7 +15,7 @@ async function sameSecret(given: string, expected: string) {
 // Only the platform's server side calls this API, so every /api request carries its identity.
 // Trimmed because secret stores often add a trailing newline.
 export const requireServerIdentity: MiddlewareHandler<{
-  Bindings: Bindings;
+  Bindings: Env;
 }> = async (c, next) => {
   const expected = c.env.SERVER_IDENTITY?.trim();
   if (!expected) {

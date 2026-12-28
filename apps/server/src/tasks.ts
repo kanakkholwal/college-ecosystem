@@ -6,7 +6,7 @@ import {
 } from "./constants/result_scraping";
 import { db } from "./db";
 import { scrapeTaskItems, scrapeTasks } from "./db/schema";
-import type { Bindings, ScrapeMessage } from "./env";
+import type { ScrapeMessage } from "./env";
 import { getListOfRollNos, scrapeAndSaveResult } from "./lib/result_utils";
 
 const ITEM_INSERT_CHUNK = 1000;
@@ -27,7 +27,7 @@ export class TaskError extends Error {
 const isListType = (value: unknown): value is listType =>
   Object.values(LIST_TYPE).includes(value as listType);
 
-const rollsPerMessage = (env: Bindings) => {
+const rollsPerMessage = (env: Env) => {
   const n = Number.parseInt(env.ROLLS_PER_MESSAGE ?? "", 10);
   return Number.isInteger(n) && n > 0 ? n : 2;
 };
@@ -76,7 +76,7 @@ async function admit<T>(write: () => Promise<T>): Promise<T> {
 
 /** Sends the rolls in queue order; on failure the task is parked so a resume can re-send them. */
 async function enqueue(
-  env: Bindings,
+  env: Env,
   taskKey: string,
   runId: string,
   rollNos: string[]
@@ -108,7 +108,7 @@ async function enqueue(
   }
 }
 
-export async function createTask(env: Bindings, list: unknown) {
+export async function createTask(env: Env, list: unknown) {
   if (!isListType(list)) throw new TaskError("Unknown list type");
   await fenceStalledTasks();
   const rollNos = Array.from(await getListOfRollNos(list));
@@ -151,7 +151,7 @@ export async function createTask(env: Bindings, list: unknown) {
 }
 
 /** Resume re-sends what is still queued; retry first moves failed items back into the queue. */
-export async function requeueTask(env: Bindings, id: string, mode: unknown) {
+export async function requeueTask(env: Env, id: string, mode: unknown) {
   if (mode !== "resume" && mode !== "retry") {
     throw new TaskError("Mode must be resume or retry");
   }

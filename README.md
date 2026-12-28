@@ -59,7 +59,7 @@ A Bun workspace orchestrated with Turborepo:
 | App | What it does | Stack |
 | --- | --- | --- |
 | [`apps/platform`](apps/platform) | The web app at [app.nith.eu.org](https://app.nith.eu.org): every page, dashboard and API route | TanStack Start, React 19, Tailwind CSS 4, [baby-ui](https://baby-ui.nexonauts.com), Drizzle ORM, Better Auth |
-| [`apps/server`](apps/server) | Result scraping from the college results site: single lookups, and bulk jobs on a queue that survive restarts | Hono on Cloudflare Workers, Cloudflare Queues, Drizzle ORM |
+| [`apps/server`](apps/server) | Result scraping from the college results site: single lookups, and bulk jobs on a queue that survive restarts | Hono on Cloudflare Workers (built with the `cf` CLI), Cloudflare Queues, Drizzle ORM |
 | [`apps/mail-server`](apps/mail-server) | Transactional email (verification, password reset, notifications) | Next.js, React Email, Nodemailer |
 | [`apps/go-server`](apps/go-server) | Experimental Go service, not deployed by CI | Go, Fiber |
 
@@ -139,7 +139,7 @@ cd ../..
 bun run dev:platform   # http://localhost:3000
 ```
 
-Other apps: `bun run dev:server` (the scraper Worker under `wrangler dev`, port 8787) and `bun run dev:mail` (port 3001).
+Other apps: `bun run dev:server` (the scraper Worker under `cf dev`) and `bun run dev:mail` (port 3001).
 
 ### Full stack with Docker
 
@@ -150,7 +150,7 @@ docker compose up --build
 
 This starts the platform (3000), the mail server (3001) and Postgres (5432). The scraper is a Cloudflare Worker, so it runs outside Compose, and the platform and the Worker must use the same database:
 
-- **Worker on the host:** create `apps/server/.dev.vars` with `DATABASE_URL` (the Compose Postgres at `localhost:5432`) and the same `SERVER_IDENTITY` as `.env`, then run `cd apps/server && bunx wrangler dev --ip 0.0.0.0` so the container can reach it. Bind to all interfaces only on a trusted network.
+- **Worker on the host:** create `apps/server/.dev.vars` with `DATABASE_URL` (the Compose Postgres at `localhost:5432`) and the same `SERVER_IDENTITY` as `.env`, then run `cd apps/server && bunx cf dev --host 0.0.0.0 --port 8787` so the container can reach it. Bind to all interfaces only on a trusted network.
 - **Deployed Worker:** set `BASE_SERVER_URL` to its URL and `DATABASE_URL` in `.env` to the database the Worker writes to.
 
 ### Checks
@@ -169,11 +169,11 @@ Pushes to `main` deploy through GitHub Actions. Each workflow runs only when its
 | Workflow | Deploys | Runs when |
 | --- | --- | --- |
 | [`cd-azure-platform.yml`](.github/workflows/cd-azure-platform.yml) | Platform | `apps/platform/**` or the root `package.json` changes |
-| [`cd-cloudflare-server.yml`](.github/workflows/cd-cloudflare-server.yml) | Scraper Worker and its queue consumer | `apps/server/**` or the root `package.json` changes, or run by hand |
+| [`cd-cloudflare-server.yml`](.github/workflows/cd-cloudflare-server.yml) | Scraper Worker and its queue consumer, on the secondary Cloudflare account | `apps/server/**` or the root `package.json` changes, or run by hand |
 | [`cd-azure-mail.yml`](.github/workflows/cd-azure-mail.yml) | Mail server | `apps/mail-server/**` or the root `package.json` changes |
 | [`cron-purge.yml`](.github/workflows/cron-purge.yml) | Daily clean-up of expired data | Every day at 03:00 IST |
 
-Cloudflare Workers and Vercel deploys of the platform are available as manual workflows. A first Worker deploy, before its workflow exists on `main`, runs locally: `cd apps/server && bunx wrangler deploy`. Runtime env vars and secrets live on each container app and on the Worker, not in the workflows.
+Cloudflare Workers and Vercel deploys of the platform are available as manual workflows. A first Worker deploy, before its workflow exists on `main`, runs locally: `cd apps/server && bunx cf deploy`. Runtime env vars and secrets live on each container app and on the Worker, not in the workflows.
 
 ---
 

@@ -1,0 +1,34 @@
+import { bindings, defineConfig, triggers } from "cf/config";
+import type { ScrapeMessage } from "./src/env.ts";
+import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
+
+const SCRAPE_QUEUE = "result-scrape";
+
+// Runs on the secondary Cloudflare account (CLOUDFLARE_ACCOUNT_ID) at server.college-ecosystem.workers.dev.
+export default defineConfig({
+  worker: {
+    name: "server",
+    // Dates from 2026-08-04 turn on nodejs_compat (v2) by default, so no compatibility flags.
+    compatibilityDate: "2026-12-01",
+    entrypoint,
+    observability: { enabled: true },
+    env: {
+      DATABASE_URL: bindings.secret(),
+      SERVER_IDENTITY: bindings.secret(),
+      // Workers Free allows 10 ms CPU per invocation and a page parses in ~2-3 ms, so 2 rolls per
+      // message leave headroom; a full 5.4k-roll scrape is ~8.1k of the 10k daily queue operations.
+      ROLLS_PER_MESSAGE: bindings.text("2"),
+      SCRAPE_QUEUE: bindings.queue<ScrapeMessage>({ name: SCRAPE_QUEUE }),
+    },
+    triggers: [
+      triggers.queue({
+        name: SCRAPE_QUEUE,
+        maxBatchSize: 1,
+        // Five in flight matches the old 5-wide batches against the college site.
+        maxConcurrency: 5,
+        maxRetries: 5,
+        retryDelay: 30,
+      }),
+    ],
+  },
+});
