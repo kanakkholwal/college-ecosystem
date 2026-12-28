@@ -1,4 +1,4 @@
-import z from "zod";
+import { z } from "zod";
 
 export interface Department {
   name: string;
@@ -142,7 +142,7 @@ export const rollNoSchema = z
   .regex(/^\d{2}[a-z]{3}\d{3}$/i)
   .refine(
     (rollNo) => {
-      const numericPart = Number.parseInt(rollNo.slice(-3));
+      const numericPart = Number.parseInt(rollNo.slice(-3), 10);
       return numericPart >= 1 && numericPart <= 999;
     },
     {

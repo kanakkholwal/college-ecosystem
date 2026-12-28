@@ -1,4 +1,3 @@
-
 export const LIST_TYPE = {
   ALL: "all",
   BACKLOG: "has_backlog",
@@ -7,23 +6,8 @@ export const LIST_TYPE = {
   NEW_BATCH: "new_batch",
   FULL_RESET: "full_reset",
   FRESHERS: "freshers",
-} 
-export type listType = typeof LIST_TYPE[keyof typeof LIST_TYPE]
-
-export const EVENTS = {
-  TASK_STATUS: "task_status",
-
-  TASK_PAUSED_RESUME: "task_paused_resume",
-
-  STREAM_SCRAPING: "stream_scraping",
-
-  TASK_DELETE: "delete_task",
-  TASK_CLEAR_ALL: "clear_all_tasks",
-  TASK_GET_LIST: "task_list",
-  TASK_RETRY_FAILED: "task_retry_failed",
-
-} as const;
-
+};
+export type listType = (typeof LIST_TYPE)[keyof typeof LIST_TYPE];
 
 export const TASK_STATUS = {
   SCRAPING: "scraping",
@@ -31,7 +15,6 @@ export const TASK_STATUS = {
   FAILED: "failed",
   CANCELLED: "cancelled",
 } as const;
-
 
 export const headerMap = new Map<
   string | number,
@@ -90,39 +73,62 @@ export const headerMap = new Map<
 ]);
 
 export const Programmes = {
-  "dual_degree": {
+  dual_degree: {
     name: "Dual Degree",
     scheme: "dualdegree",
     identifiers: ["dcs", "dec"],
   },
-  "btech": {
+  btech: {
     name: "B.Tech",
     scheme: "scheme",
-    identifiers: ["bce", "bme", "bms", "bma", "bph", "bee", "bec", "bcs", "bch"],
+    identifiers: [
+      "bce",
+      "bme",
+      "bms",
+      "bma",
+      "bph",
+      "bee",
+      "bec",
+      "bcs",
+      "bch",
+    ],
   },
-  "barch": {
+  barch: {
     name: "B.Arch",
     scheme: "scheme",
     identifiers: ["bar"],
   },
-  "mtech": {
+  mtech: {
     name: "M.Tech",
     scheme: "mtech",
-    identifiers: ["mce", "mme", "mms", "mma", "mph", "mee", "mec", "mcs", "mch"],
+    identifiers: [
+      "mce",
+      "mme",
+      "mms",
+      "mma",
+      "mph",
+      "mee",
+      "mec",
+      "mcs",
+      "mch",
+    ],
   },
-}
+};
 
-export const getProgrammeByIdentifier = (identifier: string, defaultBTech: boolean): typeof Programmes[keyof typeof Programmes] => {
+export const getProgrammeByIdentifier = (
+  identifier: string,
+  defaultBTech: boolean
+): (typeof Programmes)[keyof typeof Programmes] => {
   for (const programme of Object.values(Programmes)) {
     if (programme.identifiers.includes(identifier)) {
-      if (defaultBTech && programme.scheme === Programmes["dual_degree"].scheme) {
-        return Programmes["btech"]; // Return B.Tech if defaultBTech is true
+      if (defaultBTech && programme.scheme === Programmes.dual_degree.scheme) {
+        return Programmes.btech; // Return B.Tech if defaultBTech is true
       }
-      return programme.name ? programme : Programmes["btech"]; // Default to B.Tech if no name is found
+      return programme.name ? programme : Programmes.btech; // Default to B.Tech if no name is found
     }
   }
-  return Programmes["btech"];
-}
+  return Programmes.btech;
+};
 
 export const PROGRAMME_KEYS = {
   "Dual Degree": ["dcs", "dec"],
@@ -130,7 +136,6 @@ export const PROGRAMME_KEYS = {
   "B.Arch": ["bar"],
   "M.Tech": ["mce", "mme", "mms", "mma", "mph", "mee", "mec", "mcs", "mch"],
 };
-
 
 export const RESPONSE = {
   ERROR: {

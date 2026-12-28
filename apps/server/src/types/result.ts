@@ -34,4 +34,3 @@ const rawResultSchema = z.object({
 export type rawResultType = z.infer<typeof rawResultSchema>;
 
 export { courseSchema, rawResultSchema, semesterSchema };
-

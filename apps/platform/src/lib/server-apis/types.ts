@@ -22,34 +22,6 @@ export interface AbNormalResult {
   avgSemesterCount: number;
 }
 
-export type FunctionaryType = {
-  name: string;
-  email: string;
-  role: string;
-  phoneNumber: string;
-};
-
-export type HostelType = {
-  name: string;
-  slug: string;
-  gender: "male" | "female" | "guest_hostel";
-  warden: {
-    name: string;
-    email: string;
-    phoneNumber: string;
-  };
-  administrators: FunctionaryType[];
-};
-
-export type Department = {
-  name: string;
-  code: string;
-  short: string;
-  roll_keys: string[];
-  course_prefix: string;
-  page: string;
-};
-
 /*
  **  APIs Payload types
  */
@@ -70,30 +42,6 @@ export type APITypes = {
     getResultByRollNoFromSite: {
       payload: z.infer<typeof rollNoSchema>;
       response: rawResultSchemaType;
-    };
-  };
-  hostels: {
-    getAll: {
-      payload: undefined;
-      response: {
-        in_charges: FunctionaryType[];
-        hostels: HostelType[];
-      };
-    };
-    // hostels/allotment/rooms-from-excel
-    allotRoomsFromExcel: {
-      payload: FormData;
-      response: Blob;
-    };
-  };
-  departments: {
-    getAll: {
-      payload: undefined;
-      response: string[];
-    };
-    getList: {
-      payload: undefined;
-      response: Department[];
     };
   };
 };

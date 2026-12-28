@@ -1,14 +1,4 @@
-export const EVENTS = {
-  TASK_STATUS: "task_status",
-  TASK_PAUSED_RESUME: "task_paused_resume",
-  STREAM_SCRAPING: "stream_scraping",
-  TASK_DELETE: "delete_task",
-  TASK_CLEAR_ALL: "clear_all_tasks",
-  TASK_GET_LIST: "task_list",
-  TASK_RETRY_FAILED: "task_retry_failed",
-} as const;
-
-/** Statuses apps/server writes; `in_progress` only appears on legacy create-batch tasks. */
+/** Statuses in scrape_tasks; `in_progress` only appears on legacy create-batch tasks. */
 export const TASK_STATUS = {
   SCRAPING: "scraping",
   COMPLETED: "completed",
@@ -94,6 +84,8 @@ export type TaskData = {
   data: TaskFailure[];
   startTime: string | number;
   endTime: string | number | null;
+  /** Still `scraping` but no queue message has run for a while; resume re-sends its queue. */
+  stalled?: boolean;
   successfulRollNos: string[];
   failedRollNos: string[];
   queue: string[];

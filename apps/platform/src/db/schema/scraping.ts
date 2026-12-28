@@ -8,6 +8,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { newId } from "../ids";
 
@@ -53,7 +54,13 @@ export const scrapeTasks = pgTable(
     lockExpiresAt: ts("lock_expires_at"),
     lastHeartbeat: ts("last_heartbeat"),
   },
-  (t) => [index("scrape_tasks_start_idx").on(t.startTime.desc())]
+  (t) => [
+    index("scrape_tasks_start_idx").on(t.startTime.desc()),
+    // At most one running task: concurrent starts or resumes lose with 23505 instead of both scraping.
+    uniqueIndex("scrape_tasks_one_running")
+      .on(t.status)
+      .where(sql`${t.status} = 'scraping'`),
+  ]
 );
 
 export const SCRAPE_ITEM_STATES = ["queued", "success", "failed"] as const;
