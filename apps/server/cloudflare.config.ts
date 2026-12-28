@@ -15,7 +15,7 @@ export default defineConfig({
     // The only public URL: nith.eu.org is on the main account, and routes or custom domains can
     // only use zones in the Worker's own account (tried: error 10082 / 10084).
     workersDev: true,
-    domains:[],
+    domains:["server.nith.eu.org"],
     env: {
       DATABASE_URL: bindings.secret(),
       SERVER_IDENTITY: bindings.secret(),

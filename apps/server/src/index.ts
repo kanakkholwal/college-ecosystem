@@ -69,7 +69,7 @@ app.onError((err, c) => {
     );
   }
   console.error("[server] unhandled", err);
-  const message = "Something went wrong";
+  const message = "Internal Server Error";
   return c.json({ data: null, error: message, message }, 500);
 });
 
