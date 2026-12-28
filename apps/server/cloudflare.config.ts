@@ -4,7 +4,7 @@ import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
 
 const SCRAPE_QUEUE = "result-scrape";
 
-// Runs on the secondary Cloudflare account (CLOUDFLARE_ACCOUNT_ID) at server.college-ecosystem.workers.dev.
+
 export default defineConfig({
   worker: {
     name: "server",
@@ -12,6 +12,7 @@ export default defineConfig({
     compatibilityDate: "2026-12-01",
     entrypoint,
     observability: { enabled: true },
+    domains: ["server.nith.eu.org"],
     env: {
       DATABASE_URL: bindings.secret(),
       SERVER_IDENTITY: bindings.secret(),
