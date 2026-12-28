@@ -49,6 +49,10 @@ export const users = pgTable("users", {
   createdAt: timestamp("createdAt").notNull(),
   updatedAt: timestamp("updatedAt").notNull(),
   role: text("role").notNull().default("user"),
+  // Better Auth admin plugin: ban state written by create-user, ban-user and unban-user.
+  banned: boolean("banned").default(false),
+  banReason: text("banReason"),
+  banExpires: timestamp("banExpires"),
   other_roles: userRolesEnum("other_roles").array().notNull().default([]),
   other_emails: text("other_emails").array().notNull().default([]),
   gender: userGenderEnum("gender")
