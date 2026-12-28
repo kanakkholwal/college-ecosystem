@@ -206,8 +206,11 @@ export const appConfig = {
     schemaType: "WebApplication",
   },
   contact: "https://forms.gle/PXbaDm9waeJWYWUP8",
-  // Inboxes that receive in-app feedback. `contact` stays the public form link.
-  supportEmails: ["me@kanak.eu.org"] as string[],
+  // Public support inboxes; safe to render. Private recipients live server-side in lib/feedback/recipients.ts.
+  supportEmails: [
+    "support@app.nith.eu.org",
+    "platform@nith.eu.org",
+  ] as string[],
   // Structured data templates
   jsonLds: {
     WebApplication: {

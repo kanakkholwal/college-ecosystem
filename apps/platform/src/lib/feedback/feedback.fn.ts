@@ -2,7 +2,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { getSession } from "~/auth/server";
 import { sendEmail } from "~/lib/email";
 import { getClientIp } from "~/lib/rate-limit";
-import { appConfig } from "~/project.config";
 import {
   claimKeysFor,
   claimOnce,
@@ -41,9 +40,10 @@ export const submitFeedbackFn = createServerFn({ method: "POST" })
       const nonce = await verifyFeedbackToken(input.token);
       if (!nonce) return FAILED;
 
-      const recipients = appConfig.supportEmails.filter(Boolean);
+      const { feedbackRecipients } = await import("./recipients");
+      const recipients = feedbackRecipients();
       if (recipients.length === 0) {
-        console.error("[feedback] appConfig.supportEmails is empty");
+        console.error("[feedback] no feedback recipients configured");
         return FAILED;
       }
 
