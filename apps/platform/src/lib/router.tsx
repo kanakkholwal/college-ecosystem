@@ -28,11 +28,16 @@ export type LinkProps = Omit<
 };
 
 export function Link({ href, replace, scroll, prefetch, ...rest }: LinkProps) {
+  // TanStack's `to` has no fragment; "/#stats" goes in as `hash` so the router scrolls to it.
+  const hashAt = typeof href === "string" ? href.indexOf("#") : -1;
+  const to = hashAt === -1 ? href : href.slice(0, hashAt) || "/";
+  const hash = hashAt === -1 ? undefined : href.slice(hashAt + 1);
   return (
     <TanStackLink
       // `href` carries its own path params and query string.
       {...({} as { params: never; search: never })}
-      to={href as never}
+      to={to as never}
+      hash={hash}
       replace={replace}
       resetScroll={scroll}
       preload={prefetch === undefined ? undefined : prefetch ? "intent" : false}

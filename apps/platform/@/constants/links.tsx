@@ -68,6 +68,14 @@ export type rawLinkType = {
 // --- Quick Links (Dashboard Home) ---
 export const quick_links: RouterCardLink[] = [
   {
+    href: "/#stats",
+    title: "Platform stats",
+    description: "Live visits, traffic and GitHub activity.",
+    Icon: PiChartBarDuotone,
+    allowed_roles: ["*"],
+    category: "general",
+  },
+  {
     href: "/benefits",
     title: "Student Benefits",
     description: "Exclusive deals via your Student ID.",
