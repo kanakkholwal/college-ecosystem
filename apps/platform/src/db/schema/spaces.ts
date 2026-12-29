@@ -29,6 +29,8 @@ export const spaces = pgTable("spaces", {
   allowAnonymous: boolean("allow_anonymous").notNull().default(false),
   position: integer("position").notNull().default(0),
   archived: boolean("archived").notNull().default(false),
+  /** Read-only: nobody but admins can start new posts. */
+  locked: boolean("locked").notNull().default(false),
   createdAt: createdAt(),
 });
 
@@ -57,6 +59,9 @@ export const spacePosts = pgTable(
     score: integer("score").notNull().default(0),
     commentCount: integer("comment_count").notNull().default(0),
     hidden: boolean("hidden").notNull().default(false),
+    // Admin-only flags: pinned leads its space's feed, locked stops new comments.
+    pinned: boolean("pinned").notNull().default(false),
+    locked: boolean("locked").notNull().default(false),
     createdAt: createdAt(),
     editedAt: ts("edited_at"),
   },

@@ -29,6 +29,13 @@
       "when": 1798548834011,
       "tag": "0003_space_comment_edits",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798549741322,
+      "tag": "0004_space_admin_controls",
+      "breakpoints": true
     }
   ]
 }

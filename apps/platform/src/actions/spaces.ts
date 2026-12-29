@@ -93,6 +93,7 @@ export type SpacePostCard = {
   commentCount: number;
   createdAt: string;
   mine: boolean;
+  pinned: boolean;
   /** Feed preview for polls: shares and totals, without who voted. */
   pollPreview?: {
     options: string[];
@@ -120,6 +121,9 @@ export type SpacePostDetail = SpacePostCard & {
   allowAnonymous: boolean;
   /** The viewer's anonymous name in this thread, so the composer can show who they post as. */
   myHandle: string | null;
+  locked: boolean;
+  /** Only admins load hidden posts, so they can restore them. */
+  hidden: boolean;
 };
 
 export type SpacesViewer = {
@@ -230,6 +234,9 @@ const postColumns = {
   spaceSlug: spaces.slug,
   spaceName: spaces.name,
   allowAnonymous: spaces.allowAnonymous,
+  pinned: spacePosts.pinned,
+  locked: spacePosts.locked,
+  hidden: spacePosts.hidden,
   realUsername: users.username,
   realName: users.name,
 };
@@ -252,6 +259,9 @@ type PostRow = {
   spaceSlug: string;
   spaceName: string;
   allowAnonymous: boolean;
+  pinned: boolean;
+  locked: boolean;
+  hidden: boolean;
   realUsername: string;
   realName: string;
 };
@@ -274,6 +284,7 @@ function toCard(
     commentCount: row.commentCount,
     createdAt: row.createdAt.toISOString(),
     mine: row.authorId === viewerId,
+    pinned: row.pinned,
   };
 }
 
@@ -326,12 +337,13 @@ export const listSpacePostsFn = createServerFn({ method: "GET" })
     async ({ data }): Promise<{ posts: SpacePostCard[]; hasMore: boolean }> => {
       const { user } = await requireMember();
       const page = Math.max(1, Math.floor(data.page ?? 1));
-      const order =
+      const sorted =
         data.sort === "new"
           ? [desc(spacePosts.createdAt)]
           : data.sort === "top"
             ? [desc(spacePosts.score), desc(spacePosts.createdAt)]
             : [desc(HOT), desc(spacePosts.createdAt)];
+      const order = data.space ? [desc(spacePosts.pinned), ...sorted] : sorted;
 
       const rows = await db
         .select(postColumns)
@@ -447,7 +459,12 @@ export const getSpacePostFn = createServerFn({ method: "GET" })
       .from(spacePosts)
       .innerJoin(spaces, eq(spaces.id, spacePosts.spaceId))
       .innerJoin(users, eq(users.id, spacePosts.authorId))
-      .where(and(eq(spacePosts.id, id), eq(spacePosts.hidden, false)))
+      .where(
+        and(
+          eq(spacePosts.id, id),
+          isAdmin ? undefined : eq(spacePosts.hidden, false)
+        )
+      )
       .limit(1);
     if (!row) return null;
 
@@ -481,6 +498,8 @@ export const getSpacePostFn = createServerFn({ method: "GET" })
       poll: await loadPoll(row, user.id),
       allowAnonymous: row.allowAnonymous,
       myHandle: row.allowAnonymous ? await threadHandle(row.id, user.id) : null,
+      locked: row.locked,
+      hidden: row.hidden,
       comments: commentRows.map((c) => ({
         id: c.id,
         parentId: c.parentId,
@@ -576,13 +595,16 @@ export const createSpacePostFn = createServerFn({ method: "POST" })
           );
         }
         const input = parsed.data;
-        const { user } = await requirePoster("post");
+        const { user, isAdmin } = await requirePoster("post");
         const [space] = await db
           .select()
           .from(spaces)
           .where(and(eq(spaces.id, input.spaceId), eq(spaces.archived, false)))
           .limit(1);
         if (!space) throw new UserFacingError("That space doesn't exist");
+        if (space.locked && !isAdmin) {
+          throw new UserFacingError(`${space.name} is read-only right now`);
+        }
         if (input.identity === "anonymous" && !space.allowAnonymous) {
           throw new UserFacingError(
             `${space.name} doesn't allow anonymous posts`
@@ -741,9 +763,13 @@ export const addSpaceCommentFn = createServerFn({ method: "POST" })
           );
         }
         const input = parsed.data;
-        const { user } = await requirePoster("comment");
+        const { user, isAdmin } = await requirePoster("comment");
         const [post] = await db
-          .select({ id: spacePosts.id, allowAnonymous: spaces.allowAnonymous })
+          .select({
+            id: spacePosts.id,
+            allowAnonymous: spaces.allowAnonymous,
+            locked: spacePosts.locked,
+          })
           .from(spacePosts)
           .innerJoin(spaces, eq(spaces.id, spacePosts.spaceId))
           .where(
@@ -751,6 +777,9 @@ export const addSpaceCommentFn = createServerFn({ method: "POST" })
           )
           .limit(1);
         if (!post) throw new UserFacingError("Post not found");
+        if (post.locked && !isAdmin) {
+          throw new UserFacingError("Comments are locked on this post");
+        }
         if (input.identity === "anonymous" && !post.allowAnonymous) {
           throw new UserFacingError(
             "This space doesn't allow anonymous comments"
@@ -1019,7 +1048,11 @@ export const unbanFromSpacesFn = createServerFn({ method: "POST" })
       })
   );
 
-export type AdminSpaceRow = SpaceSummary & { archived: boolean; posts: number };
+export type AdminSpaceRow = SpaceSummary & {
+  archived: boolean;
+  locked: boolean;
+  posts: number;
+};
 
 export const listAdminSpacesFn = createServerFn({ method: "GET" }).handler(
   async (): Promise<AdminSpaceRow[]> => {
@@ -1032,6 +1065,7 @@ export const listAdminSpacesFn = createServerFn({ method: "GET" }).handler(
         description: spaces.description,
         allowAnonymous: spaces.allowAnonymous,
         archived: spaces.archived,
+        locked: spaces.locked,
         posts: sql<number>`(select count(*)::int from ${spacePosts} where ${spacePosts.spaceId} = ${spaces.id})`,
       })
       .from(spaces)
@@ -1074,16 +1108,187 @@ export const saveSpaceFn = createServerFn({ method: "POST" })
       )
   );
 
-export const setSpaceArchivedFn = createServerFn({ method: "POST" })
-  .validator((input: { id: string; archived: boolean }) => input)
+export const setSpaceFlagsFn = createServerFn({ method: "POST" })
+  .validator(
+    (input: { id: string; archived?: boolean; locked?: boolean }) => input
+  )
   .handler(
     async ({ data }): Promise<ActionResult<true>> =>
       runAction("Couldn't update the space", async () => {
         await requireAdmin();
-        await db
-          .update(spaces)
-          .set({ archived: data.archived })
-          .where(eq(spaces.id, data.id));
+        const set = {
+          ...(data.archived === undefined ? {} : { archived: data.archived }),
+          ...(data.locked === undefined ? {} : { locked: data.locked }),
+        };
+        if (Object.keys(set).length) {
+          await db.update(spaces).set(set).where(eq(spaces.id, data.id));
+        }
         return true as const;
       })
   );
+
+/** Swaps a space with its neighbour in the filter row. */
+export const moveSpaceFn = createServerFn({ method: "POST" })
+  .validator((input: { id: string; direction: "up" | "down" }) => input)
+  .handler(
+    async ({ data }): Promise<ActionResult<true>> =>
+      runAction("Couldn't move the space", async () => {
+        await requireAdmin();
+        const all = await db
+          .select({ id: spaces.id })
+          .from(spaces)
+          .orderBy(asc(spaces.position), asc(spaces.name));
+        const from = all.findIndex((s) => s.id === data.id);
+        const to = data.direction === "up" ? from - 1 : from + 1;
+        if (from < 0 || to < 0 || to >= all.length) return true as const;
+        const order = all.map((s) => s.id);
+        [order[from], order[to]] = [order[to], order[from]];
+        await db.transaction(async (tx) => {
+          for (const [position, id] of order.entries()) {
+            await tx.update(spaces).set({ position }).where(eq(spaces.id, id));
+          }
+        });
+        return true as const;
+      })
+  );
+
+export const setPostFlagsFn = createServerFn({ method: "POST" })
+  .validator(
+    (input: {
+      id: string;
+      pinned?: boolean;
+      locked?: boolean;
+      hidden?: boolean;
+    }) => input
+  )
+  .handler(
+    async ({ data }): Promise<ActionResult<true>> =>
+      runAction("Couldn't update the post", async () => {
+        await requireAdmin();
+        const set = {
+          ...(data.pinned === undefined ? {} : { pinned: data.pinned }),
+          ...(data.locked === undefined ? {} : { locked: data.locked }),
+          ...(data.hidden === undefined ? {} : { hidden: data.hidden }),
+        };
+        if (Object.keys(set).length) {
+          await db
+            .update(spacePosts)
+            .set(set)
+            .where(eq(spacePosts.id, data.id));
+        }
+        return true as const;
+      })
+  );
+
+export const setCommentHiddenFn = createServerFn({ method: "POST" })
+  .validator((input: { id: string; hidden: boolean }) => input)
+  .handler(
+    async ({ data }): Promise<ActionResult<true>> =>
+      runAction("Couldn't update the comment", async () => {
+        await requireAdmin();
+        await db
+          .update(spaceComments)
+          .set({ hidden: data.hidden })
+          .where(eq(spaceComments.id, data.id));
+        return true as const;
+      })
+  );
+
+export type ModerationItem = {
+  kind: "post" | "comment";
+  id: string;
+  /** Post id for links; the comment's post for comments. */
+  postId: string;
+  space: { slug: string; name: string };
+  text: string;
+  shownAs: string;
+  identity: "alias" | "anonymous";
+  author: { username: string; name: string };
+  hidden: boolean;
+  createdAt: string;
+};
+
+/** The newest posts and comments across all spaces, hidden ones included, with the real author. */
+export const listModerationFn = createServerFn({ method: "GET" }).handler(
+  async (): Promise<ModerationItem[]> => {
+    await requireAdmin();
+    const [posts, comments] = await Promise.all([
+      db
+        .select({
+          id: spacePosts.id,
+          title: spacePosts.title,
+          identity: spacePosts.identity,
+          aliasName: spacePosts.aliasName,
+          handle: spacePosts.handle,
+          hidden: spacePosts.hidden,
+          createdAt: spacePosts.createdAt,
+          slug: spaces.slug,
+          spaceName: spaces.name,
+          username: users.username,
+          name: users.name,
+        })
+        .from(spacePosts)
+        .innerJoin(spaces, eq(spaces.id, spacePosts.spaceId))
+        .innerJoin(users, eq(users.id, spacePosts.authorId))
+        .orderBy(desc(spacePosts.createdAt))
+        .limit(30),
+      db
+        .select({
+          id: spaceComments.id,
+          postId: spaceComments.postId,
+          body: spaceComments.body,
+          identity: spaceComments.identity,
+          aliasName: spaceComments.aliasName,
+          handle: spaceComments.handle,
+          hidden: spaceComments.hidden,
+          createdAt: spaceComments.createdAt,
+          slug: spaces.slug,
+          spaceName: spaces.name,
+          username: users.username,
+          name: users.name,
+        })
+        .from(spaceComments)
+        .innerJoin(spacePosts, eq(spacePosts.id, spaceComments.postId))
+        .innerJoin(spaces, eq(spaces.id, spacePosts.spaceId))
+        .innerJoin(users, eq(users.id, spaceComments.authorId))
+        .orderBy(desc(spaceComments.createdAt))
+        .limit(30),
+    ]);
+    const shown = (r: {
+      identity: "alias" | "anonymous";
+      aliasName: string | null;
+      handle: string | null;
+    }) =>
+      r.identity === "anonymous"
+        ? (r.handle ?? "Anonymous")
+        : `@${r.aliasName ?? "member"}`;
+    return [
+      ...posts.map((p) => ({
+        kind: "post" as const,
+        id: p.id,
+        postId: p.id,
+        space: { slug: p.slug, name: p.spaceName },
+        text: p.title,
+        shownAs: shown(p),
+        identity: p.identity,
+        author: { username: p.username, name: p.name },
+        hidden: p.hidden,
+        createdAt: p.createdAt.toISOString(),
+      })),
+      ...comments.map((c) => ({
+        kind: "comment" as const,
+        id: c.id,
+        postId: c.postId,
+        space: { slug: c.slug, name: c.spaceName },
+        text: excerpt(c.body, 160),
+        shownAs: shown(c),
+        identity: c.identity,
+        author: { username: c.username, name: c.name },
+        hidden: c.hidden,
+        createdAt: c.createdAt.toISOString(),
+      })),
+    ]
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .slice(0, 40);
+  }
+);

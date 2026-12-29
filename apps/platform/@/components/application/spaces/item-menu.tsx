@@ -1,6 +1,17 @@
 "use client";
 
-import { Ban, MoreHorizontal, Trash2, UserSearch } from "lucide-react";
+import {
+  Ban,
+  Eye,
+  EyeOff,
+  Lock,
+  LockOpen,
+  MoreHorizontal,
+  Pin,
+  PinOff,
+  Trash2,
+  UserSearch,
+} from "lucide-react";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { Button } from "@/components/ui/button";
@@ -16,6 +27,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
@@ -26,6 +38,7 @@ import {
   banFromSpacesFn,
   deleteSpaceCommentFn,
   deleteSpacePostFn,
+  setPostFlagsFn,
 } from "~/actions/spaces";
 
 const BAN_DAYS = [
@@ -41,9 +54,15 @@ export function ItemMenu({
   canDelete,
   isAdmin,
   realAuthor,
+  postFlags,
+  onChanged,
   onDone,
 }: {
   kind: "post" | "comment";
+  /** Posts only: the admin toggles' current state. */
+  postFlags?: { pinned: boolean; locked: boolean; hidden: boolean };
+  /** Called after an admin toggle, so the page can refetch. */
+  onChanged?: () => void;
   /** Admins only, sent by the server; revealed on request so it isn't on screen by default. */
   realAuthor?: { username: string; name: string };
   id: string;
@@ -58,6 +77,17 @@ export function ItemMenu({
   const [days, setDays] = useState("7");
   const [busy, setBusy] = useState(false);
   if (!canDelete && !isAdmin) return null;
+
+  const toggle = async (flag: "pinned" | "locked" | "hidden", done: string) => {
+    if (!postFlags) return;
+    const result = await setPostFlagsFn({
+      data: { id, [flag]: !postFlags[flag] },
+    });
+    if (result.ok) {
+      toast.success(done);
+      onChanged?.();
+    } else toast.error(result.error);
+  };
 
   const remove = async () => {
     const result =
@@ -101,7 +131,57 @@ export function ItemMenu({
         >
           <MoreHorizontal aria-hidden="true" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuContent align="end" className="w-52">
+          {isAdmin && postFlags && (
+            <>
+              <DropdownMenuItem
+                onClick={() =>
+                  toggle(
+                    "pinned",
+                    postFlags.pinned ? "Unpinned" : "Pinned to the top"
+                  )
+                }
+              >
+                {postFlags.pinned ? (
+                  <PinOff aria-hidden="true" />
+                ) : (
+                  <Pin aria-hidden="true" />
+                )}
+                {postFlags.pinned ? "Unpin" : "Pin to top"}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() =>
+                  toggle(
+                    "locked",
+                    postFlags.locked ? "Comments reopened" : "Comments locked"
+                  )
+                }
+              >
+                {postFlags.locked ? (
+                  <LockOpen aria-hidden="true" />
+                ) : (
+                  <Lock aria-hidden="true" />
+                )}
+                {postFlags.locked ? "Unlock comments" : "Lock comments"}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() =>
+                  toggle(
+                    "hidden",
+                    postFlags.hidden ? "Visible again" : "Hidden from students"
+                  )
+                }
+              >
+                {postFlags.hidden ? (
+                  <Eye aria-hidden="true" />
+                ) : (
+                  <EyeOff aria-hidden="true" />
+                )}
+                {postFlags.hidden ? "Restore post" : "Hide post"}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+            </>
+          )}
           {canDelete && (
             <DropdownMenuItem
               onClick={() => setConfirmDelete(true)}

@@ -1,6 +1,7 @@
 "use client";
 
 import { formatDistanceToNowStrict } from "date-fns";
+import { LoaderCircle } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   CommentThread as BabyCommentThread,
@@ -8,6 +9,7 @@ import {
   type ThreadComment,
 } from "@/components/ui/comment-thread";
 import { toast } from "@/components/ui/toast";
+import { cn } from "@/lib/utils";
 import {
   addSpaceCommentFn,
   deleteSpaceCommentFn,
@@ -94,26 +96,38 @@ export function CommentThread({
         : (viewer.alias ?? "You"),
   };
 
+  const [pending, setPending] = useState<CommentThreadEvent["type"] | null>(
+    null
+  );
+
+  // The thread shows the change at once; this saves it, then refetches only this post in the
+  // background so new comments get real ids and failed changes roll back without a page reload.
   const sync = async (event: CommentThreadEvent) => {
     if (event.type === "react") return;
-    const result =
-      event.type === "reply"
-        ? await addSpaceCommentFn({
-            data: {
-              postId,
-              parentId: event.parentId,
-              body: event.comment.body,
-              identity,
-            },
-          })
-        : event.type === "edit"
-          ? await editSpaceCommentFn({
-              data: { id: event.id, body: event.body },
+    setPending(event.type);
+    try {
+      const result =
+        event.type === "reply"
+          ? await addSpaceCommentFn({
+              data: {
+                postId,
+                parentId: event.parentId,
+                body: event.comment.body,
+                identity,
+              },
             })
-          : await deleteSpaceCommentFn({ data: event.id });
-    if (!result.ok) toast.error(result.error);
-    // Reload either way: new comments get their real ids, failed changes roll back.
-    onChange();
+          : event.type === "edit"
+            ? await editSpaceCommentFn({
+                data: { id: event.id, body: event.body },
+              })
+            : await deleteSpaceCommentFn({ data: event.id });
+      if (!result.ok) toast.error(result.error);
+    } catch {
+      toast.error("Couldn't save that. Check your connection.");
+    } finally {
+      setPending(null);
+      onChange();
+    }
   };
 
   return (
@@ -141,7 +155,27 @@ export function CommentThread({
           settingsHref={viewer.settingsHref}
         />
       )}
+      <p
+        aria-live="polite"
+        className={cn(
+          "flex h-5 items-center gap-2 text-caption text-muted-foreground transition-opacity duration-(--duration-fast)",
+          pending ? "opacity-100" : "opacity-0"
+        )}
+      >
+        <LoaderCircle
+          className="size-3.5 animate-spin motion-reduce:animate-none"
+          aria-hidden="true"
+        />
+        {pending === "reply"
+          ? "Posting…"
+          : pending === "delete"
+            ? "Deleting…"
+            : pending
+              ? "Saving…"
+              : ""}
+      </p>
       <BabyCommentThread
+        variant="flat"
         comments={tree}
         onCommentsChange={(next, event) => {
           setTree(next);
@@ -157,8 +191,12 @@ export function CommentThread({
           addReaction: "React",
           empty: "No comments yet. Start the conversation.",
         }}
-        // No resolve state or reactions in Spaces; the block has no props to drop them.
-        className="[&_[data-resolve]]:hidden [&_button[aria-label=React]]:hidden"
+        // No resolve state or reactions in Spaces, and no composer for someone who can't comment;
+        // the block has no props to drop them.
+        className={cn(
+          "[&_[data-resolve]]:hidden [&_button[aria-label=React]]:hidden",
+          viewer.banned && "[&_[data-ct-composer]]:hidden"
+        )}
       />
     </section>
   );

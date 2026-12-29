@@ -1,5 +1,6 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
-import { ChevronLeft, MessageCircle } from "lucide-react";
+import { ChevronLeft, EyeOff, Lock, MessageCircle, Pin } from "lucide-react";
 import { Suspense } from "react";
 import { AuthorTag } from "@/components/application/spaces/author";
 import { CommentThread } from "@/components/application/spaces/comments";
@@ -12,7 +13,6 @@ import { RelativeTime } from "@/components/common/relative-time";
 import { getSpacePostFn, getSpacesViewerFn } from "~/actions/spaces";
 import { useServerData } from "~/lib/query";
 import { Link, useRouter } from "~/lib/router";
-import { invalidateRouter } from "~/lib/router-ref";
 import { useSettingsHref } from "./shared";
 import { SpaceSidebar, SpaceSidebarSkeleton } from "./sidebar";
 
@@ -24,7 +24,13 @@ export function SpacePostPage({ postId }: { postId: string }) {
   const settingsHref = useSettingsHref();
   const { push } = useRouter();
   if (!post) throw notFound();
-  const refresh = () => void invalidateRouter();
+  const queryClient = useQueryClient();
+  // Only this post and its sidebar refetch; a router invalidate would flash the page skeleton.
+  const refresh = () =>
+    void Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["spaces/post", postId] }),
+      queryClient.invalidateQueries({ queryKey: ["spaces/sidebar"] }),
+    ]);
 
   return (
     <div className="@container mx-auto w-full max-w-(--max-app-width) px-4 pt-6 pb-16 md:px-6">
@@ -37,6 +43,17 @@ export function SpacePostPage({ postId }: { postId: string }) {
             <ChevronLeft className="size-4" aria-hidden="true" />
             {post.space.name}
           </Link>
+
+          {post.hidden && (
+            <p
+              role="status"
+              className="flex items-center gap-2 rounded-2xl bg-warning/10 px-4 py-3 text-body text-foreground"
+            >
+              <EyeOff className="size-4 shrink-0" aria-hidden="true" />
+              Hidden from students. Only admins can see this post until it is
+              restored.
+            </p>
+          )}
 
           <article
             aria-labelledby="post-title"
@@ -63,9 +80,31 @@ export function SpacePostPage({ postId }: { postId: string }) {
                 canDelete={post.mine || viewer.isAdmin}
                 isAdmin={viewer.isAdmin}
                 realAuthor={post.author.real}
+                postFlags={{
+                  pinned: post.pinned,
+                  locked: post.locked,
+                  hidden: post.hidden,
+                }}
+                onChanged={refresh}
                 onDone={() => push(`/spaces/${post.space.slug}`)}
               />
             </div>
+            {(post.pinned || post.locked) && (
+              <div className="flex flex-wrap gap-2">
+                {post.pinned && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-caption font-medium text-foreground">
+                    <Pin className="size-3.5" aria-hidden="true" />
+                    Pinned
+                  </span>
+                )}
+                {post.locked && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-caption font-medium text-foreground">
+                    <Lock className="size-3.5" aria-hidden="true" />
+                    Comments locked
+                  </span>
+                )}
+              </div>
+            )}
             <h1
               id="post-title"
               className="text-balance text-heading-sm font-semibold text-foreground"
@@ -102,7 +141,8 @@ export function SpacePostPage({ postId }: { postId: string }) {
             viewer={{
               alias: viewer.alias,
               isAdmin: viewer.isAdmin,
-              banned: !!viewer.banned,
+              // A locked thread reads like a ban for commenting; admins can still reply.
+              banned: !!viewer.banned || (post.locked && !viewer.isAdmin),
               settingsHref,
             }}
             onChange={refresh}

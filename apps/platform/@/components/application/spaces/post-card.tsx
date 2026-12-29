@@ -1,5 +1,11 @@
 import { formatDistanceToNowStrict } from "date-fns";
-import { BarChart3, MessageCircle, Quote, VenetianMask } from "lucide-react";
+import {
+  BarChart3,
+  MessageCircle,
+  Pin,
+  Quote,
+  VenetianMask,
+} from "lucide-react";
 import { RelativeTime } from "@/components/common/relative-time";
 import {
   ShowcaseCard,
@@ -125,7 +131,15 @@ function PollPreview({
 function DiscussionCard({ post }: { post: SpacePostCard }) {
   return (
     <article className="relative flex flex-col gap-4 rounded-3xl bg-card p-5 transition-colors duration-(--duration-fast) hover:bg-muted/70">
-      <Byline post={post} />
+      <div className="flex items-start justify-between gap-3">
+        <Byline post={post} />
+        {post.pinned && (
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-caption font-medium text-foreground">
+            <Pin className="size-3" aria-hidden="true" />
+            Pinned
+          </span>
+        )}
+      </div>
       <div className="flex flex-col gap-1.5">
         <h3 className="text-balance text-body-lg font-semibold text-foreground">
           <Link
