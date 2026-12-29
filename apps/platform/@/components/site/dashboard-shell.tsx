@@ -29,9 +29,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { toast } from "@/components/ui/toast";
 import { getNavLinks, getSideNavLinks } from "@/constants/links";
 import { useCookieWithUtils } from "@/hooks/use-cookie";
-import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { authClient, type Session } from "~/auth/client";
 import { ALLOWED_ROLES } from "~/constants";
@@ -190,7 +190,7 @@ function DashboardNav({
     href === root ? pathname === root : isWithin(pathname, href);
 
   return (
-    <div className="flex h-full flex-col overflow-y-auto px-3 pt-4 pb-4 no-scrollbar">
+    <div className="flex h-full flex-col overflow-y-auto px-3 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] no-scrollbar">
       <Link
         href="/"
         onClick={onNavigate}

@@ -1,10 +1,10 @@
-import type { ComponentProps } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import type { ComponentProps } from "react";
+import Pending from "~/features/[moderator]/(student)/attendance-personal/loading";
 import Page from "~/features/[moderator]/(student)/attendance-personal/page";
 import { metadata } from "~/features/[moderator]/(student)/attendance-personal/page.meta";
-import { metadataHead } from "~/lib/seo";
 import NotFound from "~/features/[moderator]/not-found";
-import Pending from "~/features/[moderator]/(student)/attendance-personal/loading";
+import { metadataHead } from "~/lib/seo";
 
 export const Route = createFileRoute(
   "/$moderator/(student)/attendance-personal/"

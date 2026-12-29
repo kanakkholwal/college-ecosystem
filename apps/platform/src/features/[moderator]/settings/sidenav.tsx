@@ -1,10 +1,9 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import { shellNavItemClass } from "@/components/site/workspace-shell";
 import { cn } from "@/lib/utils";
-import { ChevronRight } from "lucide-react";
-import { Link } from "~/lib/router";
-import { usePathname } from "~/lib/router";
+import { Link, usePathname } from "~/lib/router";
 
 export type SettingsNavItem = {
   href: string;

@@ -1,4 +1,3 @@
-
 import { SettingsList } from "./settings-nav";
 export default function SettingsPage({
   params,

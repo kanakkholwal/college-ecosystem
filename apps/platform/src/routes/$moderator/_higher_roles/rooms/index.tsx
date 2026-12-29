@@ -1,9 +1,9 @@
-import type { ComponentProps } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import type { ComponentProps } from "react";
 import Page from "~/features/[moderator]/(higher_roles)/rooms/page";
 import { metadata } from "~/features/[moderator]/(higher_roles)/rooms/page.meta";
-import { metadataHead } from "~/lib/seo";
 import NotFound from "~/features/[moderator]/not-found";
+import { metadataHead } from "~/lib/seo";
 
 export const Route = createFileRoute("/$moderator/_higher_roles/rooms/")({
   head: () => metadataHead(metadata),

@@ -49,7 +49,7 @@ export function ActivityDrawer({
       onOpenChange={onOpenChange}
       direction={desktop ? "right" : "bottom"}
     >
-      <DrawerContent className="data-[vaul-drawer-direction=right]:w-md">
+      <DrawerContent className="px-5 data-[vaul-drawer-direction=right]:w-md">
         <DrawerClose />
         {userId && <DrawerBody userId={userId} role={role} />}
       </DrawerContent>

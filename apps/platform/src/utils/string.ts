@@ -157,3 +157,16 @@ export const toRegex = (route: RoutePattern): RegExp => {
 
 //   return baseRegex;
 // };
+
+/** Tidies free text typed in any case ("HAMirpur", "KANAK KHOLWAL"); short all-caps words like "PGI" stay acronyms. */
+export function tidyWords(text: string): string {
+  return text
+    .trim()
+    .split(/\s+/)
+    .map((word) =>
+      word.length <= 4 && word === word.toUpperCase() && /[A-Z]/.test(word)
+        ? word
+        : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+    )
+    .join(" ");
+}

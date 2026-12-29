@@ -1,4 +1,3 @@
-
 import { notFound } from "@tanstack/react-router";
 import { useSession } from "~/lib/session";
 import { AccountForm } from "./account-form";

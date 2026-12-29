@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AuthFormPending } from "~/features/auth/loading";
 import Page from "~/features/auth/forgot-password/page";
+import { AuthFormPending } from "~/features/auth/loading";
 import { metadataHead } from "~/lib/seo";
 
 export const Route = createFileRoute("/auth/forgot-password/")({

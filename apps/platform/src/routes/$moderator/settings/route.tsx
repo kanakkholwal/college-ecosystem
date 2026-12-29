@@ -1,5 +1,5 @@
-import type { ComponentProps } from "react";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
+import type { ComponentProps } from "react";
 import Layout from "~/features/[moderator]/settings/layout";
 
 export const Route = createFileRoute("/$moderator/settings")({

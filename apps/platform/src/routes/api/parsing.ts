@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ROLES_ENUMS } from "~/constants";
 import { z } from "zod";
 import { generateCoursesByDoc, generateEventsByDoc } from "~/ai/actions";
 import { getSession } from "~/auth/server";
+import { ROLES_ENUMS } from "~/constants";
 
 const bodySchema = z.object({
   files: z.array(z.union([z.string(), z.instanceof(ArrayBuffer)])),

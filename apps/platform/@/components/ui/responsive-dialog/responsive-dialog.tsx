@@ -25,6 +25,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer/drawer";
+import { cn } from "@/lib/cn";
 import { useIsMobile } from "@/lib/use-is-mobile";
 
 export type {
@@ -126,7 +127,7 @@ export function ResponsiveDialogContent({
 }) {
   const { isMobile, variant } = useResponsiveDialog();
   return isMobile ? (
-    <DrawerContent variant={variant} className={className}>
+    <DrawerContent variant={variant} className={cn("px-5", className)}>
       {children}
     </DrawerContent>
   ) : (

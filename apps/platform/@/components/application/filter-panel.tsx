@@ -1,5 +1,7 @@
 "use client";
 
+import { Check, SlidersHorizontal } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -7,6 +9,7 @@ import {
   DrawerDescription,
   DrawerTitle,
 } from "@/components/ui/drawer";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Sheet,
   SheetContent,
@@ -15,8 +18,6 @@ import {
 } from "@/components/ui/sheet";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
-import { Check, SlidersHorizontal } from "lucide-react";
-import { useState } from "react";
 
 export type FilterOption = {
   key: string;
@@ -91,8 +92,12 @@ export function FilterPanel({
         </div>
       </div>
 
-      <div className="scrollbar-hide min-h-0 flex-1 overflow-y-auto px-5 py-3">
-        <div className="flex flex-col gap-6">
+      <ScrollArea
+        maxHeight="100%"
+        scrollbar="hidden"
+        className="min-h-0 flex-1"
+      >
+        <div className="flex flex-col gap-6 px-5 py-3">
           {options.map((option) => (
             <FilterGroup
               key={option.key}
@@ -102,7 +107,7 @@ export function FilterPanel({
             />
           ))}
         </div>
-      </div>
+      </ScrollArea>
 
       <div className="flex items-center justify-between gap-3 bg-card px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <Button

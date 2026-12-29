@@ -1,11 +1,10 @@
 import { useRouterState } from "@tanstack/react-router";
 import { PanelSkeleton } from "@/components/application/dashboard/primitives";
-import { HeroBackdrop } from "@/components/site/hero-backdrop";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { DashboardHeaderSkeleton } from "~/features/[moderator]/dashboards/skeletons";
 
-/** Loading twin of BaseHeroSection: same frame, spacing and dither, so nothing shifts when the page lands. */
+/** Loading twin of BaseHeroSection: same frame and spacing, so nothing shifts when the page lands. */
 export function HeroSkeleton({
   search = false,
   actions = false,
@@ -15,7 +14,6 @@ export function HeroSkeleton({
 }) {
   return (
     <div className="relative isolate mx-auto flex w-full flex-col items-center px-4 py-12 sm:py-16">
-      <HeroBackdrop />
       <Skeleton className="h-7 w-48 -rotate-2 rounded-md" />
       <Skeleton className="mt-4 h-10 w-72 max-w-full md:h-12 md:w-md" />
       <Skeleton className="mt-2 h-10 w-44 md:h-12" />

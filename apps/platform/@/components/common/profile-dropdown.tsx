@@ -357,80 +357,109 @@ export default function ProfileDropdown({ user }: ProfileDropdownProps) {
             Dashboards, profile, help and sign out
           </DrawerDescription>
           <div className="border-b border-border px-5 py-4">{identity}</div>
-          <nav
-            aria-label="Account"
-            className="scrollbar-hide flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 py-3"
+          <ScrollArea
+            maxHeight="100%"
+            scrollbar="hidden"
+            className="min-h-0 flex-1"
           >
-            {primary && (
-              <Link href={primary.href} onClick={close} className={mobileRow}>
-                <primary.Icon
-                  className="size-4 text-muted-foreground"
-                  aria-hidden="true"
-                />
-                {current ? `${primary.label} dashboard` : "Go to dashboard"}
-              </Link>
-            )}
-            {dashboards.length > 1 && (
-              <DrawerSection
-                title="Switch dashboard"
-                Icon={ArrowLeftRight}
-                count={dashboards.length}
-              >
-                {dashboards.map((d) => (
+            <nav aria-label="Account" className="flex flex-col gap-1 px-3 py-3">
+              {dashboards.length > 1 ? (
+                <section
+                  aria-label="Dashboards"
+                  className="flex flex-col gap-2 pb-1"
+                >
+                  <p className="px-3 text-caption font-medium text-muted-foreground">
+                    Dashboards
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {dashboards.map((d) => {
+                      const active = d === current;
+                      return (
+                        <Link
+                          key={d.href}
+                          href={d.href}
+                          onClick={close}
+                          aria-current={active ? "page" : undefined}
+                          className={cn(
+                            "flex h-11 min-w-0 items-center gap-2 rounded-xl px-3 text-body outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                            active
+                              ? "bg-primary/10 font-medium text-foreground"
+                              : "bg-muted/60 text-foreground hover:bg-muted"
+                          )}
+                        >
+                          <d.Icon
+                            className={cn(
+                              "size-4 shrink-0",
+                              active ? "text-primary" : "text-muted-foreground"
+                            )}
+                            aria-hidden="true"
+                          />
+                          <span className="min-w-0 flex-1 truncate">
+                            {d.label}
+                          </span>
+                          {active && (
+                            <Check
+                              className="size-4 shrink-0 text-primary"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </section>
+              ) : (
+                primary && (
                   <Link
-                    key={d.href}
-                    href={d.href}
+                    href={primary.href}
                     onClick={close}
-                    aria-current={d === current ? "page" : undefined}
-                    className={cn(mobileRow, "pl-10")}
+                    className={mobileRow}
                   >
-                    <span className="flex-1 truncate">{d.label}</span>
-                    {d === current && (
-                      <Check
-                        className="size-4 text-primary"
-                        aria-hidden="true"
-                      />
-                    )}
+                    <primary.Icon
+                      className="size-4 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                    {current ? `${primary.label} dashboard` : "Go to dashboard"}
                   </Link>
-                ))}
-              </DrawerSection>
-            )}
-            <div className="my-1 h-px bg-border" />
-            {account.map((row) => (
-              <Link
-                key={row.href}
-                href={row.href}
-                onClick={close}
-                className={mobileRow}
-              >
-                <row.Icon
-                  className="size-4 text-muted-foreground"
-                  aria-hidden="true"
-                />
-                {row.label}
-              </Link>
-            ))}
-            <DrawerSection title="Help & feedback" Icon={LifeBuoy}>
-              {help.map((row) => (
-                <a
+                )
+              )}
+              <div className="my-1 h-px bg-border" />
+              {account.map((row) => (
+                <Link
                   key={row.href}
                   href={row.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   onClick={close}
-                  className={cn(mobileRow, "pl-10")}
+                  className={mobileRow}
                 >
-                  <span className="flex-1 truncate">{row.label}</span>
                   <row.Icon
                     className="size-4 text-muted-foreground"
                     aria-hidden="true"
                   />
-                  <span className="sr-only">(opens in a new tab)</span>
-                </a>
+                  {row.label}
+                </Link>
               ))}
-            </DrawerSection>
-          </nav>
-          <div className="border-t border-border px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+              <DrawerSection title="Help & feedback" Icon={LifeBuoy}>
+                {help.map((row) => (
+                  <a
+                    key={row.href}
+                    href={row.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={close}
+                    className={cn(mobileRow, "pl-10")}
+                  >
+                    <span className="flex-1 truncate">{row.label}</span>
+                    <row.Icon
+                      className="size-4 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                ))}
+              </DrawerSection>
+            </nav>
+          </ScrollArea>
+          <div className="border-t border-border px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <button
               type="button"
               onClick={signOut}

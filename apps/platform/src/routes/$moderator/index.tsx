@@ -1,9 +1,9 @@
-import type { ComponentProps } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import Page from "~/features/[moderator]/page";
+import type { ComponentProps } from "react";
+import { DashboardPending } from "~/features/[moderator]/dashboards/skeletons";
 import ErrorView from "~/features/[moderator]/error";
 import NotFound from "~/features/[moderator]/not-found";
-import { DashboardPending } from "~/features/[moderator]/dashboards/skeletons";
+import Page from "~/features/[moderator]/page";
 
 export const Route = createFileRoute("/$moderator/")({
   errorComponent: ErrorView,

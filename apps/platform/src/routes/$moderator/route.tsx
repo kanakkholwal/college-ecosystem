@@ -5,6 +5,7 @@ import {
   Outlet,
   rootRouteId,
 } from "@tanstack/react-router";
+import { AppLoading } from "@/components/site/app-loading";
 import type { Session } from "~/auth";
 import { ALLOWED_ROLES } from "~/constants";
 import ErrorView from "~/features/[moderator]/error";
@@ -20,6 +21,7 @@ import {
 import { changeCase } from "~/utils/string";
 
 export const Route = createFileRoute("/$moderator")({
+  pendingComponent: AppLoading,
   beforeLoad: async ({ params, context }) => {
     const { moderator } = params;
     // Any unknown top-level path lands here; the root 404 keeps it in the site shell.

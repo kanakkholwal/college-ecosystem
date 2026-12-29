@@ -1,5 +1,9 @@
 "use client";
 
+import { Pencil, Plus, Trash2 } from "lucide-react";
+import { nanoid } from "nanoid";
+import type React from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -28,10 +32,6 @@ import {
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { Pencil, Plus, Trash2 } from "lucide-react";
-import { nanoid } from "nanoid";
-import type React from "react";
-import { useCallback, useEffect, useState } from "react";
 import type { RawEvent } from "~/constants/common.time-table";
 import { DEPARTMENTS_LIST } from "~/constants/core.departments";
 import { daysMap } from "./constants";
@@ -111,7 +111,7 @@ export const EditTimetableDialog: React.FC = () => {
           <SheetClose className="-mt-1 -mr-2" />
         </SheetHeader>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pb-6">
+        <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
           {currentEvents.length > 0 && (
             <section
               aria-labelledby="slot-classes"

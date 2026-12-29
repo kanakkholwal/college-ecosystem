@@ -1,5 +1,5 @@
-import type { ComponentProps } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import type { ComponentProps } from "react";
 import Page from "~/features/auth/error/page";
 import { metadata } from "~/features/auth/error/page.meta";
 import { AuthFormPending } from "~/features/auth/loading";

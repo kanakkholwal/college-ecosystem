@@ -1,8 +1,8 @@
 "use client";
 
-import { cn } from "@/lib/utils";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
 import { ChevronDown, Plus } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export type FaqItem = { q: string; a: string };
 

@@ -1,5 +1,5 @@
-import type { ComponentProps } from "react";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
+import type { ComponentProps } from "react";
 import Layout from "~/features/[moderator]/(hostel)/h/[slug]/layout";
 import Pending from "~/features/[moderator]/(hostel)/h/[slug]/layout-loading";
 

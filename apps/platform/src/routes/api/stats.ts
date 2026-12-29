@@ -4,7 +4,7 @@ import {
   users_CountAndGrowth,
 } from "~/actions/dashboard.admin";
 import { extractVisitorCount } from "~/lib/third-party/github";
-import { TimeInterval } from "~/utils/process";
+import type { TimeInterval } from "~/utils/process";
 
 async function GET(request: Request) {
   try {

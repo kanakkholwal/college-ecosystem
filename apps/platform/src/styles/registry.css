@@ -1242,3 +1242,32 @@
     scale: 4.4;
   }
 }
+
+@layer baby-ui {
+  .loading-screen-breathe {
+    animation: loading-screen-breathe 1.6s ease-in-out infinite;
+  }
+  .loading-screen-dot {
+    animation: loading-screen-dot 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes loading-screen-breathe {
+  50% {
+    opacity: 0.55;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes loading-screen-dot {
+  0%,
+	80%,
+	100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}

@@ -1,8 +1,8 @@
-import type { ComponentProps } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import type { ComponentProps } from "react";
+import Pending from "~/features/[moderator]/(hostel)/h/[slug]/allotment/loading";
 import Page from "~/features/[moderator]/(hostel)/h/[slug]/allotment/page";
 import NotFound from "~/features/[moderator]/not-found";
-import Pending from "~/features/[moderator]/(hostel)/h/[slug]/allotment/loading";
 
 export const Route = createFileRoute("/$moderator/(hostel)/h/$slug/allotment/")(
   {

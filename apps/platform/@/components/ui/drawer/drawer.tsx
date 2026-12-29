@@ -106,7 +106,7 @@ export function DrawerFooter({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="drawer-footer"
       className={cn(
-        "mt-auto flex flex-col gap-2 pt-5 sm:flex-row sm:justify-end",
+        "mt-auto flex flex-col gap-2 pt-5 pb-[env(safe-area-inset-bottom)] sm:flex-row sm:justify-end",
         className
       )}
       {...props}

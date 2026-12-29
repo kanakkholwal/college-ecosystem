@@ -1,5 +1,8 @@
 "use client";
 
+import { Check, Laptop, Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
+import { useEffect, useState } from "react";
 import {
   type BrandThemeType,
   brand_themes,
@@ -13,9 +16,6 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import useStorage from "@/hooks/use-storage";
 import { cn } from "@/lib/utils";
-import { Check, Laptop, Moon, Sun } from "lucide-react";
-import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
 
 const MODES = [
   { id: "light", label: "Light", Icon: Sun },
@@ -37,10 +37,18 @@ export default function AppearanceForm() {
   useEffect(() => setMounted(true), []);
 
   return (
-    <section aria-label="Appearance" className="flex flex-col gap-8">
-      <p className="text-body text-muted-foreground">
-        Saved on this device and applied straight away.
-      </p>
+    <section aria-labelledby="appearance-title" className="flex flex-col gap-8">
+      <header className="flex flex-col gap-1">
+        <h2
+          id="appearance-title"
+          className="font-medium text-base text-foreground"
+        >
+          Appearance
+        </h2>
+        <p className="text-body text-muted-foreground">
+          Saved on this device and applied straight away.
+        </p>
+      </header>
       {mounted ? (
         <>
           <ModeSetting />

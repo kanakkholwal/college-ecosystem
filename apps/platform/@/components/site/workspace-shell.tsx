@@ -38,10 +38,10 @@ const GROUPS: { id: string; label: string }[] = [
 export const isWithin = (pathname: string, href: string) =>
   pathname === href || pathname.startsWith(`${href}/`);
 
-/** Sidebar row: muted at rest, a raised pill when active. */
+/** Sidebar row: muted at rest, a raised pill when active. 44px below lg, where it lives in the touch sheet. */
 export const shellNavItemClass = (active: boolean) =>
   cn(
-    "flex h-8 items-center gap-2.5 rounded-lg px-2 text-sm outline-none transition-[color,background-color] duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-ring",
+    "flex h-11 items-center gap-2.5 rounded-lg px-2 text-base outline-none lg:h-8 lg:text-sm transition-[color,background-color] duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-ring",
     active
       ? "bg-background font-medium text-foreground shadow-(--surface-shadow) dark:bg-popover"
       : "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground"
@@ -244,7 +244,7 @@ function WorkspaceNav({
   })).filter((group) => group.items.length > 0);
 
   return (
-    <div className="flex h-full flex-col overflow-y-auto px-3 pt-4 pb-4 no-scrollbar">
+    <div className="flex h-full flex-col overflow-y-auto px-3 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] no-scrollbar">
       <Link
         href="/"
         onClick={onNavigate}

@@ -1,10 +1,4 @@
-import {
-  Panel,
-  PanelTitle,
-} from "@/components/application/dashboard/primitives";
-import { HeaderBar } from "@/components/common/header-bar";
-import { ButtonLink } from "@/components/utils/link";
-import { cn } from "@/lib/utils";
+import { notFound } from "@tanstack/react-router";
 import {
   ArrowLeft,
   CircleCheck,
@@ -12,21 +6,29 @@ import {
   CircleX,
   Ticket,
 } from "lucide-react";
-import { notFound } from "@tanstack/react-router";
+import {
+  Panel,
+  PanelTitle,
+} from "@/components/application/dashboard/primitives";
+import { HeaderBar } from "@/components/common/header-bar";
+import { ButtonLink } from "@/components/utils/link";
+import { cn } from "@/lib/utils";
 import { getOutPassById } from "~/actions/hostel.outpass";
+import { useServerData } from "~/lib/query";
 import type { OutPassType } from "~/types/hostel";
+import { tidyWords } from "~/utils/string";
 import { getResidentContext } from "../data";
 import {
   formatIst,
   PASS_META,
-  PassStatus,
   type PassState,
+  PassStatus,
   passRef,
   passState,
   REASON_LABEL,
 } from "../status";
 import { GatePassCode } from "./gate-pass";
-import { useServerData } from "~/lib/query";
+
 type Props = { params: { id: string; moderator: string } };
 
 type Pass = OutPassType & {
@@ -63,11 +65,11 @@ export default function OutpassDetailPage({ params }: Props) {
     <div className="@container flex w-full flex-col gap-8">
       <HeaderBar
         Icon={Ticket}
-        titleNode={`${REASON_LABEL[pass.reason]}, ${pass.address}`}
+        titleNode={`${REASON_LABEL[pass.reason]}, ${tidyWords(pass.address)}`}
         descriptionNode={
           <p>
-            Pass <span>{passRef(pass._id)}</span>,
-            requested {pass.createdAt ? formatIst(pass.createdAt) : "earlier"}.
+            Pass <span>{passRef(pass._id)}</span>, requested{" "}
+            {pass.createdAt ? formatIst(pass.createdAt) : "earlier"}.
           </p>
         }
         actionNode={
@@ -90,7 +92,7 @@ export default function OutpassDetailPage({ params }: Props) {
           />
           <div className="space-y-1">
             <p className="text-heading-sm font-medium text-foreground">
-              {pass.student.name}
+              {tidyWords(pass.student.name)}
             </p>
             <p className="text-body-lg text-foreground">
               {pass.student.rollNumber}

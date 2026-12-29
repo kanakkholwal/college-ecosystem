@@ -1,7 +1,7 @@
 "use client";
 
-import { ButtonLink } from "@/components/utils/link";
 import { ChevronLeft, Palette, UserRound } from "lucide-react";
+import { ButtonLink } from "@/components/utils/link";
 import { usePathname } from "~/lib/router";
 import { SidebarNav } from "./sidenav";
 

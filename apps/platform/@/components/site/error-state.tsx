@@ -1,11 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
-import { ReportProblemButton } from "@/components/common/feedback/report-problem-button";
-import { LostBlock } from "@/components/illustrations/lost-block";
-import { Button } from "@/components/ui/button";
-import { ButtonLink } from "@/components/utils/link";
-import { cn } from "@/lib/utils";
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,6 +10,12 @@ import {
   Home,
   RotateCw,
 } from "lucide-react";
+import { useEffect } from "react";
+import { ReportProblemButton } from "@/components/common/feedback/report-problem-button";
+import { LostBlock } from "@/components/illustrations/lost-block";
+import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/utils/link";
+import { cn } from "@/lib/utils";
 import { autoOpenFeedback, errorContext } from "~/lib/feedback/store";
 import { Link } from "~/lib/router";
 import { appConfig } from "~/project.config";

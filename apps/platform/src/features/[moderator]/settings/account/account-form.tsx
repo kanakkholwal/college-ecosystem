@@ -1,5 +1,10 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Lock } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -22,17 +27,12 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { PasswordInput, passwordRules } from "@/components/ui/password-input";
+import { toast } from "@/components/ui/toast";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ButtonLink } from "@/components/utils/link";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Lock } from "lucide-react";
-import { useRouter } from "~/lib/router";
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "@/components/ui/toast";
-import * as z from "zod";
 import { changeUserPassword, updateUser } from "~/actions/dashboard.admin";
 import { emailSchema, passwordSchema, ROLES_ENUMS } from "~/constants";
+import { useRouter } from "~/lib/router";
 
 type AccountUser = {
   id: string;
@@ -128,29 +128,41 @@ function ProfileSection({ currentUser }: { currentUser: AccountUser }) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Gender</FormLabel>
-                  <FormControl>
-                    <ToggleGroup
-                      type="single"
-                      variant="segmented"
-                      label="Gender"
-                      value={field.value}
-                      onValueChange={(value) => value && field.onChange(value)}
-                      disabled={genderLocked}
-                      className="w-full *:flex-1 @md:w-auto"
-                    >
-                      {GENDERS.map((option) => (
-                        <ToggleGroupItem
-                          key={option.value}
-                          value={option.value}
-                        >
-                          {option.label}
-                        </ToggleGroupItem>
-                      ))}
-                    </ToggleGroup>
-                  </FormControl>
+                  {genderLocked ? (
+                    <p className="flex h-10 items-center gap-2 rounded-lg bg-muted/60 px-3 text-body text-foreground">
+                      <Lock
+                        className="size-4 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                      {GENDERS.find((g) => g.value === field.value)?.label ??
+                        field.value}
+                    </p>
+                  ) : (
+                    <FormControl>
+                      <ToggleGroup
+                        type="single"
+                        variant="segmented"
+                        label="Gender"
+                        value={field.value}
+                        onValueChange={(value) =>
+                          value && field.onChange(value)
+                        }
+                        className="w-full *:flex-1 @md:w-auto"
+                      >
+                        {GENDERS.map((option) => (
+                          <ToggleGroupItem
+                            key={option.value}
+                            value={option.value}
+                          >
+                            {option.label}
+                          </ToggleGroupItem>
+                        ))}
+                      </ToggleGroup>
+                    </FormControl>
+                  )}
                   <FormDescription>
                     {genderLocked
-                      ? "Already set, so it can't be changed here. Ask an admin if it's wrong."
+                      ? "Only an admin can change this. Ask one if it's wrong."
                       : "Used for hostel features. Once saved, only an admin can change it."}
                   </FormDescription>
                   <FormMessage />

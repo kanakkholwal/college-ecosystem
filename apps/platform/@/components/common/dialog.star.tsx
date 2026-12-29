@@ -1,11 +1,11 @@
 "use client";
 
-import { StaggerChildrenItem } from "@/components/animation/motion";
-import { Icon, IconType } from "@/components/icons";
-import { Button } from "@/components/ui/button";
-import useStorage from "@/hooks/use-storage"; // Your custom hook
 import { useEffect, useState } from "react";
 import { PiGithubLogoDuotone } from "react-icons/pi";
+import { StaggerChildrenItem } from "@/components/animation/motion";
+import { Icon, type IconType } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import useStorage from "@/hooks/use-storage"; // Your custom hook
 import { appConfig } from "~/project.config";
 import { Drawer, DrawerContent } from "../ui/drawer";
 
@@ -51,7 +51,7 @@ export default function GithubStarPopup() {
   };
   return (
     <Drawer open={isOpen} onOpenChange={handleDismiss}>
-      <DrawerContent className="max-w-2xl mx-auto">
+      <DrawerContent className="mx-auto max-w-2xl px-5">
         <div className="relative w-full bg-card overflow-hidden rounded-2xl -mt-4">
           <div className="absolute top-0 left-0 w-full h-48 bg-linear-to-b from-orange-50 to-white z-0 pointer-events-none">
             {/* Abstract Orange Blobs */}

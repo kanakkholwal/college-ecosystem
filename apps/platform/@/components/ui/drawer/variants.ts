@@ -32,8 +32,10 @@ export const drawerFrame = tv({
       "group-data-[vaul-drawer-direction=left]/drawer:absolute group-data-[vaul-drawer-direction=left]/drawer:top-1/2 group-data-[vaul-drawer-direction=left]/drawer:right-2 group-data-[vaul-drawer-direction=left]/drawer:-translate-y-1/2 group-data-[vaul-drawer-direction=left]/drawer:block group-data-[vaul-drawer-direction=left]/drawer:h-24 group-data-[vaul-drawer-direction=left]/drawer:w-2",
       "group-data-[vaul-drawer-direction=right]/drawer:absolute group-data-[vaul-drawer-direction=right]/drawer:top-1/2 group-data-[vaul-drawer-direction=right]/drawer:left-2 group-data-[vaul-drawer-direction=right]/drawer:-translate-y-1/2 group-data-[vaul-drawer-direction=right]/drawer:block group-data-[vaul-drawer-direction=right]/drawer:h-24 group-data-[vaul-drawer-direction=right]/drawer:w-2",
     ],
+    // In this capped flex column a fixed-height child would shrink to its text, so only flex-1
+    // children (a scroll area between a pinned header and footer) may shrink.
     surface:
-      "relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain",
+      "no-scrollbar relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [&>*:not(.flex-1)]:shrink-0",
     // The icon-only close in the corner; a close with children styles itself.
     close:
       "absolute top-3 right-3 grid size-8 place-items-center rounded-md text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
@@ -43,14 +45,15 @@ export const drawerFrame = tv({
       framed: {
         panel: "bg-card p-1",
         surface: [
-          "rounded-[calc(var(--radius-3xl)-0.25rem)] bg-popover p-5",
+          "rounded-[calc(var(--radius-3xl)-0.25rem)] bg-popover py-5",
           "group-data-[vaul-drawer-direction=bottom]/drawer:rounded-b-none group-data-[vaul-drawer-direction=top]/drawer:rounded-t-none",
           "group-data-[vaul-drawer-direction=left]/drawer:rounded-l-none group-data-[vaul-drawer-direction=right]/drawer:rounded-r-none",
         ].join(" "),
       },
       default: {
         panel: "bg-popover",
-        surface: "p-5",
+        // Vertical only: menus pad their own rows, dialogs pad via ResponsiveDialogContent.
+        surface: "py-5",
       },
     },
   },
