@@ -5,43 +5,15 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1749473279825,
-      "tag": "0000_watery_ser_duncan",
+      "when": 1798539526608,
+      "tag": "0000_baseline",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "7",
-      "when": 1768910874553,
-      "tag": "0001_normal_nightcrawler",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1787490140861,
-      "tag": "0002_dazzling_steel_serpent",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1789497328577,
-      "tag": "0003_light_ben_grimm",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1789500372665,
-      "tag": "0004_null_invalid_hostel_ids",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1798487128614,
-      "tag": "0005_fat_scrambler",
+      "when": 1798539528481,
+      "tag": "0001_admin_bans_and_articles",
       "breakpoints": true
     }
   ]

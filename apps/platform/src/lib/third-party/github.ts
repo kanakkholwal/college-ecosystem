@@ -1,4 +1,3 @@
-import { createFetch } from "@better-fetch/fetch";
 import { cache } from "react";
 import { appConfig } from "~/project.config";
 
@@ -10,44 +9,6 @@ export const FALLBACK_STATS = {
   visitors: 1_800_000,
 } as const;
 
-export const githubApiFetch = createFetch({
-  baseURL: "https://api.github.com",
-  headers: process.env.GITHUB_TOKEN
-    ? {
-        Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
-        "Content-Type": "application/json",
-        Accept: "application/vnd.github+json",
-      }
-    : {
-        "Content-Type": "application/json",
-        Accept: "application/vnd.github+json",
-      },
-});
-
-export const getRepoStarGazers = cache(
-  async (repoUri = appConfig.githubUri): Promise<number> => {
-    try {
-      if (process.env.NODE_ENV !== "production") return FALLBACK_STATS.stars;
-      const response = await githubApiFetch<RepoData>(`/repos/${repoUri}`);
-      if (response.error) {
-        if (
-          !(
-            response.error.status === 403 ||
-            response.error.statusText === "rate limit exceeded"
-          )
-        ) {
-          return Promise.reject(response.error);
-        }
-        console.warn("GitHub API rate limit exceeded. Returning cached stats.");
-        return FALLBACK_STATS.stars;
-      }
-      return response.data.stargazers_count || FALLBACK_STATS.stars;
-    } catch (error) {
-      console.warn("Error fetching GitHub stars:", error);
-      return FALLBACK_STATS.stars;
-    }
-  }
-);
 export const VISITOR_BADGE_URL =
   "https://visitor-badge.laobi.icu/badge?page_id=nith_portal.visitor-badge";
 
@@ -84,72 +45,6 @@ export const extractVisitorCount = cache(async (): Promise<number | null> => {
     return null;
   }
 });
-export const getRepoStats = cache(
-  async (repoUri = appConfig.githubUri): Promise<StatsData> => {
-    try {
-      if (process.env.NODE_ENV !== "production") {
-        return { ...FALLBACK_STATS };
-      }
-      const response = await githubApiFetch<RepoData>(`/repos/${repoUri}`);
-      if (response.error) {
-        if (
-          !(
-            response.error.status === 403 ||
-            response.error.statusText === "rate limit exceeded"
-          )
-        ) {
-          return Promise.reject(response.error);
-        }
-        console.warn("GitHub API rate limit exceeded. Returning cached stats.");
-        return { ...FALLBACK_STATS, visitors: await extractVisitorCount() };
-      }
-
-      return {
-        stars: response.data.stargazers_count || FALLBACK_STATS.stars,
-        forks: response.data.forks_count || FALLBACK_STATS.forks,
-        contributors:
-          response.data.subscribers_count || FALLBACK_STATS.contributors,
-        visitors: await extractVisitorCount(),
-      };
-    } catch (error) {
-      console.error("Caught Error fetching GitHub repository data:", error);
-      return Promise.reject(error);
-    }
-  }
-);
-export const getRepoContributors = cache(
-  async (
-    repoUri = appConfig.githubUri
-  ): Promise<
-    {
-      name: string;
-      username: string;
-      avatar: string;
-      contributions: number;
-    }[]
-  > => {
-    try {
-      const response = await githubApiFetch<Contributor[]>(
-        `/repos/${repoUri}/contributors`
-      );
-      if (response.error) {
-        return Promise.reject(response.error);
-      }
-      return response.data
-        .filter((c) => c.type !== "Bot" && !c.login.endsWith("[bot]"))
-        .map((contributor) => ({
-          name: contributor.login,
-          username: contributor.login,
-          avatar: contributor.avatar_url,
-          contributions: contributor.contributions,
-        }));
-    } catch (error) {
-      console.error("Error fetching GitHub contributors:", error);
-      return Promise.reject(error);
-    }
-  }
-);
-
 export type StatsData = {
   stars: number;
   forks: number;

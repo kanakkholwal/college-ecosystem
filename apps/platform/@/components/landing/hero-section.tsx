@@ -1,9 +1,10 @@
+import { ArrowRight } from "lucide-react";
+import { LuGithub } from "react-icons/lu";
 import { CampusHub } from "@/components/illustrations/campus-hub";
 import { HeroStats } from "@/components/landing/hero-stats";
 import { TiltedChip } from "@/components/site/sections";
+import { ErrorBoundary } from "@/components/utils/error-boundary";
 import { ButtonLink } from "@/components/utils/link";
-import { ArrowRight } from "lucide-react";
-import { LuGithub } from "react-icons/lu";
 import type { Session } from "~/auth";
 import { appConfig, orgConfig } from "~/project.config";
 import { getGreeting } from "~/utils/misc";
@@ -66,7 +67,10 @@ export function HeroSection({
           </ButtonLink>
         </div>
 
-        <HeroStats />
+        {/* Decorative numbers: a failure hides them rather than putting an error in the hero. */}
+        <ErrorBoundary fallback={false}>
+          <HeroStats />
+        </ErrorBoundary>
       </div>
 
       <div className="flex min-h-0 items-center justify-center pb-8 lg:py-12">

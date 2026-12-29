@@ -105,7 +105,7 @@ export default function BenefitsExplorer({
     <section
       id="benefits"
       aria-labelledby="benefits-heading"
-      className="flex scroll-mt-24 flex-col gap-6"
+      className="@container/perks flex scroll-mt-24 flex-col gap-6"
     >
       <h2 id="benefits-heading" className="sr-only">
         Browse perks
@@ -204,7 +204,7 @@ export default function BenefitsExplorer({
         </div>
       ) : (
         <>
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <ul className="grid grid-cols-1 gap-3 @xl/perks:grid-cols-2 @4xl/perks:grid-cols-3 @6xl/perks:grid-cols-4">
             {results.map((p) => (
               <li key={p.key}>
                 <PerkCard

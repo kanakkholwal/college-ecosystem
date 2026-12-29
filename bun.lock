@@ -20,6 +20,7 @@
         "@better-auth/core": "1.7.1",
         "@better-fetch/fetch": "^1.1.21",
         "@context-dot-dev/tablextract": "^0.1.1",
+        "@docvia/markdown": "^3.1.0",
         "@fontsource-variable/google-sans": "^5.3.1",
         "@fontsource-variable/inter": "^5.3.0",
         "@fontsource-variable/source-code-pro": "^5.3.0",
@@ -91,6 +92,7 @@
         "cf": "^1.4.0",
         "cross-env": "^10.1.0",
         "mongodb": "^8.0.0",
+        "postgres": "^3.4.7",
         "react-email": "^6.9.5",
         "typescript": "^5.9.3",
         "vite": "^8.4.1",
@@ -239,6 +241,8 @@
     "@cspotcode/source-map-support": ["@cspotcode/source-map-support@0.8.1", "", { "dependencies": { "@jridgewell/trace-mapping": "0.3.9" } }, "sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw=="],
 
     "@date-fns/tz": ["@date-fns/tz@1.5.0", "", {}, "sha512-lwYN/vDPeNRULcepoE/LO2Pgx+7/RV+S9ARfbc9lr2DtGkOD7pAiruHvbR1RX3Qyf6ja47EWJDMsNK5vK08DJg=="],
+
+    "@docvia/markdown": ["@docvia/markdown@3.1.0", "", { "peerDependencies": { "react": ">=18", "svelte": "^5.0.0" }, "optionalPeers": ["react", "svelte"] }, "sha512-mqIQ7GCyyiSm4eSnEA2Rx8junxerpswkVR2AbE3w9S0/LdmwJPJert/IA6Yf8+SI5qWhVkL2BsSjHT9i5NJIZQ=="],
 
     "@drizzle-team/brocli": ["@drizzle-team/brocli@0.10.2", "", {}, "sha512-z33Il7l5dKjUgGULTqBsQBQwckHh5AbIuxhdsIxDDiZAzBOrZO6q9ogcWC65kU382AfynTfgNumVcNIjuIua6w=="],
 
@@ -1459,6 +1463,8 @@
     "postcss": ["postcss@8.5.26", "", { "dependencies": { "nanoid": "^3.3.17", "picocolors": "^1.1.1", "source-map-js": "^1.2.1" } }, "sha512-u82N74LFzG8ca+dD8puPnplTXoGH4fTPpVGuIbt36G3qvNlkvfD0lEAZSxaly3KX8TS/L1A1gsCEmvKmBcVbkQ=="],
 
     "postcss-selector-parser": ["postcss-selector-parser@6.0.10", "", { "dependencies": { "cssesc": "^3.0.0", "util-deprecate": "^1.0.2" } }, "sha512-IQ7TZdoaqbT+LCpShg46jnZVlhWD2w6iQYAcYXfHARZ7X1t/UGhhceQDs5X0cGqKvYlHNOuv7Oa1xmb0oQuA3w=="],
+
+    "postgres": ["postgres@3.4.12", "", {}, "sha512-IQukvvSRey4Lj1HgjK5cdqxMDdt+gmsWGTWudJn0wQc4C/RmokZZ0WouVlwbYCpXQadAPD1S16XTqWCGuDGWRg=="],
 
     "prettier": ["prettier@3.5.3", "", { "bin": { "prettier": "bin/prettier.cjs" } }, "sha512-QQtaxnoDJeAkDvDKWCLiwIXkTgRhwYDEQCghU9Z6q03iyek/rxRh/2lC3HB7P8sWT2xC/y5JDctPLBIGzHKbhw=="],
 

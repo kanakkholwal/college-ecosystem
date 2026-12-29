@@ -38,7 +38,8 @@ function headers(accept = "application/vnd.github+json"): HeadersInit {
   };
 }
 
-async function github<T>(path: string, accept?: string) {
+/** A GitHub API call with the token read per call (Worker secrets are not reliably set at import). */
+export async function githubRequest<T>(path: string, accept?: string) {
   const res = await fetch(`https://api.github.com${path}`, {
     headers: headers(accept),
   });
@@ -54,7 +55,7 @@ async function countContributors(repo: string): Promise<number | null> {
   try {
     let people = 0;
     for (let page = 1; page <= 5; page++) {
-      const { data } = await github<{ login?: string; type?: string }[]>(
+      const { data } = await githubRequest<{ login?: string; type?: string }[]>(
         `/repos/${repo}/contributors?per_page=100&page=${page}&anon=false`
       );
       people += data.filter((c) => !isBot(c)).length;
@@ -79,7 +80,7 @@ async function starHistory(
   try {
     const results = await Promise.all(
       Array.from({ length: pages }, (_, i) =>
-        github<{ starred_at: string }[]>(
+        githubRequest<{ starred_at: string }[]>(
           `/repos/${repo}/stargazers?per_page=100&page=${i + 1}`,
           "application/vnd.github.star+json"
         )
@@ -102,7 +103,7 @@ async function starHistory(
 }
 
 async function fetchRepoStats(repo: string): Promise<RepoStats> {
-  const { data } = await github<{
+  const { data } = await githubRequest<{
     stargazers_count: number;
     forks_count: number;
     html_url: string;
@@ -129,4 +130,42 @@ export function getRepoStatsCached(
   return cached(`platform-stats:github:${repo}`, TTL, () =>
     fetchRepoStats(repo)
   );
+}
+
+type GithubContributor = {
+  login: string;
+  type: string;
+  avatar_url: string;
+  contributions: number;
+};
+
+export type RepoContributor = {
+  name: string;
+  username: string;
+  avatar: string;
+  contributions: number;
+};
+
+/** People who contributed (bots excluded), cached for an hour; empty when GitHub can't be reached. */
+export async function getRepoContributors(
+  repoUri: string = appConfig.githubUri
+): Promise<RepoContributor[]> {
+  const list = await cached(
+    `github:contributors:${repoUri}`,
+    3600,
+    async () => {
+      const { data } = await githubRequest<GithubContributor[]>(
+        `/repos/${repoUri}/contributors?per_page=100`
+      );
+      return data
+        .filter((c) => c.type !== "Bot" && !c.login.endsWith("[bot]"))
+        .map((c) => ({
+          name: c.login,
+          username: c.login,
+          avatar: c.avatar_url,
+          contributions: c.contributions,
+        }));
+    }
+  );
+  return list ?? [];
 }

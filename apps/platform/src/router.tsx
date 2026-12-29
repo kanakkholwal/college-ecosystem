@@ -1,6 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
+import PageError from "~/features/(common)/error";
 import { setActiveRouter } from "~/lib/router-ref";
 import { routeTree } from "./routeTree.gen";
 
@@ -22,6 +23,9 @@ export function getRouter() {
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
     scrollRestoration: true,
+    // Each page catches its own errors and renders them inside its layout, so one failing page
+    // never takes the shell (header, sidebar, nav) down with it.
+    defaultErrorComponent: PageError,
     trailingSlash: "never",
     // Plain string params, as Next's searchParams gave the ported pages.
     parseSearch: (search) =>

@@ -27,3 +27,4 @@ export * from "./schema/results";
 export { rooms, roomUsageHistory } from "./schema/room";
 export * from "./schema/scraping";
 export * from "./schema/app-state";
+export * from "./schema/articles";

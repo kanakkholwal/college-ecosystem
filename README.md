@@ -129,9 +129,9 @@ bun install
 # Configure env: database, auth and Google sign-in at minimum
 cp apps/platform/.env.example apps/platform/.env.development
 
-# Create the tables (Postgres needs the pg_trgm extension for result search)
+# Create the tables (migrations/; a schema change is `bun run db:generate`, then commit the SQL)
 cd apps/platform
-bun run db:push:dev
+bun run db:migrate:dev
 cd ../..
 
 bun run dev:platform   # http://localhost:3000

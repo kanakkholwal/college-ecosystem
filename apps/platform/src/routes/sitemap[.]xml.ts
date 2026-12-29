@@ -1,4 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { desc, eq } from "drizzle-orm";
+import { db } from "~/db/connect";
+import { articles as articlesTable } from "~/db/schema";
 import { appConfig } from "~/project.config";
 
 const APP_URL = appConfig.url;
@@ -14,13 +17,22 @@ const staticRoutes = [
   { path: "/announcements" },
   { path: "/community" },
   { path: "/polls" },
+  { path: "/articles" },
 ];
 
 async function GET() {
   // Read per request: Workers freeze the clock while a module evaluates.
   const LASTMOD = new Date().toISOString();
-  // Optionally, fetch dynamic routes here (e.g., blog posts)
-  // const dynamicRoutes = await fetchDynamicRoutes();
+  // A database outage still serves the static routes.
+  const articles = await db
+    .select({ slug: articlesTable.slug, updatedAt: articlesTable.updatedAt })
+    .from(articlesTable)
+    .where(eq(articlesTable.status, "published"))
+    .orderBy(desc(articlesTable.publishedAt))
+    .catch((err) => {
+      console.error("[sitemap] articles unavailable", err);
+      return [];
+    });
 
   const sitemap = generateSiteMap([
     ...staticRoutes.map((route) => ({
@@ -29,7 +41,12 @@ async function GET() {
       priority: route.path === "/" ? 1 : 0.8,
       changefreq: "daily",
     })),
-    // ...dynamicRoutes
+    ...articles.map((article) => ({
+      path: `/articles/${article.slug}`,
+      date: article.updatedAt.toISOString(),
+      priority: 0.7,
+      changefreq: "monthly",
+    })),
   ]);
 
   // Send the XML to the browser
@@ -64,7 +81,7 @@ function generateSiteMap(
   pages: { path: string; date: string; priority: number; changefreq: string }[]
 ) {
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="https://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
 ${pages
   .map(
     (page) => `

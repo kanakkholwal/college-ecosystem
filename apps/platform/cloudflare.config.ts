@@ -20,6 +20,9 @@ export default defineConfig({
       BETTER_AUTH_URL: bindings.text("https://app.nith.eu.org"),
       BASE_SERVER_URL: bindings.secret(),
       GA_PROPERTY_ID: bindings.text("381127908"),
+      // Shared read cache (src/lib/cache): GitHub and analytics stats survive isolate restarts, so the
+      // APIs are called about once per TTL instead of per cold isolate. cf deploy provisions it.
+      CACHE_KV: bindings.kv(),
       DATABASE_URL: bindings.secret(),
       BETTER_AUTH_SECRET: bindings.secret(),
       GOOGLE_ID: bindings.secret(),

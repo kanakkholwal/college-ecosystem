@@ -7,19 +7,14 @@ const env = process.env.NODE_ENV || "development";
 const isProd = env === "production";
 console.log(`🚀 Running in ${env} mode`);
 
-// Load environment-specific .env file manually
-const envFile = isProd ? ".env.production" : ".env.development";
-
 // Same .env resolution the app uses through Vite.
 for (const [key, value] of Object.entries(loadEnv(env, process.cwd(), ""))) {
   process.env[key] ??= value;
 }
 
-const dbUrl = process.env.DATABASE_URL;
-
-if (!dbUrl) {
-  throw new Error(`DATABASE_URL not found in ${envFile}`);
-}
+// generate and check never connect, so they run without a database; migrations go through
+// scripts/migrate.ts, which needs DATABASE_URL.
+const dbUrl = process.env.DATABASE_URL ?? "postgres://unset@localhost/unset";
 console.log(
   `📦 Using database: ${isProd ? "prodDB" : dbUrl.split("@")[1] || "local"}`
 );

@@ -208,7 +208,7 @@ export const appConfig = {
   contact: "https://forms.gle/PXbaDm9waeJWYWUP8",
   // Public support inboxes; safe to render. Private recipients live server-side in lib/feedback/recipients.ts.
   supportEmails: [
-    "support@app.nith.eu.org",
+    "support@nith.eu.org",
     "platform@nith.eu.org",
   ] as string[],
   // Structured data templates

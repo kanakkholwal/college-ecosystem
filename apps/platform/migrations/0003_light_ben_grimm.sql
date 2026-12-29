@@ -1,1 +1,0 @@
-ALTER TABLE "users" ALTER COLUMN "hostelId" DROP DEFAULT;

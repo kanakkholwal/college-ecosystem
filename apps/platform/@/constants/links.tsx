@@ -1,3 +1,7 @@
+// Brand Icons (Keep these as they are specific logos)
+import { BsInstagram } from "react-icons/bs";
+import { FiLinkedin } from "react-icons/fi";
+import { LuGithub } from "react-icons/lu";
 import {
   PiBankDuotone,
   PiBedDuotone,
@@ -16,6 +20,7 @@ import {
   PiGhostDuotone,
   PiGiftDuotone,
   PiMegaphoneDuotone,
+  PiNewspaperDuotone,
   PiScrollDuotone,
   PiSquaresFourDuotone, // Bulk Import (Spreadsheet)
   PiStudentDuotone,
@@ -24,10 +29,6 @@ import {
   PiUserListDuotone,
   PiUsersThreeDuotone,
 } from "react-icons/pi";
-// Brand Icons (Keep these as they are specific logos)
-import { BsInstagram } from "react-icons/bs";
-import { FiLinkedin } from "react-icons/fi";
-import { LuGithub } from "react-icons/lu";
 import { RiTwitterXFill } from "react-icons/ri";
 import type { Session } from "~/auth/client";
 import { ROLES, ROLES_ENUMS } from "~/constants";
@@ -72,6 +73,14 @@ export const quick_links: RouterCardLink[] = [
     title: "Platform stats",
     description: "Live visits, traffic and GitHub activity.",
     Icon: PiChartBarDuotone,
+    allowed_roles: ["*"],
+    category: "general",
+  },
+  {
+    href: "/articles",
+    title: "Articles",
+    description: "Guides and updates for NITH students.",
+    Icon: PiNewspaperDuotone,
     allowed_roles: ["*"],
     category: "general",
   },
@@ -201,6 +210,20 @@ export const sidebar_links: rawLinkType[] = [
     items: [
       {
         title: "Create Event",
+        path: "/new",
+        allowed_roles: [ROLES_ENUMS.ADMIN],
+      },
+    ],
+  },
+  {
+    title: "Articles",
+    icon: PiNewspaperDuotone,
+    path: "/articles",
+    category: "view",
+    allowed_roles: [ROLES_ENUMS.ADMIN],
+    items: [
+      {
+        title: "New Article",
         path: "/new",
         allowed_roles: [ROLES_ENUMS.ADMIN],
       },
@@ -450,7 +473,7 @@ export const getSideNavLinks = (
   hostelSlug?: string | null
 ): SideNavLink[] => {
   // Create a shallow copy of the array to avoid mutating the original
-  let sidebar_links_modified = [...sidebar_links];
+  const sidebar_links_modified = [...sidebar_links];
 
   if (
     hostelAccessRoles.includes(role as (typeof hostelAccessRoles)[number]) &&

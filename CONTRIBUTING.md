@@ -103,7 +103,7 @@ Env setup, database tables and running each app are covered in the [README](READ
 
 ```bash
 cp apps/platform/.env.example apps/platform/.env.development
-cd apps/platform && bun run db:push:dev && cd ../..
+cd apps/platform && bun run db:migrate:dev && cd ../..
 bun run dev:platform   # the web app on http://localhost:3000
 bun run dev:server     # the scraping and mail Worker under cf dev
 ```

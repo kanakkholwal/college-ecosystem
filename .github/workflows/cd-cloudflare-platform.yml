@@ -55,21 +55,19 @@ jobs:
         if: github.ref != 'refs/heads/main'
         run: bunx cf deploy --prebuilt --dry-run
 
-      # Schema changes reach the database before the code that reads them. No --force: drizzle-kit
-      # stops to confirm anything destructive (drop, rename) and, with no input here, fails, so a
-      # risky change blocks the deploy instead of running unattended. Additive changes just apply.
+      # Schema changes reach the database before the code that reads them: migrations/ is applied
+      # in order, each one once. Generate them with `bun run db:generate` and commit the SQL.
       - name: Migrate database
         if: github.ref == 'refs/heads/main'
         timeout-minutes: 5
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          NODE_ENV: production
         run: |
           if [ -z "$DATABASE_URL" ]; then
             echo "::error::Repository secret DATABASE_URL (the live database) is not set"
             exit 1
           fi
-          bunx drizzle-kit push --verbose < /dev/null
+          bun run db:migrate
 
       # --force: cloudflare.config.ts is the source of truth, so dashboard edits to settings are
       # overwritten. Secrets persist on the Worker and are set in the dashboard.
