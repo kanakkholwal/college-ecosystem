@@ -4,6 +4,7 @@ import { getDepartmentName } from "~/constants/core.departments";
 import { db } from "~/db/connect";
 import { type RESULT_GENDERS, results, semesterArraySchema } from "~/db/schema";
 import { cacheDel } from "~/lib/cache";
+import { edgeDel } from "~/lib/cache/edge";
 import { serverFetch } from "~/lib/fetch-server";
 import type { RawResultType } from "~/types/result";
 import { type ResultTypeWithId, toResultRecord } from "./record";
@@ -18,9 +19,11 @@ export async function invalidateResultCache(
   rollNos: readonly string[],
   labels = false
 ) {
-  const keys = rollNos.map(resultCacheKey);
-  if (labels) keys.push(RESULT_LABELS_CACHE_KEY);
-  await Promise.allSettled(keys.map((key) => cacheDel(key)));
+  // Per-roll copies live in the edge cache (local delete, 60s TTL elsewhere); labels live in KV.
+  await Promise.allSettled([
+    ...rollNos.map((rollNo) => edgeDel(resultCacheKey(rollNo))),
+    ...(labels ? [cacheDel(RESULT_LABELS_CACHE_KEY)] : []),
+  ]);
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

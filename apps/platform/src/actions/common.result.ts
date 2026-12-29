@@ -14,6 +14,7 @@ import {
 import { z } from "zod/v3";
 import { db } from "~/db/connect";
 import { results } from "~/db/schema";
+import { edgeGet, edgeSet } from "~/lib/cache/edge";
 import { consumeRateLimit, getClientIp } from "~/lib/rate-limit";
 import { redisGet, redisSet } from "~/lib/redis";
 import {
@@ -108,7 +109,7 @@ const getResultsServerFn = createServerFn({ method: "POST", strict: false })
 
         // A forced refresh skips the read; the write below overwrites the stale entry.
         if (!new_cache) {
-          const cached = await redisGet<getResultsReturnType>(cacheKey);
+          const cached = await edgeGet<getResultsReturnType>(cacheKey);
           if (cached) return cached;
         }
 
@@ -174,8 +175,8 @@ const getResultsServerFn = createServerFn({ method: "POST", strict: false })
         const totalPages = Math.max(1, Math.ceil(totalCount / resultsPerPage));
         const response = { results: cards, totalPages, totalCount };
 
-        // Cache writes never block the response.
-        await redisSet(cacheKey, response, 60 * 60 * 24);
+        // One key per search and page, so it lives in the edge cache, not KV (1k writes/day).
+        await edgeSet(cacheKey, response, 60 * 60);
 
         return response;
       } catch (err) {
@@ -213,9 +214,15 @@ const getCachedLabelsServerFn = createServerFn({ method: "POST" })
   .validator((newCache: boolean | undefined) => newCache)
   .handler(async ({ data: new_cache }): Promise<CachedLabels> => {
     const cacheKey = RESULT_LABELS_CACHE_KEY;
+    // Read on every results page view: the edge copy spares a KV read each time.
     if (!new_cache) {
+      const near = await edgeGet<CachedLabels>(cacheKey);
+      if (near) return near;
       const cached = await redisGet<CachedLabels>(cacheKey);
-      if (cached) return cached;
+      if (cached) {
+        await edgeSet(cacheKey, cached, 300);
+        return cached;
+      }
     }
 
     try {
@@ -230,7 +237,10 @@ const getCachedLabelsServerFn = createServerFn({ method: "POST" })
         batches: batches.map((r) => String(r.value)),
         programmes: programmes.map((r) => r.value),
       };
-      await redisSet(cacheKey, labels, 60 * 60 * 24 * 30 * 6);
+      await Promise.all([
+        redisSet(cacheKey, labels, 60 * 60 * 24 * 30 * 6),
+        edgeSet(cacheKey, labels, 300),
+      ]);
       return labels;
     } catch (err) {
       console.error("Error fetching labels:", err);
@@ -252,7 +262,7 @@ async function loadResult(
 ): Promise<ResultTypeWithId | null> {
   const cacheKey = resultCacheKey(rollNo);
   if (!is_new && !update) {
-    const cached = await redisGet<ResultTypeWithId>(cacheKey);
+    const cached = await edgeGet<ResultTypeWithId>(cacheKey);
     if (cached) return cached;
   }
 
@@ -266,7 +276,7 @@ async function loadResult(
     if (!updated) return null;
     await assignRanks();
     const ranked = (await getStoredResult(rollNo)) ?? updated;
-    await redisSet(cacheKey, ranked, 60);
+    await edgeSet(cacheKey, ranked, 60);
     return ranked;
   }
 
@@ -278,7 +288,7 @@ async function loadResult(
     if (!added) return null;
     await assignRanks();
     const ranked = (await getStoredResult(rollNo)) ?? added.record;
-    await redisSet(cacheKey, ranked, 60);
+    await edgeSet(cacheKey, ranked, 60);
     return ranked;
   }
 
@@ -287,7 +297,7 @@ async function loadResult(
     return null;
   }
 
-  await redisSet(cacheKey, result, 60);
+  await edgeSet(cacheKey, result, 60);
 
   return result;
 }

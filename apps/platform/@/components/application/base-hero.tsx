@@ -1,3 +1,4 @@
+import { HeroBackdrop } from "@/components/site/hero-backdrop";
 import { TiltedChip } from "@/components/site/sections";
 import { cn } from "@/lib/utils";
 
@@ -30,11 +31,12 @@ function BaseHeroSection({
   return (
     <section
       className={cn(
-        "relative mx-auto flex w-full flex-col items-center px-4 py-12 text-center sm:py-16",
+        "relative isolate mx-auto flex w-full flex-col items-center px-4 py-12 text-center sm:py-16",
         className
       )}
       style={style}
     >
+      <HeroBackdrop />
       <div className="flex w-full max-w-3xl flex-col items-center">
         {badge &&
           (typeof badge === "string" ? (

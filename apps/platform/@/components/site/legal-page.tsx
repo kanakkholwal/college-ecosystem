@@ -1,6 +1,7 @@
+import type React from "react";
 import { RailRow } from "@/components/site/rail";
 import { PageHero } from "@/components/site/sections";
-import type React from "react";
+import { TableOfContents } from "@/components/ui/table-of-contents";
 
 export type LegalSection = {
   id: string;
@@ -53,25 +54,22 @@ export function LegalPage({
       </RailRow>
 
       <RailRow label={title}>
-        <div className="flex flex-col gap-10 px-1 py-6 sm:px-4 sm:py-8 lg:flex-row lg:gap-20 lg:px-16 lg:py-10">
+        <div className="flex flex-col gap-10 py-6 sm:py-8 lg:flex-row lg:gap-20 lg:py-10">
           <aside className="shrink-0 lg:w-64">
-            <nav aria-label="On this page" className="lg:sticky lg:top-24">
-              <p className="mb-3 text-caption font-semibold text-foreground">
+            <div className="flex flex-col gap-3 lg:sticky lg:top-32">
+              <p className="text-caption font-medium uppercase tracking-wide text-muted-foreground">
                 On this page
               </p>
-              <ul className="flex flex-col gap-2">
-                {sections.map((section) => (
-                  <li key={section.id}>
-                    <a
-                      href={`#${section.id}`}
-                      className="text-body text-muted-foreground transition-colors duration-150 hover:text-foreground"
-                    >
-                      {section.title}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+              <TableOfContents
+                size="sm"
+                scrollOffset={120}
+                items={sections.map((section) => ({
+                  id: section.id,
+                  label: section.title,
+                  depth: 2,
+                }))}
+              />
+            </div>
           </aside>
 
           <article className="min-w-0 max-w-3xl flex-1">
@@ -86,7 +84,7 @@ export function LegalPage({
                   key={section.id}
                   id={section.id}
                   aria-labelledby={`${section.id}-title`}
-                  className="scroll-mt-24 py-10 first:pt-0"
+                  className="scroll-mt-32 py-10 first:pt-0"
                 >
                   <h2
                     id={`${section.id}-title`}

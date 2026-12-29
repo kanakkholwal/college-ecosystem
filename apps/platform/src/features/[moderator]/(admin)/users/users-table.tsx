@@ -1,8 +1,5 @@
-import { EmptyNote } from "@/components/application/dashboard/primitives";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { ButtonLink } from "@/components/utils/link";
-import { cn } from "@/lib/utils";
+import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import {
   ArrowDown,
   ArrowUp,
@@ -14,11 +11,14 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
-import { createServerFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
-import { Link } from "~/lib/router";
+import { EmptyNote } from "@/components/application/dashboard/primitives";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ButtonLink } from "@/components/utils/link";
+import { cn } from "@/lib/utils";
 import { auth } from "~/auth";
-import { PageSizeSelect, UserRowActions } from "./users-controls";
+import { useServerData } from "~/lib/query";
+import { Link } from "~/lib/router";
 import {
   departmentShort,
   FRAME,
@@ -30,7 +30,7 @@ import {
   type UsersQuery,
 } from "./shared";
 import { RolePills, UserAvatar, VerifiedPill } from "./ui";
-import { useServerData } from "~/lib/query";
+import { PageSizeSelect, UserRowActions } from "./users-controls";
 
 type Row = {
   id: string;

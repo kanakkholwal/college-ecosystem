@@ -1,13 +1,13 @@
-import { DashboardHeader } from "@/components/application/dashboard/primitives";
-import { ButtonLink } from "@/components/utils/link";
-import { cn } from "@/lib/utils";
 import {
   ChevronLeft,
-  MailCheck,
   type LucideIcon,
+  MailCheck,
   ShieldCheck,
   UserRoundCog,
 } from "lucide-react";
+import { DashboardHeader } from "@/components/application/dashboard/primitives";
+import { ButtonLink } from "@/components/utils/link";
+import { cn } from "@/lib/utils";
 import { FRAME, TILE } from "../shared";
 import { NewUserForm } from "./new-user-form";
 

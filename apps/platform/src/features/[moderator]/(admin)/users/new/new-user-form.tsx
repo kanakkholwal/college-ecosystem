@@ -1,5 +1,9 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Check } from "lucide-react";
+import { useForm } from "react-hook-form";
+import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import {
   FieldDescription,
@@ -27,16 +31,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Check } from "lucide-react";
-import { useRouter } from "~/lib/router";
-import { useForm } from "react-hook-form";
 import { toast } from "@/components/ui/toast";
-import * as z from "zod";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { authClient } from "~/auth/client";
 import { genderSchema, ROLES } from "~/constants";
 import { DEPARTMENTS_LIST } from "~/constants/core.departments";
+import { useRouter } from "~/lib/router";
 import { orgConfig } from "~/project.config";
 import { MULTI_SELECT_ONE_ROW, roleLabel } from "../shared";
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { Copy, Ellipsis, Mail, Trash2, UserCog } from "lucide-react";
+import { useState, useTransition } from "react";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -17,14 +19,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Copy, Ellipsis, Mail, Trash2, UserCog } from "lucide-react";
-import { useRouter } from "~/lib/router";
-import { useState, useTransition } from "react";
 import { toast } from "@/components/ui/toast";
 import { deleteUserResourcesById } from "~/actions/user.core";
 import { authClient } from "~/auth/client";
 import { ROLES_ENUMS } from "~/constants";
 import { callAction } from "~/lib/call-action";
+import { useRouter } from "~/lib/router";
 
 async function copy(text: string, what: string) {
   try {

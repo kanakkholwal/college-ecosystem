@@ -1,7 +1,145 @@
-import { ButtonLink } from "@/components/utils/link";
-import { GraduationCap } from "lucide-react";
-import { LuGithub } from "react-icons/lu";
+import type { IconType } from "react-icons";
+import {
+  PiBellDuotone,
+  PiBookOpenTextDuotone,
+  PiBooksDuotone,
+  PiCalculatorDuotone,
+  PiCalendarCheckDuotone,
+  PiCalendarDuotone,
+  PiCalendarStarDuotone,
+  PiCertificateDuotone,
+  PiChalkboardTeacherDuotone,
+  PiChartBarDuotone,
+  PiChartLineUpDuotone,
+  PiChatsCircleDuotone,
+  PiChatTeardropTextDuotone,
+  PiClockDuotone,
+  PiCodeDuotone,
+  PiCoffeeDuotone,
+  PiCompassDuotone,
+  PiConfettiDuotone,
+  PiCrownDuotone,
+  PiDoorDuotone,
+  PiExamDuotone,
+  PiGiftDuotone,
+  PiGithubLogoDuotone,
+  PiGlobeDuotone,
+  PiGraduationCapDuotone,
+  PiHandsClappingDuotone,
+  PiHeartDuotone,
+  PiInfoDuotone,
+  PiLaptopDuotone,
+  PiLightbulbDuotone,
+  PiLightningDuotone,
+  PiMedalDuotone,
+  PiMegaphoneDuotone,
+  PiNewspaperDuotone,
+  PiNotebookDuotone,
+  PiPulseDuotone,
+  PiRocketDuotone,
+  PiShareNetworkDuotone,
+  PiSmileyDuotone,
+  PiSparkleDuotone,
+  PiStarDuotone,
+  PiStudentDuotone,
+  PiTagDuotone,
+  PiTargetDuotone,
+  PiThumbsUpDuotone,
+  PiTicketDuotone,
+  PiUserCircleDuotone,
+  PiUsersThreeDuotone,
+} from "react-icons/pi";
+import {
+  OrbitHero,
+  OrbitHeroAction,
+  OrbitHeroActions,
+  OrbitHeroContent,
+  OrbitHeroDescription,
+  OrbitHeroSubheading,
+  OrbitHeroTitle,
+} from "@/components/blocks/orbit-hero";
 import { appConfig } from "~/project.config";
+
+// Each module's own icon leads its ring; the rest are scenery. `count` is the real module count.
+const GROUPS = [
+  {
+    label: "Academics",
+    count: 5,
+    outer: [
+      PiChartLineUpDuotone,
+      PiBooksDuotone,
+      PiDoorDuotone,
+      PiCalendarCheckDuotone,
+      PiCalendarDuotone,
+      PiExamDuotone,
+      PiGraduationCapDuotone,
+      PiStudentDuotone,
+      PiCalculatorDuotone,
+      PiNotebookDuotone,
+    ],
+    inner: [
+      PiMedalDuotone,
+      PiClockDuotone,
+      PiChalkboardTeacherDuotone,
+      PiCertificateDuotone,
+      PiBookOpenTextDuotone,
+      PiTargetDuotone,
+    ],
+  },
+  {
+    label: "Community",
+    count: 3,
+    outer: [
+      PiUsersThreeDuotone,
+      PiMegaphoneDuotone,
+      PiChartBarDuotone,
+      PiChatsCircleDuotone,
+      PiHandsClappingDuotone,
+      PiHeartDuotone,
+      PiThumbsUpDuotone,
+      PiShareNetworkDuotone,
+      PiBellDuotone,
+      PiConfettiDuotone,
+    ],
+    inner: [
+      PiChatTeardropTextDuotone,
+      PiSmileyDuotone,
+      PiUserCircleDuotone,
+      PiCalendarStarDuotone,
+      PiLightningDuotone,
+      PiStarDuotone,
+    ],
+  },
+  {
+    label: "Explore",
+    count: 4,
+    outer: [
+      PiGiftDuotone,
+      PiNewspaperDuotone,
+      PiPulseDuotone,
+      PiInfoDuotone,
+      PiTicketDuotone,
+      PiLaptopDuotone,
+      PiCodeDuotone,
+      PiGithubLogoDuotone,
+      PiCoffeeDuotone,
+      PiRocketDuotone,
+    ],
+    inner: [
+      PiSparkleDuotone,
+      PiTagDuotone,
+      PiCrownDuotone,
+      PiCompassDuotone,
+      PiGlobeDuotone,
+      PiLightbulbDuotone,
+    ],
+  },
+] satisfies {
+  label: string;
+  count: number;
+  outer: IconType[];
+  inner: IconType[];
+}[];
 
 export function ClosingCta({
   signedIn,
@@ -11,42 +149,36 @@ export function ClosingCta({
   dashboardHref: string;
 }) {
   return (
-    <section className="panel-brand relative w-full overflow-hidden rounded-3xl px-6 py-20 sm:py-24">
-      <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center text-center">
-        <span className="mb-3 grid size-20 rotate-2 place-items-center rounded-3xl bg-white text-brand-panel shadow-lg">
-          <GraduationCap
-            className="size-10"
-            strokeWidth={1.5}
-            aria-hidden="true"
-          />
-        </span>
-        <h2 className="mb-8 bg-linear-to-b from-white to-white/75 bg-clip-text text-heading font-medium text-transparent sm:text-heading-lg md:text-display lg:text-display-xl">
-          By students. For students. Free forever.
-        </h2>
-        <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-          <ButtonLink
-            variant="dark"
-            href={signedIn ? dashboardHref : "/auth/sign-in"}
-          >
+    <OrbitHero
+      groups={GROUPS}
+      renderItem={(Icon) => <Icon aria-hidden />}
+      labels={{ group: "Show modules", tone: "Change colour" }}
+      size="section"
+      data-readouts="off"
+      className="h-[46rem] px-0 md:h-[54rem] [&_[data-slot=orbit-hero-content]]:pt-14 md:[&_[data-slot=orbit-hero-content]]:pt-24"
+    >
+      <OrbitHeroContent>
+        <OrbitHeroTitle>
+          By students. For students.
+          <OrbitHeroSubheading>Free forever</OrbitHeroSubheading>
+        </OrbitHeroTitle>
+        <OrbitHeroDescription>
+          No fees, nothing to install, and open source so anyone can check how
+          it works.
+        </OrbitHeroDescription>
+        <OrbitHeroActions>
+          <OrbitHeroAction href={signedIn ? dashboardHref : "/auth/sign-in"}>
             {signedIn ? "Go to dashboard" : "Sign in with college mail"}
-          </ButtonLink>
-          <ButtonLink
-            variant="light"
+          </OrbitHeroAction>
+          <OrbitHeroAction
+            variant="outline"
             href={appConfig.githubRepo}
             target="_blank"
-            rel="noopener noreferrer"
           >
             Star on GitHub
-            <LuGithub />
-          </ButtonLink>
-        </div>
-        <p className="mt-8 max-w-md text-body text-white/80">
-          No fees, nothing to install.
-          <span className="mt-2 block font-medium text-white">
-            Open source, so anyone can check how it works.
-          </span>
-        </p>
-      </div>
-    </section>
+          </OrbitHeroAction>
+        </OrbitHeroActions>
+      </OrbitHeroContent>
+    </OrbitHero>
   );
 }

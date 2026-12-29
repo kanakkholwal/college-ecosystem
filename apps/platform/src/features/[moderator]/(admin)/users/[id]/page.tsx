@@ -1,22 +1,22 @@
+import { notFound } from "@tanstack/react-router";
+import { ChevronLeft } from "lucide-react";
+import { Suspense } from "react";
 import { ButtonLink } from "@/components/utils/link";
 import { cn } from "@/lib/utils";
-import { ChevronLeft } from "lucide-react";
-import { notFound } from "@tanstack/react-router";
 import {
   type AdminSessionRow,
   getUser,
   getUserSessions,
 } from "~/actions/dashboard.admin";
 import { getHostels } from "~/actions/hostel.core";
+import { useServerData } from "~/lib/query";
 import { getSessionFn } from "~/lib/session";
 import { FRAME, formatDate, TILE } from "../shared";
 import { PILL, RolePills, UserAvatar, VerifiedPill } from "../ui";
 import { UserActionsMenu } from "./actions-menu";
 import { CopyButton, UserAccessForm } from "./components";
-import { UserSessions } from "./sessions";
-import { useServerData } from "~/lib/query";
-import { Suspense } from "react";
 import UserDetailLoading from "./loading";
+import { UserSessions } from "./sessions";
 
 interface PageProps {
   params: { moderator: string; id: string };
@@ -141,9 +141,7 @@ function UserDetail({ params }: PageProps) {
             </h2>
             <dl className="flex flex-col gap-1">
               <Fact label="User ID">
-                <span className="truncate text-caption">
-                  {user.id}
-                </span>
+                <span className="truncate text-caption">{user.id}</span>
                 <CopyButton value={user.id} label="user ID" />
               </Fact>
               <Fact label="Email">

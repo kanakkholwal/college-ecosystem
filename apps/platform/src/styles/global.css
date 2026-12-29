@@ -38,7 +38,6 @@
   --primary-foreground: #ffffff;
   --primary-active: #115e59;
   /* Stays the light-theme brand in dark mode so white text on brand panels keeps its contrast. */
-  --brand-panel: #0f766e;
 
   --action: #0a0a0a;
   --action-foreground: #ffffff;
@@ -181,67 +180,56 @@
 /* Brand presets from the theme popover. Every pair measures >=4.5:1 on white/canvas and #0a0a0a/#171717. */
 :root[data-brand="violet"] {
   --primary: #6d28d9;
-  --brand-panel: #6d28d9;
   --primary-active: #5b21b6;
   --ring: #6d28d9;
 }
 :root[data-brand="indigo"] {
   --primary: #4338ca;
-  --brand-panel: #4338ca;
   --primary-active: #3730a3;
   --ring: #4338ca;
 }
 :root[data-brand="blue"] {
   --primary: #1d4ed8;
-  --brand-panel: #1d4ed8;
   --primary-active: #1e40af;
   --ring: #1d4ed8;
 }
 :root[data-brand="sky"] {
   --primary: #0369a1;
-  --brand-panel: #0369a1;
   --primary-active: #075985;
   --ring: #0369a1;
 }
 :root[data-brand="emerald"] {
   --primary: #047857;
-  --brand-panel: #047857;
   --primary-active: #065f46;
   --ring: #047857;
 }
 :root[data-brand="amber"] {
   --primary: #b45309;
-  --brand-panel: #b45309;
   --primary-active: #92400e;
   --ring: #b45309;
 }
 :root[data-brand="orange"] {
   --primary: #c2410c;
-  --brand-panel: #c2410c;
   --primary-active: #9a3412;
   --ring: #c2410c;
 }
 :root[data-brand="rose"] {
   --primary: #be123c;
-  --brand-panel: #be123c;
   --primary-active: #9f1239;
   --ring: #be123c;
 }
 :root[data-brand="crimson"] {
   --primary: #b91c1c;
-  --brand-panel: #b91c1c;
   --primary-active: #991b1b;
   --ring: #b91c1c;
 }
 :root[data-brand="slate"] {
   --primary: #475569;
-  --brand-panel: #475569;
   --primary-active: #334155;
   --ring: #475569;
 }
 :root[data-brand="zinc"] {
   --primary: #27272a;
-  --brand-panel: #27272a;
   --primary-active: #18181b;
   --ring: #27272a;
 }
@@ -344,7 +332,6 @@
   --color-fixed-light: var(--fixed-light);
   --color-fixed-dark: var(--fixed-dark);
   /* Brand ink on fixed-white tiles over a brand panel, in both themes. */
-  --color-brand-panel: var(--brand-panel);
 
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
@@ -636,87 +623,18 @@
   font-family: var(--font-display);
 }
 
+/* The one public page column: the navbar, every section and the footer share these edges. */
 @utility rail-column {
-  width: min(95vw, 90rem);
-  @media (width >= 48rem) {
-    width: min(90vw, 90rem);
-  }
-  @media (width >= 96rem) {
-    width: min(85vw, 112.5rem);
-  }
+  width: 100%;
+  max-width: var(--max-app-width);
+  margin-inline: auto;
+  padding-inline: 1rem;
 }
 
 /* A dark panel card is told apart from the canvas by its hairline alone. */
 @utility panel-card {
   background-color: var(--card);
   border-radius: var(--radius-2xl);
-}
-
-/* Grain, blueprint lines, light streaks and shade, all derived from --brand-panel so presets recolour it. */
-@utility panel-brand {
-  --panel-line: rgb(255 255 255 / 0.22);
-  --panel-streak: color-mix(in oklch, var(--brand-panel), white 24%);
-  --panel-deep: color-mix(in oklch, var(--brand-panel), black 28%);
-  color: var(--fixed-light);
-  background-color: var(--brand-panel);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E"),
-    linear-gradient(
-      90deg,
-      transparent 16.8%,
-      var(--panel-line) 16.8%,
-      var(--panel-line) calc(16.8% + 1px),
-      transparent calc(16.8% + 1px)
-    ),
-    linear-gradient(
-      90deg,
-      transparent 25%,
-      var(--panel-line) 25%,
-      var(--panel-line) calc(25% + 1px),
-      transparent calc(25% + 1px)
-    ),
-    linear-gradient(
-      90deg,
-      transparent 26.4%,
-      var(--panel-line) 26.4%,
-      var(--panel-line) calc(26.4% + 1px),
-      transparent calc(26.4% + 1px)
-    ),
-    linear-gradient(
-      90deg,
-      transparent 80.3%,
-      var(--panel-line) 80.3%,
-      var(--panel-line) calc(80.3% + 1px),
-      transparent calc(80.3% + 1px)
-    ),
-    linear-gradient(
-      180deg,
-      transparent 57.5%,
-      var(--panel-line) 57.5%,
-      var(--panel-line) calc(57.5% + 1px),
-      transparent calc(57.5% + 1px)
-    ),
-    linear-gradient(
-      180deg,
-      transparent 88%,
-      var(--panel-line) 88%,
-      var(--panel-line) calc(88% + 1px),
-      transparent calc(88% + 1px)
-    ),
-    linear-gradient(
-      115deg,
-      transparent 12%,
-      var(--panel-streak) 22%,
-      transparent 33%,
-      transparent 70%,
-      var(--panel-streak) 82%,
-      transparent 94%
-    ),
-    radial-gradient(90% 120% at 55% 35%, var(--panel-deep), transparent 70%);
-}
-
-@utility panel-brand-tall {
-  @apply panel-brand;
 }
 
 @utility plate-grid {
@@ -854,11 +772,72 @@
   }
 }
 
+@keyframes progress-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @keyframes progress-slide {
   0% {
     transform: translateX(-100%);
   }
   100% {
     transform: translateX(300%);
+  }
+}
+
+/* Orbit Hero's side readouts (group count, tone name) are demo telemetry; the block has no prop to drop them. */
+[data-slot="orbit-hero"][data-readouts="off"]
+[aria-hidden][class*="@6xl:flex"] {
+  display: none;
+}
+
+/* Teal-only ramp for DitherGradient tone="cool" behind campus heroes. Registered as <color> so
+   getComputedStyle hands the canvas resolved rgb instead of an unparsed color-mix(). */
+@property --dither-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --dither-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --dither-3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@utility dither-ramp-primary {
+  --dither-1: color-mix(in oklch, var(--primary) 14%, var(--background));
+  --dither-2: color-mix(in oklch, var(--primary) 28%, var(--background));
+  --dither-3: color-mix(in oklch, var(--primary) 45%, var(--background));
+  /* A dark surface swallows the mix, so dark mode leans harder on the accent. */
+  :where([data-theme="dark"], .dark) & {
+    --dither-1: color-mix(in oklch, var(--primary) 40%, var(--background));
+    --dither-2: color-mix(in oklch, var(--primary) 65%, var(--background));
+    --dither-3: color-mix(in oklch, var(--primary) 90%, var(--background));
+  }
+  --chart-scale-4: var(--dither-1);
+  --chart-1: var(--dither-2);
+  --chart-3: var(--dither-3);
+}
+
+/* Route changes: a short cross-fade of the page body; the header and sidebar stay put. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: var(--ease-ui-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

@@ -17,10 +17,10 @@ import {
   PiDoorDuotone, // History/Logs
   PiFileCsvDuotone,
   PiGearDuotone,
-  PiGhostDuotone,
   PiGiftDuotone,
   PiMegaphoneDuotone,
   PiNewspaperDuotone,
+  PiPulseDuotone,
   PiScrollDuotone,
   PiSquaresFourDuotone, // Bulk Import (Spreadsheet)
   PiStudentDuotone,
@@ -72,7 +72,7 @@ export const quick_links: RouterCardLink[] = [
     href: "/#stats",
     title: "Platform stats",
     description: "Live visits, traffic and GitHub activity.",
-    Icon: PiChartBarDuotone,
+    Icon: PiPulseDuotone,
     allowed_roles: ["*"],
     category: "general",
   },
@@ -390,7 +390,7 @@ export const getNavLinks = (user?: Session["user"]): NavLink[] => {
   if (user) {
     linksByRole.push({
       title: "Dashboard",
-      href: "/" + user.other_roles[0],
+      href: `/${user.other_roles[0]}`,
       description: "Manage your account settings.",
       Icon: PiSquaresFourDuotone,
       category: "dashboard",
@@ -398,7 +398,7 @@ export const getNavLinks = (user?: Session["user"]): NavLink[] => {
     });
     linksByRole.push({
       title: "Settings",
-      href: user.other_roles[0] + "/settings",
+      href: `/${user.other_roles[0]}/settings`,
       description: "Manage your account settings.",
       Icon: PiGearDuotone,
       category: "dashboard",

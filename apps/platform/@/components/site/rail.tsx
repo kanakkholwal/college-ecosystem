@@ -1,7 +1,7 @@
+import type React from "react";
 import Footer from "@/components/common/footer";
 import Navbar from "@/components/common/navbar";
 import { cn } from "@/lib/utils";
-import type React from "react";
 import type { Session } from "~/auth";
 
 type RailFrameProps = {
@@ -48,7 +48,7 @@ export function RailRow({ id, label, className, children }: RailRowProps) {
       id={id}
       aria-label={label}
       className={cn(
-        "rail-column mx-auto flex scroll-mt-24 flex-col p-3 sm:p-6",
+        "rail-column flex scroll-mt-32 flex-col py-3 sm:py-6",
         className
       )}
     >

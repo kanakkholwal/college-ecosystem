@@ -2,14 +2,14 @@
 import "@fontsource-variable/google-sans";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/source-code-pro";
+import type { QueryClient } from "@tanstack/react-query";
 import {
+  createRootRouteWithContext,
+  type ErrorComponentProps,
   HeadContent,
   Outlet,
   Scripts,
-  createRootRouteWithContext,
-  type ErrorComponentProps,
 } from "@tanstack/react-router";
-import type { QueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { FeedbackHost } from "@/components/common/feedback/feedback-host";
 import { ApplicationSvgLogo } from "@/components/logo";
@@ -146,7 +146,7 @@ function RootError({ error, reset }: ErrorComponentProps) {
   return (
     <main
       id="main"
-      className="mx-auto flex min-h-screen w-full max-w-7xl items-center px-4 py-16 sm:px-6 lg:px-16"
+      className="rail-column flex min-h-screen items-center py-16"
     >
       <ErrorState variant="error" error={error} reset={reset} />
     </main>
@@ -157,7 +157,7 @@ function RootNotFound() {
   return (
     <RailFrame>
       <RailRow label="Error 404" className="flex-1">
-        <div className="px-1 pt-16 pb-14 sm:px-4 sm:pt-24 sm:pb-20 lg:px-16">
+        <div className="pt-10 pb-14 sm:pt-16 sm:pb-20">
           <ErrorState variant="404" />
         </div>
       </RailRow>

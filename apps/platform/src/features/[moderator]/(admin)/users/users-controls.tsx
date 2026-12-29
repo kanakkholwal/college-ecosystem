@@ -1,5 +1,8 @@
 "use client";
 
+import { Copy, Ellipsis, Mail, Search, UserRound, X } from "lucide-react";
+import { useEffect, useRef, useTransition } from "react";
+import { useDebouncedCallback } from "use-debounce";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -21,13 +24,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { Copy, Ellipsis, Mail, Search, UserRound, X } from "lucide-react";
-import { Link } from "~/lib/router";
-import { usePathname, useRouter } from "~/lib/router";
-import { useEffect, useRef, useTransition } from "react";
-import { useDebouncedCallback } from "use-debounce";
 import { toast } from "@/components/ui/toast";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Link, usePathname, useRouter } from "~/lib/router";
 import { toSearch, type UsersQuery } from "./shared";
 
 const FIELD_ITEMS = [

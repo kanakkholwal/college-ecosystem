@@ -1,6 +1,15 @@
-import { cn } from "@/lib/utils";
 import { Check } from "lucide-react";
 import type React from "react";
+import { TopographicLines } from "@/components/backgrounds/topographic-lines";
+import {
+  CtaSection,
+  CtaSectionActions,
+  CtaSectionContent,
+  CtaSectionDescription,
+  CtaSectionNote,
+  CtaSectionTitle,
+} from "@/components/blocks/cta-section";
+import { cn } from "@/lib/utils";
 
 /** Hairline label chip, tilted. At most two per view. */
 export function TiltedChip({
@@ -48,7 +57,7 @@ export function PageHero({
   return (
     <div
       className={cn(
-        "grid grid-cols-1 gap-10 px-1 pt-28 pb-6 sm:px-4 sm:pt-32 sm:pb-10 lg:px-16",
+        "grid grid-cols-1 gap-10 pt-10 pb-6 sm:pt-16 sm:pb-10",
         aside && "lg:grid-cols-2 lg:items-center",
         className
       )}
@@ -101,18 +110,13 @@ export function SplitSection({
   children,
 }: SplitSectionProps) {
   return (
-    <div
-      className={cn(
-        "relative w-full px-1 py-6 sm:px-4 sm:py-8 lg:px-16 lg:py-10",
-        className
-      )}
-    >
+    <div className={cn("relative w-full py-6 sm:py-8 lg:py-10", className)}>
       <div className="flex flex-col gap-10 lg:flex-row lg:gap-20">
         <div className="flex shrink-0 flex-col gap-2 lg:w-110">
           <div
             className={cn(
               "flex flex-col gap-2",
-              sticky && "lg:sticky lg:top-28"
+              sticky && "lg:sticky lg:top-32"
             )}
           >
             <h2 className="text-balance text-heading-lg font-medium text-foreground">
@@ -138,41 +142,49 @@ export function SplitSection({
   );
 }
 
-type BrandPanelProps = {
+type CtaPanelProps = {
   title: string;
   body?: string;
   actions?: React.ReactNode;
+  note?: React.ReactNode;
   className?: string;
 };
 
-export function BrandPanel({
+/** Closing call to action: baby-ui CTA Section over a drifting contour map, sized by the page rail. */
+export function CtaPanel({
   title,
   body,
   actions,
+  note,
   className,
-}: BrandPanelProps) {
+}: CtaPanelProps) {
   return (
-    <section
+    <div
       className={cn(
-        "panel-brand relative w-full overflow-hidden rounded-3xl px-6 py-16 sm:py-20",
+        "relative isolate overflow-hidden rounded-3xl bg-card",
         className
       )}
     >
-      <div className="relative mx-auto flex max-w-3xl flex-col items-center text-center">
-        <h2 className="text-balance text-heading font-medium text-white sm:text-heading-lg md:text-display">
-          {title}
-        </h2>
-        {body && (
-          <p className="mt-4 max-w-md text-pretty text-body text-white/80">
-            {body}
-          </p>
-        )}
-        {actions && (
-          <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-            {actions}
-          </div>
-        )}
+      {/* Lines fade out behind the copy so its contrast never depends on the map. */}
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 mask-[radial-gradient(ellipse_at_center,transparent_25%,#000_80%)]"
+      >
+        <TopographicLines
+          tone="primary"
+          levels={16}
+          speed={0.6}
+          className="bg-transparent"
+        />
       </div>
-    </section>
+      <CtaSection className="bg-transparent [&>div]:max-w-none [&>div]:p-0 [&>div>div]:bg-transparent">
+        <CtaSectionContent>
+          <CtaSectionTitle>{title}</CtaSectionTitle>
+          {body && <CtaSectionDescription>{body}</CtaSectionDescription>}
+          {actions && <CtaSectionActions>{actions}</CtaSectionActions>}
+          {note && <CtaSectionNote>{note}</CtaSectionNote>}
+        </CtaSectionContent>
+      </CtaSection>
+    </div>
   );
 }

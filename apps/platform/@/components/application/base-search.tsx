@@ -1,14 +1,18 @@
 "use client";
 
-import { Icon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
-import { cn } from "@/lib/utils";
-import { FilterPanel, type FilterOption } from "./filter-panel";
-import { usePathname, useRouter, useSearchParams } from "~/lib/router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
+import { Icon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
+import { usePathname, useRouter, useSearchParams } from "~/lib/router";
+import { type FilterOption, FilterPanel } from "./filter-panel";
 
 type SearchBoxProps = {
   searchPlaceholder?: string;
@@ -105,17 +109,17 @@ export default function BaseSearchBox({
       className={cn("w-full space-y-3 max-w-(--max-app-width) z-10", className)}
     >
       <div className="relative group">
-        <div
+        {/* One frame and one focus edge: InputGroup owns them, the input inside draws none. */}
+        <InputGroup
+          size="xl"
           className={cn(
-            "relative mx-auto flex h-12 items-center gap-1 rounded-xl px-1 transition-[box-shadow,border-color] duration-(--duration-fast)",
-            framed
-              ? "bg-background shadow-(--surface-shadow) focus-within:ring-2 focus-within:ring-ring/40 dark:bg-popover"
-              : "border border-(--field-edge) bg-(--field) hover:border-(--field-edge-hover) focus-within:border-ring",
+            "mx-auto",
+            framed && "bg-background dark:bg-popover",
             searchBoxClassName
           )}
         >
           {filterOptions.length > 0 && (
-            <div className="pl-1.5">
+            <InputGroupAddon>
               {variant === "default" ? (
                 <FilterPanel
                   title={filterDialogTitle}
@@ -142,22 +146,24 @@ export default function BaseSearchBox({
                   <Icon name="sliders-horizontal" className="size-4" />
                 </Button>
               )}
-            </div>
+            </InputGroupAddon>
           )}
 
-          {/* Center: Input */}
-          <Input
+          <InputGroupInput
             id={id}
             ref={inputRef}
-            className="h-10 flex-1 border-none bg-transparent px-2 text-base shadow-none focus:bg-transparent focus-visible:bg-transparent focus-visible:ring-0 dark:bg-transparent"
+            // Browsers otherwise offer past entries (other students' names) under the field.
+            autoComplete="off"
+            enterKeyHint="search"
+            spellCheck={false}
+            aria-label={searchPlaceholder}
             placeholder={searchPlaceholder}
             defaultValue={urlQuery}
             onChange={(e) => handleSearch(e.target.value)}
             disabled={disabled}
           />
 
-          {/* Right: Search Action */}
-          <div className="pr-1.5">
+          <InputGroupAddon align="inline-end">
             <Button
               variant="dark"
               className="shrink-0"
@@ -170,8 +176,8 @@ export default function BaseSearchBox({
               <Icon name="search" />
               Search
             </Button>
-          </div>
-        </div>
+          </InputGroupAddon>
+        </InputGroup>
       </div>
 
       {variant === "expanded" &&

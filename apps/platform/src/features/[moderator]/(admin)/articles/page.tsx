@@ -10,7 +10,7 @@ import {
   deleteArticle,
   listAllArticles,
 } from "~/actions/articles";
-import { formatArticleDate } from "~/features/(marketing)/articles/shared";
+import { formatArticleDate } from "~/features/(public)/articles/shared";
 import { callAction } from "~/lib/call-action";
 import { useServerData } from "~/lib/query";
 import { useRouter } from "~/lib/router";

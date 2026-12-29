@@ -1,14 +1,14 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { DashboardHeaderSkeleton } from "~/features/[moderator]/dashboards/skeletons";
 import { FieldsSkeleton } from "../[id]/loading";
-import { HeaderSkeleton } from "../loading";
 import { FRAME, TILE } from "../shared";
 
 export default function NewUserLoading() {
   return (
     <div className="@container flex w-full flex-col gap-8" aria-busy="true">
       <span className="sr-only">Loading</span>
-      <HeaderSkeleton action={false} />
+      <DashboardHeaderSkeleton />
       <div className="grid grid-cols-1 items-start gap-10 @5xl:grid-cols-[minmax(0,1fr)_20rem] @5xl:gap-8">
         <div className="flex min-w-0 flex-col gap-8">
           <FieldsSkeleton fields={4} />

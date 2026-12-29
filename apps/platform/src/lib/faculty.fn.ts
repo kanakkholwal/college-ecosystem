@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { assertAdmin } from "~/auth/guards";
 import { type ActionResult, fail, ok } from "~/lib/action-result";
-import { type FacultyType, refreshFacultyList } from "~/lib/faculty";
+import { refreshFacultyList } from "~/lib/faculty";
 import { consumeRateLimit } from "~/lib/rate-limit";
 
 // Each refresh scrapes every department page on the college site.
@@ -10,9 +10,7 @@ const REFRESH_LIMIT = { max: 5, windowSeconds: 60 * 60 };
 export const refreshFacultyDirectoryFn = createServerFn({
   method: "POST",
 }).handler(
-  async (): Promise<
-    ActionResult<{ faculties: Omit<FacultyType, "_id">[]; message: string }>
-  > => {
+  async (): Promise<ActionResult<{ count: number; message: string }>> => {
     try {
       const session = await assertAdmin();
       const limit = await consumeRateLimit({
@@ -32,11 +30,11 @@ export const refreshFacultyDirectoryFn = createServerFn({
         );
       }
       return ok({
-        faculties: list,
+        count: list.length,
         message:
           failedDepartments.length > 0
-            ? `Updated, but these department pages failed and kept their stored faculty: ${failedDepartments.join(", ")}`
-            : "Success",
+            ? `Updated ${list.length} faculty. These department pages failed and kept their stored list: ${failedDepartments.join(", ")}`
+            : `Updated ${list.length} faculty from the college site`,
       });
     } catch (err) {
       console.error("refreshFacultyDirectory error:", err);

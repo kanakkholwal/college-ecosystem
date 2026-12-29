@@ -31,8 +31,8 @@ type User = Session["user"] | undefined;
 const GROUPS: { id: string; label: string }[] = [
   { id: "academic", label: "Academics" },
   { id: "community", label: "Community" },
-  { id: "general", label: "More" },
   { id: "dashboard", label: "You" },
+  { id: "general", label: "Explore" },
 ];
 
 export const isWithin = (pathname: string, href: string) =>
@@ -71,12 +71,12 @@ export function ShellFrame({
       >
         Skip to content
       </a>
-      <aside className="sticky top-0 hidden h-dvh bg-card lg:block">
+      <aside className="sticky top-0 hidden h-dvh bg-card [view-transition-name:campus-sidebar] lg:block">
         {nav()}
       </aside>
       <div className="flex min-w-0 flex-col">
         {banner}
-        <header className="sticky top-0 z-40 flex h-14 items-center gap-2 bg-background/85 px-4 backdrop-blur-md md:px-6">
+        <header className="sticky top-0 z-40 flex h-14 items-center gap-2 bg-background/85 px-4 backdrop-blur-md [view-transition-name:campus-topbar] md:px-6">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
               render={

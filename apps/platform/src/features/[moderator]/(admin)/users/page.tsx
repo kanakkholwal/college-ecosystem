@@ -1,3 +1,5 @@
+import { UserPlus } from "lucide-react";
+import { Suspense } from "react";
 import {
   DashboardHeader,
   SectionError,
@@ -5,8 +7,7 @@ import {
 import { KpiGridSkeleton } from "@/components/application/stats-card";
 import { ErrorBoundaryWithSuspense } from "@/components/utils/error-boundary";
 import { ButtonLink } from "@/components/utils/link";
-import { UserPlus } from "lucide-react";
-import { Suspense } from "react";
+import { FacultyRefreshButton } from "./faculty-refresh";
 import { parseUsersQuery } from "./shared";
 import { UsersToolbar } from "./users-controls";
 import { UsersSummary } from "./users-summary";
@@ -27,10 +28,13 @@ export default function UsersPage({ params, searchParams }: PageProps) {
         title="Users"
         context="Find accounts, check their access and open a user to manage it."
         actions={
-          <ButtonLink href={`${basePath}/new`} variant="default">
-            <UserPlus aria-hidden="true" />
-            Add user
-          </ButtonLink>
+          <>
+            <FacultyRefreshButton />
+            <ButtonLink href={`${basePath}/new`} variant="default">
+              <UserPlus aria-hidden="true" />
+              Add user
+            </ButtonLink>
+          </>
         }
       />
 

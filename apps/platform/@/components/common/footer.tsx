@@ -49,86 +49,77 @@ const columns = [
 
 export default function Footer({ className }: { className?: string }) {
   return (
-    <>
-      <footer
-        className={cn(
-          "rail-column mx-auto px-3 py-10 sm:px-6 sm:py-14",
-          className
-        )}
-      >
-        <div className="rounded-3xl bg-card px-6 py-8 sm:px-10 sm:py-10">
-          <div className="grid gap-10 lg:grid-cols-6">
-            <div className="flex flex-col items-start gap-4 lg:col-span-2">
-              <Link
-                href="/"
-                className="rounded-md transition-opacity duration-200 hover:opacity-80"
-                aria-label={`${appConfig.name} home`}
-              >
-                <ApplicationInfo />
-              </Link>
-              <p className="max-w-xs text-pretty text-body leading-relaxed text-muted-foreground">
-                {appConfig.description}
-              </p>
-              <div className="flex gap-1">
-                {socials.map((s) => (
-                  <a
-                    key={s.href}
-                    href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={new URL(s.href).hostname.replace("www.", "")}
-                    className="grid size-10 place-items-center rounded-md text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground"
-                  >
-                    <s.icon className="size-4.5" />
-                  </a>
-                ))}
-              </div>
-              <GithubRepoButtons />
-            </div>
-
-            <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-4">
-              {columns.map((col) => (
-                <nav
-                  key={col.title}
-                  aria-label={col.title}
-                  className="flex flex-col gap-3"
+    <footer className={cn("rail-column py-10 sm:py-14", className)}>
+      <div className="rounded-3xl bg-card px-6 py-8 sm:px-10 sm:py-10">
+        <div className="grid gap-10 lg:grid-cols-6">
+          <div className="flex flex-col items-start gap-4 lg:col-span-2">
+            <Link
+              href="/"
+              className="rounded-md transition-opacity duration-200 hover:opacity-80"
+              aria-label={`${appConfig.name} home`}
+            >
+              <ApplicationInfo />
+            </Link>
+            <p className="max-w-xs text-pretty text-body leading-relaxed text-muted-foreground">
+              {appConfig.description}
+            </p>
+            <div className="flex gap-1">
+              {socials.map((s) => (
+                <a
+                  key={s.href}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={new URL(s.href).hostname.replace("www.", "")}
+                  className="grid size-10 place-items-center rounded-md text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground"
                 >
-                  <span className="text-caption font-semibold text-foreground">
-                    {col.title}
-                  </span>
-                  <ul className="flex flex-col gap-2">
-                    {col.links.map((link) => (
-                      <li key={link.href + link.title}>
-                        <Link
-                          href={link.href}
-                          target={"external" in link ? "_blank" : undefined}
-                          rel={
-                            "external" in link
-                              ? "noopener noreferrer"
-                              : undefined
-                          }
-                          className="text-body text-muted-foreground transition-colors duration-200 hover:text-foreground"
-                        >
-                          {link.title}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
+                  <s.icon className="size-4.5" />
+                </a>
               ))}
             </div>
+            <GithubRepoButtons />
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-5 text-caption text-muted-foreground">
-            <p>
-              © {new Date().getFullYear()} {appConfig.name}
-            </p>
-            <p>Open source · Built by students of {orgConfig.shortName}</p>
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-4">
+            {columns.map((col) => (
+              <nav
+                key={col.title}
+                aria-label={col.title}
+                className="flex flex-col gap-3"
+              >
+                <span className="text-caption font-semibold text-foreground">
+                  {col.title}
+                </span>
+                <ul className="flex flex-col gap-2">
+                  {col.links.map((link) => (
+                    <li key={link.href + link.title}>
+                      <Link
+                        href={link.href}
+                        target={"external" in link ? "_blank" : undefined}
+                        rel={
+                          "external" in link ? "noopener noreferrer" : undefined
+                        }
+                        className="text-body text-muted-foreground transition-colors duration-200 hover:text-foreground"
+                      >
+                        {link.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
           </div>
         </div>
 
-        <FooterWordmark text={orgConfig.shortName} />
-      </footer>
-    </>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-5 text-caption text-muted-foreground">
+          <p>
+            © {new Date().getFullYear()} {appConfig.name}
+          </p>
+          <p>Open source · Built by students of {orgConfig.shortName}</p>
+        </div>
+      </div>
+
+      <FooterWordmark text={orgConfig.shortName} />
+    </footer>
   );
 }

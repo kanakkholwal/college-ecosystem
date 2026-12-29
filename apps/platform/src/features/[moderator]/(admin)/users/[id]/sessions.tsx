@@ -1,5 +1,15 @@
 "use client";
 
+import { formatDistanceToNow } from "date-fns";
+import {
+  Laptop,
+  LogOut,
+  MonitorSmartphone,
+  Smartphone,
+  TriangleAlert,
+  UserCog,
+} from "lucide-react";
+import { useState, useTransition } from "react";
 import { EmptyNote } from "@/components/application/dashboard/primitives";
 import {
   AlertDialog,
@@ -12,18 +22,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
-import { formatDistanceToNow } from "date-fns";
-import {
-  Laptop,
-  LogOut,
-  MonitorSmartphone,
-  Smartphone,
-  TriangleAlert,
-  UserCog,
-} from "lucide-react";
-import { useState, useTransition } from "react";
 import { toast } from "@/components/ui/toast";
+import { cn } from "@/lib/utils";
 import {
   type AdminSessionRow,
   revokeUserSessionById,

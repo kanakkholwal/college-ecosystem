@@ -308,12 +308,7 @@ export function PlatformStats({ className }: { className?: string }) {
     </div>
   );
   return (
-    <div
-      className={cn(
-        "w-full px-1 py-6 empty:hidden sm:px-4 sm:py-8 lg:px-16 lg:py-10",
-        className
-      )}
-    >
+    <div className={cn("w-full py-6 empty:hidden sm:py-8 lg:py-10", className)}>
       {/* `false`, not null: a null fallback falls through to the error banner. */}
       <ErrorBoundary fallback={false}>
         <Suspense fallback={<BandSkeleton />}>

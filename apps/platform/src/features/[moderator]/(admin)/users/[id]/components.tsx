@@ -1,5 +1,10 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Check, Copy } from "lucide-react";
+import { useState, useTransition } from "react";
+import { useForm } from "react-hook-form";
+import * as z from "zod";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -34,18 +39,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, Copy } from "lucide-react";
-import { useRouter } from "~/lib/router";
-import { useState, useTransition } from "react";
-import { useForm } from "react-hook-form";
 import { toast } from "@/components/ui/toast";
-import * as z from "zod";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { updateUser } from "~/actions/dashboard.admin";
 import { genderSchema, ROLES } from "~/constants";
 import { DEPARTMENTS_LIST } from "~/constants/core.departments";
 import { IN_CHARGES_EMAILS, toHostelId } from "~/constants/hostel_n_outpass";
+import { useRouter } from "~/lib/router";
 import { MULTI_SELECT_ONE_ROW, roleLabel } from "../shared";
 
 const GENDERS = [

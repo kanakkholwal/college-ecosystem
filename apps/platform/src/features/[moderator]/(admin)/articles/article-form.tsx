@@ -31,7 +31,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { saveArticle } from "~/actions/articles";
-import { articleProse } from "~/features/(marketing)/articles/shared";
+import { articleProse } from "~/features/(public)/articles/shared";
 import { renderArticle } from "~/lib/articles/render";
 import {
   type ArticleInput,
