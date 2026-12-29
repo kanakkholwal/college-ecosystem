@@ -1,6 +1,7 @@
 import { ExternalLink, FilePen, Newspaper, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { SectionError } from "@/components/application/dashboard/primitives";
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { HeaderBar } from "@/components/common/header-bar";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
@@ -14,7 +15,6 @@ import { formatArticleDate } from "~/features/(public)/articles/shared";
 import { callAction } from "~/lib/call-action";
 import { useServerData } from "~/lib/query";
 import { useRouter } from "~/lib/router";
-import { ConfirmDialog } from "../result/_components/confirm-dialog";
 
 export default function AdminArticlesPage() {
   const res = useServerData(["admin/articles"], () => listAllArticles());

@@ -1,38 +1,16 @@
-import { ButtonLink, PreviousPageLink } from "@/components/utils/link";
-import { Home } from "lucide-react";
-import { Image } from "@unpic/react";
-import NotFoundImg from "@/assets/404.svg";
+import { ErrorState } from "@/components/site/error-state";
+import { RailFrame, RailRow } from "@/components/site/rail";
+import { useSession } from "~/lib/session";
+
 export default function NotAuthorized() {
+  const session = useSession();
   return (
-    <>
-      <div className="flex flex-col justify-center items-center text-center p-4 w-full h-full gap-4 max-h-screen py-24">
-        <h2 className="text-5xl font-bold text-foreground">
-          Stop right there!
-        </h2>
-        <p className="text-md text-muted-foreground mt-5 text-pretty">
-          You are not authorized to view this page. Please sign in with an
-          authorized account to access this page.
-        </p>
-        <Image
-          className="w-full h-80 my-4"
-          src={NotFoundImg}
-          alt="403 Not Authorized"
-          height={500}
-          width={500}
-        />
-        <div className="flex mx-auto gap-4">
-          <PreviousPageLink />
-          <ButtonLink
-            className="w-full max-w-sm mx-auto"
-            roundness="full"
-            variant="dark"
-            href="/"
-          >
-            <Home />
-            Go to Home
-          </ButtonLink>
+    <RailFrame user={session?.user}>
+      <RailRow label="Error 403" className="flex-1">
+        <div className="pt-10 pb-14 sm:pt-16 sm:pb-20">
+          <ErrorState variant="403" />
         </div>
-      </div>
-    </>
+      </RailRow>
+    </RailFrame>
   );
 }

@@ -1,9 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
-import { ROLES_ENUMS } from "~/constants";
+import { getRequest } from "@tanstack/react-start/server";
 import type { InferSelectModel } from "drizzle-orm";
 import { desc, eq, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { getRequest } from "@tanstack/react-start/server";
 import { cache } from "react";
 import { auth } from "~/auth";
 import { getAuthErrorMessage, toAuthErrorLike } from "~/auth/errors";
@@ -12,9 +11,10 @@ import {
   getCurrentSession,
   isAdminLike,
 } from "~/auth/guards";
+import { ROLES_ENUMS } from "~/constants";
 import { hostelIdSchema } from "~/constants/hostel_n_outpass";
 import { db } from "~/db/connect";
-import { communityPosts, events, polls, results } from "~/db/schema";
+import { events, results, spacePosts } from "~/db/schema";
 import { accounts, sessions, users } from "~/db/schema/auth-schema";
 import { parseUserAgent } from "~/features/[moderator]/dashboards/admin/user-agent";
 import { flushAllRedisKeys } from "~/lib/redis";
@@ -323,8 +323,8 @@ const getPlatformDBStatsServerFn = createServerFn({ method: "POST" }).handler(
       const [counts] = await db
         .select({
           results: sql<number>`(SELECT COUNT(*)::int FROM ${results})`,
-          polls: sql<number>`(SELECT COUNT(*)::int FROM ${polls})`,
-          communityPosts: sql<number>`(SELECT COUNT(*)::int FROM ${communityPosts})`,
+          polls: sql<number>`(SELECT COUNT(*)::int FROM ${spacePosts} WHERE ${spacePosts.kind} = 'poll')`,
+          communityPosts: sql<number>`(SELECT COUNT(*)::int FROM ${spacePosts} WHERE ${spacePosts.kind} = 'text')`,
           events: sql<number>`(SELECT COUNT(*)::int FROM ${events})`,
         })
         .from(sql`(SELECT 1) AS one`);

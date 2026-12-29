@@ -33,9 +33,10 @@ export const drawerFrame = tv({
       "group-data-[vaul-drawer-direction=right]/drawer:absolute group-data-[vaul-drawer-direction=right]/drawer:top-1/2 group-data-[vaul-drawer-direction=right]/drawer:left-2 group-data-[vaul-drawer-direction=right]/drawer:-translate-y-1/2 group-data-[vaul-drawer-direction=right]/drawer:block group-data-[vaul-drawer-direction=right]/drawer:h-24 group-data-[vaul-drawer-direction=right]/drawer:w-2",
     ],
     // In this capped flex column a fixed-height child would shrink to its text, so only flex-1
-    // children (a scroll area between a pinned header and footer) may shrink.
+    // children (a scroll area between a pinned header and footer) may shrink. vaul sets
+    // user-select:none on the whole drawer for fine pointers; the surface (no-drag) takes it back.
     surface:
-      "no-scrollbar relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [&>*:not(.flex-1)]:shrink-0",
+      "no-scrollbar relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain select-text [&>*:not(.flex-1)]:shrink-0",
     // The icon-only close in the corner; a close with children styles itself.
     close:
       "absolute top-3 right-3 grid size-8 place-items-center rounded-md text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",

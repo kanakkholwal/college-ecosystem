@@ -2,6 +2,7 @@
 
 import { Send } from "lucide-react";
 import { useState, useTransition } from "react";
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
@@ -9,7 +10,6 @@ import { orgConfig } from "~/project.config";
 import { sendResultUpdateMail } from "../actions";
 import { parseRecipients, resultMailSubject } from "../mail-copy";
 import { callAction } from "./call-action";
-import { ConfirmDialog } from "./confirm-dialog";
 import { AlertTile } from "./job-ui";
 import { MAIL_FIELD_ID, useResultTools } from "./tools-context";
 

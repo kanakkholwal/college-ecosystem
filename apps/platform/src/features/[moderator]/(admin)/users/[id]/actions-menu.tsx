@@ -200,7 +200,7 @@ export function UserActionsMenu({
                     <li>Their sign-in, sessions and linked accounts</li>
                     <li>Attendance records and classroom usage history</li>
                     <li>
-                      Announcements, community posts, comments and polls they
+                      Announcements, Spaces posts, comments and votes they
                       created
                     </li>
                     <li>Their hostel student record</li>

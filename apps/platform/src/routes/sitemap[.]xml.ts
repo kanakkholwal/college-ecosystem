@@ -14,9 +14,6 @@ const staticRoutes = [
   { path: "/classroom-availability" },
   { path: "/schedules" },
   { path: "/syllabus" },
-  { path: "/announcements" },
-  { path: "/community" },
-  { path: "/polls" },
   { path: "/articles" },
 ];
 

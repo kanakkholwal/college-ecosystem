@@ -1,12 +1,10 @@
 import { type InferSelectModel, sql } from "drizzle-orm";
 import {
-  boolean,
   check,
   index,
   integer,
   jsonb,
   pgTable,
-  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -23,96 +21,6 @@ const updatedAt = () =>
     .$onUpdate(() => new Date());
 
 // --- Community ---
-
-export const communityPosts = pgTable(
-  "community_posts",
-  {
-    id: text("id").primaryKey().$defaultFn(newId),
-    title: text("title").notNull(),
-    content: text("content").notNull(),
-    contentJson: jsonb("content_json").$type<Record<string, unknown>>(),
-    category: text("category").notNull(),
-    subCategory: text("sub_category"),
-    views: integer("views").notNull().default(0),
-    // Copied from users at write time, as the Mongo documents did.
-    authorId: text("author_id").notNull(),
-    authorName: text("author_name").notNull(),
-    authorUsername: text("author_username").notNull(),
-    createdAt: createdAt(),
-    updatedAt: updatedAt(),
-  },
-  (t) => [
-    index("community_posts_category_created_idx").on(
-      t.category,
-      t.createdAt.desc()
-    ),
-    index("community_posts_author_idx").on(t.authorId),
-  ]
-);
-
-export const POST_REACTIONS = ["like", "save"] as const;
-
-/** Was `likes[]` and `savedBy[]` on the post. */
-export const postReactions = pgTable(
-  "post_reactions",
-  {
-    postId: text("post_id")
-      .notNull()
-      .references(() => communityPosts.id, { onDelete: "cascade" }),
-    userId: text("user_id").notNull(),
-    kind: text("kind", { enum: POST_REACTIONS }).notNull(),
-    createdAt: createdAt(),
-  },
-  (t) => [
-    primaryKey({ columns: [t.postId, t.userId, t.kind] }),
-    check("post_reactions_kind", sql`${t.kind} in ('like', 'save')`),
-    index("post_reactions_user_idx").on(t.userId, t.kind),
-  ]
-);
-
-// --- Polls ---
-
-export const polls = pgTable(
-  "polls",
-  {
-    id: text("id").primaryKey().$defaultFn(newId),
-    question: text("question").notNull(),
-    description: text("description"),
-    options: text("options").array().notNull(),
-    multipleChoice: boolean("multiple_choice").notNull().default(false),
-    closesAt: ts("closes_at").notNull(),
-    // A username, not a user id, as in the Mongo documents.
-    createdBy: text("created_by").notNull(),
-    createdAt: createdAt(),
-    updatedAt: updatedAt(),
-  },
-  (t) => [
-    check("polls_min_options", sql`cardinality(${t.options}) >= 2`),
-    index("polls_closes_at_idx").on(t.closesAt),
-  ]
-);
-
-/** Was `Poll.votes[]`; a multiple-choice ballot is one row per chosen option. */
-export const pollVotes = pgTable(
-  "poll_votes",
-  {
-    id: text("id").primaryKey().$defaultFn(newId),
-    pollId: text("poll_id")
-      .notNull()
-      .references(() => polls.id, { onDelete: "cascade" }),
-    userId: text("user_id").notNull(),
-    option: text("option").notNull(),
-    createdAt: createdAt(),
-  },
-  (t) => [
-    uniqueIndex("poll_votes_once_per_option_idx").on(
-      t.pollId,
-      t.userId,
-      t.option
-    ),
-    index("poll_votes_user_idx").on(t.userId),
-  ]
-);
 
 // --- Announcements and events ---
 
@@ -219,9 +127,6 @@ export const timetables = pgTable(
   ]
 );
 
-export type CommunityPostRow = InferSelectModel<typeof communityPosts>;
-export type PollRow = InferSelectModel<typeof polls>;
-export type PollVoteRow = InferSelectModel<typeof pollVotes>;
 export type AnnouncementRow = InferSelectModel<typeof announcements>;
 export type EventRow = InferSelectModel<typeof events>;
 export type TimetableRow = InferSelectModel<typeof timetables>;

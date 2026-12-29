@@ -1,36 +1,24 @@
 import { createServerFn } from "@tanstack/react-start";
 import { and, count, desc, eq, inArray, or } from "drizzle-orm";
-import { getSession } from "~/auth/server";
-import { getAcademicYear, isValidRollNumber } from "~/constants";
-import { toHostelId } from "~/constants/hostel_n_outpass";
 import {
   type AnnouncementTypeWithId,
   liveAnnouncement,
-  postListColumns,
-  readablePoll,
-  toPollsWithVotes,
-  toPostsWithReactions,
 } from "~/actions/content.rows";
+import { getSession } from "~/auth/server";
+import { getAcademicYear, isValidRollNumber } from "~/constants";
+import { toHostelId } from "~/constants/hostel_n_outpass";
 import { db } from "~/db/connect";
-import {
-  announcements,
-  communityPosts,
-  hostels,
-  polls,
-  results,
-} from "~/db/schema";
+import { announcements, hostels, results } from "~/db/schema";
 import { users } from "~/db/schema/auth-schema";
 
+// Decision (product): Spaces posts never appear on a profile; an alias shown next to a real name
+// would stop being an alias. Only announcements, which are signed, are listed here.
 export const PROFILE_TABS = [
-  { value: "posts", label: "Posts" },
-  { value: "polls", label: "Polls" },
   { value: "announcements", label: "Announcements" },
 ] as const;
 export type ProfileTab = (typeof PROFILE_TABS)[number]["value"];
 
 export const PAGE_SIZE: Record<ProfileTab, number> = {
-  posts: 10,
-  polls: 8,
   announcements: 10,
 };
 
@@ -38,7 +26,7 @@ const HANDLE = /^[A-Za-z0-9_.-]{1,64}$/;
 export function parseTab(value?: string): ProfileTab {
   return PROFILE_TABS.some((t) => t.value === value)
     ? (value as ProfileTab)
-    : "posts";
+    : "announcements";
 }
 
 export function parsePage(value?: string) {
@@ -220,32 +208,18 @@ const getActivityCountsServerFn = createServerFn({ method: "POST" })
   .validator((args: [Profile]) => args)
   .handler(
     async ({ data: [profile] }): Promise<Record<ProfileTab, number | null>> => {
-      const [postCount, pollCount, announcementCount] =
-        await Promise.allSettled([
-          db
-            .select({ total: count() })
-            .from(communityPosts)
-            .where(eq(communityPosts.authorId, profile.id)),
-          // Polls store the author's username, not their id.
-          db
-            .select({ total: count() })
-            .from(polls)
-            .where(and(eq(polls.createdBy, profile.username), readablePoll)),
-          db
-            .select({ total: count() })
-            .from(announcements)
-            .where(liveAnnouncements(profile.id)),
-        ]);
+      const [announcementCount] = await Promise.allSettled([
+        db
+          .select({ total: count() })
+          .from(announcements)
+          .where(liveAnnouncements(profile.id)),
+      ]);
       const value = (r: PromiseSettledResult<{ total: number }[]>) => {
         if (r.status === "fulfilled") return r.value[0]?.total ?? 0;
         console.error("[profile] activity count failed", r.reason);
         return null;
       };
-      return {
-        posts: value(postCount),
-        polls: value(pollCount),
-        announcements: value(announcementCount),
-      };
+      return { announcements: value(announcementCount) };
     }
   );
 
@@ -255,42 +229,6 @@ export const getActivityCounts = async (profile: Profile) => {
 };
 
 const skip = (tab: ProfileTab, page: number) => (page - 1) * PAGE_SIZE[tab];
-
-const getUserPostsServerFn = createServerFn({ method: "POST" })
-  .validator((args: [string, number]) => args)
-  .handler(async ({ data: [userId, page] }) => {
-    const rows = await db
-      .select(postListColumns)
-      .from(communityPosts)
-      .where(eq(communityPosts.authorId, userId))
-      .orderBy(desc(communityPosts.createdAt))
-      .offset(skip("posts", page))
-      .limit(PAGE_SIZE.posts);
-    return toPostsWithReactions(rows);
-  });
-
-export const getUserPosts = async (userId: string, page: number) => {
-  const result = await getUserPostsServerFn({ data: [userId, page] });
-  return result;
-};
-
-const getUserPollsServerFn = createServerFn({ method: "POST" })
-  .validator((args: [string, number]) => args)
-  .handler(async ({ data: [username, page] }) => {
-    const rows = await db
-      .select()
-      .from(polls)
-      .where(and(eq(polls.createdBy, username), readablePoll))
-      .orderBy(desc(polls.createdAt))
-      .offset(skip("polls", page))
-      .limit(PAGE_SIZE.polls);
-    return toPollsWithVotes(rows);
-  });
-
-export const getUserPolls = async (username: string, page: number) => {
-  const result = await getUserPollsServerFn({ data: [username, page] });
-  return result;
-};
 
 const getUserAnnouncementsServerFn = createServerFn({ method: "POST" })
   .validator((args: [string, number]) => args)

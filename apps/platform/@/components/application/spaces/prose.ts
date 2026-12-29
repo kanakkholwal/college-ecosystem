@@ -1,0 +1,3 @@
+/** Typography for rendered post and comment Markdown; text only, so no image or table rules. */
+export const spaceProse =
+  "prose max-w-none text-body text-foreground prose-p:my-2 prose-p:text-foreground prose-strong:text-foreground prose-li:text-foreground prose-a:text-primary prose-a:underline-offset-4 prose-blockquote:border-l-border prose-blockquote:font-normal prose-blockquote:text-muted-foreground prose-code:rounded-sm prose-code:bg-muted prose-code:px-1 prose-code:font-normal prose-code:before:content-none prose-code:after:content-none prose-pre:rounded-xl prose-pre:bg-muted prose-pre:text-foreground [&>:first-child]:mt-0 [&>:last-child]:mb-0";

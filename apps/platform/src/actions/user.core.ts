@@ -1,28 +1,25 @@
 import { createServerFn } from "@tanstack/react-start";
+import { and, count, eq } from "drizzle-orm";
+import { getSession } from "~/auth/server";
 import { ROLES_ENUMS } from "~/constants";
-import { and, count, eq, like } from "drizzle-orm";
 import { db } from "~/db/connect";
 import {
   announcements,
-  comments,
-  communityPosts,
   hostelStudents,
   personalAttendance,
   personalAttendanceRecords,
-  pollVotes,
-  polls,
-  postReactions,
   roomUsageHistory,
+  spaceComments,
+  spacePosts,
 } from "~/db/schema";
 import {
   accounts,
-  verifications,
   sessions,
   users,
+  verifications,
 } from "~/db/schema/auth-schema";
-import { getSession } from "~/auth/server";
 import { type ActionResult, fail, ok } from "~/lib/action-result";
-import { liveAnnouncement, readablePoll } from "./content.rows";
+import { liveAnnouncement } from "./content.rows";
 
 /** Deletes a user and everything they own. Admins only, and never their own account. */
 const deleteUserResourcesByIdServerFn = createServerFn({ method: "POST" })
@@ -36,21 +33,7 @@ const deleteUserResourcesByIdServerFn = createServerFn({ method: "POST" })
     }
     try {
       await db.transaction(async (tx) => {
-        // Polls store the author's username, not the id, so read it before the row is gone.
-        const [target] = await tx
-          .select({ username: users.username })
-          .from(users)
-          .where(eq(users.id, userId))
-          .limit(1);
-        // Reactions and votes on the deleted posts and polls go with them through ON DELETE CASCADE.
-        await tx.delete(postReactions).where(eq(postReactions.userId, userId));
-        await tx
-          .delete(communityPosts)
-          .where(eq(communityPosts.authorId, userId));
-        await tx.delete(pollVotes).where(eq(pollVotes.userId, userId));
-        if (target) {
-          await tx.delete(polls).where(eq(polls.createdBy, target.username));
-        }
+        // Spaces posts, comments, votes and bans go with the user row through ON DELETE CASCADE.
         await tx
           .delete(announcements)
           .where(eq(announcements.createdById, userId));
@@ -87,16 +70,19 @@ export const deleteUserResourcesById = async (userId: string) => {
 
 const getUserPlatformActivitiesServerFn = createServerFn({ method: "POST" })
   .validator((args: unknown) => args as [string, string])
-  .handler(async ({ data: [userId, username] }) => {
+  .handler(async ({ data: [userId] }) => {
     try {
       const countOf = async (query: Promise<{ total: number }[]>) =>
         (await query)[0]?.total ?? 0;
+      // Seen only on the user's own dashboard and by admins; Spaces counts never reach a profile.
       const activitiesPromise = [
         countOf(
           db
             .select({ total: count() })
-            .from(polls)
-            .where(and(eq(polls.createdBy, username), readablePoll))
+            .from(spacePosts)
+            .where(
+              and(eq(spacePosts.authorId, userId), eq(spacePosts.kind, "poll"))
+            )
         ),
         countOf(
           db
@@ -107,20 +93,16 @@ const getUserPlatformActivitiesServerFn = createServerFn({ method: "POST" })
         countOf(
           db
             .select({ total: count() })
-            .from(communityPosts)
-            .where(eq(communityPosts.authorId, userId))
+            .from(spacePosts)
+            .where(
+              and(eq(spacePosts.authorId, userId), eq(spacePosts.kind, "text"))
+            )
         ),
-        // Fuma comments on community posts; the old Mongo comments collection was never used.
         countOf(
           db
             .select({ total: count() })
-            .from(comments)
-            .where(
-              and(
-                eq(comments.author, userId),
-                like(comments.page, "community.posts.%")
-              )
-            )
+            .from(spaceComments)
+            .where(eq(spaceComments.authorId, userId))
         ),
       ];
       // allSettled, not all: one failing count must not zero out the other three.

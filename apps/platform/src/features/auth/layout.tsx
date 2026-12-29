@@ -13,7 +13,7 @@ const PERKS = [
   { icon: ChartLine, label: "Results and CGPI trends" },
   { icon: CalendarDays, label: "Your timetable and calendar" },
   { icon: School, label: "Free classrooms right now" },
-  { icon: Megaphone, label: "Announcements and polls" },
+  { icon: Megaphone, label: "Announcements and Spaces" },
 ] as const;
 
 export default function AuthLayout({ children }: LayoutProps) {

@@ -220,7 +220,14 @@ export function ArticleForm({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Status</FormLabel>
-                    <Select value={field.value} onValueChange={field.onChange}>
+                    <Select
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      items={[
+                        { value: "draft", label: "Draft" },
+                        { value: "published", label: "Published" },
+                      ]}
+                    >
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Choose a status" />

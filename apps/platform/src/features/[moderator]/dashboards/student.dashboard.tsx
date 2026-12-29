@@ -584,13 +584,13 @@ function ActivityRow() {
     () => getStudentActivity()
   );
   const items = [
-    { label: "Posts", value: activity.communityPostsCount, href: "/community" },
+    { label: "Posts", value: activity.communityPostsCount, href: "/spaces" },
     {
       label: "Comments",
       value: activity.communityCommentsCount,
-      href: "/community",
+      href: "/spaces",
     },
-    { label: "Polls", value: activity.pollsCount, href: "/polls" },
+    { label: "Polls", value: activity.pollsCount, href: "/spaces" },
     {
       label: "Announcements",
       value: activity.announcementsCount,

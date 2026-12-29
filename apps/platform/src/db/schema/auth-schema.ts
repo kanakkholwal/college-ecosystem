@@ -1,4 +1,4 @@
-import { InferSelectModel } from "drizzle-orm";
+import type { InferSelectModel } from "drizzle-orm";
 import {
   bigint,
   boolean,
@@ -44,6 +44,8 @@ export const users = pgTable("users", {
   email: text("email").notNull().unique(),
   username: text("username").notNull().unique(),
   displayUsername: text("displayUsername").notNull().default("not_specified"),
+  // Spaces alias (displayUsername) changes are capped to one per 30 days.
+  displayUsernameChangedAt: timestamp("displayUsernameChangedAt"),
   emailVerified: boolean("emailVerified").notNull(),
   image: text("image"),
   createdAt: timestamp("createdAt").notNull(),

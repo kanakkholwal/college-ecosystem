@@ -8,6 +8,7 @@ import {
   DoorOpen,
   GraduationCap,
   Home,
+  LogIn,
   RotateCw,
 } from "lucide-react";
 import { useEffect } from "react";
@@ -32,7 +33,7 @@ const popular = [
 ];
 
 type ErrorStateProps = {
-  variant: "404" | "error";
+  variant: "404" | "403" | "error";
   error?: unknown;
   reset?: () => void;
   className?: string;
@@ -45,7 +46,9 @@ export function ErrorState({
   className,
 }: ErrorStateProps) {
   const error = rawError as (Error & { digest?: string }) | undefined;
-  const notFound = variant === "404";
+  // 403 reads like a 404: a dead end with ways out, not a crash, so it skips the error report.
+  const forbidden = variant === "403";
+  const notFound = variant === "404" || forbidden;
   const hasDetails = !notFound && (error?.digest || error?.message);
 
   useEffect(() => {
@@ -67,11 +70,19 @@ export function ErrorState({
       <div className="flex flex-col gap-10 animate-in fade-in slide-in-from-bottom-2 duration-300">
         <div className="flex flex-col items-start">
           <span className="mb-4 w-fit -rotate-2 rounded-md bg-background px-2.5 py-1 text-caption font-semibold tabular-nums text-foreground">
-            {notFound ? "Error 404" : "Unexpected error"}
+            {forbidden
+              ? "Error 403"
+              : notFound
+                ? "Error 404"
+                : "Unexpected error"}
           </span>
 
           <h1 className="text-balance text-heading-lg font-medium text-foreground md:text-display">
-            {notFound ? (
+            {forbidden ? (
+              <>
+                Not open to <span className="text-primary">your account</span>
+              </>
+            ) : notFound ? (
               <>
                 This page is <span className="text-primary">missing</span>
               </>
@@ -82,9 +93,11 @@ export function ErrorState({
             )}
           </h1>
           <p className="mt-4 max-w-xl text-pretty text-body text-muted-foreground md:text-body-lg">
-            {notFound
-              ? "The link may be mistyped, or the page has moved."
-              : "The page failed to load. Try again, or head back home."}
+            {forbidden
+              ? "This page is for a different role, like students or admins. Sign in with an account that has access, or pick another page."
+              : notFound
+                ? "The link may be mistyped, or the page has moved."
+                : "The page failed to load. Try again, or head back home."}
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-2 sm:gap-3">
@@ -94,10 +107,17 @@ export function ErrorState({
                   <Home aria-hidden="true" />
                   Home
                 </ButtonLink>
-                <Button variant="outline" onClick={goBack}>
-                  <ArrowLeft aria-hidden="true" />
-                  Go back
-                </Button>
+                {forbidden ? (
+                  <ButtonLink variant="outline" href="/auth/sign-in">
+                    <LogIn aria-hidden="true" />
+                    Use another account
+                  </ButtonLink>
+                ) : (
+                  <Button variant="outline" onClick={goBack}>
+                    <ArrowLeft aria-hidden="true" />
+                    Go back
+                  </Button>
+                )}
               </>
             ) : (
               <>

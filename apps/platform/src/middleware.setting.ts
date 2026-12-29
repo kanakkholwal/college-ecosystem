@@ -21,11 +21,7 @@ const RAW_PUBLIC_ROUTES: RoutePattern[] = [
   "/schedules/:branch",
   "/schedules/:branch/:year/:semester",
   "/schedules/:branch/:year/:semester/:section",
-  "/announcements",
-  "/polls",
   "/unauthorized",
-  "/community",
-  "/community/:postId",
 ];
 
 export const PUBLIC_ROUTES = RAW_PUBLIC_ROUTES.map((route) => ({
@@ -74,9 +70,11 @@ export const RAW_PRIVATE_ROUTES: RoutePattern[] = [
   "/dashboard", // catch-all for dashboard
   "/dashboard/*", // catch-all for dashboard routes
   "/api/*", // catch-all for API routes
-  "/announcements/create",
-  "/community/create",
-  "/community/edit",
+  // Decision (product): Spaces and Announcements need an account; the routes also check roles.
+  "/announcements",
+  "/announcements/*",
+  "/spaces",
+  "/spaces/*",
 ];
 
 export const PRIVATE_ROUTES = RAW_PRIVATE_ROUTES.map((route) => ({

@@ -11,7 +11,6 @@ import {
   PiCalendarDuotone,
   PiCalendarPlusDuotone,
   PiChalkboardTeacherDuotone,
-  PiChartBarDuotone,
   PiChartLineUpDuotone, // CGPA/Merit Allotment
   PiClockCounterClockwiseDuotone,
   PiDoorDuotone, // History/Logs
@@ -33,6 +32,7 @@ import { RiTwitterXFill } from "react-icons/ri";
 import type { Session } from "~/auth/client";
 import { ROLES, ROLES_ENUMS } from "~/constants";
 
+import { canUseSpaces } from "~/lib/spaces/access";
 import { appConfig, supportLinks } from "~/project.config";
 
 export type AllowedRoleType =
@@ -134,10 +134,10 @@ export const quick_links: RouterCardLink[] = [
     category: "academic",
   },
   {
-    title: "Community",
-    href: "/community",
+    title: "Spaces",
+    href: "/spaces",
     Icon: PiUsersThreeDuotone,
-    description: "Connect with peers in discussion forums.",
+    description: "Posts, polls and confessions from students.",
     allowed_roles: ["*"],
     category: "community",
   },
@@ -146,14 +146,6 @@ export const quick_links: RouterCardLink[] = [
     href: "/announcements",
     Icon: PiMegaphoneDuotone,
     description: "Official news and campus updates.",
-    allowed_roles: ["*"],
-    category: "community",
-  },
-  {
-    title: "Polls",
-    href: "/polls",
-    Icon: PiChartBarDuotone,
-    description: "Vote on campus opinions and surveys.",
     allowed_roles: ["*"],
     category: "community",
   },
@@ -214,6 +206,13 @@ export const sidebar_links: rawLinkType[] = [
         allowed_roles: [ROLES_ENUMS.ADMIN],
       },
     ],
+  },
+  {
+    title: "Spaces",
+    icon: PiUsersThreeDuotone,
+    path: "/spaces",
+    category: "view",
+    allowed_roles: [ROLES_ENUMS.ADMIN],
   },
   {
     title: "Articles",
@@ -385,7 +384,10 @@ export type NavLink = RouterCardLink & {
 export const getNavLinks = (user?: Session["user"]): NavLink[] => {
   // With no roles (signed out), only links open to everyone pass.
   const roles = user ? [user.role, ...(user.other_roles ?? [])] : [];
-  const linksByRole = getLinksByRole(roles, quick_links);
+  // Signed-out visitors still see Spaces (it leads to sign-in); signed-in staff don't.
+  const linksByRole = getLinksByRole(roles, quick_links).filter(
+    (link) => link.href !== "/spaces" || !user || canUseSpaces(user)
+  );
 
   if (user) {
     linksByRole.push({

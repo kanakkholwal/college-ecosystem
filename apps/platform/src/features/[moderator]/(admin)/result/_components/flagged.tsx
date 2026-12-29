@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { EmptyNote } from "@/components/application/dashboard/primitives";
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -28,7 +29,6 @@ import {
   refreshStoredResult,
 } from "../actions";
 import { callAction } from "./call-action";
-import { ConfirmDialog } from "./confirm-dialog";
 import { AlertTile, ErrorTable, FRAME, JobProgress, TILE } from "./job-ui";
 import { RecordMenu } from "./record-menu";
 import { useResultTools } from "./tools-context";

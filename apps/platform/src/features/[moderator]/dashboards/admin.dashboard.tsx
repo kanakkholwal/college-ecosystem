@@ -599,15 +599,15 @@ function ContentTotals({ role }: { role: string }) {
           Icon: FileSpreadsheet,
         },
         {
-          label: "Polls",
+          label: "Space polls",
           value: count(stats.polls),
-          href: "/polls",
+          href: "/spaces",
           Icon: Vote,
         },
         {
-          label: "Community posts",
+          label: "Space posts",
           value: count(stats.communityPosts),
-          href: "/community",
+          href: "/spaces",
           Icon: MessagesSquare,
         },
         {

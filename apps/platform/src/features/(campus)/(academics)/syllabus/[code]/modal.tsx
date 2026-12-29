@@ -1,5 +1,11 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Plus } from "lucide-react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import * as z from "zod";
+import { ControlledResponsiveDialog } from "@/components/common/responsive-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -11,7 +17,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { ControlledResponsiveDialog } from "@/components/common/responsive-dialog";
 import {
   Select,
   SelectContent,
@@ -19,18 +24,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus } from "lucide-react";
-import { useRouter } from "~/lib/router";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
 import { toast } from "@/components/ui/toast";
-import * as z from "zod";
 import {
   updateBooksAndRefPublic,
   updatePrevPapersPublic,
 } from "~/actions/common.course";
 import { callAction } from "~/lib/call-action";
+import { useRouter } from "~/lib/router";
 
 const YEAR_COUNT = 10;
 const yearOptions = Array.from({ length: YEAR_COUNT }, (_, i) =>
@@ -140,7 +140,11 @@ export function AddPrevModal({ code, courseId }: ModalProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Exam</FormLabel>
-                  <Select value={field.value} onValueChange={field.onChange}>
+                  <Select
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    items={EXAMS}
+                  >
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select the exam" />

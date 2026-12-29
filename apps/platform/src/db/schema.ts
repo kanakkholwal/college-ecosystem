@@ -1,3 +1,5 @@
+export * from "./schema/app-state";
+export * from "./schema/articles";
 export {
   personalAttendance,
   personalAttendanceRecords,
@@ -26,5 +28,4 @@ export * from "./schema/results";
 // export { global_events } from "./schema/events";
 export { rooms, roomUsageHistory } from "./schema/room";
 export * from "./schema/scraping";
-export * from "./schema/app-state";
-export * from "./schema/articles";
+export * from "./schema/spaces";

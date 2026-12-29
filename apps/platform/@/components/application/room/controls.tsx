@@ -1,13 +1,14 @@
 "use client";
 
+import { Trash2 } from "lucide-react";
+import { useOptimistic, useState, useTransition } from "react";
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Trash2 } from "lucide-react";
-import { useRouter } from "~/lib/router";
-import { useOptimistic, useState, useTransition } from "react";
 import { toast } from "@/components/ui/toast";
 import { deleteRoom, updateRoom } from "~/actions/common.room";
 import { callAction } from "~/lib/call-action";
+import { useRouter } from "~/lib/router";
 
 type Status = "available" | "occupied";
 
@@ -59,10 +60,8 @@ export function RoomControls({
     });
   };
 
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const remove = () => {
-    if (!confirm(`Delete room ${roomNumber}? Its usage history goes too.`)) {
-      return;
-    }
     startTransition(async () => {
       const toastId = toast.loading(`Deleting ${roomNumber}...`);
       const res = await callAction(() => deleteRoom(roomId));
@@ -95,7 +94,7 @@ export function RoomControls({
           type="button"
           variant="ghost"
           size="icon-sm"
-          onClick={remove}
+          onClick={() => setConfirmDelete(true)}
           disabled={isPending}
           aria-label={`Delete room ${roomNumber}`}
           className="text-destructive hover:text-destructive"
@@ -103,6 +102,17 @@ export function RoomControls({
           <Trash2 />
         </Button>
       )}
+      <ConfirmDialog
+        open={confirmDelete}
+        onOpenChange={setConfirmDelete}
+        title={`Delete room ${roomNumber}?`}
+        description="The room disappears from the classroom finder."
+        consequences={["Its usage history is deleted too."]}
+        irreversible
+        confirmLabel="Delete room"
+        tone="destructive"
+        onConfirm={remove}
+      />
     </div>
   );
 }

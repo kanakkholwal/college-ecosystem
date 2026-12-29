@@ -1,6 +1,3 @@
-import { initials } from "@/components/application/community/utils";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ButtonLink } from "@/components/utils/link";
 import {
   BookOpen,
   Building2,
@@ -9,6 +6,9 @@ import {
   Settings,
   ShieldCheck,
 } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ButtonLink } from "@/components/utils/link";
+import { initials } from "~/utils/string";
 import type { Profile } from "../data";
 import { CopyProfileLink } from "./copy-profile-link";
 

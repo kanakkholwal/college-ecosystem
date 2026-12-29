@@ -15,7 +15,7 @@ export async function generateMetadata({
   if (!profile) return { title: "Profile not found", robots: { index: false } };
   return {
     title: `${profile.name} (@${profile.username})`,
-    description: `${profile.name} on the ${orgConfig.shortName} platform: community posts, polls and announcements.`,
+    description: `${profile.name} on the ${orgConfig.shortName} platform: profile and announcements.`,
     alternates: { canonical: `/u/${profile.username}` },
     // Profiles name a real student; keep them out of search results.
     robots: { index: false, follow: false },

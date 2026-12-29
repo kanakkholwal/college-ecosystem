@@ -2,6 +2,7 @@
 
 import { CheckCircle2, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
@@ -11,7 +12,6 @@ import {
   syncBranchChanges,
 } from "../actions";
 import { callAction } from "./call-action";
-import { ConfirmDialog } from "./confirm-dialog";
 import { InlineError, JobProgress, TILE } from "./job-ui";
 import { useResultTools } from "./tools-context";
 

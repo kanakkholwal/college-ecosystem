@@ -1,9 +1,9 @@
+import { Check, GraduationCap, Lock, Mail } from "lucide-react";
+import { LuGithub } from "react-icons/lu";
 import { RoomFloor } from "@/components/illustrations/room-floor";
 import { SignalTower } from "@/components/illustrations/signal-tower";
 import { StackedSlabs } from "@/components/illustrations/stacked-slabs";
 import { cn } from "@/lib/utils";
-import { Check, GraduationCap, Lock, Mail } from "lucide-react";
-import { LuGithub } from "react-icons/lu";
 import { appConfig, orgConfig } from "~/project.config";
 
 function BentoCard({
@@ -129,7 +129,7 @@ export function FeatureBento() {
         </BentoCard>
         <BentoCard
           title="One sign-in"
-          body="Your college account opens the community, polls and your dashboard."
+          body="Your college account opens Spaces, announcements and your dashboard."
         >
           <SignInVisual />
         </BentoCard>

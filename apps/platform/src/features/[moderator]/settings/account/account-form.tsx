@@ -67,10 +67,22 @@ function useUnsavedWarning(dirty: boolean) {
   }, [dirty]);
 }
 
-export function AccountForm({ currentUser }: { currentUser: AccountUser }) {
+export function AccountForm({
+  currentUser,
+  aliasSection,
+}: {
+  currentUser: AccountUser;
+  aliasSection?: React.ReactNode;
+}) {
   return (
     <div className="flex flex-col gap-8">
       <ProfileSection currentUser={currentUser} />
+      {aliasSection && (
+        <>
+          <FieldSeparator />
+          {aliasSection}
+        </>
+      )}
       <FieldSeparator />
       <SecuritySection currentUser={currentUser} />
     </div>

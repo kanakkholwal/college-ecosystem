@@ -18,7 +18,7 @@ const envVariables = z.object({
   // AI document imports; read by @ai-sdk/google itself.
   GOOGLE_GENERATIVE_AI_API_KEY: z.string().optional(),
 
-  // Authorizes POST /api/cron/purge (expired announcements, old polls, stale app_state).
+  // Authorizes POST /api/cron/purge (expired announcements, stale app_state).
   CRON_SECRET: z.string().optional(),
 
   // email: production sends through apps/server (which holds MAIL_*); see src/lib/email/providers.ts

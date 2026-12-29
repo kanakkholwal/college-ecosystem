@@ -1,34 +1,16 @@
-import {
-  ChevronLeft,
-  ChevronRight,
-  Megaphone,
-  MessageSquareText,
-  Vote,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Megaphone } from "lucide-react";
 import { CATEGORY_LABELS } from "@/components/application/announcements/labels";
-import {
-  PostCard,
-  PostCardSkeleton,
-  RelativeTime,
-} from "@/components/application/community/post-card";
-import { toExcerpt } from "@/components/application/community/utils";
-import {
-  PollCard,
-  PollCardSkeleton,
-} from "@/components/application/poll/poll-card";
-import { canManagePoll, toPollView } from "@/components/application/poll/utils";
+import { RelativeTime } from "@/components/common/relative-time";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ButtonLink } from "@/components/utils/link";
 import { cn } from "@/lib/utils";
 import type { Session } from "~/auth";
-import { getCommentCounts } from "~/features/(campus)/(community)/community/data";
 import { useServerData } from "~/lib/query";
 import { Link } from "~/lib/router";
+import { excerpt as toExcerpt } from "~/lib/spaces/render";
 import {
   getActivityCounts,
   getUserAnnouncements,
-  getUserPolls,
-  getUserPosts,
   PAGE_SIZE,
   PROFILE_TABS,
   type Profile,
@@ -39,17 +21,13 @@ type Counts = Record<ProfileTab, number | null>;
 
 const tabHref = (username: string, tab: ProfileTab, page = 1) => {
   const params = new URLSearchParams();
-  if (tab !== "posts") params.set("tab", tab);
+  if (tab !== "announcements") params.set("tab", tab);
   if (page > 1) params.set("page", String(page));
   const query = params.toString();
   return `/u/${username}${query ? `?${query}` : ""}`;
 };
 
-const TAB_ICONS = {
-  posts: MessageSquareText,
-  polls: Vote,
-  announcements: Megaphone,
-} as const;
+const TAB_ICONS = { announcements: Megaphone } as const;
 
 export function ProfileTabs({
   username,
@@ -106,35 +84,16 @@ export function ActivityList({
   profile,
   tab,
   page,
-  viewer,
 }: {
   profile: Profile;
   tab: ProfileTab;
   page: number;
-  viewer: Session["user"] | undefined;
+  viewer?: Session["user"];
 }) {
-  const first = profile.name.split(" ")[0];
   const data = useServerData(
     ["u/activity", profile.id, tab, page],
     async () => {
       const counts = getActivityCounts(profile).then((c) => c[tab]);
-      if (tab === "posts") {
-        const [posts, total] = await Promise.all([
-          getUserPosts(profile.id, page),
-          counts,
-        ]);
-        const commentCounts = posts.length
-          ? await getCommentCounts(posts.map((p) => p._id))
-          : {};
-        return { tab, posts, total, commentCounts } as const;
-      }
-      if (tab === "polls") {
-        const [polls, total] = await Promise.all([
-          getUserPolls(profile.username, page),
-          counts,
-        ]);
-        return { tab, polls, total } as const;
-      }
       const [announcements, total] = await Promise.all([
         getUserAnnouncements(profile.id, page),
         counts,
@@ -142,68 +101,6 @@ export function ActivityList({
       return { tab, announcements, total } as const;
     }
   );
-
-  if (data.tab === "posts") {
-    const { posts, total, commentCounts } = data;
-    if (posts.length === 0) {
-      return (
-        <EmptyState
-          icon={MessageSquareText}
-          title={page > 1 ? "No more posts" : "No posts yet"}
-          description={`Community posts by ${first} show up here.`}
-          action={{ href: "/community", label: "Browse community" }}
-        />
-      );
-    }
-    return (
-      <>
-        <ul className="flex flex-col gap-3">
-          {posts.map((post) => (
-            <li key={post._id}>
-              <PostCard
-                post={post}
-                viewer={viewer}
-                commentCount={commentCounts[post._id]}
-              />
-            </li>
-          ))}
-        </ul>
-        <Pager profile={profile} tab={tab} page={page} total={total} />
-      </>
-    );
-  }
-
-  if (data.tab === "polls") {
-    const { polls, total } = data;
-    if (polls.length === 0) {
-      return (
-        <EmptyState
-          icon={Vote}
-          title={page > 1 ? "No more polls" : "No polls yet"}
-          description="Closed polls are removed a week after they end."
-          action={{ href: "/polls", label: "See open polls" }}
-        />
-      );
-    }
-    const now = Date.now();
-    return (
-      <>
-        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {polls.map((poll) => (
-            <li key={String(poll._id)}>
-              <PollCard
-                poll={toPollView(poll, viewer?.id)}
-                now={now}
-                signedIn={!!viewer}
-                canManage={canManagePoll(viewer, poll.createdBy)}
-              />
-            </li>
-          ))}
-        </ul>
-        <Pager profile={profile} tab={tab} page={page} total={total} />
-      </>
-    );
-  }
 
   const { announcements, total } = data;
   if (announcements.length === 0) {
@@ -235,9 +132,9 @@ export function ActivityList({
                 <h3 className="text-pretty text-body-lg font-medium text-foreground">
                   {a.title}
                 </h3>
-                {excerpt.text && (
+                {excerpt && (
                   <p className="line-clamp-3 text-pretty text-body wrap-break-word text-muted-foreground">
-                    {excerpt.text}
+                    {excerpt}
                   </p>
                 )}
               </article>
@@ -308,7 +205,7 @@ function EmptyState({
   description,
   action,
 }: {
-  icon: typeof Vote;
+  icon: typeof Megaphone;
   title: string;
   description: string;
   action: { href: string; label: string };
@@ -334,36 +231,18 @@ function EmptyState({
   );
 }
 
-export function ActivitySkeleton({ tab }: { tab: ProfileTab }) {
-  if (tab === "polls") {
-    return (
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {Array.from({ length: 4 }, (_, i) => (
-          <PollCardSkeleton key={`poll-skeleton-${i.toString()}`} />
-        ))}
-      </div>
-    );
-  }
-  if (tab === "announcements") {
-    return (
-      <div className="flex flex-col gap-3">
-        {Array.from({ length: 3 }, (_, i) => (
-          <div
-            key={`announcement-skeleton-${i.toString()}`}
-            className="flex flex-col gap-2 rounded-2xl bg-card p-4 sm:p-5"
-          >
-            <Skeleton className="h-6 w-32 rounded-full" />
-            <Skeleton className="h-6 w-3/4" />
-            <Skeleton className="h-4 w-full" />
-          </div>
-        ))}
-      </div>
-    );
-  }
+export function ActivitySkeleton(_: { tab?: ProfileTab }) {
   return (
     <div className="flex flex-col gap-3">
       {Array.from({ length: 3 }, (_, i) => (
-        <PostCardSkeleton key={`post-skeleton-${i.toString()}`} />
+        <div
+          key={`announcement-skeleton-${i.toString()}`}
+          className="flex flex-col gap-2 rounded-2xl bg-card p-4 sm:p-5"
+        >
+          <Skeleton className="h-6 w-32 rounded-full" />
+          <Skeleton className="h-6 w-3/4" />
+          <Skeleton className="h-4 w-full" />
+        </div>
       ))}
     </div>
   );

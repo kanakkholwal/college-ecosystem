@@ -15,6 +15,20 @@
       "when": 1798539528481,
       "tag": "0001_admin_bans_and_articles",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798547361118,
+      "tag": "0002_spaces",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798548834011,
+      "tag": "0003_space_comment_edits",
+      "breakpoints": true
     }
   ]
 }

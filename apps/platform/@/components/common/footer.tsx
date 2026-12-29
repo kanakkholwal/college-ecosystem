@@ -20,9 +20,8 @@ const columns = [
   {
     title: "Community",
     links: [
-      { title: "Community", href: "/community" },
+      { title: "Spaces", href: "/spaces" },
       { title: "Announcements", href: "/announcements" },
-      { title: "Polls", href: "/polls" },
     ],
   },
   {

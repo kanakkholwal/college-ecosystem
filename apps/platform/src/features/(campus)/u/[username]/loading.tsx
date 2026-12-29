@@ -1,5 +1,5 @@
-import { PostCardSkeleton } from "@/components/application/community/post-card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ActivitySkeleton } from "./components/activity";
 
 export default function Loading() {
   return (
@@ -22,11 +22,7 @@ export default function Loading() {
         <Skeleton className="h-6 w-20" />
         <Skeleton className="h-10 w-48 rounded-lg" />
       </div>
-      <div className="flex flex-col gap-3">
-        {Array.from({ length: 3 }, (_, i) => (
-          <PostCardSkeleton key={`post-skeleton-${i.toString()}`} />
-        ))}
-      </div>
+      <ActivitySkeleton />
     </div>
   );
 }

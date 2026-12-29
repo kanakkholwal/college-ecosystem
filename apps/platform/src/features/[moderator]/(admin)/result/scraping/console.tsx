@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EmptyNote } from "@/components/application/dashboard/primitives";
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { ControlledResponsiveDialog } from "@/components/common/responsive-dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,7 +28,6 @@ import {
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { callAction } from "../_components/call-action";
-import { ConfirmDialog } from "../_components/confirm-dialog";
 import {
   AlertTile,
   CountTile,

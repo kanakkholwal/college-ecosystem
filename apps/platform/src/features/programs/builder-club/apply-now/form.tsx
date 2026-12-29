@@ -4,8 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Link as LinkIcon, Loader2, Minus, Plus } from "lucide-react";
 import * as React from "react";
 import { useFieldArray, useForm } from "react-hook-form";
-import { toast } from "@/components/ui/toast";
-
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -25,6 +23,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/components/ui/toast";
 
 import { saveApplication } from "./actions";
 import { type ApplicationFormData, applicationSchema } from "./validation";
@@ -120,7 +119,11 @@ export function ApplicationForm() {
                   <FormLabel className="uppercase text-xs text-muted-foreground">
                     Academic Year
                   </FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value}
+                    items={YEAR_OPTIONS}
+                  >
                     <FormControl>
                       <SelectTrigger className="bg-muted/30 h-11">
                         <SelectValue placeholder="Select year" />
