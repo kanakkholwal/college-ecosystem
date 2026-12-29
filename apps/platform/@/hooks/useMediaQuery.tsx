@@ -13,7 +13,9 @@ export function useMediaQuery(
   query: string,
   {
     defaultValue = false,
-    initializeWithValue = true,
+    // Off by default: the server can't know the viewport, so the first client render must match it
+    // (defaultValue) or hydration fails. The layout effect below swaps in the real value before paint.
+    initializeWithValue = false,
   }: UseMediaQueryOptions = {}
 ): boolean {
   const getMatches = (query: string): boolean => {

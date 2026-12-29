@@ -1,8 +1,10 @@
 "use client";
 
+import type React from "react";
+import { useEffect, useId, useRef } from "react";
+import { HouseAd } from "@/components/common/house-ad";
 import { cn } from "@/lib/utils";
 import { usePathname } from "~/lib/router";
-import React, { useEffect, useId, useRef } from "react";
 import { appConfig } from "~/project.config";
 import { getClientEnv } from "~/utils/env";
 import "./adsense.css";
@@ -34,9 +36,27 @@ declare global {
 interface AdUnitProps {
   adSlot: keyof typeof adsTypes;
   className?: string;
+  /** Before approval, show the house card here. Off for the second slot on a page. */
+  house?: boolean;
 }
 
-const AdUnit: React.FC<AdUnitProps> = ({ adSlot, className }) => {
+const AdUnit: React.FC<AdUnitProps> = ({ adSlot, className, house = true }) => {
+  if (!appConfig.adsenseApproved) {
+    // One quiet card per page at most: horizontal slots only, never multiplex blocks.
+    return house && adSlot === "display-horizontal" ? (
+      <HouseAd className={className} />
+    ) : null;
+  }
+  return <AdSenseSlot adSlot={adSlot} className={className} />;
+};
+
+function AdSenseSlot({
+  adSlot,
+  className,
+}: {
+  adSlot: keyof typeof adsTypes;
+  className?: string;
+}) {
   const adsProps = adsTypes[adSlot];
   const id = useId();
   const pathname = usePathname();
@@ -72,6 +92,6 @@ const AdUnit: React.FC<AdUnitProps> = ({ adSlot, className }) => {
       />
     </div>
   );
-};
+}
 
 export default AdUnit;

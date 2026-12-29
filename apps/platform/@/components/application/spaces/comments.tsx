@@ -195,6 +195,8 @@ export function CommentThread({
         // the block has no props to drop them.
         className={cn(
           "[&_[data-resolve]]:hidden [&_button[aria-label=React]]:hidden",
+          // The composer stays reachable at the bottom of the screen while reading a long thread.
+          "[&_[data-ct-composer]]:sticky [&_[data-ct-composer]]:bottom-0 [&_[data-ct-composer]]:z-10 [&_[data-ct-composer]]:bg-background [&_[data-ct-composer]]:pb-[max(0.75rem,env(safe-area-inset-bottom))]",
           viewer.banned && "[&_[data-ct-composer]]:hidden"
         )}
       />

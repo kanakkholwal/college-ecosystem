@@ -42,6 +42,8 @@ apps/**/yarn.lock
 
 # PWA files
 **/public/sw.js
+# The platform's worker is hand-written (offline page, notification clicks), not generated.
+!apps/platform/public/sw.js
 **/public/workbox-*.js
 **/public/worker-*.js
 **/public/sw.js.map

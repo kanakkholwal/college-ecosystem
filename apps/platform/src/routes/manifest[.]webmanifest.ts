@@ -7,24 +7,30 @@ function manifest() {
     name: appConfig.name,
     short_name: orgConfig.shortName,
     description: appConfig.description,
-    icons: [
-      {
-        src: "./favicon/web-app-manifest-192x192.png",
-        sizes: "192x192",
+    // "any" for install prompts and splash screens, "maskable" for adaptive launcher icons.
+    icons: [192, 512].flatMap((size) =>
+      (["any", "maskable"] as const).map((purpose) => ({
+        src: `/favicon/web-app-manifest-${size}x${size}.png`,
+        sizes: `${size}x${size}`,
         type: "image/png",
-        purpose: "maskable",
-      },
-      {
-        src: "./favicon/web-app-manifest-512x512.png",
-        sizes: "512x512",
-        type: "image/png",
-        purpose: "maskable",
-      },
-    ],
+        purpose,
+      }))
+    ),
+    shortcuts: [
+      { name: "Results", url: "/results" },
+      { name: "Notice board", url: "/notice-board" },
+      { name: "Spaces", url: "/spaces" },
+      { name: "Free classrooms", url: "/classroom-availability" },
+    ].map((s) => ({
+      ...s,
+      icons: [
+        { src: "/favicon/web-app-manifest-192x192.png", sizes: "192x192" },
+      ],
+    })),
     theme_color: "#0d9488",
     background_color: "#0d9488",
     start_url: "/",
-    scope: ".",
+    scope: "/",
     display: "standalone",
     orientation: "portrait-primary",
   };

@@ -1,16 +1,20 @@
 import { sql } from "drizzle-orm";
-import type { RawAnnouncementType } from "~/constants/common.announcement";
+import type { RELATED_FOR_TYPES } from "~/constants/common.announcement";
 import type { rawEventsSchemaType } from "~/constants/common.events";
 import {
-  type AnnouncementRow,
   announcements,
   type EventRow,
   type TimetableRow,
   type TimetableSchedule,
 } from "~/db/schema";
 
-export type AnnouncementTypeWithId = RawAnnouncementType & {
+/** Announcement shape the profile page lists; the Notice board has its own in actions/notice-board. */
+export type AnnouncementTypeWithId = {
   _id: string;
+  title: string;
+  content: string;
+  relatedFor: (typeof RELATED_FOR_TYPES)[number];
+  expiresAt: Date;
   createdAt: Date;
   updatedAt: Date;
   createdBy: { id: string; name: string; username: string };
@@ -37,25 +41,6 @@ export interface TimeTableWithID {
 
 /** Expired announcements read as deleted, as under the old TTL index; the cron purge removes them. */
 export const liveAnnouncement = sql`${announcements.expiresAt} > now()`;
-
-export function toAnnouncement(row: AnnouncementRow): AnnouncementTypeWithId {
-  return {
-    _id: row.id,
-    title: row.title,
-    content: row.content,
-    // Never stored: the Mongo schema dropped it too.
-    content_json: null,
-    relatedFor: row.relatedFor as AnnouncementTypeWithId["relatedFor"],
-    expiresAt: row.expiresAt,
-    createdBy: {
-      id: row.createdById,
-      name: row.createdByName,
-      username: row.createdByUsername,
-    },
-    createdAt: row.createdAt,
-    updatedAt: row.updatedAt,
-  };
-}
 
 export function toEvent(row: EventRow): EventJSONType {
   return {

@@ -1,37 +1,40 @@
 // biome-ignore assist/source/organizeImports: too much sort
-import { betterAuth, type BetterAuthOptions, type User } from "better-auth";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
+// Server only: if a client chunk reaches this file, dev mocks it instead of running better-auth
+// in the browser, where its zod 4 schemas resolve to the app's zod 3 (".loose is not a function").
+import "@tanstack/react-start/server-only";
 import { defineRequestState, hasRequestState } from "@better-auth/core/context";
+import { type BetterAuthOptions, betterAuth, type User } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
-import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { admin, haveIBeenPwned, username } from "better-auth/plugins";
-import { getHostelStudent } from "~/lib/hostel-student";
+import { tanstackStartCookies } from "better-auth/tanstack-start";
+import { eq, sql } from "drizzle-orm";
 import { APP_AUTH_ERROR_CODES } from "~/auth/errors";
 import { emailSchema, ROLES_ENUMS } from "~/constants";
-import { toHostelId } from "~/constants/hostel_n_outpass";
 import {
   getDepartmentByRollNo,
   isValidRollNumber,
 } from "~/constants/core.departments";
-import { eq, sql } from "drizzle-orm";
+import { toHostelId } from "~/constants/hostel_n_outpass";
 import { db } from "~/db/connect";
 import {
   accounts,
-  rateLimits,
   faculties,
+  rateLimits,
   results,
   sessions,
   users,
   verifications,
 } from "~/db/schema";
-import { appConfig, AUTH_COOKIE_PREFIX, orgConfig } from "~/project.config";
-import { getBaseURL } from "~/utils/env";
 import {
   type EmailTemplateId,
   type EmailTemplateProps,
   sendEmail,
 } from "~/lib/email";
 import { resolveEmailProvider } from "~/lib/email/providers";
+import { getHostelStudent } from "~/lib/hostel-student";
+import { AUTH_COOKIE_PREFIX, appConfig, orgConfig } from "~/project.config";
+import { getBaseURL } from "~/utils/env";
 
 const VERIFY_EMAIL_PATH_PREFIX = "/auth/verify-mail";
 const RESET_PASSWORD_PATH_PREFIX = "/auth/reset-password";

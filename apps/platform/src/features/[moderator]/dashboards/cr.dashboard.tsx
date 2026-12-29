@@ -68,7 +68,7 @@ export default function CRDashboard({ role }: { role: string }) {
             Icon={DoorOpen}
           />
           <RouterCard
-            href="/announcements/create"
+            href="/notice-board/new"
             title="Post an announcement"
             description="Share a notice with your batch."
             Icon={Megaphone}

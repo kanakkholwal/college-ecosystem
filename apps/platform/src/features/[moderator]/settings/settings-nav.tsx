@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, Palette, UserRound } from "lucide-react";
+import { Bell, ChevronLeft, Palette, UserRound } from "lucide-react";
 import { ButtonLink } from "@/components/utils/link";
 import { usePathname } from "~/lib/router";
 import { SidebarNav } from "./sidenav";
@@ -11,6 +11,12 @@ const NAV_ITEMS = [
     href: "account",
     description: "Gender, linked emails and password",
     icon: UserRound,
+  },
+  {
+    title: "Notifications",
+    href: "notifications",
+    description: "New notices and Spaces replies on this device",
+    icon: Bell,
   },
   {
     title: "Appearance",

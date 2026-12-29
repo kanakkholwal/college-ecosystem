@@ -194,9 +194,9 @@ const extras = [
     icon: <CalendarDays className="size-5" aria-hidden="true" />,
   },
   {
-    title: "Announcements",
-    body: "Campus news and updates in one feed.",
-    href: "/announcements",
+    title: "Notice board",
+    body: "Notices for your department, year and hostel, from faculty, wardens and CRs.",
+    href: "/notice-board",
     icon: <Megaphone className="size-5" aria-hidden="true" />,
   },
   {

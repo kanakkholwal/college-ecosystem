@@ -1,10 +1,12 @@
 import { type InferSelectModel, sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   index,
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -24,6 +26,8 @@ const updatedAt = () =>
 
 // --- Announcements and events ---
 
+export const NOTICE_URGENCIES = ["normal", "important", "urgent"] as const;
+
 export const announcements = pgTable(
   "announcements",
   {
@@ -38,10 +42,52 @@ export const announcements = pgTable(
     createdById: text("created_by_id").notNull(),
     createdByName: text("created_by_name").notNull(),
     createdByUsername: text("created_by_username").notNull(),
+    // Notice board (the UI name for announcements): who it is from, how loud, and who sees it.
+    createdByRole: text("created_by_role"),
+    urgency: text("urgency", { enum: NOTICE_URGENCIES })
+      .notNull()
+      .default("normal"),
+    pinned: boolean("pinned").notNull().default(false),
+    // Empty array = everyone; otherwise a reader must match every non-empty list.
+    audienceDepartments: text("audience_departments")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    audienceYears: integer("audience_years")
+      .array()
+      .notNull()
+      .default(sql`'{}'::integer[]`),
+    audienceHostels: text("audience_hostels")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    audienceRoles: text("audience_roles")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [index("announcements_expires_at_idx").on(t.expiresAt)]
+  (t) => [
+    index("announcements_expires_at_idx").on(t.expiresAt),
+    check(
+      "announcements_urgency",
+      sql`${t.urgency} in ('normal', 'important', 'urgent')`
+    ),
+  ]
+);
+
+/** Who has opened which notice, for unread markers. */
+export const announcementReads = pgTable(
+  "announcement_reads",
+  {
+    announcementId: text("announcement_id")
+      .notNull()
+      .references(() => announcements.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull(),
+    readAt: ts("read_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.announcementId, t.userId] })]
 );
 
 export const events = pgTable(

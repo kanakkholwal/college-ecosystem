@@ -158,7 +158,7 @@ export function ClosingCta({
       className="h-[46rem] px-0 md:h-[54rem] [&_[data-slot=orbit-hero-content]]:pt-14 md:[&_[data-slot=orbit-hero-content]]:pt-24"
     >
       <OrbitHeroContent>
-        <OrbitHeroTitle>
+        <OrbitHeroTitle as="h2">
           By students. For students.
           <OrbitHeroSubheading>Free forever</OrbitHeroSubheading>
         </OrbitHeroTitle>

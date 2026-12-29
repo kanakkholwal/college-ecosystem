@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>You're offline · College Platform</title>
+    <meta name="robots" content="noindex" />
+    <style>
+      :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+      body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: Canvas; color: CanvasText; }
+      main { max-width: 26rem; text-align: center; display: grid; gap: 12px; justify-items: center; }
+      img { width: 48px; height: 48px; }
+      h1 { font-size: 1.5rem; margin: 8px 0 0; text-wrap: balance; }
+      p { margin: 0; opacity: 0.7; line-height: 1.5; text-wrap: pretty; }
+      button { margin-top: 12px; height: 40px; padding: 0 20px; border-radius: 999px; border: 0; background: #0d9488; color: #fff; font: inherit; font-weight: 500; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/logo-square.svg" alt="" />
+      <h1>You're offline</h1>
+      <p>Results, notices and Spaces need a connection. This page will work again as soon as you're back online.</p>
+      <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+    <script>addEventListener("online", () => location.reload());</script>
+  </body>
+</html>

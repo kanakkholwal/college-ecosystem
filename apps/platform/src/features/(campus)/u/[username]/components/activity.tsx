@@ -1,5 +1,12 @@
-import { ChevronLeft, ChevronRight, Megaphone } from "lucide-react";
-import { CATEGORY_LABELS } from "@/components/application/announcements/labels";
+import {
+  BarChart3,
+  ChevronLeft,
+  ChevronRight,
+  Megaphone,
+  MessagesSquare,
+  Newspaper,
+} from "lucide-react";
+import { CATEGORY_LABELS } from "@/components/application/notices/labels";
 import { RelativeTime } from "@/components/common/relative-time";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ButtonLink } from "@/components/utils/link";
@@ -11,6 +18,8 @@ import { excerpt as toExcerpt } from "~/lib/spaces/render";
 import {
   getActivityCounts,
   getUserAnnouncements,
+  getUserArticles,
+  getUserSpacePosts,
   PAGE_SIZE,
   PROFILE_TABS,
   type Profile,
@@ -27,7 +36,11 @@ const tabHref = (username: string, tab: ProfileTab, page = 1) => {
   return `/u/${username}${query ? `?${query}` : ""}`;
 };
 
-const TAB_ICONS = { announcements: Megaphone } as const;
+const TAB_ICONS = {
+  announcements: Megaphone,
+  articles: Newspaper,
+  spaces: MessagesSquare,
+} as const;
 
 export function ProfileTabs({
   username,
@@ -38,12 +51,12 @@ export function ProfileTabs({
   active: ProfileTab;
   counts?: Counts;
 }) {
-  // Most people never post an announcement; hide the tab unless there is one.
+  // Most people never post a notice or share Spaces posts; hide those tabs while they're empty.
   const tabs = PROFILE_TABS.filter(
     (t) =>
-      t.value !== "announcements" ||
-      active === "announcements" ||
-      (counts?.announcements ?? 0) > 0
+      t.value === "articles" ||
+      active === t.value ||
+      (counts?.[t.value] ?? 0) > 0
   );
   return (
     <nav
@@ -94,6 +107,20 @@ export function ActivityList({
     ["u/activity", profile.id, tab, page],
     async () => {
       const counts = getActivityCounts(profile).then((c) => c[tab]);
+      if (tab === "spaces") {
+        const [posts, total] = await Promise.all([
+          getUserSpacePosts(profile.id, page),
+          counts,
+        ]);
+        return { tab, posts, total } as const;
+      }
+      if (tab === "articles") {
+        const [articles, total] = await Promise.all([
+          getUserArticles(profile.id, page),
+          counts,
+        ]);
+        return { tab, articles, total } as const;
+      }
       const [announcements, total] = await Promise.all([
         getUserAnnouncements(profile.id, page),
         counts,
@@ -102,6 +129,112 @@ export function ActivityList({
     }
   );
 
+  if (data.tab === "spaces") {
+    const { posts, total } = data;
+    if (posts === null) {
+      return (
+        <EmptyState
+          icon={MessagesSquare}
+          title="Spaces are for students"
+          description="Sign in with your college account to see these posts."
+          action={{ href: "/auth/sign-in", label: "Sign in" }}
+        />
+      );
+    }
+    if (posts.length === 0) {
+      return (
+        <EmptyState
+          icon={MessagesSquare}
+          title={page > 1 ? "No more posts" : "No shared posts"}
+          description="Only posts made under an alias show here, and only if the author chose to share them."
+          action={{ href: "/spaces", label: "Browse Spaces" }}
+        />
+      );
+    }
+    return (
+      <>
+        <ul className="flex flex-col gap-3">
+          {posts.map((p) => (
+            <li key={p.id}>
+              <article className="relative flex flex-col gap-2 rounded-2xl bg-card p-4 transition-colors hover:bg-muted/70 sm:p-5">
+                <p className="flex flex-wrap items-center gap-x-2 text-caption text-muted-foreground">
+                  <span className="font-medium text-foreground">
+                    {p.space.name}
+                  </span>
+                  {p.alias && <span>as @{p.alias}</span>}
+                  <span aria-hidden="true">·</span>
+                  <RelativeTime date={p.createdAt} />
+                </p>
+                <h3 className="flex items-center gap-2 text-pretty text-body-lg font-medium text-foreground">
+                  {p.kind === "poll" && (
+                    <BarChart3
+                      className="size-4 shrink-0 text-muted-foreground"
+                      aria-label="Poll"
+                    />
+                  )}
+                  <Link
+                    href={`/spaces/${p.space.slug}/${p.id}`}
+                    className="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                  >
+                    {p.title}
+                  </Link>
+                </h3>
+                <p className="text-caption tabular-nums text-muted-foreground">
+                  {p.score} {Math.abs(p.score) === 1 ? "vote" : "votes"} ·{" "}
+                  {p.comments} {p.comments === 1 ? "comment" : "comments"}
+                </p>
+              </article>
+            </li>
+          ))}
+        </ul>
+        <Pager profile={profile} tab={tab} page={page} total={total} />
+      </>
+    );
+  }
+
+  if (data.tab === "articles") {
+    const { articles, total } = data;
+    if (articles.length === 0) {
+      return (
+        <EmptyState
+          icon={Newspaper}
+          title={page > 1 ? "No more articles" : "No articles yet"}
+          description="Published articles by this person show up here."
+          action={{ href: "/articles", label: "All articles" }}
+        />
+      );
+    }
+    return (
+      <>
+        <ul className="flex flex-col gap-3">
+          {articles.map((a) => (
+            <li key={a.slug}>
+              <article className="relative flex flex-col gap-2 rounded-2xl bg-card p-4 transition-colors hover:bg-muted/70 sm:p-5">
+                {a.publishedAt && (
+                  <p className="text-caption text-muted-foreground">
+                    <RelativeTime date={a.publishedAt} />
+                  </p>
+                )}
+                <h3 className="text-pretty text-body-lg font-medium text-foreground">
+                  <Link
+                    href={`/articles/${a.slug}`}
+                    className="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                  >
+                    {a.title}
+                  </Link>
+                </h3>
+                <p className="line-clamp-2 text-pretty text-body text-muted-foreground">
+                  {a.description}
+                </p>
+              </article>
+            </li>
+          ))}
+        </ul>
+        <Pager profile={profile} tab={tab} page={page} total={total} />
+      </>
+    );
+  }
+
   const { announcements, total } = data;
   if (announcements.length === 0) {
     return (
@@ -109,7 +242,7 @@ export function ActivityList({
         icon={Megaphone}
         title={page > 1 ? "No more announcements" : "No live announcements"}
         description="Announcements come down on the date their author set."
-        action={{ href: "/announcements", label: "All announcements" }}
+        action={{ href: "/notice-board", label: "Notice board" }}
       />
     );
   }

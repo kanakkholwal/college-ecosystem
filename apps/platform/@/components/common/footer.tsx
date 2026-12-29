@@ -21,7 +21,7 @@ const columns = [
     title: "Community",
     links: [
       { title: "Spaces", href: "/spaces" },
-      { title: "Announcements", href: "/announcements" },
+      { title: "Notice board", href: "/notice-board" },
     ],
   },
   {

@@ -36,6 +36,10 @@ import {
 } from "../auth-form-ui";
 import { AuthHeader } from "../auth-header";
 
+// New accounts verify, then see /welcome once; it forwards anyone who doesn't need it.
+const welcomeThen = (next: string) =>
+  `/welcome?next=${encodeURIComponent(next)}`;
+
 const SignUpSchema = z.object({
   name: z.string().trim().min(2, "Enter your full name"),
   email: z
@@ -77,7 +81,7 @@ export default function SignUpForm() {
         email: data.email,
         password: data.password,
         name: data.name,
-        callbackURL: next,
+        callbackURL: welcomeThen(next),
         // The username plugin requires it; user.create.before derives the same value from the email.
         username: data.email.split("@")[0],
       });
@@ -243,7 +247,7 @@ function SignUpSent({
     try {
       const res = await authClient.sendVerificationEmail({
         email,
-        callbackURL: next,
+        callbackURL: welcomeThen(next),
       });
       if (res.error) {
         setTone("destructive");

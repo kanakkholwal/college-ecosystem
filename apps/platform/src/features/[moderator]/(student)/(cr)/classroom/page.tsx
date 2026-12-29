@@ -1,9 +1,10 @@
+import { notFound } from "@tanstack/react-router";
+import { CalendarDays, DoorOpen, Megaphone, Presentation } from "lucide-react";
 import { EmptyNote } from "@/components/application/dashboard/primitives";
 import { HeaderBar } from "@/components/common/header-bar";
 import { RouterCard } from "@/components/common/router-card";
-import { CalendarDays, DoorOpen, Megaphone, Presentation } from "lucide-react";
-import { notFound } from "@tanstack/react-router";
 import { ROLES_ENUMS } from "~/constants";
+
 type Props = { params: { moderator: string } };
 
 // The dashboard layout already checks the viewer holds this role; only the CR dashboard owns this page.
@@ -44,7 +45,7 @@ export default function ClassroomPage({ params }: Props) {
             Icon={CalendarDays}
           />
           <RouterCard
-            href="/announcements/create"
+            href="/notice-board/new"
             title="Post an announcement"
             description="Share a notice with your batch."
             Icon={Megaphone}

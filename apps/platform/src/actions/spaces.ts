@@ -28,6 +28,7 @@ import {
   runAction,
   UserFacingError,
 } from "~/lib/action-result";
+import { type AlertItem, clampSince } from "~/lib/alerts/types";
 import { consumeRateLimit } from "~/lib/rate-limit";
 import { canUseSpaces, hasAlias } from "~/lib/spaces/access";
 import { threadHandle } from "~/lib/spaces/handle";
@@ -900,7 +901,94 @@ export const deleteSpaceCommentFn = createServerFn({ method: "POST" })
       })
   );
 
+// --- Alerts ---
+
+/** Replies to the viewer's posts and comments since `since`, for desktop notifications. */
+export const getSpacesAlertsFn = createServerFn({ method: "GET" })
+  .validator((since: string) => since)
+  .handler(async ({ data: since }): Promise<AlertItem[]> => {
+    const session = await getCurrentSession();
+    if (!session || !canUseSpaces(session.user)) return [];
+    const me = session.user.id;
+    const rows = await db
+      .select({
+        id: spaceComments.id,
+        body: spaceComments.body,
+        identity: spaceComments.identity,
+        alias: spaceComments.aliasName,
+        handle: spaceComments.handle,
+        parentId: spaceComments.parentId,
+        createdAt: spaceComments.createdAt,
+        postId: spacePosts.id,
+        postTitle: spacePosts.title,
+        postAuthor: spacePosts.authorId,
+        slug: spaces.slug,
+      })
+      .from(spaceComments)
+      .innerJoin(spacePosts, eq(spacePosts.id, spaceComments.postId))
+      .innerJoin(spaces, eq(spaces.id, spacePosts.spaceId))
+      .where(
+        and(
+          gt(spaceComments.createdAt, clampSince(since)),
+          eq(spaceComments.hidden, false),
+          sql`${spaceComments.authorId} <> ${me}`,
+          or(
+            eq(spacePosts.authorId, me),
+            sql`${spaceComments.parentId} in (select id from ${spaceComments} where author_id = ${me})`
+          )
+        )
+      )
+      .orderBy(desc(spaceComments.createdAt))
+      .limit(10);
+    return rows.map((r) => {
+      const who =
+        r.identity === "alias" && r.alias
+          ? `@${r.alias}`
+          : (r.handle ?? "Someone");
+      const onMyComment = r.parentId !== null && r.postAuthor !== me;
+      return {
+        id: `space-comment-${r.id}`,
+        title: `${who} replied to your ${onMyComment ? "comment" : "post"}`,
+        body: `${r.postTitle}: ${excerpt(r.body, 120)}`,
+        url: `/spaces/${r.slug}/${r.postId}`,
+        at: r.createdAt.toISOString(),
+      };
+    });
+  });
+
 // --- Alias ---
+
+export const getSpacesProfileVisibilityFn = createServerFn({
+  method: "GET",
+}).handler(async (): Promise<boolean> => {
+  const session = await getCurrentSession();
+  if (!session) return false;
+  const [row] = await db
+    .select({ show: users.showSpacesOnProfile })
+    .from(users)
+    .where(eq(users.id, session.user.id))
+    .limit(1);
+  return row?.show ?? false;
+});
+
+export const setSpacesProfileVisibilityFn = createServerFn({ method: "POST" })
+  .validator((show: boolean) => show)
+  .handler(
+    async ({ data: show }): Promise<ActionResult<boolean>> =>
+      runAction("Couldn't save that", async () => {
+        const session = await getCurrentSession();
+        if (!session) throw new UserFacingError("Sign in first");
+        if (!canUseSpaces(session.user)) {
+          throw new UserFacingError("Spaces are open to students only");
+        }
+        await throttle("alias", session.user.id);
+        await db
+          .update(users)
+          .set({ showSpacesOnProfile: show })
+          .where(eq(users.id, session.user.id));
+        return show;
+      })
+  );
 
 export const setSpacesAliasFn = createServerFn({ method: "POST" })
   .validator((alias: string) => alias)

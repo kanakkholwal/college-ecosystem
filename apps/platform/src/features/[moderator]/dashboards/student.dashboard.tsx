@@ -592,9 +592,9 @@ function ActivityRow() {
     },
     { label: "Polls", value: activity.pollsCount, href: "/spaces" },
     {
-      label: "Announcements",
+      label: "Notices",
       value: activity.announcementsCount,
-      href: "/announcements",
+      href: "/notice-board",
     },
   ];
 

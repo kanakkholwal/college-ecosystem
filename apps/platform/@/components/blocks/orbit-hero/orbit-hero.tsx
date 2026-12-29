@@ -388,9 +388,14 @@ export function OrbitHeroBadge({ className, ...props }: ComponentProps<typeof Ba
 }
 
 /** The h1; put OrbitHeroSubheading inside for a second, muted line. */
-export function OrbitHeroTitle({ className, ...props }: ComponentProps<"h1">) {
+/** `as="h2"` when the hero isn't the page's main heading, e.g. a closing CTA. */
+export function OrbitHeroTitle({
+	className,
+	as: Heading = "h1",
+	...props
+}: ComponentProps<"h1"> & { as?: "h1" | "h2" }) {
 	return (
-		<h1
+		<Heading
 			data-slot="orbit-hero-title"
 			className={cn(useOrbitHero().title(), className)}
 			{...props}

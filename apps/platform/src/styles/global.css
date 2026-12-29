@@ -5,9 +5,6 @@
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
-@import "@fuma-comment/react/preset.css";
-@source "../../node_modules/@fuma-comment/react/dist/**/*.js";
-
 @custom-variant dark (
   &:where([data-theme="dark"], .dark, .dark *, [data-theme="dark"] *)
 );
@@ -703,14 +700,6 @@
     padding-left: 1rem;
     padding-right: 1rem;
   }
-}
-
-.nexo-mdx-editor .editor-container {
-  @apply p-0;
-}
-
-.nexo-mdx-editor .toolbar .button {
-  @apply border border-transparent bg-muted text-muted-foreground shadow-none hover:text-foreground hover:bg-background focus-within:border-ring;
 }
 
 .pattern_feed {

@@ -6,6 +6,7 @@ import {
   rootRouteId,
 } from "@tanstack/react-router";
 import { AppLoading } from "@/components/site/app-loading";
+import { getOnboardingStatusFn } from "~/actions/onboarding";
 import type { Session } from "~/auth";
 import { ALLOWED_ROLES } from "~/constants";
 import ErrorView from "~/features/[moderator]/error";
@@ -50,6 +51,19 @@ export const Route = createFileRoute("/$moderator")({
             : `/${destination}`
           : `/unauthorized?target=${encodeURIComponent(`/${moderator}`)}`
       );
+    }
+    // New students get the /welcome flow once; it reads the database, not the cached session.
+    if (moderator === "student") {
+      const onboarded = await context.queryClient.fetchQuery({
+        queryKey: ["onboarding-status"],
+        queryFn: () => getOnboardingStatusFn(),
+        staleTime: Number.POSITIVE_INFINITY,
+      });
+      if (!onboarded) {
+        throw redirectTo(
+          `/welcome?next=${encodeURIComponent(`/${moderator}`)}`
+        );
+      }
     }
     return { session };
   },

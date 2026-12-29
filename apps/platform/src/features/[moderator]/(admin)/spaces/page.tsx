@@ -15,11 +15,12 @@ import {
   Trash2,
   VenetianMask,
 } from "lucide-react";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import {
   DashboardHeader,
   DashboardSection,
 } from "@/components/application/dashboard/primitives";
+import { KpiGridSkeleton } from "@/components/application/stats-card";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { RelativeTime } from "@/components/common/relative-time";
 import { Button } from "@/components/ui/button";
@@ -65,6 +66,7 @@ import {
 import { slugify } from "~/lib/articles/schema";
 import { useServerData } from "~/lib/query";
 import { Link } from "~/lib/router";
+import { SpacesInsights } from "./insights";
 
 type Draft = {
   id: string | null;
@@ -160,6 +162,10 @@ export default function AdminSpacesPage() {
           </Button>
         }
       />
+
+      <Suspense fallback={<KpiGridSkeleton />}>
+        <SpacesInsights />
+      </Suspense>
 
       <DashboardSection id="spaces-list" title="All spaces">
         <ul className="flex flex-col gap-2">

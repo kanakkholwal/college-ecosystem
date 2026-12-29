@@ -3,6 +3,8 @@ import { ThemeProvider as NextThemesProvider } from "next-themes";
 import { NuqsAdapter } from "nuqs/adapters/tanstack-router";
 import type React from "react";
 import GithubStarDialog from "@/components/common/dialog.star";
+import { NotificationWatcher } from "@/components/common/notification-watcher";
+import { ServiceWorker } from "@/components/common/service-worker";
 import { ThemeSwitcher } from "@/components/common/theme-switcher";
 import { Toaster } from "@/components/ui/toast";
 import { all_themes } from "@/constants/theme";
@@ -41,6 +43,8 @@ export function Provider({ children }: { children: React.ReactNode }) {
         <GithubStarDialog />
       </NextThemesProvider>
       <Toaster position="top-center" />
+      <ServiceWorker />
+      <NotificationWatcher />
     </>
   );
 }

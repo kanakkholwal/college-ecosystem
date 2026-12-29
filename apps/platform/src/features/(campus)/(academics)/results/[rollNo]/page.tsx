@@ -1,10 +1,5 @@
-import { RankChip, TrendDelta } from "@/components/application/result/card";
-import { CGPIChartLazy } from "@/components/application/result/cgpi-chart-lazy";
-import AdUnit from "@/components/common/adsense";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ButtonLink, PreviousPageLink } from "@/components/utils/link";
-import { cn } from "@/lib/utils";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
+import { notFound } from "@tanstack/react-router";
 import {
   BookOpen,
   CalendarDays,
@@ -15,12 +10,18 @@ import {
   Table as TableIcon,
   TriangleAlert,
 } from "lucide-react";
-import { notFound } from "@tanstack/react-router";
-import type { ResultTypeWithId } from "~/lib/results/record";
+import { RankChip, TrendDelta } from "@/components/application/result/card";
+import { CGPIChartLazy } from "@/components/application/result/cgpi-chart-lazy";
+import AdUnit from "@/components/common/adsense";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ButtonLink, PreviousPageLink } from "@/components/utils/link";
+import { cn } from "@/lib/utils";
 import { getResultWithRefresh } from "~/actions/common.result";
-import { orgConfig } from "~/project.config";
 import { useServerData } from "~/lib/query";
+import type { ResultTypeWithId } from "~/lib/results/record";
+import { orgConfig } from "~/project.config";
 import type { Props } from "./page.meta";
+
 type Semester = ResultTypeWithId["semesters"][number];
 type Course = Semester["courses"][number];
 
@@ -199,7 +200,11 @@ export default function ResultsPage(props: Props) {
         </dl>
       </section>
 
-      <AdUnit adSlot="display-horizontal" key="results-header-ad" />
+      <AdUnit
+        adSlot="display-horizontal"
+        key="results-header-ad"
+        house={false}
+      />
 
       <Tabs
         defaultValue="detail"
@@ -285,12 +290,7 @@ function SummaryRow({
   return (
     <div className="flex items-center justify-between py-2 text-sm">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd
-        className={cn(
-          "font-medium tabular-nums text-foreground",
-          className
-        )}
-      >
+      <dd className={cn("font-medium tabular-nums text-foreground", className)}>
         {value}
       </dd>
     </div>

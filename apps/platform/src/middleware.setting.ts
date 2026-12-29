@@ -73,8 +73,11 @@ export const RAW_PRIVATE_ROUTES: RoutePattern[] = [
   // Decision (product): Spaces and Announcements need an account; the routes also check roles.
   "/announcements",
   "/announcements/*",
+  "/notice-board",
+  "/notice-board/*",
   "/spaces",
   "/spaces/*",
+  "/welcome",
 ];
 
 export const PRIVATE_ROUTES = RAW_PRIVATE_ROUTES.map((route) => ({

@@ -188,6 +188,8 @@ export const appConfig = {
       "https://kanak.eu.org/?utm_source=app.nith.eu.org&utm_medium=direct&utm_campaign=personal_brand",
   },
 
+  // Flip to true once AdSense approves the site; until then ad slots show the house card.
+  adsenseApproved: false,
   verifications: {
     google_adsense: "ca-pub-2219281381026289",
     google_analytics: "G-SC4TQQ5PCW",

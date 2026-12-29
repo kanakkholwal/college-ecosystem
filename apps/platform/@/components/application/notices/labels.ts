@@ -11,3 +11,12 @@ export const CATEGORY_LABELS: Record<AnnouncementCategory, string> = {
   bloodDonation: "Blood donation",
   others: "Other",
 };
+
+export const URGENCY_LABELS = {
+  normal: "Normal",
+  important: "Important",
+  urgent: "Urgent",
+} as const;
+
+export const yearLabel = (y: number) =>
+  ["1st", "2nd", "3rd", "4th", "5th"][y - 1] ?? `${y}th`;

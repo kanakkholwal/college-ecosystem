@@ -46,6 +46,10 @@ export const users = pgTable("users", {
   displayUsername: text("displayUsername").notNull().default("not_specified"),
   // Spaces alias (displayUsername) changes are capped to one per 30 days.
   displayUsernameChangedAt: timestamp("displayUsernameChangedAt"),
+  // Set when a student finishes or skips /welcome; null sends them there from the dashboard.
+  onboardedAt: timestamp("onboardedAt"),
+  // Opt-in: lists this person's alias posts (never anonymous ones) on their profile.
+  showSpacesOnProfile: boolean("showSpacesOnProfile").notNull().default(false),
   emailVerified: boolean("emailVerified").notNull(),
   image: text("image"),
   createdAt: timestamp("createdAt").notNull(),

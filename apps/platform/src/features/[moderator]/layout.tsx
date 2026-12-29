@@ -26,7 +26,11 @@ export default function DashboardLayout({
           aria-label="Advertisement"
           className="mt-12 grid gap-4 xl:grid-cols-2"
         >
-          <AdUnit adSlot="display-horizontal" key="dashboard-top" />
+          <AdUnit
+            adSlot="display-horizontal"
+            key="dashboard-top"
+            house={false}
+          />
           <AdUnit adSlot="display-horizontal" key="dashboard-bottom" />
         </aside>
       </div>

@@ -6,15 +6,20 @@ import { appConfig } from "~/project.config";
 
 const APP_URL = appConfig.url;
 
+// Public, indexable pages only; sign-in and signed-in pages stay out.
 const staticRoutes = [
   { path: "/" },
-  { path: "/auth/sign-in" },
   { path: "/results" },
   { path: "/academic-calendar" },
   { path: "/classroom-availability" },
   { path: "/schedules" },
   { path: "/syllabus" },
   { path: "/articles" },
+  { path: "/benefits" },
+  { path: "/about" },
+  { path: "/contact" },
+  { path: "/privacy-policy" },
+  { path: "/terms" },
 ];
 
 async function GET() {
