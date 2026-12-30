@@ -70,6 +70,24 @@ export const headerMap = new Map<
       RequestVerificationToken: "F797B72F-DC73-D06D-6B19-012ED5EBA98B",
     },
   ],
+    [
+    "scheme25",
+    {
+      url: "http://results.nith.ac.in/scheme25/studentresult/result.asp",
+      Referer: "http://results.nith.ac.in/scheme25/studentresult/index.asp",
+      CSRFToken: "{55EB93A4-54CE-47E5-BAF7-35539A8DF9DF}",
+      RequestVerificationToken: "CD122ACE-A2FE-A5E8-3194-D7A9498A0C00",
+    },
+  ],
+    [
+    "scheme26",
+    {
+      url: "http://results.nith.ac.in/scheme26/studentresult/result.asp",
+      Referer: "http://results.nith.ac.in/scheme26/studentresult/index.asp",
+      CSRFToken: "{68CBD55E-0E8B-4158-BB11-FA1219629B9F}",
+      RequestVerificationToken: "433A8F8F-2805-2BFF-C6AC-6DB0AD4B24B9",
+    },
+  ],
 ]);
 
 export const Programmes = {
