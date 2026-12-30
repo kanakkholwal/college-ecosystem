@@ -66,6 +66,8 @@ function addressList(list: unknown): string[] {
   );
 }
 
+const bareAddress = (from: string) => from.match(/<([^>]+)>/)?.[1]?.trim() ?? from.trim();
+
 function chunk<T>(items: T[], size: number): T[][] {
   const out: T[][] = [];
   for (let i = 0; i < items.length; i += size)
@@ -112,7 +114,9 @@ export async function sendEmail<T extends EmailTemplateId>({
       subject,
       html,
       text,
-      ...(def.bulk ? { to: from, bcc: batch } : { to: batch }),
+      // Bulk mail goes to ourselves with recipients in bcc. `to` must be a bare address: the
+      // server's schema rejects "Name <addr>", which failed every result-update send.
+      ...(def.bulk ? { to: bareAddress(from), bcc: batch } : { to: batch }),
       headers: {
         "Auto-Submitted": "auto-generated",
         "X-Auto-Response-Suppress": "All",

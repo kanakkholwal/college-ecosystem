@@ -34,9 +34,9 @@ export const LIST_OPTIONS: {
   },
   {
     value: LIST_TYPE.NEW_SEMESTER,
-    label: "Missing semesters",
+    label: "New semester results",
     description:
-      "B.Tech under 8, B.Arch under 10 and Dual Degree under 12 semesters. Use after regular results.",
+      "Students still within their programme (B.Tech 4 years, B.Arch and Dual Degree 5). Skips graduates and dropouts. Run after each semester's results.",
   },
   {
     value: LIST_TYPE.FRESHERS,

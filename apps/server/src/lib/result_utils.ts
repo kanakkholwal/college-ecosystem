@@ -343,6 +343,25 @@ async function rollNosWhere(where: SQL | undefined, byUpdatedAt = false) {
 }
 
 const latestBatch = sql`(select max(batch) from results)`;
+// The academic year turns over in July: Dec 2026 and Mar 2027 are both in 2026.
+const CURRENT_ACADEMIC_YEAR = sql`extract(year from now() - interval '6 months')::int`;
+
+// Terms whose exams have happened since the batch joined in July. Counted from Nov (odd) and Apr
+// (even), earlier than results land, so it can only over-scrape, never skip a fresh result.
+const MONTHS_SINCE_JOINING = sql`(extract(year from age(now(), make_date(${results.batch}, 7, 1))) * 12
+  + extract(month from age(now(), make_date(${results.batch}, 7, 1))))::int`;
+const TERMS_DONE = sql`(2 * (${MONTHS_SINCE_JOINING} / 12) + case
+  when ${MONTHS_SINCE_JOINING} % 12 >= 9 then 2 when ${MONTHS_SINCE_JOINING} % 12 >= 4 then 1 else 0 end)`;
+
+/** Most semester entries a record can hold by now; one already at it is up to date. */
+const MAX_POSSIBLE_ENTRIES = sql`(case ${results.programme}
+  when 'B.Tech' then least(8, ${TERMS_DONE})
+  when 'B.Arch' then least(10, ${TERMS_DONE})
+  when 'Dual Degree' then (case
+    when least(10, ${TERMS_DONE}) <= 6 then least(10, ${TERMS_DONE})
+    when least(10, ${TERMS_DONE}) <= 8 then 6 + 2 * (least(10, ${TERMS_DONE}) - 6)
+    else 10 + (least(10, ${TERMS_DONE}) - 8) end)
+  else 0 end)`;
 
 function extractPrefixSuffix(rollNo: string): {
   prefix: string;
@@ -368,10 +387,18 @@ export async function getListOfRollNos(
     case LIST_TYPE.BACKLOG:
       return rollNosWhere(sql`${results.hasBacklog}`, true);
 
+    // Students still inside their programme's normal length. Graduates and dropouts with gaps are
+    // skipped for good; extended students with backlogs come back through has_backlog instead.
+    // Dual Degree stores 12 entries for 10 semesters: B.Tech 07-08 and DD 01-02 are the same terms.
+    // Records already holding every semester that can exist by now are skipped (re-runs, freshers).
     case LIST_TYPE.NEW_SEMESTER:
       return rollNosWhere(
         sql`${results.semesterCount} < case ${results.programme}
-          when 'B.Tech' then 8 when 'B.Arch' then 10 when 'Dual Degree' then 12 else 0 end`
+            when 'B.Tech' then 8 when 'B.Arch' then 10 when 'Dual Degree' then 12 else 0 end
+          and ${results.batch} + case ${results.programme}
+            when 'B.Tech' then 4 when 'B.Arch' then 5 when 'Dual Degree' then 5 else 0 end
+            > ${CURRENT_ACADEMIC_YEAR}
+          and ${results.semesterCount} < ${MAX_POSSIBLE_ENTRIES}`
       );
 
     case LIST_TYPE.DUAL_DEGREE:
