@@ -98,8 +98,11 @@ export function JobProgress({
   total: number | null;
   label: string;
 }) {
+  // Floored to 2 decimals: rounding showed "100%" at 2,896 of 2,906 with 10 still queued.
   const percent =
-    total && total > 0 ? Math.min(100, Math.round((done / total) * 100)) : null;
+    total && total > 0
+      ? Math.min(100, Math.floor((done / total) * 10_000) / 100)
+      : null;
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-3 text-body">
@@ -113,7 +116,7 @@ export function JobProgress({
         <span className="tabular-nums text-muted-foreground">
           {percent === null
             ? "Working"
-            : `${done.toLocaleString("en-IN")} of ${total?.toLocaleString("en-IN")} (${percent}%)`}
+            : `${done.toLocaleString("en-IN")} of ${total?.toLocaleString("en-IN")} (${percent.toLocaleString("en-IN", { maximumFractionDigits: 2 })}%)`}
         </span>
       </div>
       <div

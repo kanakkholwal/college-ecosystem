@@ -20,19 +20,40 @@ export type RankRow = {
 };
 
 /**
- * Decision (product): every record with a semester is ranked; Mongo's `latestCgpi >= 0` dropped
- * 1,627 records whose stored latestCgpi was lost in April 2026. Order latest_cgpi desc, then id
- * collated "C" (ObjectId byte order). Class rank repeats the batch+branch partition, as before.
+ * Decision (product): rank by the CGPI of the latest term, ties share a rank (1, 2, 2, 4). Dual
+ * Degree "NN-DD" entries are term 6+NN, so 07/01-DD and 08/02-DD are one term: the higher wins.
+ * Class rank is per programme (batch, programme, branch); branch rank mixes programmes.
  */
 const rankedRows = sql`
+  with terms as (
+    select r.id, (e ->> 'cgpi')::real as cgpi,
+      substring(e ->> 'semester' from '^[0-9]+')::int
+        + case when e ->> 'semester' like '%-DD' then 6 else 0 end as term
+    from results r
+    cross join lateral jsonb_array_elements(r.semesters) e
+    where r.semester_count > 0
+  ),
+  latest as (
+    select distinct on (id) id, cgpi
+    from terms
+    where term is not null
+    order by id, term desc, cgpi desc nulls last
+  ),
+  scored as (
+    select r.id, r.roll_no, r.batch, r.programme, r.branch,
+      coalesce(latest.cgpi, r.latest_cgpi) as cgpi
+    from results r
+    left join latest on latest.id = r.id
+    where r.semester_count > 0
+  )
   select
     id,
     roll_no,
-    row_number() over (order by latest_cgpi desc, id collate "C")::int as college,
-    row_number() over (partition by batch order by latest_cgpi desc, id collate "C")::int as batch,
-    row_number() over (partition by batch, branch order by latest_cgpi desc, id collate "C")::int as branch
-  from results
-  where semester_count > 0
+    rank() over (order by cgpi desc)::int as college,
+    rank() over (partition by batch order by cgpi desc)::int as batch,
+    rank() over (partition by batch, branch order by cgpi desc)::int as branch,
+    rank() over (partition by batch, programme, branch order by cgpi desc)::int as class
+  from scored
 `;
 
 export async function computeRanks(): Promise<RankRow[]> {
@@ -42,6 +63,7 @@ export async function computeRanks(): Promise<RankRow[]> {
     college: number;
     batch: number;
     branch: number;
+    class: number;
   }>(sql`${rankedRows} order by college`);
   return rows.map((r) => ({
     id: r.id,
@@ -49,7 +71,7 @@ export async function computeRanks(): Promise<RankRow[]> {
     college: r.college,
     batch: r.batch,
     branch: r.branch,
-    class: r.branch,
+    class: r.class,
   }));
 }
 
@@ -66,11 +88,11 @@ export async function assignRanks(executor: Executor = db) {
       set rank_college = ranked.college,
           rank_batch = ranked.batch,
           rank_branch = ranked.branch,
-          rank_class = ranked.branch
+          rank_class = ranked.class
       from ranked
       where r.id = ranked.id
         and (r.rank_college, r.rank_batch, r.rank_branch, r.rank_class)
-          is distinct from (ranked.college, ranked.batch, ranked.branch, ranked.branch)
+          is distinct from (ranked.college, ranked.batch, ranked.branch, ranked.class)
       returning 1
     )
     select
